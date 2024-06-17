@@ -194,6 +194,13 @@ void remmina_pref_dialog_clear_recent(GtkWidget *widget, gpointer user_data)
 	gtk_window_destroy(GTK_WINDOW(dialog));
 }
 
+void remmina_pref_on_button_keystrokes_clicked_callback( GtkDialog* self, gint response_id, gpointer user_data)
+{
+	g_free(remmina_pref.keystrokes);
+	remmina_pref.keystrokes = remmina_string_list_get_text();
+	gtk_window_destroy(GTK_WINDOW(self));
+}
+
 /* Configure custom keystrokes to send to the plugins */
 void remmina_pref_on_button_keystrokes_clicked(GtkWidget *widget, gpointer user_data)
 {
@@ -204,9 +211,10 @@ void remmina_pref_on_button_keystrokes_clicked(GtkWidget *widget, gpointer user_
 	remmina_string_list_set_titles(_("Keystrokes"), _("Configure the keystrokes"));
 	gtk_window_set_transient_for(GTK_WINDOW(dialog), GTK_WINDOW(remmina_pref_dialog->dialog));
 	//gtk_dialog_run(dialog);
-	g_free(remmina_pref.keystrokes);
-	remmina_pref.keystrokes = remmina_string_list_get_text();
-	gtk_window_destroy(GTK_WINDOW(dialog));
+	gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
+	g_signal_connect(dialog, "response", G_CALLBACK(remmina_pref_on_button_keystrokes_clicked_callback), NULL);
+	gtk_widget_show(GTK_WIDGET(dialog));
+	
 }
 
 void remmina_prefdiag_on_grab_color_activated(GtkSwitch *widget, gpointer user_data)
@@ -254,7 +262,7 @@ void remmina_pref_dialog_on_action_close(GSimpleAction *action, GVariant *param,
 {
 	TRACE_CALL(__func__);
 	gtk_window_set_transient_for(GTK_WINDOW(remmina_pref_dialog->dialog), NULL);
-	gtk_window_destroy(remmina_pref_dialog->dialog);
+	gtk_window_destroy(GTK_WINDOW(remmina_pref_dialog->dialog));
 
 	/* Reload to use new preferences */
 	// remmina_main_reload_preferences();
@@ -264,7 +272,7 @@ void remmina_pref_dialog_on_close_clicked(GtkWidget *widget, RemminaPrefDialog *
 {
 	TRACE_CALL(__func__);
 	gtk_window_set_transient_for(GTK_WINDOW(remmina_pref_dialog->dialog), NULL);
-	gtk_window_destroy(remmina_pref_dialog->dialog);
+	gtk_window_destroy(GTK_WINDOW(remmina_pref_dialog->dialog));
 }
 
 void remmina_pref_on_dialog_destroy(GtkWidget *widget, gpointer user_data)
