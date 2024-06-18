@@ -77,6 +77,13 @@ void remmina_pref_dialog_on_key_chooser(GtkWidget *widget, gpointer user_data)
 	remmina_key_chooser_new(GTK_WINDOW(remmina_pref_dialog->dialog), FALSE, widget);
 }
 
+void remmina_pref_on_button_resolutions_clicked_callback( GtkDialog* self, gint response_id, gpointer user_data)
+{
+	g_free(remmina_pref.resolutions);
+	remmina_pref.resolutions = remmina_string_list_get_text();
+	gtk_window_destroy(GTK_WINDOW(self));
+}
+
 /* Show the available resolutions list dialog */
 void remmina_pref_on_button_resolutions_clicked(GtkWidget *widget, gpointer user_data)
 {
@@ -87,10 +94,9 @@ void remmina_pref_on_button_resolutions_clicked(GtkWidget *widget, gpointer user
 	remmina_string_list_set_text(remmina_pref.resolutions, TRUE);
 	remmina_string_list_set_titles(_("Resolutions"), _("Configure the available resolutions"));
 	gtk_window_set_transient_for(GTK_WINDOW(dialog), GTK_WINDOW(remmina_pref_dialog->dialog));
-	//gtk_dialog_run(dialog);
-	g_free(remmina_pref.resolutions);
-	remmina_pref.resolutions = remmina_string_list_get_text();
-	gtk_window_destroy(GTK_WINDOW(dialog));
+	gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
+	g_signal_connect(dialog, "response", G_CALLBACK(remmina_pref_on_button_resolutions_clicked_callback), NULL);
+	gtk_widget_show(GTK_WIDGET(dialog));
 }
 
 
@@ -181,6 +187,11 @@ void remmina_pref_on_color_scheme_selected(GtkWidget *widget, gpointer user_data
 	g_object_unref(source);
 }
 
+void remmina_pref_dialog_clear_recent_callback( GtkDialog* self, gint response_id, gpointer user_data)
+{
+	gtk_window_destroy(GTK_WINDOW(self));
+}
+
 void remmina_pref_dialog_clear_recent(GtkWidget *widget, gpointer user_data)
 {
 	TRACE_CALL(__func__);
@@ -190,8 +201,9 @@ void remmina_pref_dialog_clear_recent(GtkWidget *widget, gpointer user_data)
 	dialog = GTK_DIALOG(gtk_message_dialog_new(GTK_WINDOW(remmina_pref_dialog->dialog),
 						   GTK_DIALOG_MODAL, GTK_MESSAGE_INFO, GTK_BUTTONS_OK,
 						   _("Recent lists cleared.")));
-	//gtk_dialog_run(dialog);
-	gtk_window_destroy(GTK_WINDOW(dialog));
+	g_signal_connect(dialog, "response", G_CALLBACK(remmina_pref_dialog_clear_recent_callback), NULL);
+
+	gtk_widget_show(GTK_WIDGET(dialog));
 }
 
 void remmina_pref_on_button_keystrokes_clicked_callback( GtkDialog* self, gint response_id, gpointer user_data)
@@ -210,7 +222,6 @@ void remmina_pref_on_button_keystrokes_clicked(GtkWidget *widget, gpointer user_
 	remmina_string_list_set_text(remmina_pref.keystrokes, TRUE);
 	remmina_string_list_set_titles(_("Keystrokes"), _("Configure the keystrokes"));
 	gtk_window_set_transient_for(GTK_WINDOW(dialog), GTK_WINDOW(remmina_pref_dialog->dialog));
-	//gtk_dialog_run(dialog);
 	gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
 	g_signal_connect(dialog, "response", G_CALLBACK(remmina_pref_on_button_keystrokes_clicked_callback), NULL);
 	gtk_widget_show(GTK_WIDGET(dialog));
