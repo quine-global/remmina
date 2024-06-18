@@ -101,7 +101,7 @@ void remmina_rdp_monitor_get (rfContext *rfi, gchar **monitorids, guint32 *maxwi
 	//n_monitors = gdk_display_get_n_monitors(display);
 	n_monitors = g_list_model_get_n_items(monitors);
 
-	/* Get monitor at windows curently in use */
+	/* Get monitor at windows currently in use */
 	//w = gtk_widget_get_window(rfi->drawing_area);
 	// GtkNative* native = gtk_widget_get_native((GTK_WIDGET(rfi->drawing_area)));
 	// GtkSurface* surface = gtk_native_get_surface(native);
