@@ -1088,7 +1088,7 @@ void remmina_rdp_event_init(RemminaProtocolWidget *gp)
 
 	gtk_widget_set_can_focus(rfi->drawing_area, TRUE);
 
-	remmina_plugin_service->protocol_plugin_register_hostkey(gp, rfi->drawing_area);
+
 
 	s = remmina_plugin_service->pref_get_value("rdp_use_client_keymap");
 	rfi->use_client_keymap = (s && s[0] == '1' ? TRUE : FALSE);
@@ -1136,6 +1136,7 @@ void remmina_rdp_event_init(RemminaProtocolWidget *gp)
 	gtk_widget_add_controller(GTK_WIDGET(rfi->drawing_area), GTK_EVENT_CONTROLLER(key_event_controller));
 	g_signal_connect(key_event_controller, "key-pressed", G_CALLBACK(remmina_rdp_event_on_key_press), gp);
 	g_signal_connect(key_event_controller, "key-released", G_CALLBACK(remmina_rdp_event_on_key_release), gp);
+	remmina_plugin_service->protocol_plugin_register_hostkey(gp, rfi->drawing_area);
 
 
 	GtkEventControllerFocus* focus_event_controller = (GtkEventControllerFocus*)gtk_event_controller_focus_new();
@@ -1228,9 +1229,9 @@ void remmina_rdp_event_uninit(RemminaProtocolWidget *gp)
 	while ((ui = (RemminaPluginRdpUiObject *)g_async_queue_try_pop(rfi->ui_queue)) != NULL)
 		remmina_rdp_event_free_event(gp, ui);
 	if (rfi->surface) {
-		cairo_surface_flush(rfi->surface);
-		cairo_surface_mark_dirty(rfi->surface);
-		cairo_surface_destroy(rfi->surface);
+		// cairo_surface_flush(rfi->surface);
+		// cairo_surface_mark_dirty(rfi->surface);
+		// cairo_surface_destroy(rfi->surface); TODO GTK4 figure out segfault
 		rfi->surface = NULL;
 	}
 

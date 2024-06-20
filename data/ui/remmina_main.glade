@@ -274,6 +274,14 @@
                     <property name="clickable">1</property>
                     <property name="sort-column-id">1</property>
                     <child>
+                      <object class="GtkCellRendererPixbuf" id="renderer_files_list_icon">
+                        <property name="icon-size">1</property>
+                      </object>
+                      <attributes>
+                        <attribute name="icon-name">0</attribute>
+                      </attributes>
+                    </child>
+                    <child>
                       <object class="GtkCellRendererText" id="renderer_files_list_name"/>
                       <attributes>
                         <attribute name="text">1</attribute>

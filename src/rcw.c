@@ -2097,22 +2097,11 @@ static void rcw_create_toolbar_actions(GSimpleActionGroup* actions, RemminaConne
 				g_strfreev(keystroke_values);
 			}
 
-			// menuitem = gtk_button_new_with_label(_("Send clipboard content as keystrokes"));
-			// static gchar k_tooltip[] =
-			// 	N_("CAUTION: Pasted text will be sent as a sequence of key-codes as if typed on your local keyboard.\n"
-			// 	"\n"
-			// 	"  • For best results use same keyboard settings for both, client and server.\n"
-			// 	"\n"
-			// 	"  • If client-keyboard is different from server-keyboard the received text can contain wrong or erroneous characters.\n"
-			// 	"\n"
-			// 	"  • Unicode characters and other special characters that can't be translated to local key-codes won’t be sent to the server.\n"
-			// 	"\n");
-			// gtk_widget_set_tooltip_text(menuitem, k_tooltip);
-			// //gtk_menu_shell_append(GTK_MENU_SHELL(submenu_keystrokes), menuitem);
+			GMenuItem* menuitem = g_menu_item_new("Send clipboard content as keystrokes", "rcw.send_clipboard_keystrokes");
 			// g_signal_connect_swapped(G_OBJECT(menuitem), "activate",
 			// 			 G_CALLBACK(remmina_protocol_widget_send_clipboard),
 			// 			 REMMINA_PROTOCOL_WIDGET(cnnobj->proto));
-			// gtk_widget_show(menuitem);
+			g_menu_append_item(submenu, menuitem);
 			g_menu_append_submenu(G_MENU(cnnobj->toolbar_menu), "Keystrokes", G_MENU_MODEL(submenu));
 
 		}
@@ -3691,8 +3680,7 @@ static gboolean rcw_map_event_fullscreen(GtkWidget *widget,  gpointer data)
 
 	if (remmina_protocol_widget_get_multimon(gp) >= 1) {
 		REMMINA_DEBUG("Fullscreen on all monitor");
-		// gdk_window_set_fullscreen_mode(gtk_widget_get_window(widget), GDK_FULLSCREEN_ON_ALL_MONITORS);
-		// gdk_window_fullscreen(gtk_widget_get_window(widget)); //TODO GTK4
+		gtk_window_fullscreen(GTK_WINDOW(cnnwin));
 		return TRUE;
 	} else {
 		REMMINA_DEBUG("Fullscreen on one monitor");
@@ -3774,7 +3762,13 @@ rcw_new(gboolean fullscreen, GdkMonitor* full_screen_target_monitor)
 	cnnwin->priv->on_delete_confirm_mode = RCW_ONDELETE_CONFIRM_IF_2_OR_MORE;
 	cnnwin->priv->active_monitor = full_screen_target_monitor;
 
-	g_signal_connect(G_OBJECT(cnnwin), "notify", G_CALLBACK(rcw_property_notification_check), NULL);		
+	if (fullscreen){
+		g_signal_connect(G_OBJECT(cnnwin), "notify", G_CALLBACK(rcw_property_notification_check), cnnwin);	
+	}
+	else{
+		g_signal_connect(G_OBJECT(cnnwin), "notify", G_CALLBACK(rcw_property_notification_check), NULL);	
+	}
+		
 
 	//gtk_container_set_border_width(GTK_CONTAINER(cnnwin), 0);
 	g_signal_connect(G_OBJECT(cnnwin), "toolbar-place", G_CALLBACK(rcw_toolbar_place_signal), NULL);

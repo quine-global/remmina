@@ -1792,7 +1792,7 @@ static gboolean remmina_plugin_vnc_open_connection(RemminaProtocolWidget *gp)
 	gint port;
 	const gchar* raw_server;
 
-	remmina_plugin_service->protocol_plugin_register_hostkey(gp, gpdata->drawing_area);
+	
 
 	g_signal_connect(G_OBJECT(gp), "realize", G_CALLBACK(remmina_plugin_vnc_on_realize), NULL);
 
@@ -1818,7 +1818,7 @@ static gboolean remmina_plugin_vnc_open_connection(RemminaProtocolWidget *gp)
 	gtk_widget_add_controller(GTK_WIDGET(gpdata->drawing_area), GTK_EVENT_CONTROLLER(key_event_controller));
 	g_signal_connect(key_event_controller, "key-pressed", G_CALLBACK(remmina_plugin_vnc_on_key_press), gp);
 	g_signal_connect(key_event_controller, "key-released", G_CALLBACK(remmina_plugin_vnc_on_key_release), gp);
-
+	remmina_plugin_service->protocol_plugin_register_hostkey(gp, gpdata->drawing_area);
 
 
 
