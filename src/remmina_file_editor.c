@@ -1811,8 +1811,8 @@ static GError *remmina_file_editor_update_settings(RemminaFileEditor *	gfe,
 
 			remmina_file_set_string(priv->remmina_file, (gchar *)key, g_file_get_path(value));
 			g_free(value);
-		} else if (GTK_IS_TOGGLE_BUTTON(widget)) {
-			gboolean value = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget));
+		} else if (GTK_IS_CHECK_BUTTON(widget)) {
+			gboolean value = gtk_check_button_get_active(GTK_CHECK_BUTTON(widget));
 
 			if (!remmina_file_editor_validate_settings(gfe, (gchar *)key, &value, &err)) {
 				// Error while validating!

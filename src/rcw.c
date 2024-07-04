@@ -2132,6 +2132,7 @@ static void rcw_toolbar_multi_monitor_mode(GtkWidget *toggle, RemminaConnectionW
 							     REMMINA_PROTOCOL_FEATURE_TYPE_MULTIMON, 0);
 		if (!gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(cnnwin->priv->toolitem_fullscreen)))
 			gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(cnnwin->priv->toolitem_fullscreen), TRUE);
+		rcw_toolbar_fullscreen(cnnwin->priv->toolitem_fullscreen, cnnwin);
 	} else {
 		REMMINA_DEBUG("Saving multimon as 0");
 		remmina_file_set_int(cnnobj->remmina_file, "multimon", 0);
