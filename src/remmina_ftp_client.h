@@ -135,7 +135,8 @@ void remmina_ftp_client_save_state(RemminaFTPClient *client, RemminaFile *remmin
 void remmina_ftp_client_load_state(RemminaFTPClient *client, RemminaFile *remminafile);
 
 static void remmina_ftp_client_action_download(GSimpleAction *action, GVariant *param, gpointer data);
-static void remmina_ftp_client_action_upload(GSimpleAction *action, GVariant *param, gpointer data);
+static void remmina_ftp_client_action_upload_file(GSimpleAction *action, GVariant *param, gpointer data);
+static void remmina_ftp_client_action_upload_dir(GSimpleAction *action, GVariant *param, gpointer data);
 static void remmina_ftp_client_action_delete(GSimpleAction *action, GVariant *param, gpointer data);
 
 

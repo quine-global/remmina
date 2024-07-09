@@ -2444,7 +2444,7 @@ static void rcw_toolbar_screenshot(GtkWidget *toggle, RemminaConnectionWindow *c
 {
 	TRACE_CALL(__func__);
 
-	GdkPixbuf *screenshot;
+	GdkPixbuf *screenshot =NULL;
 	GdkSurface *active_window;
 	cairo_t *cr;
 	gint width, height;
