@@ -1354,6 +1354,7 @@ void remmina_plugin_manager_show(GtkWindow *parent)
 	GtkWidget *scrolledwindow;
 	GtkWidget *tree, *available_tree;
 	GtkWidget *label = gtk_label_new("Downloading...");
+	gtk_widget_set_visible(label, FALSE);
 	GtkCellRenderer *renderer;
 	GtkTreeViewColumn *column;
 	GtkListStore *store, *available_store;
@@ -1384,14 +1385,15 @@ void remmina_plugin_manager_show(GtkWindow *parent)
 		GtkWidget* tree_box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
 		gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scrolledwindow), tree_box);
 
-		gtk_box_append(GTK_BOX(tree_box), available_tree);
+		
 		GtkLabel *label_available = (GtkLabel*)gtk_label_new("Available");
 		GtkLabel *label_installed = (GtkLabel*)gtk_label_new("Installed");
 		gtk_widget_set_halign(GTK_WIDGET(label_available), GTK_ALIGN_START);
 		gtk_widget_set_halign(GTK_WIDGET(label_installed), GTK_ALIGN_START);
-		gtk_box_append(GTK_BOX(tree_box), GTK_WIDGET(label_available));
-		gtk_box_append(GTK_BOX(tree_box), tree);
 		gtk_box_append(GTK_BOX(tree_box), GTK_WIDGET(label_installed));
+		gtk_box_append(GTK_BOX(tree_box), tree);
+		gtk_box_append(GTK_BOX(tree_box), GTK_WIDGET(label_available));
+		gtk_box_append(GTK_BOX(tree_box), available_tree);
 		
 		gtk_widget_show(tree);
 		gtk_widget_show(available_tree);
