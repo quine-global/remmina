@@ -41,6 +41,7 @@
 #include "remmina_log.h"
 #include "remmina_sodium.h"
 #include "remmina_passwd.h"
+#include "remmina_pref.h"
 #include "remmina/remmina_trace_calls.h"
 
 static RemminaPasswdDialog *remmina_passwd_dialog;
@@ -107,6 +108,46 @@ static void remmina_passwd_submit_clicked(GtkButton *btn, gpointer user_data)
 	gtk_dialog_response (remmina_passwd_dialog->dialog, GTK_RESPONSE_ACCEPT);
 }
 
+
+void passwd_dialog_cleanup(GtkDialog * dialog, gint response_id, gpointer user_data)
+{
+	TRACE_CALL(__func__);
+
+	gchar *unlock_password;
+
+	switch (response_id)
+	{
+		case GTK_RESPONSE_ACCEPT:
+#if SODIUM_VERSION_INT >= 90200
+			//REMMINA_DEBUG ("Password before encryption: %s", remmina_passwd_dialog->password);
+			unlock_password = remmina_sodium_pwhash_str(remmina_passwd_dialog->password);
+#else
+			unlock_password = g_strdup(remmina_passwd_dialog->password);
+#endif
+			//REMMINA_DEBUG ("Password after encryption is: %s", *unlock_password);
+			remmina_passwd_dialog->password = NULL;
+			remmina_pref_set_value("unlock_password", g_strdup(unlock_password));
+			remmina_pref.unlock_password = g_strdup(unlock_password);
+			break;
+		default:
+			remmina_passwd_dialog->password = NULL;
+			unlock_password = NULL;
+			remmina_pref.unlock_password = "";
+			remmina_pref_set_value("unlock_password", "");
+			break;
+	}
+	if (unlock_password != NULL){
+		g_free(unlock_password), unlock_password = NULL;
+	}
+	gtk_window_destroy(GTK_WINDOW(remmina_passwd_dialog->dialog));
+	remmina_passwd_dialog->dialog = NULL;
+
+
+	gtk_window_destroy(GTK_WIDGET(dialog));
+
+
+}
+
 gboolean remmina_passwd(GtkWindow *parent, gchar **unlock_password)
 {
 	TRACE_CALL(__func__);
@@ -136,28 +177,9 @@ gboolean remmina_passwd(GtkWindow *parent, gchar **unlock_password)
 
 	/* Connect signals */
 	//gtk_builder_connect_signals(remmina_passwd_dialog->builder, NULL); TODO GTK4
+	g_signal_connect(G_OBJECT(remmina_passwd_dialog->dialog), "response", G_CALLBACK(passwd_dialog_cleanup), NULL);
+	gtk_widget_show(remmina_passwd_dialog->dialog);
 
-	int result = 0; //gtk_dialog_run(remmina_passwd_dialog->dialog);TODO GTK4
-	switch (result)
-	{
-		case GTK_RESPONSE_ACCEPT:
-#if SODIUM_VERSION_INT >= 90200
-			//REMMINA_DEBUG ("Password before encryption: %s", remmina_passwd_dialog->password);
-			*unlock_password = remmina_sodium_pwhash_str(remmina_passwd_dialog->password);
-#else
-			*unlock_password = g_strdup(remmina_passwd_dialog->password);
-#endif
-			//REMMINA_DEBUG ("Password after encryption is: %s", *unlock_password);
-			remmina_passwd_dialog->password = NULL;
-			rc = TRUE;
-			break;
-		default:
-			remmina_passwd_dialog->password = NULL;
-			*unlock_password = NULL;
-			rc = FALSE;
-			break;
-	}
-	gtk_window_destroy(GTK_WINDOW(remmina_passwd_dialog->dialog));
-	remmina_passwd_dialog->dialog = NULL;
-	return rc;
+// 	int result = 0; //gtk_dialog_run(remmina_passwd_dialog->dialog);TODO GTK4
+
 }

@@ -249,16 +249,9 @@ void remmina_prefdiag_on_use_password_activated(GtkSwitch *sw, gpointer user_dat
 		gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->switch_security_lock_view_passwords), TRUE);
 		//REMMINA_DEBUG ("Password from preferences is: %s", unlock_password);
 		if (unlock_password == NULL || unlock_password[0] == '\0') {
-			if (remmina_passwd(GTK_WINDOW(remmina_pref_dialog->dialog), &unlock_password)) {
-			//REMMINA_DEBUG ("Password is: %s", unlock_password);
-				remmina_pref_set_value("unlock_password", g_strdup(unlock_password));
-				remmina_pref.unlock_password = g_strdup(unlock_password);
-			} else {
-				remmina_pref.unlock_password = "";
-				remmina_pref_set_value("unlock_password", "");
-			}
+			remmina_passwd(GTK_WINDOW(remmina_pref_dialog->dialog), &unlock_password);
 		}
-		g_free(unlock_password), unlock_password = NULL;
+		
 	} else {
 		//REMMINA_DEBUG ("use_password deactivated");
 		gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->switch_security_lock_connect), FALSE);
@@ -274,17 +267,12 @@ void remmina_pref_dialog_on_action_close(GSimpleAction *action, GVariant *param,
 	TRACE_CALL(__func__);
 	gtk_window_set_transient_for(GTK_WINDOW(remmina_pref_dialog->dialog), NULL);
 	gtk_window_destroy(GTK_WINDOW(remmina_pref_dialog->dialog));
+	g_signal_emit_by_name(G_OBJECT(remmina_pref_dialog->dialog), "destroy");
 
 	/* Reload to use new preferences */
 	// remmina_main_reload_preferences();
 }
 
-void remmina_pref_dialog_on_close_clicked(GtkWidget *widget, RemminaPrefDialog *dialog)
-{
-	TRACE_CALL(__func__);
-	gtk_window_set_transient_for(GTK_WINDOW(remmina_pref_dialog->dialog), NULL);
-	gtk_window_destroy(GTK_WINDOW(remmina_pref_dialog->dialog));
-}
 
 void remmina_pref_on_dialog_destroy(GtkWidget *widget, gpointer user_data)
 {

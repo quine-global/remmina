@@ -1488,6 +1488,9 @@ static void rcw_toolbar_fullscreen(GtkWidget *toggle, RemminaConnectionWindow *c
 	if (remmina_protocol_widget_get_multimon(gp) >= 1) {
 		REMMINA_DEBUG("Fullscreen on all monitor");
 		//gdk_window_set_fullscreen_mode(gtk_widget_get_window(GTK_WIDGET(toggle)), GDK_FULLSCREEN_ON_ALL_MONITORS);
+		GtkRoot *root = gtk_widget_get_root (GTK_WIDGET (toggle));
+		GtkWindow *window = GTK_WINDOW (root);
+		gtk_window_fullscreen(window);
 	} else {
 		REMMINA_DEBUG("Fullscreen on one monitor");
 	}
@@ -1513,8 +1516,8 @@ static void rco_viewport_fullscreen_mode(GtkWidget *widget, RemminaConnectionObj
 	TRACE_CALL(__func__);
 	RemminaConnectionWindow *newwin;
 
-	// if (!gtk_check_menu_item_get_active(GTK_CHECK_MENU_ITEM(widget)))
-	// 	return;
+	if (!gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget)))
+		return;
 	cnnobj->cnnwin->priv->fss_view_mode = VIEWPORT_FULLSCREEN_MODE;
 	newwin = rcw_create_fullscreen(GTK_WINDOW(cnnobj->cnnwin), VIEWPORT_FULLSCREEN_MODE);
 	rcw_migrate(cnnobj->cnnwin, newwin);
@@ -1529,8 +1532,8 @@ static void rco_scrolled_fullscreen_mode(GtkWidget *widget, RemminaConnectionObj
 	TRACE_CALL(__func__);
 	RemminaConnectionWindow *newwin;
 
-	// if (!gtk_check_menu_item_get_active(GTK_CHECK_MENU_ITEM(widget)))
-	// 	return;
+	if (!gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(widget)))
+		return;
 	cnnobj->cnnwin->priv->fss_view_mode = SCROLLED_FULLSCREEN_MODE;
 	newwin = rcw_create_fullscreen(GTK_WINDOW(cnnobj->cnnwin), SCROLLED_FULLSCREEN_MODE);
 	rcw_migrate(cnnobj->cnnwin, newwin);
