@@ -90,11 +90,9 @@ static void remmina_unlock_unlock_clicked(GtkButton *btn, gpointer user_data)
 	unlock_password = remmina_pref_get_value("unlock_password");
 	entry_passwd = gtk_editable_get_text(GTK_EDITABLE(remmina_unlock_dialog->entry_unlock));
 	rc = remmina_sodium_pwhash_str_verify(unlock_password, entry_passwd);
-	//REMMINA_DEBUG("remmina_sodium_pwhash_str_verify returned %i", rc);
 
 	if (rc == 0) {
 		REMMINA_DEBUG("Password verified");
-		//unlocked = FALSE;
 		remmina_unlock_dialog->retval = TRUE;
 	} else {
 		REMMINA_WARNING ("The password is wrong. Reset it by editing the remmina.pref file by hand");
@@ -110,6 +108,29 @@ static void remmina_unlock_cancel_clicked(GtkButton *btn, gpointer user_data)
 	gtk_dialog_response(remmina_unlock_dialog->dialog, GTK_RESPONSE_CANCEL);
 }
 
+typedef struct {
+	GtkDialog *	dialog;
+	GMainLoop *		loop;
+	gint			response;
+	gboolean		destroyed;
+} UnlockRunInfo;
+
+static void shutdown_loop(GMainLoop *loop)
+{
+	if (g_main_loop_is_running(loop))
+		g_main_loop_quit(loop);
+}
+
+void unlock_dialog_cleanup(GtkDialog * dialog, gint response_id, gpointer user_data)
+{
+	TRACE_CALL(__func__);
+
+	UnlockRunInfo* uri = (UnlockRunInfo*)user_data;
+	uri->response = response_id;
+	shutdown_loop(uri->loop);
+
+}
+
 gint remmina_unlock_new(GtkWindow *parent)
 {
 	TRACE_CALL(__func__);
@@ -118,6 +139,7 @@ gint remmina_unlock_new(GtkWindow *parent)
 	gdouble elapsed = 0.0;
 	gboolean lock = FALSE;
 	gboolean rc;
+	int result = 0;
 
 	/* We don't have a timer, so this is the first time
 	 * or the timer has been destroyed
@@ -177,10 +199,7 @@ gint remmina_unlock_new(GtkWindow *parent)
 		g_signal_connect (remmina_unlock_dialog->dialog, "close",
 			  G_CALLBACK (remmina_unlock_cancel_clicked), (gpointer)remmina_unlock_dialog);
 
-		/* Connect signals */
-		//gtk_builder_connect_signals(remmina_unlock_dialog->builder, NULL); TODO GTK4
-
-		 g_object_set_data_full (G_OBJECT(remmina_unlock_dialog->dialog), "builder", remmina_unlock_dialog->builder, g_object_unref);
+		g_object_set_data_full (G_OBJECT(remmina_unlock_dialog->dialog), "builder", remmina_unlock_dialog->builder, g_object_unref);
 
 		gchar *unlock_password = NULL;
 		unlock_password = g_strdup(remmina_pref_get_value("unlock_password"));
@@ -195,7 +214,19 @@ gint remmina_unlock_new(GtkWindow *parent)
 			}
 		}
 
-		int result = GTK_RESPONSE_NONE;
+
+	
+		//Blocking dialogs are not longer supported in GTK4, so use a new main loop to handle blocking on user passwd.
+		UnlockRunInfo uri = { NULL, NULL, GTK_RESPONSE_CANCEL, FALSE };
+		g_signal_connect(G_OBJECT(remmina_unlock_dialog->dialog), "response", G_CALLBACK(unlock_dialog_cleanup), &uri);
+		gtk_widget_show(remmina_unlock_dialog->dialog);
+		uri.loop = g_main_loop_new(NULL, FALSE);
+		g_main_loop_run(uri.loop);
+		result = uri.response;
+		g_main_loop_unref(uri.loop);
+
+
+;
 		if (g_strcmp0(unlock_password, "") != 0) {
 			//result = gtk_dialog_run (GTK_DIALOG (remmina_unlock_dialog->dialog));
 		} else
