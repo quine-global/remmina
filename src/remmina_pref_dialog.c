@@ -266,6 +266,21 @@ void remmina_pref_dialog_on_action_close(GSimpleAction *action, GVariant *param,
 {
 	TRACE_CALL(__func__);
 	gtk_window_set_transient_for(GTK_WINDOW(remmina_pref_dialog->dialog), NULL);
+	
+	int page_count = gtk_notebook_get_n_pages(remmina_pref_dialog->notebook_preferences);
+
+
+
+	for (int i = 0; i < page_count; i++ ){
+		GtkScrolledWindow* page = (GtkScrolledWindow*)gtk_notebook_get_nth_page(remmina_pref_dialog->notebook_preferences, i);
+		gtk_notebook_remove_page(remmina_pref_dialog->notebook_preferences, -1);
+		g_object_unref((page));
+	}
+		g_object_unref(remmina_pref_dialog->notebook_preferences);
+
+
+
+
 	gtk_window_destroy(GTK_WINDOW(remmina_pref_dialog->dialog));
 	g_signal_emit_by_name(G_OBJECT(remmina_pref_dialog->dialog), "destroy");
 
@@ -459,7 +474,7 @@ static gboolean remmina_pref_dialog_add_pref_plugin(gchar *name, RemminaPlugin *
 {
 	TRACE_CALL(__func__);
 	RemminaPrefPlugin *pref_plugin;
-	GtkWidget *vbox;
+	GtkWidget *window;
 	GtkWidget *widget;
 
 	pref_plugin = (RemminaPrefPlugin *)plugin;
@@ -468,12 +483,13 @@ static gboolean remmina_pref_dialog_add_pref_plugin(gchar *name, RemminaPlugin *
 	gtk_widget_set_halign(widget, GTK_ALIGN_START);
 	gtk_widget_show(widget);
 
-	vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
-	gtk_widget_show(vbox);
-	gtk_notebook_append_page(GTK_NOTEBOOK(remmina_pref_dialog->notebook_preferences), vbox, widget);
+	window = gtk_scrolled_window_new();
+	gtk_widget_show(window);
+	gtk_notebook_append_page(GTK_NOTEBOOK(remmina_pref_dialog->notebook_preferences), window, widget);
+	
 
 	widget = pref_plugin->get_pref_body(pref_plugin);
-	gtk_box_append(GTK_BOX(vbox), widget);
+	gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(window), widget);
 
 	return FALSE;
 }
