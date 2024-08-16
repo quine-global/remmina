@@ -126,11 +126,6 @@ static GActionEntry main_actions[] = {
 	{ "search",   remmina_main_on_action_search_toggle,		NULL, NULL, NULL },
 };
 
-// static GtkTargetEntry remmina_drop_types[] =
-// {
-// 	{ "text/uri-list", 0, 1 }
-// };
-
 static char *quick_connect_plugin_list[] =
 {
 	"RDP", "VNC", "SSH", "NX", "SPICE", "X2GO"
@@ -274,6 +269,16 @@ static void remmina_main_clear_selection_data(void)
 
 #ifdef SNAP_BUILD
 
+void remmina_main_on_snap_response(GtkDialog * dialog, gint response_id, gpointer user_data)
+{
+
+	if (response_id == 1) {
+		remmina_pref.prevent_snap_welcome_message = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(user_data));
+		remmina_pref_save();
+	}
+	gtk_window_destroy(GTK_WINDOW(dialog));
+}
+
 static void remmina_main_show_snap_welcome()
 {
 	GtkBuilder *dlgbuilder = NULL;
@@ -310,13 +315,8 @@ static void remmina_main_show_snap_welcome()
 			dlg = GTK_WIDGET(gtk_builder_get_object(dlgbuilder, "SnapInfoDlg"));
 			if (parent)
 				gtk_window_set_transient_for(GTK_WINDOW(dlg), parent);
-			//gtk_builder_connect_signals(dlgbuilder, NULL); TODO GTK4
-			//result = gtk_dialog_run(GTK_DIALOG(dlg));
-			if (result == 1) {
-				remmina_pref.prevent_snap_welcome_message = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(dsa));
-				remmina_pref_save();
-			}
-			gtk_window_destroy(GTK_WINDOW(dlg));
+			g_signal_connect(G_OBJECT(dlg), "response", G_CALLBACK(remmina_main_on_snap_response), dsa);
+			
 			g_object_unref(dlgbuilder);
 		}
 	}
@@ -1109,64 +1109,6 @@ void remmina_main_on_action_connection_delete_multiple(GSimpleAction *action, GV
 }
 
 
-// void remmina_main_on_action_connection_delete_multiple(GSimpleAction *action, GVariant *param, gpointer data)
-// {
-// 	TRACE_CALL(__func__);
-// 	GtkWidget *dialog;
-// 	GtkTreeSelection *sel = gtk_tree_view_get_selection(remminamain->tree_files_list);
-// 	GtkTreeModel *model = gtk_tree_view_get_model(remminamain->tree_files_list);
-// 	GList *list = gtk_tree_selection_get_selected_rows(sel, &model);
-// 	gchar *file_to_delete;
-
-// 	dialog = gtk_message_dialog_new(remminamain->window, GTK_DIALOG_MODAL, GTK_MESSAGE_QUESTION, GTK_BUTTONS_YES_NO,
-// 				_("Are you sure you want to delete the selected files?"));
-
-// 	// Delete files if Yes is clicked
-// 	if (gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_YES) {
-// 		while (list) {
-// 			GtkTreePath *path = list->data;
-// 			GtkTreeIter iter;
-			
-// 			if (!gtk_tree_model_get_iter(model, &iter, path)) {
-// 				GtkWidget *dialog_warning;
-// 				dialog_warning = gtk_message_dialog_new(remminamain->window, GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_OK, 
-// 					_("Failed to delete files!"));
-// 				gtk_dialog_run(GTK_DIALOG(dialog_warning));
-// 				gtk_widget_destroy(dialog_warning);
-// 				gtk_widget_destroy(dialog);
-// 				remmina_main_clear_selection_data();
-// 				return;
-// 			}
-
-// 			gtk_tree_model_get(model, &iter, 
-// 					FILENAME_COLUMN, &file_to_delete, -1);
-
-// 			RemminaFile *remminafile = remmina_file_load(file_to_delete);
-
-// 			if (((remmina_pref_get_boolean("lock_edit")
-// 					&& remmina_pref_get_boolean("use_primary_password"))
-// 					|| remmina_file_get_int (remminafile, "profile-lock", FALSE))
-// 				&& remmina_unlock_new(remminamain->window) == 0)
-// 				return;
-
-// 			if (remminafile) {
-// 				remmina_file_free(remminafile);
-// 				remminafile = NULL;
-// 			}
-
-// 			gchar *delfilename = g_strdup(file_to_delete);
-// 			remmina_file_delete(delfilename);
-// 			g_free(delfilename), delfilename = NULL;
-// 			remmina_icon_populate_menu();
-// 			remmina_main_load_files();
-// 			list = g_list_next(list);
-// 		}
-// 	}
-	
-// 	gtk_widget_destroy(dialog);
-// 	remmina_main_clear_selection_data();
-// } TODO GTK4
-
 void remmina_main_on_accel_application_preferences(GSimpleAction *action, GVariant *param, gpointer data)
 {
 	TRACE_CALL(__func__);
@@ -1694,22 +1636,28 @@ void remmina_main_quick_search_on_changed(GtkEditable *editable, gpointer user_d
 	gtk_tree_model_filter_refilter(GTK_TREE_MODEL_FILTER(remminamain->priv->file_model_filter));
 }
 
-void remmina_main_on_drag_data_received(GtkWidget *widget, gint x, gint y,
-					GtkSelectionModel *data, guint info, guint time, gpointer user_data)
+static gboolean remmina_main_drop(GtkDropTarget *target, const GValue  *value, double x, double y, gpointer user_data)
 {
 	TRACE_CALL(__func__);
-	// gchar **uris;
-	// GSList *files = NULL;
-	// gint i;
+	gchar **uris;
+	GSList *files = NULL;
+	gint i;
 
-	// uris = "";//g_uri_list_extract_uris((const gchar *)gtk_selection_data_get_data(data)); //TODO GTK4 figure out selection
-	// for (i = 0; uris[i]; i++) {
-	// 	if (strncmp(uris[i], "file://", 7) != 0)
-	// 		continue;
-	// 	files = g_slist_append(files, g_strdup(uris[i] + 7));
-	// }
-	// g_strfreev(uris);
-	// remmina_main_import_file_list(files);
+	GdkFileList *file_list = g_value_get_boxed (value);
+
+ 	GSList *list = gdk_file_list_get_files (file_list);
+	GSList *path_list = NULL;
+
+	/* Loop through the files and get their paths. */
+	for (GSList *l = list; l != NULL; l = l->next)
+	{
+		GFile* file = l->data;
+		path_list = g_slist_append(path_list, g_file_get_path (file));
+	}
+
+	remmina_main_import_file_list(path_list);
+
+	return TRUE;
 }
 
 /* Add a new menuitem to the Tools menu */
@@ -1725,11 +1673,6 @@ static gboolean remmina_main_add_tool_plugin(gchar *name, RemminaPlugin *plugin,
 	return FALSE;
 }
 
-gboolean remmina_main_on_window_state_event(GtkWidget *widget, gpointer user_data) //TODO GTK4 what is happening here
-{
-	TRACE_CALL(__func__);
-	return FALSE;
-}
 
 /* Remmina main window initialization */
 static void remmina_main_init(void)
@@ -1749,7 +1692,7 @@ static void remmina_main_init(void)
 
 	remminamain->priv->expanded_group = remmina_string_array_new_from_string(remmina_pref.expanded_group);
 	if (!kioskmode && kioskmode == FALSE)
-		gtk_window_set_title(remminamain->window, _("Remmina Remote Desktop Client"));
+		gtk_window_set_title(remminamain->window, _("Remmina Remote Desktop Client 2.0"));
 	else
 		gtk_window_set_title(remminamain->window, _("Remmina Kiosk"));
 	if (!kioskmode && kioskmode == FALSE) {
@@ -1795,7 +1738,6 @@ static void remmina_main_init(void)
 	/* Drag-n-drop support */
 	GtkDragSource* drag_source = gtk_drag_source_new();
 	gtk_widget_add_controller(GTK_WIDGET(remminamain->window), GTK_EVENT_CONTROLLER(drag_source));
-	//gtk_drag_dest_set(GTK_WIDGET(remminamain->window), GTK_DEST_DEFAULT_ALL, remmina_drop_types, 1, GDK_ACTION_COPY); TODO GTK4
 
 	/* Finish initialization */
 	remminamain->priv->initialized = TRUE;
@@ -1819,6 +1761,9 @@ GtkWidget *remmina_main_new(void)
 {
 	TRACE_CALL(__func__);
 	GSimpleActionGroup *actions;
+	GtkDropTarget *drop_target;
+	GtkShortcut* shortcut = NULL;
+	GtkEventController* shortcut_controller;
 	// GtkShortcutController *accel_group = NULL;
 	
 	remminamain = g_new0(RemminaMain, 1);
@@ -1827,10 +1772,15 @@ GtkWidget *remmina_main_new(void)
 	remminamain->builder = remmina_public_gtk_builder_new_from_resource("/org/remmina/Remmina/src/../data/ui/remmina_main.glade");
 	remminamain->window = GTK_WINDOW(RM_GET_OBJECT("RemminaMain"));
 	if (kioskmode && kioskmode == TRUE) {
-		//gtk_window_set_position(remminamain->window, GTK_WIN_POS_CENTER_ALWAYS); //TODO GTK4 figure out window -> surface changes 
 		gtk_window_set_default_size(remminamain->window, 800, 400);
 		gtk_window_set_resizable(remminamain->window, FALSE);
 	}
+	drop_target = gtk_drop_target_new(GDK_TYPE_FILE_LIST, GDK_ACTION_COPY);
+	g_signal_connect(drop_target, "drop", G_CALLBACK (remmina_main_drop), NULL);
+	gtk_widget_add_controller(GTK_WIDGET(remminamain->window), (GtkEventController*)drop_target);
+
+
+
 	/* Header */
     remminamain->header = GTK_HEADER_BAR(RM_GET_OBJECT("main_headerbar"));
 
@@ -1900,19 +1850,21 @@ GtkWidget *remmina_main_new(void)
 	g_action_map_add_action_entries(G_ACTION_MAP(actions), main_actions, G_N_ELEMENTS(main_actions), remminamain->window);
 	gtk_widget_insert_action_group(GTK_WIDGET(remminamain->window), "main", G_ACTION_GROUP(actions));
 	g_object_unref(actions);
-	/* Accelerators */
-	// accel_group = gtk_shortcut_controller_new();
-	//gtk_window_add_accel_group(remminamain->window, accel_group);
-	// gtk_accel_group_connect(accel_group, GDK_KEY_Q, GDK_CONTROL_MASK, 0,
-	// 			g_cclosure_new_swap(G_CALLBACK(remmina_main_on_action_application_quit), NULL, NULL));
-	// // TODO: This crash remmina because the function doesn't receive the parameter we expect
-	// gtk_accel_group_connect(accel_group, GDK_KEY_P, GDK_CONTROL_MASK, 0,
-	// 			g_cclosure_new_swap(G_CALLBACK(remmina_main_on_accel_application_preferences), NULL, NULL));
-	// gtk_accel_group_connect(accel_group, GDK_KEY_F, GDK_CONTROL_MASK, 0,
-	// 			g_cclosure_new_swap(G_CALLBACK(remmina_main_on_accel_search_toggle), remminamain, NULL)); TODO GTK4
 
-	/* Connect signals */
-	//gtk_builder_connect_signals(remminamain->builder, NULL); TODO GTK4
+
+
+	//Keyboard shortcuts
+	shortcut_controller = gtk_shortcut_controller_new();
+	shortcut = gtk_shortcut_new(gtk_keyval_trigger_new(GDK_KEY_Q, GDK_CONTROL_MASK), gtk_named_action_new ("app.quit"));
+	gtk_shortcut_controller_add_shortcut(shortcut_controller, shortcut);
+
+	shortcut = gtk_shortcut_new(gtk_keyval_trigger_new(GDK_KEY_P, GDK_CONTROL_MASK), gtk_named_action_new ("app.preferences"));
+	gtk_shortcut_controller_add_shortcut(shortcut_controller, shortcut);
+
+	shortcut = gtk_shortcut_new(gtk_keyval_trigger_new(GDK_KEY_F, GDK_CONTROL_MASK), gtk_named_action_new ("main.search"));
+	gtk_shortcut_controller_add_shortcut(shortcut_controller, shortcut);
+	gtk_widget_add_controller(GTK_WIDGET(remminamain->window), GTK_EVENT_CONTROLLER (shortcut_controller));
+
 	/* Initialize the window and load the preferences */
 	remmina_main_init();
 	return GTK_WIDGET(remminamain->window);

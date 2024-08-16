@@ -205,19 +205,9 @@ static void remmina_file_editor_show_validation_error_popup(RemminaFileEditor * 
 
 	// Setup err_window
 	gtk_window_set_decorated(err_window, FALSE);
-	//TODO gtk4 gtk_window_set_type_hint(err_window, GDK_WINDOW_TYPE_HINT_TOOLTIP);
 	gtk_window_set_default_size(err_window, widget_width, widget_height);
 	gtk_window_set_title(err_window, "Error");
 	gtk_window_set_resizable(err_window, TRUE);
-
-	// Move err_window under failed_widget
-	// gtk_window_set_attached_to(err_window, failed_widget);
-	// gtk_window_set_transient_for(err_window, GTK_WINDOW(gfe));
-	// gdk_window_get_origin(GDK_WINDOW(window), &failed_widget_x, &failed_widget_y);
-	// gtk_widget_get_allocation(failed_widget, &allocation);
-	// failed_widget_x += allocation.x;
-	// failed_widget_y += allocation.y + allocation.height;
-	// //gtk_window_move(err_window, failed_widget_x, failed_widget_y);
 
 	// Setup label
 	gtk_label_set_selectable(GTK_LABEL(err_label), FALSE);
@@ -238,8 +228,8 @@ static void remmina_file_editor_show_validation_error_popup(RemminaFileEditor * 
 	// Attach box to err_window
 	gtk_box_append(GTK_BOX(err_window), GTK_WIDGET(box));
 
-	// Display everything.
-	//gtk_widget_show_all(GTK_WIDGET(err_window)); TODO GTK4, all visible by default
+	//Display everything.
+	gtk_widget_show(GTK_WIDGET(err_window));
 
 	// Mouse click and focus-loss will delete the err_window.
 	g_signal_connect(G_OBJECT(err_window), "focus-out-event",
@@ -330,6 +320,7 @@ on_open_response (GtkDialog *dialog, int response, gpointer user_data)
   gtk_window_destroy (GTK_WINDOW (dialog));
 }
 
+static void
 remmina_file_editor_chooser_on_checked(GtkWidget *widget, gpointer user_data)
 {
 	GtkWidget *dialog;
@@ -529,7 +520,6 @@ static void remmina_file_editor_create_server(RemminaFileEditor *gfe, const Remm
 	gtk_widget_set_hexpand(widget, TRUE);
 	gtk_widget_show(widget);
 	gtk_widget_set_tooltip_markup(widget, _(server_tips));
-	//gtk_entry_set_activates_default(GTK_ENTRY(gtk_bin_get_child(GTK_BIN(widget))), TRUE); TODO GTK4
 	gfe->priv->server_combo = widget;
 	g_free(s);
 
@@ -595,10 +585,11 @@ static GtkWidget *remmina_file_editor_create_password(RemminaFileEditor *gfe, Gt
 	return widget;
 }
 
-static void remmina_file_editor_update_resolution(GtkWidget *widget, RemminaFileEditor *gfe)
+static void remmina_file_editor_update_resolution(GtkWidget *widget, gint response_id, RemminaFileEditor *gfe)
 {
 	TRACE_CALL(__func__);
 	gchar *res_str;
+	remmina_pref.resolutions = remmina_string_list_get_text();
 	res_str = g_strdup_printf("%dx%d",
 				  remmina_file_get_int(gfe->priv->remmina_file, "resolution_width", 0),
 				  remmina_file_get_int(gfe->priv->remmina_file, "resolution_height", 0));
@@ -616,11 +607,9 @@ static void remmina_file_editor_browse_resolution(GtkWidget *button, RemminaFile
 	remmina_string_list_set_text(remmina_pref.resolutions, TRUE);
 	remmina_string_list_set_titles(_("Resolutions"), _("Configure the available resolutions"));
 	gtk_window_set_transient_for(GTK_WINDOW(dialog), GTK_WINDOW(gfe));
-	//gtk_dialog_run(dialog); TODO GTK4
-	g_free(remmina_pref.resolutions);
-	remmina_pref.resolutions = remmina_string_list_get_text();
-	g_signal_connect(G_OBJECT(dialog), "destroy", G_CALLBACK(remmina_file_editor_update_resolution), gfe);
-	gtk_window_destroy(GTK_WINDOW(dialog));
+	gtk_widget_show(dialog);
+	g_signal_connect(G_OBJECT(dialog), "response", G_CALLBACK(remmina_file_editor_update_resolution), gfe);
+	
 }
 
 static void remmina_file_editor_create_resolution(RemminaFileEditor *gfe, const RemminaProtocolSetting *setting,

@@ -21,7 +21,7 @@
         "--share=ipc",
         "--share=network",
         "--socket=cups",
-        "--socket=fallback-x11",
+        "--socket=x11",
         "--socket=pcsc",
         "--socket=pulseaudio",
         "--socket=ssh-auth",
@@ -161,12 +161,16 @@
         {
             "name": "vte",
             "buildsystem": "meson",
+            "config-opts": [
+                "-Dgtk4=true",
+                "-Dgtk3=false"
+            ],
             "sources": [
                 {
                     "type": "git",
                     "url": "https://gitlab.gnome.org/GNOME/vte.git",
-                    "tag": "0.76.0",
-                    "commit": "3c29bfef30c34afec4982ba5ec37f944cfacbba2",
+                    "tag": "0.77.91",
+                    "commit": "844ced5857d8426747fc4a3bc50d48970b6a32b8",
                     "x-checker-data": {
                         "type": "git",
                         "tag-pattern": "^([\\d.]+)$"
@@ -412,12 +416,12 @@
             "sources": [
                 {
                     "type": "archive",
-                    "url": "https://github.com/jedisct1/libsodium/archive/1.0.19.tar.gz",
-                    "sha256": "1d281a8a5e299a38e5c16ff60f293bba0796dc0fda8e49bc582d4bc1935572ed",
+                    "url": "https://download.libsodium.org/libsodium/releases/libsodium-1.0.20.tar.gz",
+                    "sha256": "ebb65ef6ca439333c2bb41a0c1990587288da07f6c7fd07cb3a18cc18d30ce19",
                     "x-checker-data": {
                         "type": "anitya",
                         "project-id": 1728,
-                        "url-template": "https://github.com/jedisct1/libsodium/archive/$version.tar.gz"
+                        "url-template": "https://download.libsodium.org/libsodium/releases/libsodium-$version.tar.gz"
                     }
                 }
             ],
@@ -475,6 +479,7 @@
                 }
             ]
         },
+
         {
             "name": "curl",
             "buildsystem": "autotools",
@@ -490,6 +495,38 @@
                 }
             ]
         },
+        {
+            "name": "pkcs11-helper",
+            "buildsystem": "autotools",
+            "sources": [
+                {
+                    "type": "git",
+                    "url": "https://github.com/OpenSC/pkcs11-helper.git",
+                    "tag": "pkcs11-helper-1.29.0",
+                    "commit": "2306f896c2f3c147792300155316fd65825aabad"
+                },
+                {
+                    "type": "script",
+                    "dest-filename": "autogen.sh",
+                    "commands": [
+                        "autoreconf -vfi"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "krb5",
+            "buildsystem": "autotools",
+            "subdir": "src",
+            "sources": [
+                {
+                    "type": "archive",
+                    "url": "https://kerberos.org/dist/krb5/1.21/krb5-1.21.1.tar.gz",
+                    "sha256": "7881c3aaaa1b329bd27dbc6bf2bf1c85c5d0b6c7358aff2b35d513ec2d50fa1f"
+                }
+            ]
+        },
+
         {
             "name": "freerdp",
             "buildsystem": "cmake-ninja",
@@ -512,14 +549,20 @@
                 "-DWITH_FFMPEG:BOOL=ON",
                 "-DWITH_OSS:BOOL=OFF",
                 "-DWITH_PULSE:BOOL=ON",
-                "-DWITH_LIBSYSTEMD:BOOL=OFF"
+                "-DWITH_LIBSYSTEMD:BOOL=OFF",
+                "-DWITH_FUSE:BOOL=OFF",
+                "-DWITH_WEBVIEW:BOOL=OFF",
+                "-DWITH_PKCS11:BOOL=ON",
+                "-DWITH_KRB5:BOOL=ON",
+                "-DALLOW_IN_SOURCE_BUILD=ON"
+
             ],
             "sources": [
                 {
                     "type": "git",
                     "url": "https://github.com/FreeRDP/FreeRDP.git",
-                    "tag": "2.11.2",
-                    "commit": "a38c1be9eee39a9bc22b511fffe96e63fdf8ebe7",
+                    "tag": "3.2.0",
+                    "commit": "bb87d4ca5072c40e83ed92130a6674bf245d1f2f",
                     "x-checker-data": {
                         "type": "git",
                         "tag-pattern": "^([\\d.]+)$"
@@ -538,11 +581,12 @@
             "config-opts": [
                 "-DCMAKE_BUILD_TYPE:STRING=Debug",
                 "-DCMAKE_INSTALL_LIBDIR:PATH=lib",
-                "-DWITH_FREERDP3:BOOL=OFF",
+                "-DWITH_FREERDP3:BOOL=ON",
                 "-DWITH_GVNC:BOOL=ON",
                 "-DWITH_CUPS:BOOL=ON",
                 "-DWITH_PYTHONLIBS:BOOL=ON",
-                "-DWITH_MANPAGES:BOOL=OFF"
+                "-DWITH_MANPAGES:BOOL=OFF",
+                "-DWITH_KF5WALLET:BOOL=OFF"
             ],
             "sources": [
                 {

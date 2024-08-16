@@ -164,8 +164,6 @@ gboolean remmina_passwd(GtkWindow *parent, gchar **unlock_password)
 	remmina_passwd_dialog->entry_verify = GTK_ENTRY(GET_OBJ("entry_verify"));
 	gtk_entry_set_activates_default(GTK_ENTRY(remmina_passwd_dialog->entry_verify), TRUE);
 	remmina_passwd_dialog->button_submit = GTK_BUTTON(GET_OBJ("button_submit"));
-	//gtk_widget_set_can_default(GTK_WIDGET(remmina_passwd_dialog->button_submit), TRUE); TODO GTK4
-	//gtk_widget_grab_default(GTK_WIDGET(remmina_passwd_dialog->button_submit));
 	remmina_passwd_dialog->button_cancel = GTK_BUTTON(GET_OBJ("button_cancel"));
 
 	g_signal_connect(remmina_passwd_dialog->entry_password, "activate",
@@ -176,10 +174,7 @@ gboolean remmina_passwd(GtkWindow *parent, gchar **unlock_password)
 			 G_CALLBACK(remmina_passwd_cancel_clicked), (gpointer)remmina_passwd_dialog);
 
 	/* Connect signals */
-	//gtk_builder_connect_signals(remmina_passwd_dialog->builder, NULL); TODO GTK4
 	g_signal_connect(G_OBJECT(remmina_passwd_dialog->dialog), "response", G_CALLBACK(passwd_dialog_cleanup), NULL);
 	gtk_widget_show(remmina_passwd_dialog->dialog);
-
-// 	int result = 0; //gtk_dialog_run(remmina_passwd_dialog->dialog);TODO GTK4
 
 }

@@ -95,7 +95,7 @@ void remmina_pref_on_button_resolutions_clicked(GtkWidget *widget, gpointer user
 	remmina_string_list_set_titles(_("Resolutions"), _("Configure the available resolutions"));
 	gtk_window_set_transient_for(GTK_WINDOW(dialog), GTK_WINDOW(remmina_pref_dialog->dialog));
 	gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
-	g_signal_connect(dialog, "response", G_CALLBACK(remmina_pref_on_button_resolutions_clicked_callback), NULL);
+	g_signal_connect(dialog, "destroy", G_CALLBACK(remmina_pref_on_button_resolutions_clicked_callback), NULL);
 	gtk_widget_show(GTK_WIDGET(dialog));
 }
 
@@ -791,7 +791,8 @@ GtkWidget *remmina_pref_dialog_new(gint default_tab, GtkWindow *parent)
 {
 	TRACE_CALL(__func__);
 	GSimpleActionGroup *actions;
-	// GtkShortcutController *accel_group = NULL;
+	GtkShortcut* shortcut = NULL;
+	GtkEventController* shortcut_controller;
 
 	remmina_pref_dialog = g_new0(RemminaPrefDialog, 1);
 	remmina_pref_dialog->priv = g_new0(RemminaPrefDialogPriv, 1);
@@ -933,18 +934,18 @@ GtkWidget *remmina_pref_dialog_new(gint default_tab, GtkWindow *parent)
 #endif
 	/* Non widget objects */
 	actions = g_simple_action_group_new();
-	// g_action_map_add_action_entries(G_ACTION_MAP(actions), pref_actions, G_N_ELEMENTS(pref_actions), remmina_pref_dialog->dialog);
 	gtk_widget_insert_action_group(GTK_WIDGET(remmina_pref_dialog->dialog), "pref", G_ACTION_GROUP(actions));
 	g_action_map_add_action_entries(G_ACTION_MAP(actions), pref_actions, G_N_ELEMENTS(pref_actions), remmina_pref_dialog->dialog);
 	g_object_unref(actions);
-	/* Accelerators */
-	// accel_group = gtk_shortcut_controller_new();
-	//gtk_window_add_accel_group(GTK_WINDOW(remmina_pref_dialog->dialog), accel_group);
-	// gtk_accel_group_connect(accel_group, GDK_KEY_Q, GDK_CONTROL_MASK, 0,
-	// 			g_cclosure_new_swap(G_CALLBACK(remmina_pref_dialog_on_action_close), NULL, NULL)); TODO GTK4
 
-	/* Connect signals */
-	//gtk_builder_connect_signals(remmina_pref_dialog->builder, NULL); TODO GTK4
+	//Keyboard shortcuts
+	shortcut_controller = gtk_shortcut_controller_new();
+	shortcut = gtk_shortcut_new(gtk_keyval_trigger_new(GDK_KEY_Q, GDK_CONTROL_MASK), gtk_named_action_new ("pref.close"));
+	gtk_shortcut_controller_add_shortcut(shortcut_controller, shortcut);
+	gtk_widget_add_controller(GTK_WIDGET(remmina_pref_dialog->dialog), GTK_EVENT_CONTROLLER (shortcut_controller));
+
+
+
 	/* Initialize the window and load the preferences */
 	remmina_pref_dialog_init();
 

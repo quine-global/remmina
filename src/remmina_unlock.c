@@ -81,7 +81,6 @@ void remmina_unlock_timer_destroy()
 static void remmina_unlock_unlock_clicked(GtkButton *btn, gpointer user_data)
 {
 	TRACE_CALL(__func__);
-	//g_timer_reset(NULL);
 
 	gchar *unlock_password;
 	const gchar *entry_passwd;
@@ -188,8 +187,7 @@ gint remmina_unlock_new(GtkWindow *parent)
 		remmina_unlock_dialog->entry_unlock = GTK_ENTRY(GET_OBJ("entry_unlock"));
 		gtk_entry_set_activates_default(GTK_ENTRY(remmina_unlock_dialog->entry_unlock), TRUE);
 		remmina_unlock_dialog->button_unlock = GTK_BUTTON(GET_OBJ("button_unlock"));
-		//gtk_widget_set_can_default(GTK_WIDGET(remmina_unlock_dialog->button_unlock), TRUE); TODO GTK4
-		//gtk_widget_grab_default(GTK_WIDGET(remmina_unlock_dialog->button_unlock));
+		gtk_window_set_default_widget(remmina_unlock_dialog->dialog, remmina_unlock_dialog->button_unlock); 
 		remmina_unlock_dialog->button_unlock_cancel = GTK_BUTTON(GET_OBJ("button_unlock_cancel"));
 
 		g_signal_connect(remmina_unlock_dialog->button_unlock, "clicked",

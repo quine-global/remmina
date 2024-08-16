@@ -212,8 +212,8 @@ static void rco_switch_page_activate(GSimpleAction *action, GVariant *param, gpo
 static GtkWidget *rcw_append_new_page(RemminaConnectionWindow *cnnwin, RemminaConnectionObject *cnnobj);
 void rcw_toolbar_preferences_check(RemminaConnectionObject *cnnobj, GSimpleActionGroup* actions, const RemminaProtocolFeature *feature,
 	const gchar *domain, gboolean enabled);
-void rcw_toolbar_preferences_radio(RemminaConnectionObject *cnnobj, RemminaFile *remminafile,
-	 GSimpleActionGroup* actions, const RemminaProtocolFeature *feature, const gchar *domain, gboolean enabled);
+GMenu* rcw_toolbar_preferences_radio(RemminaConnectionObject *cnnobj, RemminaFile *remminafile,
+	 GSimpleActionGroup* actions, const RemminaProtocolFeature *feature, const gchar *domain, gboolean enabled, gchar* group);
 
 static GActionEntry rcw_actions[] = {
 	{ "feature",	 rcw_run_feature,	 NULL, NULL, NULL },
@@ -909,9 +909,9 @@ static void rcw_toolbar_autofit(GtkWidget *toggle, RemminaConnectionWindow *cnnw
 	}
 
 	if (GTK_IS_SCROLLED_WINDOW(cnnobj->scrolled_container)) {
-			gtk_window_unfullscreen(GTK_WINDOW(cnnwin)); //TODO GTK4
+			gtk_window_unfullscreen(GTK_WINDOW(cnnwin)); 
 		if (gtk_window_is_fullscreen(GTK_WINDOW(cnnwin))){
-			gtk_window_unfullscreen(GTK_WINDOW(cnnwin)); //TODO GTK4
+			gtk_window_unfullscreen(GTK_WINDOW(cnnwin)); 
 		}
 
 		/* It’s tricky to make the toolbars disappear automatically, while keeping scrollable.
@@ -1883,6 +1883,7 @@ static void rcw_create_toolbar_actions(GSimpleActionGroup* actions, RemminaConne
 	gboolean enabled;
 	gchar **keystrokes;
 	gchar **keystroke_values;
+	gchar group[] = "a"; //Each radio menu needs a unique name, so start at 'a' and increment by one each time
 	gint i;
 	const char* label;
 
@@ -1924,9 +1925,10 @@ static void rcw_create_toolbar_actions(GSimpleActionGroup* actions, RemminaConne
 			enabled = remmina_protocol_widget_query_feature_by_ref(REMMINA_PROTOCOL_WIDGET(cnnobj->proto), feature);
 			switch (GPOINTER_TO_INT(feature->opt1)) {
 				case REMMINA_PROTOCOL_FEATURE_PREF_RADIO:
-					rcw_toolbar_preferences_radio(cnnobj, cnnobj->remmina_file, actions, feature,
-									domain, enabled);
-					pref_separator = TRUE;
+					GMenu* rad_menu = rcw_toolbar_preferences_radio(cnnobj, cnnobj->remmina_file, actions, feature,
+									domain, enabled, group);
+					g_menu_append_section(cnnobj->preference_menu, NULL, rad_menu);
+					group[0] = group[0] + 1;
 					break;
 				case REMMINA_PROTOCOL_FEATURE_PREF_CHECK:
 					rcw_toolbar_preferences_check(cnnobj, actions, feature,
@@ -2118,8 +2120,8 @@ static void rco_call_protocol_feature_check(GSimpleAction* action, gpointer *dat
 }
 
 
-void rcw_toolbar_preferences_radio(RemminaConnectionObject *cnnobj, RemminaFile *remminafile,
-				   GSimpleActionGroup* actions, const RemminaProtocolFeature *feature, const gchar *domain, gboolean enabled)
+GMenu* rcw_toolbar_preferences_radio(RemminaConnectionObject *cnnobj, RemminaFile *remminafile,
+				   GSimpleActionGroup* actions, const RemminaProtocolFeature *feature, const gchar *domain, gboolean enabled, gchar* group)
 {
 	TRACE_CALL(__func__);
 	GtkWidget *menuitem;
@@ -2130,7 +2132,7 @@ void rcw_toolbar_preferences_radio(RemminaConnectionObject *cnnobj, RemminaFile 
 
 	value = remmina_file_get_string(remminafile, (const gchar *)feature->opt2);
 	list = (const gchar **)feature->opt3;
-
+	GMenu* menu = g_menu_new();
 	
 	for (i = 0; list[i]; i += 2) {
 		menuitem = gtk_toggle_button_new_with_label(g_dgettext(domain, list[i + 1]));
@@ -2139,9 +2141,9 @@ void rcw_toolbar_preferences_radio(RemminaConnectionObject *cnnobj, RemminaFile 
 		if (enabled) {
 			char name[80];
 			char detailed_action[80];
-			rcw_create_action_names(name, detailed_action, label, "radio");
+			rcw_create_action_names(name, detailed_action, label, group);
 
-			GSimpleAction *action = g_simple_action_new_stateful ("radio", variant_type, g_variant_new_string(name));
+			GSimpleAction *action = g_simple_action_new_stateful (group, variant_type, g_variant_new_string(name));
 
 			GMenuItem* menuitem = g_menu_item_new(label, detailed_action);
 			//save these to be accessed in callback 
@@ -2151,7 +2153,7 @@ void rcw_toolbar_preferences_radio(RemminaConnectionObject *cnnobj, RemminaFile 
 			g_signal_connect (action, "activate", G_CALLBACK (rco_call_protocol_feature_radio), menuitem);
 			g_action_map_add_action (G_ACTION_MAP (actions), G_ACTION (action));
 			
-			g_menu_append_item(G_MENU(cnnobj->preference_menu), menuitem);
+			g_menu_append_item(G_MENU(menu), menuitem);
 			if (value && g_strcmp0(list[i], value) == 0){
 				g_action_change_state(G_ACTION(action), g_variant_new_string("name"));
 			}
@@ -2161,6 +2163,7 @@ void rcw_toolbar_preferences_radio(RemminaConnectionObject *cnnobj, RemminaFile 
 		}
 	}
 	g_variant_type_free(variant_type);
+	return(menu);
 }
 
 void rcw_toolbar_preferences_check(RemminaConnectionObject *cnnobj,
@@ -2224,10 +2227,6 @@ static void rcw_toolbar_preferences(GtkWidget *toggle, RemminaConnectionWindow *
 	gtk_popover_popup(GTK_POPOVER(popover_menu));
 	
 	g_signal_connect(G_OBJECT(popover_menu), "closed", G_CALLBACK(rcw_toolbar_preferences_popdown), cnnwin);
-
-
-
-	//TODO GTK4 handle menu separator
 }
 
 static void rcw_toolbar_menu_on_launch_item(GSimpleAction *action, GVariant *variant, gpointer data)
@@ -3007,7 +3006,7 @@ static gboolean rcw_floating_toolbar_on_leave(GtkEventController *event_controll
 	GdkEvent* event = gtk_event_controller_get_current_event(event_controller);
 	if (event == NULL){
 		return FALSE;
-	} //TODO determine why nulls occur
+	} 
 	if (gdk_crossing_event_get_detail(event) != GDK_NOTIFY_INFERIOR) 
 		rcw_floating_toolbar_show(cnnwin, FALSE);
 	return TRUE;
@@ -3100,26 +3099,20 @@ gboolean rco_enter_protocol_widget(GtkWidget *event_controller,
 	TRACE_CALL(__func__);
 	gboolean active;
 	GdkEvent* event = gtk_event_controller_get_current_event((GtkEventController*)event_controller);
-// 	if (event == NULL){
-// 		return FALSE;
-// 	}
-// #if DEBUG_KB_GRABBING
-// 	printf("DEBUG_KB_GRABBING: %s: enter on protocol widget event received\n", __func__);
-// 	print_crossing_event(event);
-// #endif
+	if (event != NULL){
+		RemminaConnectionWindowPriv *priv = cnnobj->cnnwin->priv;
+		if (!priv->sticky && gdk_crossing_event_get_mode(event) == GDK_CROSSING_NORMAL)
+			rcw_floating_toolbar_show(cnnobj->cnnwin, FALSE);
 
-// 	RemminaConnectionWindowPriv *priv = cnnobj->cnnwin->priv;
-// 	if (!priv->sticky && gdk_crossing_event_get_mode(event) == GDK_CROSSING_NORMAL)
-// 		rcw_floating_toolbar_show(cnnobj->cnnwin, FALSE);
+		priv->pointer_entered = TRUE;
 
-// 	priv->pointer_entered = TRUE;
-
-// 	if (gdk_crossing_event_get_mode(event) == GDK_CROSSING_UNGRAB) {
-// 		// Someone steal our grab, take note and do not attempt to regrab
-// 		cnnobj->cnnwin->priv->kbcaptured = FALSE;
-// 		cnnobj->cnnwin->priv->pointer_captured = FALSE;
-// 		return FALSE;
-// 	}TODO GTK4
+		if (gdk_crossing_event_get_mode(event) == GDK_CROSSING_UNGRAB) {
+			// Someone steal our grab, take note and do not attempt to regrab
+			cnnobj->cnnwin->priv->kbcaptured = FALSE;
+			cnnobj->cnnwin->priv->pointer_captured = FALSE;
+			return FALSE;
+		} 
+	}
 
 	/* Check if we need grabbing */
 	active = gtk_window_is_active(GTK_WINDOW(cnnobj->cnnwin));
@@ -3239,11 +3232,10 @@ static gboolean rcw_floating_toolbar_on_scroll(GtkWidget *widget, gdouble dx, gd
 			return TRUE;
 		}
 		break;
-#if GTK_CHECK_VERSION(3, 4, 0)
 	case GDK_SCROLL_SMOOTH:
 		int x = 0;
 		int y = 0;
-		//dk_scroll_event_get_delta(event, x, y);
+		gdk_scroll_event_get_deltas(event, x, y);
 		if (y < 0 && opacity > 0) {
 			remmina_file_set_int(cnnobj->remmina_file, "toolbar_opacity", opacity - 1);
 			rcw_update_toolbar_opacity(cnnwin);
@@ -3255,10 +3247,9 @@ static gboolean rcw_floating_toolbar_on_scroll(GtkWidget *widget, gdouble dx, gd
 			return TRUE;
 		}
 		break;
-#endif
 	default:
 		break;
-	} //TODO GTK4
+	} 
 	return TRUE;
 }
 
@@ -4150,6 +4141,7 @@ static void rcw_create_overlay_ftb_overlay(RemminaConnectionWindow *cnnwin)
 	GtkWidget *fr;
 
 	fr = gtk_frame_new(NULL);
+	gtk_widget_set_name(fr,"floating_toolbar");
 	priv->overlay_ftb_fr = fr;
 	gtk_box_append(GTK_BOX(priv->overlay_ftb_overlay), fr);
 	gtk_frame_set_child(GTK_FRAME(fr), vbox);
@@ -4737,13 +4729,7 @@ static void rcw_gtksocket_not_available_dialog_response(GtkDialog *			self,
 	// GError *error = NULL;
 
 	if (response_id == GTKSOCKET_NOT_AVAIL_RESPONSE_OPEN_BROWSER) {
-		// gtk_show_uri_on_window(
-		// 	NULL,
-		// 	// TRANSLATORS: This should be a link to the Remmina wiki page:
-		// 	// TRANSLATORS: 'GtkSocket feature is not available'.
-		// 	_("https://gitlab.com/Remmina/Remmina/-/wikis/GtkSocket-feature-is-not-available-in-a-Wayland-session"),
-		// 	GDK_CURRENT_TIME, &error
-		// 	); TODO GTK4
+		gtk_show_uri(self, _("https://gitlab.com/Remmina/Remmina/-/wikis/GtkSocket-feature-is-not-available-in-a-Wayland-session"), GDK_CURRENT_TIME);
 	}
 
 	// Close the current page since it's useless without GtkSocket.
@@ -4903,9 +4889,9 @@ GtkWidget *rcw_open_from_file_full(RemminaFile *remminafile, GCallback disconnec
 	ret = remmina_plugin_manager_query_feature_by_type(REMMINA_PLUGIN_TYPE_PROTOCOL,
 							   remmina_file_get_string(remminafile, "protocol"),
 							   REMMINA_PROTOCOL_FEATURE_TYPE_GTKSOCKET);
-	if (ret && !remmina_gtksocket_available()) {
+	if (ret) {
 		gchar *title = _("Warning: This plugin requires GtkSocket, but this "
-				 "feature is unavailable in a Wayland session.");
+				 "feature is unavailable in a Wayland session or with GTK4.");
 
 		gchar *err_msg =
 			// TRANSLATORS: This should be a link to the Remmina wiki page:

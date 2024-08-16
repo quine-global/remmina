@@ -164,25 +164,6 @@ static gboolean remmina_plugin_manager_register_plugin(RemminaPlugin *plugin)
 	return TRUE;
 }
 
-gboolean remmina_gtksocket_available()
-{
-	// GdkDisplayManager* dm;
-	// GdkDisplay* d;
-	// gboolean available;
-
-	// dm = gdk_display_manager_get();
-	// d = gdk_display_manager_get_default_display(dm);
-	// available = FALSE;
-
-// #ifdef GDK_WINDOWING_X11
-// 	if (GDK_IS_X11_DISPLAY(d)) {
-// 		/* GtkSocket support is available only under X.Org */
-// 		available = TRUE;
-// 	}
-// #endif
-// 	return available;
-	return FALSE; //TODO GTK4
-}
 
 RemminaPluginService remmina_plugin_manager_service =
 {
@@ -270,7 +251,6 @@ RemminaPluginService remmina_plugin_manager_service =
 	remmina_public_open_unix_sock,
 	remmina_public_get_server_port,
 	remmina_masterthread_exec_is_main_thread,
-	remmina_gtksocket_available,
 	remmina_protocol_widget_get_profile_remote_width,
 	remmina_protocol_widget_get_profile_remote_height,
 	remmina_protocol_widget_get_name,

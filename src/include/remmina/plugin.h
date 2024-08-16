@@ -264,7 +264,6 @@ typedef struct _RemminaPluginService {
 	gint (*open_unix_sock)(const char *unixsock);
 	void (*get_server_port)(const gchar *server, gint defaultport, gchar **host, gint *port);
 	gboolean (*is_main_thread)(void);
-	gboolean (*gtksocket_available)(void);
 	gint (*get_profile_remote_width)(RemminaProtocolWidget *gp);
 	gint (*get_profile_remote_height)(RemminaProtocolWidget *gp);
 	const gchar*(*protocol_widget_get_name)(RemminaProtocolWidget *gp);

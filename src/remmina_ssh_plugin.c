@@ -745,13 +745,9 @@ GtkWidget *remmina_plugin_pop_search_new(GtkWidget *relative_to, RemminaProtocol
 	search_widget->reveal_button = GTK_WIDGET(GET_OBJECT("reveal_button"));
 	search_widget->revealer = GTK_WIDGET(GET_OBJECT("revealer"));
 
-	//gtk_widget_set_can_default(search_widget->search_next_button, TRUE); TODO GTK4
-	//gtk_widget_grab_default(search_widget->search_next_button);
+	gtk_window_set_default_widget(search_widget->window, search_widget->search_next_button);
 
-	// gtk_entry_set_activates_default(GTK_ENTRY(search_widget->search_entry), TRUE);
-
-	// /* Connect signals */
-	// //gtk_builder_connect_signals(search_widget->builder, NULL); TODO GTK4
+	gtk_entry_set_activates_default(GTK_ENTRY(search_widget->search_entry), TRUE);
 
 	g_signal_connect_swapped(search_widget->close_button, "clicked", G_CALLBACK(gtk_window_destroy), GTK_WIDGET(search_widget->window));
 
@@ -794,7 +790,6 @@ void remmina_plugin_pop_search(RemminaProtocolWidget *gp)
 	if (GTK_IS_WINDOW(toplevel)) {
 		parent = GTK_WINDOW(toplevel);
 		gtk_window_set_transient_for(GTK_WINDOW(window), parent);
-		//gtk_window_set_position(GTK_WINDOW(window), GTK_WIN_POS_CENTER_ON_PARENT); TODO GTK4
 	}
 	gtk_widget_show(window);
 	REMMINA_DEBUG("After popover");
@@ -1345,7 +1340,7 @@ remmina_plugin_ssh_init(RemminaProtocolWidget *gp)
 	gpdata->vte_session_file = g_file_new_for_path(fp);
 	g_free(fp);
 
-	g_signal_connect(G_OBJECT(vte), "size-allocate", G_CALLBACK(remmina_plugin_ssh_on_size_allocate), gp); //TODO GTK4
+	g_signal_connect(G_OBJECT(vte), "size-allocate", G_CALLBACK(remmina_plugin_ssh_on_size_allocate), gp); 
 	g_signal_connect(G_OBJECT(vte), "unrealize", G_CALLBACK(remmina_plugin_ssh_eof), gp);
 	g_signal_connect(G_OBJECT(vte), "eof", G_CALLBACK(remmina_plugin_ssh_eof), gp);
 	g_signal_connect(G_OBJECT(vte), "child-exited", G_CALLBACK(remmina_plugin_ssh_eof), gp);

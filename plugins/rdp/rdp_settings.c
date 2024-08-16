@@ -774,7 +774,7 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 	gtk_widget_set_tooltip_text(widget, _("Authentication package filter(comma-separated list, use '!' to exclude)"));
 	s = remmina_plugin_service->pref_get_value("rdp_auth_filter");
 	if (s && s[0])
-		gtk_entry_set_text(GTK_ENTRY(widget), s);
+		gtk_entry_set_buffer(GTK_ENTRY(widget), gtk_entry_buffer_new(s, strlen(s)));
 	g_free(s);
 	grid->auth_filter = widget;
 	g_object_ref(grid->auth_filter);

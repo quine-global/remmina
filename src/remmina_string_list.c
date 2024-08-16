@@ -167,6 +167,15 @@ void remmina_string_list_on_action_remove(GtkWidget *widget, gpointer user_data)
 	remmina_string_list_update_buttons_state();
 }
 
+
+/* Close the dialog */
+void remmina_string_list_on_action_save(GtkWidget *widget, gpointer user_data)
+{
+	TRACE_CALL(__func__);
+
+	gtk_window_destroy(string_list->dialog);
+}
+
 /* Load a string list by splitting a string value */
 void remmina_string_list_set_text(const gchar *text, const gboolean clear_data)
 {
@@ -276,6 +285,14 @@ static void remmina_string_list_init(void)
 	remmina_string_list_update_buttons_state();
 }
 
+void remmina_string_list_response (
+  GtkDialog* self,
+  gint response_id,
+  gpointer user_data
+){
+	remmina_string_list_update_buttons_state();
+}
+
 /* RemminaStringList instance */
 GtkDialog* remmina_string_list_new(gboolean two_columns, const gchar *fields_separator)
 {
@@ -299,14 +316,13 @@ GtkDialog* remmina_string_list_new(gboolean two_columns, const gchar *fields_sep
 	string_list->label_title = GTK_LABEL(GET_OBJECT("label_title"));
 	string_list->label_status = GTK_LABEL(GET_OBJECT("label_status"));
 
-	/* Connect signals */
-	//gtk_builder_connect_signals(string_list->builder, NULL); TODO GTK4
-	/* Initialize the window and load the values */
 	if (!fields_separator)
 		fields_separator = STRING_DELIMITOR2;
 	string_list->priv->fields_separator = fields_separator;
 	string_list->priv->two_columns = two_columns;
 	remmina_string_list_init();
+
+	g_signal_connect(G_OBJECT(string_list->dialog), "response", G_CALLBACK(gtk_window_destroy), NULL);
 
 	return string_list->dialog;
 }

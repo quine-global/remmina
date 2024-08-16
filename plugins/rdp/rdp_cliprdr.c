@@ -860,7 +860,7 @@ void read_text_callback(GdkClipboard *clipboard, GAsyncResult *res, gpointer use
 
 void read_image_callback(GdkClipboard *clipboard, GAsyncResult *res, gpointer user_data)
 {
-	UINT8 *inbuf = gdk_clipboard_read_texxture_finish(clipboard, res, NULL);
+	UINT8 *inbuf = gdk_clipboard_read_texture_finish(clipboard, res, NULL);
 	RemminaProtocolWidget *gp= (RemminaPluginRdpUiObject*)user_data;
 	RemminaPluginRdpUiObject *ui = (RemminaPluginRdpUiObject *)g_object_get_data(G_OBJECT(gp), "ui");
 	UINT8 *outbuf = NULL;
@@ -955,7 +955,7 @@ void remmina_rdp_cliprdr_get_clipboard_data(RemminaProtocolWidget *gp, RemminaPl
 			case CF_DIB:
 			case CF_DIBV5:
 			{
-				gdk_clipboard_read_image_async(clipboard, NULL, read_image_callback, gp);
+				gdk_clipboard_read_texture_async(clipboard, NULL, read_image_callback, gp);
 				break;
 			}
 		}

@@ -1138,8 +1138,7 @@ gboolean remmina_info_show_response(gpointer user_data)
 	remmina_info_dialog->remmina_info_label = GTK_LABEL(GET_OBJ("remmina_info_label"));
 
 	remmina_info_dialog->remmina_info_button_close = GTK_BUTTON(GET_OBJ("remmina_info_button_close"));
-	// gtk_widget_set_can_default(GTK_WIDGET(remmina_info_dialog->remmina_info_button_close), TRUE);
-	// gtk_widget_grab_default(GTK_WIDGET(remmina_info_dialog->remmina_info_button_close));
+	gtk_window_set_default_widget(remmina_info_dialog->dialog, remmina_info_dialog->remmina_info_button_close);
 
 	gtk_label_set_markup(remmina_info_dialog->remmina_info_label, message->info_string);
 
@@ -1150,8 +1149,6 @@ gboolean remmina_info_show_response(gpointer user_data)
 	g_signal_connect(remmina_info_dialog->dialog, "delete-event",
 			 G_CALLBACK(remmina_info_dialog_deleted), NULL);
 
-	/* Connect signals */
-	// gtk_builder_connect_signals(remmina_info_dialog->builder, NULL);
 
 	/* Show the modal news dialog */
 	gtk_widget_show(GTK_WIDGET(remmina_info_dialog->dialog));

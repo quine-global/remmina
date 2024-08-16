@@ -1026,22 +1026,22 @@ gboolean remmina_rdp_event_on_clipboard(GdkClipboard *GdkClipboard, GdkEvent *ev
 	if (rfi)
 		remmina_rdp_clipboard_abort_client_format_data_request(rfi);
 
-	new_owner = gtk_clipboard_get_owner(GdkClipboard);
-	if (new_owner != (GObject *)gp) {
-		/* To do: avoid this when the new owner is another remmina protocol widget of
-		 * the same remmina application */
-		REMMINA_PLUGIN_DEBUG("gp=%p owner-change: new owner is different than me: new=%p me=%p",
-				     gp, new_owner, gp);
+	// new_owner = gtk_clipboard_get_owner(GdkClipboard);
+	// if (new_owner != (GObject *)gp) {
+	// 	/* To do: avoid this when the new owner is another remmina protocol widget of
+	// 	 * the same remmina application */
+	// 	REMMINA_PLUGIN_DEBUG("gp=%p owner-change: new owner is different than me: new=%p me=%p",
+	// 			     gp, new_owner, gp);
 
-		REMMINA_PLUGIN_DEBUG("gp=%p owner-change: new owner is not me: Sending local clipboard format list to server.",
-			gp, new_owner, gp);
-		pFormatList = remmina_rdp_cliprdr_get_client_format_list(gp);
-		rdp_event.type = REMMINA_RDP_EVENT_TYPE_CLIPBOARD_SEND_CLIENT_FORMAT_LIST;
-		rdp_event.clipboard_formatlist.pFormatList = pFormatList;
-		remmina_rdp_event_event_push(gp, &rdp_event);
-	} else {
-		REMMINA_PLUGIN_DEBUG("    ... but I'm the owner!");
-	}
+	// 	REMMINA_PLUGIN_DEBUG("gp=%p owner-change: new owner is not me: Sending local clipboard format list to server.",
+	// 		gp, new_owner, gp);
+	// 	pFormatList = remmina_rdp_cliprdr_get_client_format_list(gp);
+	// 	rdp_event.type = REMMINA_RDP_EVENT_TYPE_CLIPBOARD_SEND_CLIENT_FORMAT_LIST;
+	// 	rdp_event.clipboard_formatlist.pFormatList = pFormatList;
+	// 	remmina_rdp_event_event_push(gp, &rdp_event);
+	// } else {
+	// 	REMMINA_PLUGIN_DEBUG("    ... but I'm the owner!");
+	// } TODO GTK4
 	return TRUE;
 }
 
@@ -1229,9 +1229,9 @@ void remmina_rdp_event_uninit(RemminaProtocolWidget *gp)
 	while ((ui = (RemminaPluginRdpUiObject *)g_async_queue_try_pop(rfi->ui_queue)) != NULL)
 		remmina_rdp_event_free_event(gp, ui);
 	if (rfi->surface) {
-		// cairo_surface_flush(rfi->surface);
-		// cairo_surface_mark_dirty(rfi->surface);
-		// cairo_surface_destroy(rfi->surface); TODO GTK4 figure out segfault
+		cairo_surface_flush(rfi->surface);
+		cairo_surface_mark_dirty(rfi->surface);
+		cairo_surface_destroy(rfi->surface); //TODO GTK4 figure out segfault
 		rfi->surface = NULL;
 	}
 

@@ -293,7 +293,6 @@ struct remmina_plugin_rdp_ui_object {
 		} nocodec;
 		struct {
 			RemminaPluginRdpUiClipboardType type;
-			//GtkTargetList *			targetlist; TODO GTK4
 			GPtrArray *			formats;
 			UINT32				format;
 			rfClipboard *			clipboard;

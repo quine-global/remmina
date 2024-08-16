@@ -58,11 +58,11 @@
 
 G_DEFINE_TYPE(RemminaSFTPClient, remmina_sftp_client, REMMINA_TYPE_FTP_CLIENT)
 
-// #define SET_CURSOR(cur) 
-// 	if (GDK_IS_WINDOW(gtk_widget_get_window(GTK_WIDGET(client)))) 
-// 	{ 
-// 		gdk_window_set_cursor(gtk_widget_get_window(GTK_WIDGET(client)), cur); 
-// 	}
+// #define SET_CURSOR(cur) \
+// 	GtkNative* native = gtk_widget_get_native((GTK_WIDGET(client)));\
+// 	GdkSurface *surface = gtk_native_get_surface(native);\
+// 	gdk_surface_set_cursor((surface), cur); 
+
 
 static void
 remmina_sftp_client_class_init(RemminaSFTPClientClass *klass)
