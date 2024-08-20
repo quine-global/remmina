@@ -134,7 +134,6 @@ static void remmina_rdp_settings_grid_class_init(RemminaPluginRdpsetGridClass *k
 static void remmina_rdp_settings_render_destroy(GtkWidget *widget, gpointer data)
 {
 	TRACE_CALL(__func__);
-	int i = 0;
 	gtk_widget_unparent(widget);
 }
 

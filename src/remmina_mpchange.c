@@ -371,7 +371,7 @@ static void remmina_mpchange_cleanup(GtkDialog *self, gpointer user_data)
 	g_free(mpcp->gatewaypassword);
 	g_free(mpcp->gatewaydomain);
 	g_free(mpcp);
-	gtk_window_destroy(self);
+	gtk_window_destroy(GTK_WINDOW(self));
 
 }
 
@@ -499,7 +499,7 @@ static gboolean remmina_file_multipasswd_changer_mt(gpointer d)
 	gtk_editable_set_text(GTK_EDITABLE(mpcp->eUsername), mpcp->username);
 	g_signal_connect(G_OBJECT(mpcp->eUsername), "changed", G_CALLBACK(remmina_mpchange_searchfield_changed), (gpointer)mpcp);
 
-	mpcp->eGatewayUsername = GTK_SEARCH_ENTRY(GET_DIALOG_OBJECT("gatewayUsernameEntry"));
+	mpcp->eGatewayUsername = GTK_ENTRY(GET_DIALOG_OBJECT("gatewayUsernameEntry"));
 	if (mpcp->gatewayusername) {
 		gtk_editable_set_text(GTK_EDITABLE(mpcp->eGatewayUsername), mpcp->gatewayusername);
 	}

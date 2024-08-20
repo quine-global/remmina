@@ -322,7 +322,7 @@ static UINT remmina_rdp_cliprdr_server_format_list(CliprdrClientContext *context
 			gtkFormatName = "text/html";
 			// GdkAtom atom = gdk_atom_intern(gtkFormatName, TRUE);
 			// gtk_target_list_add(list, atom, 0, format->formatId);
-			g_ptr_array_add(formats, (gpointer)(format->formatId));
+			g_ptr_array_add(formats, (gpointer)(&(format->formatId)));
 			clipboard->server_html_format_id = format->formatId;
 		}
 		REMMINA_PLUGIN_DEBUG("the server has clipboard format %d: %s -> GTK %s", format->formatId, serverFormatName, gtkFormatName);
@@ -807,9 +807,7 @@ void read_text_callback(GdkClipboard *clipboard, GAsyncResult *res, gpointer use
 #if FREERDP_VERSION_MAJOR >= 3
 	WCHAR *outbuf_wchar = NULL;
 #endif
-	GdkPixbuf *image = NULL;
 	size_t size = 0;
-	rfContext *rfi = GET_PLUGIN_DATA(gp);
 	RemminaPluginRdpEvent rdp_event = { 0 };
 
 	if (inbuf != NULL) {
@@ -861,7 +859,7 @@ void read_text_callback(GdkClipboard *clipboard, GAsyncResult *res, gpointer use
 void read_image_callback(GdkClipboard *clipboard, GAsyncResult *res, gpointer user_data)
 {
 	UINT8 *inbuf = gdk_clipboard_read_texture_finish(clipboard, res, NULL);
-	RemminaProtocolWidget *gp= (RemminaPluginRdpUiObject*)user_data;
+	RemminaProtocolWidget *gp= (RemminaProtocolWidget*)user_data;
 	RemminaPluginRdpUiObject *ui = (RemminaPluginRdpUiObject *)g_object_get_data(G_OBJECT(gp), "ui");
 	UINT8 *outbuf = NULL;
 	WCHAR *outbuf_wchar = NULL;
@@ -946,7 +944,7 @@ void remmina_rdp_cliprdr_get_clipboard_data(RemminaProtocolWidget *gp, RemminaPl
 			case CF_UNICODETEXT:
 			case CB_FORMAT_HTML:
 			{
-				gdk_clipboard_read_text_async(clipboard, NULL, read_text_callback, gp);
+				gdk_clipboard_read_text_async(clipboard, NULL, (GAsyncReadyCallback)read_text_callback, gp);
 				break;
 			}
 
@@ -955,7 +953,7 @@ void remmina_rdp_cliprdr_get_clipboard_data(RemminaProtocolWidget *gp, RemminaPl
 			case CF_DIB:
 			case CF_DIBV5:
 			{
-				gdk_clipboard_read_texture_async(clipboard, NULL, read_image_callback, gp);
+				gdk_clipboard_read_texture_async(clipboard, NULL, (GAsyncReadyCallback)read_image_callback, gp);
 				break;
 			}
 		}

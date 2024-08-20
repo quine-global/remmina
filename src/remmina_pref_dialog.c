@@ -941,7 +941,7 @@ GtkWidget *remmina_pref_dialog_new(gint default_tab, GtkWindow *parent)
 	//Keyboard shortcuts
 	shortcut_controller = gtk_shortcut_controller_new();
 	shortcut = gtk_shortcut_new(gtk_keyval_trigger_new(GDK_KEY_Q, GDK_CONTROL_MASK), gtk_named_action_new ("pref.close"));
-	gtk_shortcut_controller_add_shortcut(shortcut_controller, shortcut);
+	gtk_shortcut_controller_add_shortcut(GTK_SHORTCUT_CONTROLLER(shortcut_controller), shortcut);
 	gtk_widget_add_controller(GTK_WIDGET(remmina_pref_dialog->dialog), GTK_EVENT_CONTROLLER (shortcut_controller));
 
 

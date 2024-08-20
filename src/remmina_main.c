@@ -1029,7 +1029,7 @@ void remmina_main_on_action_connection_delete(GSimpleAction *action, GVariant *p
 					_("Are you sure you want to delete “%s”?"), remminamain->priv->selected_name);
 	g_signal_connect(dialog, "response", G_CALLBACK(remmina_main_handle_delete_single), NULL);
 
-	gtk_widget_show(GTK_WINDOW(dialog));
+	gtk_widget_show(GTK_WIDGET(dialog));
 }
 
 void remmina_main_handle_message_close(GtkDialog *self, gint response_id, gpointer user_data)
@@ -1310,6 +1310,7 @@ void remmina_main_on_action_tools_import(GSimpleAction *action, GVariant *param,
 	dialog = gtk_file_chooser_dialog_new(_("Import"), remminamain->window, GTK_FILE_CHOOSER_ACTION_OPEN, "Import",
 					     GTK_RESPONSE_ACCEPT, NULL);
 	gtk_file_chooser_set_select_multiple(GTK_FILE_CHOOSER(dialog), TRUE);
+	remmina_set_file_chooser_filters(GTK_FILE_CHOOSER(dialog));
 	g_signal_connect(G_OBJECT(dialog), "response", G_CALLBACK(remmina_main_action_tools_import_on_response), NULL);
 	gtk_widget_show(dialog);
 }
@@ -1333,8 +1334,6 @@ void remmina_main_on_action_tools_export(GSimpleAction *action, GVariant *param,
 	RemminaFilePlugin *plugin;
 	RemminaFile *remminafile;
 	GtkWidget *dialog;
-	GtkFileChooserNative *chooser;
-	gchar *export_name;
 
 	if (!remminamain->priv->selected_filename){
 		dialog = gtk_message_dialog_new(remminamain->window, GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK,
@@ -1358,6 +1357,7 @@ void remmina_main_on_action_tools_export(GSimpleAction *action, GVariant *param,
 		dialog = gtk_file_chooser_dialog_new(plugin->export_hints, remminamain->window,
 						     GTK_FILE_CHOOSER_ACTION_SAVE, _("_Save"), GTK_RESPONSE_ACCEPT, NULL);
 		g_signal_connect(dialog, "response", G_CALLBACK (on_export_save_response), remminafile);
+		remmina_set_file_chooser_filters(GTK_FILE_CHOOSER(dialog));
 		gtk_window_present (GTK_WINDOW (dialog));
 	} else 
 	{
@@ -1639,10 +1639,6 @@ void remmina_main_quick_search_on_changed(GtkEditable *editable, gpointer user_d
 static gboolean remmina_main_drop(GtkDropTarget *target, const GValue  *value, double x, double y, gpointer user_data)
 {
 	TRACE_CALL(__func__);
-	gchar **uris;
-	GSList *files = NULL;
-	gint i;
-
 	GdkFileList *file_list = g_value_get_boxed (value);
 
  	GSList *list = gdk_file_list_get_files (file_list);
@@ -1856,13 +1852,13 @@ GtkWidget *remmina_main_new(void)
 	//Keyboard shortcuts
 	shortcut_controller = gtk_shortcut_controller_new();
 	shortcut = gtk_shortcut_new(gtk_keyval_trigger_new(GDK_KEY_Q, GDK_CONTROL_MASK), gtk_named_action_new ("app.quit"));
-	gtk_shortcut_controller_add_shortcut(shortcut_controller, shortcut);
+	gtk_shortcut_controller_add_shortcut(GTK_SHORTCUT_CONTROLLER(shortcut_controller), shortcut);
 
 	shortcut = gtk_shortcut_new(gtk_keyval_trigger_new(GDK_KEY_P, GDK_CONTROL_MASK), gtk_named_action_new ("app.preferences"));
-	gtk_shortcut_controller_add_shortcut(shortcut_controller, shortcut);
+	gtk_shortcut_controller_add_shortcut(GTK_SHORTCUT_CONTROLLER(shortcut_controller), shortcut);
 
 	shortcut = gtk_shortcut_new(gtk_keyval_trigger_new(GDK_KEY_F, GDK_CONTROL_MASK), gtk_named_action_new ("main.search"));
-	gtk_shortcut_controller_add_shortcut(shortcut_controller, shortcut);
+	gtk_shortcut_controller_add_shortcut(GTK_SHORTCUT_CONTROLLER(shortcut_controller), shortcut);
 	gtk_widget_add_controller(GTK_WIDGET(remminamain->window), GTK_EVENT_CONTROLLER (shortcut_controller));
 
 	/* Initialize the window and load the preferences */

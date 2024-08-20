@@ -187,7 +187,7 @@ gint remmina_unlock_new(GtkWindow *parent)
 		remmina_unlock_dialog->entry_unlock = GTK_ENTRY(GET_OBJ("entry_unlock"));
 		gtk_entry_set_activates_default(GTK_ENTRY(remmina_unlock_dialog->entry_unlock), TRUE);
 		remmina_unlock_dialog->button_unlock = GTK_BUTTON(GET_OBJ("button_unlock"));
-		gtk_window_set_default_widget(remmina_unlock_dialog->dialog, remmina_unlock_dialog->button_unlock); 
+		gtk_window_set_default_widget(GTK_WINDOW(remmina_unlock_dialog->dialog), GTK_WIDGET(remmina_unlock_dialog->button_unlock)); 
 		remmina_unlock_dialog->button_unlock_cancel = GTK_BUTTON(GET_OBJ("button_unlock_cancel"));
 
 		g_signal_connect(remmina_unlock_dialog->button_unlock, "clicked",
@@ -203,7 +203,7 @@ gint remmina_unlock_new(GtkWindow *parent)
 		unlock_password = g_strdup(remmina_pref_get_value("unlock_password"));
 		//REMMINA_DEBUG ("Password from preferences is: %s", unlock_password);
 		if ((unlock_password == NULL) || (g_strcmp0(unlock_password, "") == 0)) {
-			if (remmina_passwd (GTK_WINDOW(remmina_unlock_dialog->dialog), &unlock_password)) {
+			if (remmina_passwd(GTK_WINDOW(remmina_unlock_dialog->dialog), &unlock_password)) { //TODO GTK4 make return value work
 				//REMMINA_DEBUG ("Password is: %s", unlock_password);
 				remmina_pref_set_value("unlock_password", g_strdup(unlock_password));
 				remmina_unlock_dialog->retval = TRUE;
@@ -217,7 +217,7 @@ gint remmina_unlock_new(GtkWindow *parent)
 		//Blocking dialogs are not longer supported in GTK4, so use a new main loop to handle blocking on user passwd.
 		UnlockRunInfo uri = { NULL, NULL, GTK_RESPONSE_CANCEL, FALSE };
 		g_signal_connect(G_OBJECT(remmina_unlock_dialog->dialog), "response", G_CALLBACK(unlock_dialog_cleanup), &uri);
-		gtk_widget_show(remmina_unlock_dialog->dialog);
+		gtk_widget_show(GTK_WIDGET(remmina_unlock_dialog->dialog));
 		uri.loop = g_main_loop_new(NULL, FALSE);
 		g_main_loop_run(uri.loop);
 		result = uri.response;

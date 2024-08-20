@@ -173,7 +173,7 @@ void remmina_string_list_on_action_save(GtkWidget *widget, gpointer user_data)
 {
 	TRACE_CALL(__func__);
 
-	gtk_window_destroy(string_list->dialog);
+	gtk_window_destroy(GTK_WINDOW(string_list->dialog));
 }
 
 /* Load a string list by splitting a string value */

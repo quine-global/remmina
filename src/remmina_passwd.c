@@ -143,7 +143,7 @@ void passwd_dialog_cleanup(GtkDialog * dialog, gint response_id, gpointer user_d
 	remmina_passwd_dialog->dialog = NULL;
 
 
-	gtk_window_destroy(GTK_WIDGET(dialog));
+	gtk_window_destroy(GTK_WINDOW(dialog));
 
 
 }
@@ -153,7 +153,6 @@ gboolean remmina_passwd(GtkWindow *parent, gchar **unlock_password)
 	TRACE_CALL(__func__);
 
 	remmina_passwd_dialog = g_new0(RemminaPasswdDialog, 1);
-	gboolean rc = FALSE;
 
 	remmina_passwd_dialog->builder = remmina_public_gtk_builder_new_from_resource("/org/remmina/Remmina/src/../data/ui/remmina_passwd.glade");
 	remmina_passwd_dialog->dialog = GTK_DIALOG(GET_OBJ("RemminaPasswdDialog"));
@@ -175,6 +174,6 @@ gboolean remmina_passwd(GtkWindow *parent, gchar **unlock_password)
 
 	/* Connect signals */
 	g_signal_connect(G_OBJECT(remmina_passwd_dialog->dialog), "response", G_CALLBACK(passwd_dialog_cleanup), NULL);
-	gtk_widget_show(remmina_passwd_dialog->dialog);
+	gtk_widget_show(GTK_WIDGET(remmina_passwd_dialog->dialog));
 
 }

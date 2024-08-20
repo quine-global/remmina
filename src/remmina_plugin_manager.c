@@ -740,7 +740,7 @@ static gboolean remmina_plugin_manager_show_for_each_available(RemminaPlugin *pl
 void result_dialog_cleanup(GtkDialog * dialog, gint response_id, gpointer user_data)
 {
 	TRACE_CALL(__func__);
-	gtk_window_destroy(GTK_WIDGET(dialog));
+	gtk_window_destroy(GTK_WINDOW(dialog));
 
 	gtk_widget_hide(remmina_plugin_signal_data->label);
 	gtk_spinner_stop(GTK_SPINNER(remmina_plugin_signal_data->spinner));
