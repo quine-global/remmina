@@ -1482,10 +1482,10 @@ static void rcw_scaler_set(GSimpleAction* self, GVariant* parameter, gpointer us
 static void rcw_create_action_names(char *name, char *str, const char *label, char *group){
 	strcpy(name, label);
 	strcpy(str, "rcw.");
-	//replace white_space with _
+	//replace invalid chars with _
 	char* ptr = name;
 	while(*ptr){
-		if (*ptr == ' ' || *ptr == '(' || *ptr == ')' || *ptr == '-'){
+		if (!isalnum(*ptr)){
 			*ptr = '_';
 		}
 		ptr++;
