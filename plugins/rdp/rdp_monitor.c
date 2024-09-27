@@ -138,7 +138,6 @@ void remmina_rdp_monitor_get (rfContext *rfi, gchar **monitorids, guint32 *maxwi
 		REMMINA_PLUGIN_DEBUG("Monitor n %d", index);
 		/* If the desktop env in use doesn't have the working area concept
 		 * gdk_monitor_get_workarea will return the monitor geometry*/
-		//gdk_monitor_get_workarea (monitor, &geometry);
 		gdk_monitor_get_geometry (monitor, &geometry);
 		current->x = geometry.x;
 		REMMINA_PLUGIN_DEBUG("Monitor n %d x: %d", index, geometry.x);
