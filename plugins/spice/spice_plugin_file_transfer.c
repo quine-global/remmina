@@ -96,9 +96,8 @@ void remmina_plugin_spice_file_transfer_new_cb(SpiceMainChannel *main_channel, S
 	widgets = remmina_plugin_spice_xfer_widgets_new(task);
 	g_hash_table_insert(gpdata->file_transfers, g_object_ref(task), widgets);
 
-	gtk_box_pack_start(GTK_BOX(gtk_dialog_get_content_area(GTK_DIALOG(gpdata->file_transfer_dialog))),
-		widgets->vbox,
-		TRUE, TRUE, 6);
+	gtk_box_prepend(GTK_BOX(gtk_dialog_get_content_area(GTK_DIALOG(gpdata->file_transfer_dialog))),
+		widgets->vbox);
 
 	g_signal_connect(task,
 		"notify::progress",
@@ -135,17 +134,12 @@ static RemminaPluginSpiceXferWidgets * remmina_plugin_spice_xfer_widgets_new(Spi
 	gtk_widget_set_hexpand(widgets->cancel, FALSE);
 	gtk_widget_set_valign(widgets->cancel, GTK_ALIGN_CENTER);
 
-	gtk_box_pack_start(GTK_BOX(widgets->hbox), widgets->progress,
-		TRUE, TRUE, 0);
-	gtk_box_pack_start(GTK_BOX(widgets->hbox), widgets->cancel,
-		FALSE, TRUE, 0);
+	gtk_box_prepend(GTK_BOX(widgets->hbox), widgets->progress);
+	gtk_box_prepend(GTK_BOX(widgets->hbox), widgets->cancel);
+	gtk_box_prepend(GTK_BOX(widgets->vbox), widgets->label);
+	gtk_box_prepend(GTK_BOX(widgets->vbox), widgets->hbox);
 
-	gtk_box_pack_start(GTK_BOX(widgets->vbox), widgets->label,
-		TRUE, TRUE, 0);
-	gtk_box_pack_start(GTK_BOX(widgets->vbox), widgets->hbox,
-		TRUE, TRUE, 0);
-
-	gtk_widget_show_all(widgets->vbox);
+	gtk_widget_show(widgets->vbox);
 
 	g_free(filename);
 

@@ -128,14 +128,15 @@ static void crlf2lf(UINT8 *data, size_t *size)
 }
 
 /* Never used? */
-int remmina_rdp_cliprdr_server_file_contents_request(CliprdrClientContext *context, CLIPRDR_FILE_CONTENTS_REQUEST *fileContentsRequest)
+static UINT remmina_rdp_cliprdr_server_file_contents_request(CliprdrClientContext *context, const CLIPRDR_FILE_CONTENTS_REQUEST *formatDataResponse)
+
 {
 	TRACE_CALL(__func__);
 	return -1;
 }
 
 /* Never used? */
-int remmina_rdp_cliprdr_server_file_contents_response(CliprdrClientContext *context, CLIPRDR_FILE_CONTENTS_RESPONSE *fileContentsResponse)
+static UINT remmina_rdp_cliprdr_server_file_contents_response(CliprdrClientContext *context, CLIPRDR_FILE_CONTENTS_RESPONSE *fileContentsResponse)
 {
 	TRACE_CALL(__func__);
 	return 1;
@@ -800,7 +801,7 @@ static void remmina_rdp_cliprdr_mt_get_format_list(RemminaProtocolWidget *gp, Re
 
 void read_text_callback(GdkClipboard *clipboard, GAsyncResult *res, gpointer user_data)
 {
-	char* inbuf = gdk_clipboard_read_text_finish(clipboard, res, NULL);
+	UINT8* inbuf = (UINT8*)gdk_clipboard_read_text_finish(clipboard, res, NULL);
 	RemminaProtocolWidget *gp= (RemminaProtocolWidget*)user_data;
 	RemminaPluginRdpUiObject *ui = (RemminaPluginRdpUiObject *)g_object_get_data(G_OBJECT(gp), "ui");
 	UINT8 *outbuf = NULL;
@@ -858,7 +859,7 @@ void read_text_callback(GdkClipboard *clipboard, GAsyncResult *res, gpointer use
 
 void read_image_callback(GdkClipboard *clipboard, GAsyncResult *res, gpointer user_data)
 {
-	UINT8 *inbuf = gdk_clipboard_read_texture_finish(clipboard, res, NULL);
+	UINT8 *inbuf = (UINT8*)gdk_clipboard_read_texture_finish(clipboard, res, NULL);
 	RemminaProtocolWidget *gp= (RemminaProtocolWidget*)user_data;
 	RemminaPluginRdpUiObject *ui = (RemminaPluginRdpUiObject *)g_object_get_data(G_OBJECT(gp), "ui");
 	UINT8 *outbuf = NULL;
@@ -930,11 +931,7 @@ void remmina_rdp_cliprdr_get_clipboard_data(RemminaProtocolWidget *gp, RemminaPl
 	TRACE_CALL(__func__);
 	GdkClipboard *clipboard;
 	GdkDisplay* display;
-	
-	GdkPixbuf *image = NULL;
-	
-	rfContext *rfi = GET_PLUGIN_DATA(gp);
-	
+			
 	g_object_set_data(G_OBJECT(gp), "ui", (gpointer)ui);
 	display = gdk_display_get_default();
 	clipboard = gdk_display_get_clipboard(display);
@@ -967,15 +964,16 @@ void remmina_rdp_cliprdr_request_data_all(gpointer data, gpointer user_data)
 	RemminaProtocolWidget *gp = (RemminaProtocolWidget *)user_data;
 	rfContext *rfi = GET_PLUGIN_DATA(gp);
 	GdkClipboard *GdkClipboard = gtk_widget_get_clipboard(rfi->drawing_area);
+	guint* int_data = (guint*)(data);
 	
-	gpointer ret = remmina_rdp_cliprdr_request_data(GdkClipboard, (guint)data, gp);
-	if ((guint)data == CF_UNICODETEXT || (guint)data == CF_TEXT ){
+	gpointer ret = remmina_rdp_cliprdr_request_data(GdkClipboard, *int_data, gp);
+	if (*int_data == CF_UNICODETEXT || *int_data == CF_TEXT ){
 		gdk_clipboard_set (GdkClipboard, G_TYPE_STRING, (char*)ret);
 	}
-	else if ((guint)data == CB_FORMAT_JPEG || (guint)data == CB_FORMAT_PNG || (guint)data == CF_DIBV5 ){
+	else if (*int_data == CB_FORMAT_JPEG || *int_data == CB_FORMAT_PNG || *int_data == CF_DIBV5 ){
 		gdk_clipboard_set (GdkClipboard, GDK_TYPE_PIXBUF, (char*)ret);
 	}
-	else if  ((guint)data == CB_FORMAT_TEXTURILIST ){
+	else if  (*int_data == CB_FORMAT_TEXTURILIST ){
 		gdk_clipboard_set (GdkClipboard, GDK_TYPE_TEXTURE, (char*)ret);
 	}
 	else{
@@ -987,7 +985,6 @@ void remmina_rdp_cliprdr_set_clipboard_data(RemminaProtocolWidget *gp, RemminaPl
 {
 	TRACE_CALL(__func__);
 	GdkClipboard *GdkClipboard;
-	gint n_targets = 0;
 	rfContext *rfi = GET_PLUGIN_DATA(gp);
 
 	GdkClipboard = gtk_widget_get_clipboard(rfi->drawing_area);

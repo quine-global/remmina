@@ -42,6 +42,7 @@
 #else
 #include <cairo/cairo.h>
 #endif
+#include <ctype.h>
 #include <gdk/gdk.h>
 #include <gdk/gdkkeysyms.h>
 #include <glib/gi18n.h>
@@ -899,42 +900,42 @@ static void rcw_toolbar_autofit(GtkWidget *toggle, RemminaConnectionWindow *cnnw
 
 
 #ifdef GDK_WINDOWING_WAYLAND
-// Below code queries the Wayland backend to determine montior geometry
+// Below code queries the Wayland backend to determine montior geometry TODO GTK4
 
-struct wl_ctx {
-  struct wl_list outputs;
-  GdkRectangle *rect;
-};
+// struct wl_ctx {
+//   struct wl_list outputs;
+//   GdkRectangle *rect;
+// };
 
-struct result {
-  struct wl_ctx *wl_ctx;
-  struct wl_output *output;
-  struct wl_list link;
-};
+// struct result {
+//   struct wl_ctx *wl_ctx;
+//   struct wl_output *output;
+//   struct wl_list link;
+// };
 
-static void output_handle_geometry(void *data, struct wl_output *wl_output, int32_t x, int32_t y, int32_t physical_width,
-                                	int32_t physical_height, int32_t subpixel,  const char *make, const char *model,
-                                	int32_t output_transform)
-{
-	struct result *out = (struct result *)data;
-	out->wl_ctx->rect->height = physical_height;
-	out->wl_ctx->rect->width = physical_width;
-	out->wl_ctx->rect->x = x;
-	out->wl_ctx->rect->y = y;
-}
+// static void output_handle_geometry(void *data, struct wl_output *wl_output, int32_t x, int32_t y, int32_t physical_width,
+//                                 	int32_t physical_height, int32_t subpixel,  const char *make, const char *model,
+//                                 	int32_t output_transform)
+// {
+// 	struct result *out = (struct result *)data;
+// 	out->wl_ctx->rect->height = physical_height;
+// 	out->wl_ctx->rect->width = physical_width;
+// 	out->wl_ctx->rect->x = x;
+// 	out->wl_ctx->rect->y = y;
+// }
 
-static void output_handle_mode(void *data, struct wl_output *wl_output,uint32_t flags, int32_t width, 
-							int32_t height, int32_t refresh) {}
-static void output_handle_done(void *data, struct wl_output *wl_output) {}
-static void output_handle_scale(void *data, struct wl_output *wl_output, int32_t scale) {}
+// static void output_handle_mode(void *data, struct wl_output *wl_output,uint32_t flags, int32_t width, 
+// 							int32_t height, int32_t refresh) {}
+// static void output_handle_done(void *data, struct wl_output *wl_output) {}
+// static void output_handle_scale(void *data, struct wl_output *wl_output, int32_t scale) {}
 
-static const struct wl_output_listener output_listener = 
-{
-	output_handle_geometry, 
-	output_handle_mode, 
-	output_handle_done, 
-	output_handle_scale,
-};
+// static const struct wl_output_listener output_listener = 
+// {
+// 	output_handle_geometry, 
+// 	output_handle_mode, 
+// 	output_handle_done, 
+// 	output_handle_scale,
+// };
 
 // static void global_registry_handler(void *data, struct wl_registry *registry, uint32_t id, const char *interface, uint32_t version) {
 // 	if (!strcmp(interface, "wl_output")) {
@@ -1693,6 +1694,7 @@ static void rco_change_scalemode(RemminaConnectionObject *cnnobj, gboolean bdyn,
 	remmina_protocol_widget_set_current_scale_mode(REMMINA_PROTOCOL_WIDGET(cnnobj->proto), scalemode);
 	remmina_file_set_int(cnnobj->remmina_file, "scale", scalemode);
 	gtk_widget_set_sensitive(GTK_WIDGET(priv->scaler_option_button), scalemode == REMMINA_PROTOCOL_WIDGET_SCALE_MODE_SCALED);
+	gtk_widget_set_sensitive(gtk_widget_get_parent(GTK_WIDGET(priv->scaler_option_button)), scalemode == REMMINA_PROTOCOL_WIDGET_SCALE_MODE_SCALED);
 	rco_update_toolbar_autofit_button(cnnobj);
 
 	remmina_protocol_widget_call_feature_by_type(REMMINA_PROTOCOL_WIDGET(cnnobj->proto),
@@ -2815,16 +2817,19 @@ static void rco_update_toolbar(RemminaConnectionObject *cnnobj)
 		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(priv->toolitem_dynres), FALSE);
 		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(priv->toolitem_scale), FALSE);
 		gtk_widget_set_sensitive(GTK_WIDGET(priv->scaler_option_button), FALSE);
+		gtk_widget_set_sensitive(gtk_widget_get_parent(GTK_WIDGET(priv->scaler_option_button)), FALSE);
 		break;
 	case REMMINA_PROTOCOL_WIDGET_SCALE_MODE_SCALED:
 		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(priv->toolitem_dynres), FALSE);
 		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(priv->toolitem_scale), TRUE);
 		gtk_widget_set_sensitive(GTK_WIDGET(priv->scaler_option_button), TRUE && cnnobj->connected);
+		gtk_widget_set_sensitive(gtk_widget_get_parent(GTK_WIDGET(priv->scaler_option_button)), FALSE);
 		break;
 	case REMMINA_PROTOCOL_WIDGET_SCALE_MODE_DYNRES:
 		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(priv->toolitem_dynres), TRUE);
 		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(priv->toolitem_scale), FALSE);
 		gtk_widget_set_sensitive(GTK_WIDGET(priv->scaler_option_button), FALSE);
+		gtk_widget_set_sensitive(gtk_widget_get_parent(GTK_WIDGET(priv->scaler_option_button)), FALSE);
 		break;
 	}
 

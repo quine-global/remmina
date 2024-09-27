@@ -243,7 +243,7 @@ static gboolean remmina_plugin_exec_run(RemminaProtocolWidget *gp)
 		//Blocking dialogs are not longer supported in GTK4, so use a new main loop to handle blocking on warning
 		ExecRunInfo eri = { NULL, NULL, GTK_RESPONSE_CANCEL, FALSE };
 		g_signal_connect(G_OBJECT(dialog), "response", G_CALLBACK(exec_dialog_cleanup), &eri);
-		gtk_widget_show(dialog);
+		gtk_widget_show(GTK_WIDGET(dialog));
 		eri.loop = g_main_loop_new(NULL, FALSE);
 		g_main_loop_run(eri.loop);
 		result = eri.response;

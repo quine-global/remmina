@@ -56,11 +56,8 @@
 
 static RemminaPluginService *remmina_plugin_service = NULL;
 
-static int dot_cursor_x_hot = 2;
-static int dot_cursor_y_hot = 2;
 static int cl_select_counter = 0;
-static const gchar *dot_cursor_xpm[] =
-{ "5 5 3 1", "  c None", ".	c #000000", "+	c #FFFFFF", " ... ", ".+++.", ".+ +.", ".+++.", " ... " };
+
 
 
 #define LOCK_BUFFER(t)      if (t) { CANCEL_DEFER } pthread_mutex_lock(&gpdata->buffer_mutex);
@@ -737,7 +734,7 @@ static void remmina_plugin_vnc_rfb_got_update(rfbClient *cl, int x, int y, int w
 	frame->y = y;
 	frame->h = h;
 	frame->w = w;
-	g_idle_add(remmina_plugin_vnc_rfb_updatefb, frame);
+	g_idle_add(G_SOURCE_FUNC(remmina_plugin_vnc_rfb_updatefb), frame);
 
 }
 
@@ -2099,7 +2096,7 @@ static void remmina_plugin_vnc_init(RemminaProtocolWidget *gp)
 		GtkWidget* aspectframe = gtk_aspect_frame_new(0, 0, aspect_ratio, FALSE);
 
 		gtk_widget_show(aspectframe);
-		gtk_aspect_frame_set_child((aspectframe), gpdata->drawing_area);
+		gtk_aspect_frame_set_child(GTK_ASPECT_FRAME(aspectframe), gpdata->drawing_area);
 		gtk_box_append(GTK_BOX(gp), aspectframe);
 	}
 	else{

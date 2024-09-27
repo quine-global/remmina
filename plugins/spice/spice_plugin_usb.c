@@ -68,13 +68,10 @@ void remmina_plugin_spice_select_usb_devices(RemminaProtocolWidget *gp)
 		G_CALLBACK(remmina_plugin_spice_usb_connect_failed_cb),
 		gp);
 
-	gtk_box_pack_start(GTK_BOX(gtk_dialog_get_content_area(GTK_DIALOG(dialog))),
-		usb_device_widget,
-		TRUE,
-		TRUE,
-		0);
-	gtk_window_set_modal(dialog, TRUE);
-	g_signal_connect(dialog, "response", spice_dialog_response, NULL);
+	gtk_box_prepend(GTK_BOX(gtk_dialog_get_content_area(GTK_DIALOG(dialog))),
+		usb_device_widget);
+	gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
+	g_signal_connect(dialog, "response", G_CALLBACK(spice_dialog_response), NULL);
 	gtk_widget_show(dialog);
 }
 
@@ -101,8 +98,8 @@ static void remmina_plugin_spice_usb_connect_failed_cb(GObject *object, SpiceUsb
 	gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(dialog),
 		"%s",
 		error->message);
-	gtk_window_set_modal(dialog, TRUE);
-	g_signal_connect(dialog, "response", spice_dialog_response, NULL);
+	gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
+	g_signal_connect(dialog, "response", G_CALLBACK(spice_dialog_response), NULL);
 	gtk_widget_show(dialog);
 	
 }

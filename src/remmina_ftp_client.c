@@ -370,7 +370,7 @@ static void remmina_ftp_client_open_dir(RemminaFTPClient *client, const gchar *d
 static void remmina_ftp_client_dir_on_activate(GtkWidget *widget, RemminaFTPClient *client)
 {
 	TRACE_CALL(__func__);
-	remmina_ftp_client_open_dir(client, gtk_editable_get_text(GTK_EDITABLE(widget)));
+	remmina_ftp_client_open_dir(client, gtk_combo_box_text_get_active_text(GTK_COMBO_BOX_TEXT(widget)));
 } 
 
 static void remmina_ftp_client_dir_on_changed(GtkWidget *widget, RemminaFTPClient *client)
@@ -384,6 +384,11 @@ static void remmina_ftp_client_dir_on_changed(GtkWidget *widget, RemminaFTPClien
 	// 	   Not sure this will always work in the future, but it works right now :) */
 	// 	remmina_ftp_client_open_dir(client, gtk_editable_get_text(GTK_ENTRY(entry)));
 	// }
+	if (!gtk_widget_is_focus(widget)) {
+		gtk_widget_grab_focus(widget);
+		remmina_ftp_client_open_dir(client, gtk_combo_box_text_get_active_text(GTK_COMBO_BOX_TEXT(widget)));
+	}
+
 }
 
 static void remmina_ftp_client_set_file_action_sensitive(RemminaFTPClient *client, gboolean sensitive)
@@ -1165,8 +1170,8 @@ static void remmina_ftp_client_init(RemminaFTPClient *client)
 
 	/* Setup the internal signals */
 	g_signal_connect(G_OBJECT(client), "destroy", G_CALLBACK(remmina_ftp_client_destroy), NULL);
-	// g_signal_connect(G_OBJECT(gtk_bin_get_child(GTK_BIN(priv->directory_combo))), "activate",
-	// 	G_CALLBACK(remmina_ftp_client_dir_on_activate), client); //TODO gtk4
+	// g_signal_connect(G_OBJECT(priv->directory_combo), "activate",
+	// 	G_CALLBACK(remmina_ftp_client_dir_on_activate), client); 
 	g_signal_connect(G_OBJECT(priv->directory_combo), "changed", G_CALLBACK(remmina_ftp_client_dir_on_changed), client);
 	g_signal_connect(G_OBJECT(gtk_tree_view_get_selection(GTK_TREE_VIEW(priv->file_list_view))), "changed",
 		G_CALLBACK(remmina_ftp_client_file_selection_on_changed), client);
@@ -1286,7 +1291,7 @@ void remmina_ftp_client_set_dir(RemminaFTPClient *client, const gchar *dir)
 	}
 
 	gtk_combo_box_text_prepend_text(GTK_COMBO_BOX_TEXT(priv->directory_combo), dir);
-	gtk_combo_box_set_active(GTK_COMBO_BOX(priv->directory_combo), 0);
+	// gtk_combo_box_set_active(GTK_COMBO_BOX(priv->directory_combo), 0);
 
 	g_free(priv->current_directory);
 	priv->current_directory = g_strdup(dir);

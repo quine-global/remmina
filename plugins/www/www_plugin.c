@@ -817,8 +817,6 @@ static void remmina_plugin_www_save_snapshot(GObject *object, GAsyncResult *resu
 	GError *err = NULL;
 	GdkTexture *surface;
 	//unsigned char* buffer;
-	int width;
-	int height;
 	GString *pngstr;
 	gchar *pngname;
 	//cairo_forma_t* cairo_format;
@@ -831,8 +829,7 @@ static void remmina_plugin_www_save_snapshot(GObject *object, GAsyncResult *resu
 		REMMINA_PLUGIN_DEBUG("An error happened generating the snapshot: %s\n", err->message);
 		return;
 	}
-	width = gdk_texture_get_width(surface);
-	height = gdk_texture_get_height(surface);
+
 
 
 	pngstr = g_string_new(g_strdup_printf("%s/%s.png",

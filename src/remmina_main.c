@@ -765,7 +765,7 @@ static void remmina_main_load_files()
 	g_object_unref (icon);
 
 	// gtk_box_pack_start (GTK_BOX(remminamain->statusbar_main), remminamain->network_icon, FALSE, FALSE, 0);
-	// gtk_box_append(GTK_BOX(remminamain->statusbar_main), remminamain->network_icon);
+	// gtk_box_append(GTK_BOX(remminamain->statusbar_main), remminamain->network_icon); TODO GTK4
 	gtk_widget_show (remminamain->network_icon);
 
 }
