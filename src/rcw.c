@@ -2445,6 +2445,7 @@ static void rcw_toolbar_tools(GtkWidget *toggle, RemminaConnectionWindow *cnnwin
 
 }
 
+
 static void rcw_toolbar_duplicate(GtkWidget *toggle, RemminaConnectionWindow *cnnwin)
 {
 	TRACE_CALL(__func__);
@@ -2622,6 +2623,20 @@ static void rcw_toolbar_disconnect(GtkWidget *toggle, RemminaConnectionWindow *c
 		return;
 	if (!(cnnobj = rcw_get_visible_cnnobj(cnnwin))) return;
 	rco_disconnect_current_page(cnnobj);
+}
+
+static void rcw_toolbar_reconnect(GtkWidget *toggle, RemminaConnectionWindow *cnnwin)
+{
+	TRACE_CALL(__func__);
+	RemminaConnectionObject *cnnobj;
+
+	if (cnnwin->priv->toolbar_is_reconfiguring)
+		return;
+	if (!(cnnobj = rcw_get_visible_cnnobj(cnnwin))) return;
+	if (cnnobj->connected){
+		rcw_toolbar_disconnect(toggle, cnnwin);
+	}
+	rcw_open_from_file(cnnobj->remmina_file);
 }
 
 static void rcw_toolbar_grab(GtkWidget *toggle, RemminaConnectionWindow *cnnwin)
@@ -2911,6 +2926,15 @@ rcw_create_toolbar(RemminaConnectionWindow *cnnwin, gint mode)
 	g_signal_connect(G_OBJECT(toolitem), "clicked", G_CALLBACK(rcw_toolbar_minimize), cnnwin);
 	if (kioskmode)
 		gtk_widget_set_sensitive(GTK_WIDGET(toolitem), FALSE);
+
+	/* Reconnect */
+	toolitem = gtk_button_new_with_label("_Reconnect");
+	gtk_button_set_icon_name(GTK_BUTTON(toolitem), "org.remmina.Remmina-reconnect-symbolic");
+	gtk_widget_set_tooltip_text(GTK_WIDGET(toolitem), _("Reconnect"));
+	gtk_box_append(GTK_BOX(toolbar), toolitem);
+	gtk_widget_show(GTK_WIDGET(toolitem));
+	g_signal_connect(G_OBJECT(toolitem), "clicked", G_CALLBACK(rcw_toolbar_reconnect), cnnwin);
+
 
 	/* Disconnect */
 	toolitem = gtk_button_new_with_label("_Disconnect");
@@ -3534,7 +3558,9 @@ static void rcw_create_floating_toolbar(RemminaConnectionWindow *cnnwin, gint mo
 
 	priv->floating_toolbar_label = label;
 
-	if (remmina_pref.floating_toolbar_placement == FLOATING_TOOLBAR_PLACEMENT_BOTTOM) {
+	if (remmina_pref.floating_toolbar_placement == FLOATING_TOOLBAR_PLACEMENT_BOTTOM || 
+		remmina_pref.floating_toolbar_placement == FLOATING_TOOLBAR_PLACEMENT_BOTTOM_RIGHT || 
+		remmina_pref.floating_toolbar_placement == FLOATING_TOOLBAR_PLACEMENT_BOTTOM_LEFT) {
 		gtk_box_append(GTK_BOX(vbox), hbox);
 		gtk_box_append(GTK_BOX(vbox), tb);
 	} else {
@@ -3921,7 +3947,11 @@ static GtkWidget *rco_create_tab_label(RemminaConnectionObject *cnnobj)
 	gtk_widget_show(widget);
 	gtk_box_append(GTK_BOX(hbox), widget);
 
-	widget = gtk_label_new(remmina_file_get_string(cnnobj->remmina_file, "name"));
+	gchar* label = remmina_file_get_string(cnnobj->remmina_file, "name");
+	if (strlen(label) > 100){
+		label[99] = 0;
+	}
+	widget = gtk_label_new(label);
 	gtk_widget_set_valign(widget, GTK_ALIGN_CENTER);
 	gtk_widget_set_halign(widget, GTK_ALIGN_CENTER);
 
@@ -4247,9 +4277,21 @@ static void rcw_create_overlay_ftb_overlay(RemminaConnectionWindow *cnnwin)
 
 	revealer = gtk_revealer_new();
 
-	gtk_widget_set_halign(GTK_WIDGET(priv->overlay_ftb_overlay), GTK_ALIGN_CENTER);
+	if (remmina_pref.floating_toolbar_placement == FLOATING_TOOLBAR_PLACEMENT_BOTTOM_LEFT || 
+		remmina_pref.floating_toolbar_placement == FLOATING_TOOLBAR_PLACEMENT_TOP_LEFT) {
+		gtk_widget_set_halign(GTK_WIDGET(priv->overlay_ftb_overlay), GTK_ALIGN_START);
+	}
+	else if (remmina_pref.floating_toolbar_placement == FLOATING_TOOLBAR_PLACEMENT_BOTTOM_RIGHT || 
+		remmina_pref.floating_toolbar_placement == FLOATING_TOOLBAR_PLACEMENT_TOP_RIGHT) {
+		gtk_widget_set_halign(GTK_WIDGET(priv->overlay_ftb_overlay), GTK_ALIGN_END);
+	}
+	else{
+		gtk_widget_set_halign(GTK_WIDGET(priv->overlay_ftb_overlay), GTK_ALIGN_CENTER);
+	}
 
-	if (remmina_pref.floating_toolbar_placement == FLOATING_TOOLBAR_PLACEMENT_BOTTOM) {
+	if (remmina_pref.floating_toolbar_placement == FLOATING_TOOLBAR_PLACEMENT_BOTTOM || 
+		remmina_pref.floating_toolbar_placement == FLOATING_TOOLBAR_PLACEMENT_BOTTOM_RIGHT || 
+		remmina_pref.floating_toolbar_placement == FLOATING_TOOLBAR_PLACEMENT_BOTTOM_LEFT) {
 		gtk_box_append(GTK_BOX(vbox), handle);
 		gtk_box_append(GTK_BOX(vbox), revealer);
 		gtk_revealer_set_transition_type(GTK_REVEALER(revealer), GTK_REVEALER_TRANSITION_TYPE_SLIDE_UP);
@@ -4281,7 +4323,9 @@ static void rcw_create_overlay_ftb_overlay(RemminaConnectionWindow *cnnwin)
 	gtk_widget_show(priv->overlay_ftb_overlay);
 	gtk_widget_show(fr);
 
-	if (remmina_pref.floating_toolbar_placement == FLOATING_TOOLBAR_PLACEMENT_BOTTOM)
+	if (remmina_pref.floating_toolbar_placement == FLOATING_TOOLBAR_PLACEMENT_BOTTOM || 
+		remmina_pref.floating_toolbar_placement == FLOATING_TOOLBAR_PLACEMENT_BOTTOM_RIGHT || 
+		remmina_pref.floating_toolbar_placement == FLOATING_TOOLBAR_PLACEMENT_BOTTOM_LEFT)
 		gtk_widget_set_name(fr, "ftbbox-lower");
 	else
 		gtk_widget_set_name(fr, "ftbbox-upper");
@@ -4330,9 +4374,17 @@ static gboolean rcw_ftb_drag_drop(GtkWidget *widget, GtkDragSource *context,
 
 	gtk_widget_get_allocation(widget, &wa);
 
-	if (y >= wa.height / 2)
+	if (y >= wa.height / 2 && x < wa.width / 3)
+		new_floating_toolbar_placement = FLOATING_TOOLBAR_PLACEMENT_BOTTOM_LEFT;
+	else if (y >= wa.height / 2 && x > (2*(wa.width / 3)))
+		new_floating_toolbar_placement = FLOATING_TOOLBAR_PLACEMENT_BOTTOM_RIGHT;
+	else if (y < wa.height / 2 && x > (2*(wa.width / 3)))
+		new_floating_toolbar_placement = FLOATING_TOOLBAR_PLACEMENT_TOP_RIGHT;
+	else if (y < wa.height / 2 && x  < wa.width / 3)
+		new_floating_toolbar_placement = FLOATING_TOOLBAR_PLACEMENT_TOP_LEFT;
+	else if (y >= wa.height /2)
 		new_floating_toolbar_placement = FLOATING_TOOLBAR_PLACEMENT_BOTTOM;
-	else
+	else 
 		new_floating_toolbar_placement = FLOATING_TOOLBAR_PLACEMENT_TOP;
 
 	//gtk_drag_finish(context, TRUE, TRUE, time); TODO GTK4
@@ -4680,9 +4732,7 @@ void rco_on_connect(RemminaProtocolWidget *gp, RemminaConnectionObject *cnnobj)
 		remmina_pref_add_recent(remmina_file_get_string(cnnobj->remmina_file, "protocol"),
 					remmina_file_get_string(cnnobj->remmina_file, "server"));
 	REMMINA_DEBUG("We save the last successful connection date");
-	//remmina_file_set_string(cnnobj->remmina_file, "last_success", last_success);
 	remmina_file_state_last_success(cnnobj->remmina_file);
-	//REMMINA_DEBUG("Last connection made on %s.", last_success);
 
 	REMMINA_DEBUG("Saving credentials");
 	/* Save credentials */
@@ -5210,6 +5260,10 @@ void rco_show_message_panel(RemminaConnectionObject *cnnobj, RemminaMessagePanel
 		child = gtk_widget_get_next_sibling(child);
 	}
 
+	if (remmina_pref.mp_left){
+		gtk_widget_set_halign(GTK_WIDGET(mp), GTK_ALIGN_START);
+	}
+	
 	/* Add the new message panel at the top of cnnobj->page */
 	gtk_box_append(GTK_BOX(page), GTK_WIDGET(mp));
 	gtk_box_reorder_child_after(GTK_BOX(page), GTK_WIDGET(mp), NULL);

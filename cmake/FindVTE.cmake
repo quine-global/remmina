@@ -39,7 +39,7 @@ find_path(VTE_INCLUDE_DIR NAMES vte/vte.h
 	HINTS ${PC_VTE_INCLUDEDIR} ${PC_VTE_INCLUDE_DIRS}
 	PATH_SUFFIXES ${_VTE_VERSION})
 
-find_library(VTE_LIBRARY NAMES ${_VTE_LIB_NAME})
+find_library(VTE_LIBRARY NAMES libvte-2.91-gtk4.so) #todo GTK4
 
 include(FindPackageHandleStandardArgs)
 

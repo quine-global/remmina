@@ -98,8 +98,6 @@ void remmina_plugin_www_notify_download(WebKitDownload *download, gchar *destina
 	const gchar *dest = webkit_download_get_destination(download);
 
 	www_utils_send_notification("www-plugin-download-completed-id", _("File downloaded"), dest);
-	//download(gp, webkit_download_get_response(download));
-	//webkit_download_cancel(download);
 }
 
 static gboolean remmina_plugin_www_decide_policy_cb(
@@ -344,8 +342,6 @@ gboolean remmina_plugin_www_decide_resource(WebKitPolicyDecision *decision, Remm
 	 */
 	if (gpdata->document_type != type) {
 		gpdata->document_type = type;
-
-		//g_object_notify_by_pspec (G_OBJECT (webview), obj_properties[PROP_DOCUMENT_TYPE]);
 	}
 
 	webkit_policy_decision_download(decision);
@@ -432,7 +428,7 @@ static void remmina_plugin_www_init(RemminaProtocolWidget *gp)
 	cache_dir = g_build_path("/", datapath, "cache", NULL);
 	REMMINA_PLUGIN_DEBUG("WWW data path is %s", datapath);
 
-	if (datapath) {
+	if (datapath && datapath[0 != '\0']) {
 		gchar *indexeddb_dir = g_build_filename(datapath, "indexeddb", NULL);
 		gchar *local_storage_dir = g_build_filename(datapath, "local_storage", NULL);
 		gchar *applications_dir = g_build_filename(datapath, "applications", NULL);
@@ -779,7 +775,6 @@ static gboolean remmina_plugin_www_open_connection(RemminaProtocolWidget *gp)
 		remmina_plugin_www_on_auth(gpdata->webview, NULL, gp);
 	}
 
-	//"signal::load-failed-with-tls-errors", G_CALLBACK(remmina_plugin_www_load_failed_tls_cb), gp,
 	g_object_connect(
 		G_OBJECT(gpdata->webview),
 		"signal::create", G_CALLBACK(remmina_plugin_www_on_create), gp,
@@ -821,7 +816,6 @@ static void remmina_plugin_www_save_snapshot(GObject *object, GAsyncResult *resu
 	int height;
 	GString *pngstr;
 	gchar *pngname;
-	//cairo_forma_t* cairo_format;
 	GDateTime *date = g_date_time_new_now_utc();
 
 	remminafile = remmina_plugin_service->protocol_plugin_get_file(gp);
