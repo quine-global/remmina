@@ -94,9 +94,7 @@ GtkDialog* remmina_ext_exec_new(RemminaFile* remminafile, const char *remmina_ex
 		pcspinner->label_pleasewait = GTK_LABEL(GET_OBJECT("label_pleasewait"));
 		pcspinner->spinner = GTK_WIDGET(GET_OBJECT("spinner"));
 		pcspinner->button_cancel = GTK_BUTTON(GET_OBJECT("button_cancel"));
-		/* Connect signals */
-		//gtk_builder_connect_signals(builder, NULL); TODO GTK4
-
+		
 		/* Exec a predefined command */
 		g_shell_parse_argv(cmd, NULL, &argv, &error);
 

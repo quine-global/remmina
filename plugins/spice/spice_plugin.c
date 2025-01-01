@@ -520,7 +520,7 @@ static void remmina_plugin_spice_display_ready_cb(GObject *display, GParamSpec *
 #  endif
 #endif
 
-		gtk_container_add(GTK_CONTAINER(gp), GTK_WIDGET(display));
+		gtk_box_append(GTK_BOX(gp), GTK_WIDGET(display));
 		gtk_widget_show(GTK_WIDGET(display));
 
 		remmina_plugin_service->protocol_plugin_register_hostkey(gp, GTK_WIDGET(display));

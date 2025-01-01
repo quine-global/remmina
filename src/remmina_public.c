@@ -104,7 +104,7 @@ remmina_public_create_combo_entry(const gchar *text, const gchar *def, gboolean 
 	}
 
 	if (!found && def && def[0] != '\0') {
-		gtk_combo_box_text_prepend_text(combo, def);
+		gtk_combo_box_text_prepend_text(GTK_COMBO_BOX_TEXT(combo), def);
 		gtk_combo_box_set_active(GTK_COMBO_BOX(combo), 0);
 	}
 

@@ -1762,7 +1762,7 @@ static gboolean remmina_plugin_vnc_open_connection(RemminaProtocolWidget *gp)
 	gint port;
 	const gchar* raw_server;
 
-	remmina_plugin_service->protocol_plugin_register_hostkey(gp, gpdata->drawing_area);
+	
 
 	g_signal_connect(G_OBJECT(gp), "realize", G_CALLBACK(remmina_plugin_vnc_on_realize), NULL);
 
@@ -1780,15 +1780,13 @@ static gboolean remmina_plugin_vnc_open_connection(RemminaProtocolWidget *gp)
 	gtk_widget_add_controller(GTK_WIDGET(gpdata->drawing_area), GTK_EVENT_CONTROLLER(motion_event_controller));
 	g_signal_connect(motion_event_controller, "motion", G_CALLBACK(remmina_plugin_vnc_on_motion), gp);
 
-	GtkEventControllerScroll* scroll_event_controller = (GtkEventControllerScroll*)gtk_event_controller_scroll_new(GTK_EVENT_CONTROLLER_SCROLL_BOTH_AXES );
-	gtk_widget_add_controller(GTK_WIDGET(gpdata->drawing_area), GTK_EVENT_CONTROLLER(scroll_event_controller));
-	g_signal_connect(scroll_event_controller, "scroll", G_CALLBACK(remmina_plugin_vnc_on_scroll), gp);
+	
 
 	GtkEventControllerKey* key_event_controller = (GtkEventControllerKey*)gtk_event_controller_key_new();
 	gtk_widget_add_controller(GTK_WIDGET(gpdata->drawing_area), GTK_EVENT_CONTROLLER(key_event_controller));
 	g_signal_connect(key_event_controller, "key-pressed", G_CALLBACK(remmina_plugin_vnc_on_key_press), gp);
 	g_signal_connect(key_event_controller, "key-released", G_CALLBACK(remmina_plugin_vnc_on_key_release), gp);
-
+	remmina_plugin_service->protocol_plugin_register_hostkey(gp, gpdata->drawing_area);
 
 
 
@@ -2071,7 +2069,7 @@ static void remmina_plugin_vnc_init(RemminaProtocolWidget *gp)
 		GtkWidget* aspectframe = gtk_aspect_frame_new(0, 0, aspect_ratio, FALSE);
 
 		gtk_widget_show(aspectframe);
-		gtk_aspect_frame_set_child((aspectframe), gpdata->drawing_area);
+		gtk_aspect_frame_set_child(GTK_ASPECT_FRAME(aspectframe), gpdata->drawing_area);
 		gtk_box_append(GTK_BOX(gp), aspectframe);
 	}
 	else{
@@ -2090,9 +2088,14 @@ static void remmina_plugin_vnc_init(RemminaProtocolWidget *gp)
 	g_signal_connect(focus_event_controller, "enter", G_CALLBACK(remmina_plugin_vnc_on_focus_in), gp);
 
 	if (!disable_smooth_scrolling) {
-		// REMMINA_PLUGIN_DEBUG("Adding GDK_SMOOTH_SCROLL_MASK");
-		// GtkEventControllerScroll* scroll_event_controller = (GtkEventControllerScroll*)gtk_event_controller_scroll_new(GDK_SMOOTH_SCROLL_MASK );
-		// gtk_widget_add_controller(GTK_WIDGET(gpdata->drawing_area), GTK_EVENT_CONTROLLER(scroll_event_controller)); TODO GTK4 seems like smooth scroll flag is gone
+		GtkEventControllerScroll* scroll_event_controller = (GtkEventControllerScroll*)gtk_event_controller_scroll_new(GTK_EVENT_CONTROLLER_SCROLL_BOTH_AXES );
+		gtk_widget_add_controller(GTK_WIDGET(gpdata->drawing_area), GTK_EVENT_CONTROLLER(scroll_event_controller));
+		g_signal_connect(scroll_event_controller, "scroll", G_CALLBACK(remmina_plugin_vnc_on_scroll), gp);
+	}
+	else {
+		GtkEventControllerScroll* scroll_event_controller = (GtkEventControllerScroll*)gtk_event_controller_scroll_new(GTK_EVENT_CONTROLLER_SCROLL_BOTH_AXES | GTK_EVENT_CONTROLLER_SCROLL_DISCRETE );
+		gtk_widget_add_controller(GTK_WIDGET(gpdata->drawing_area), GTK_EVENT_CONTROLLER(scroll_event_controller));
+		g_signal_connect(scroll_event_controller, "scroll", G_CALLBACK(remmina_plugin_vnc_on_scroll), gp);
 	}
 
 

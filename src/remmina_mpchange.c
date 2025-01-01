@@ -284,6 +284,18 @@ static void remmina_mpchange_dochange_clicked(GtkButton *btn, gpointer user_data
 		return;
 	}
 
+	if (g_strcmp0(passwd1, "") == 0  && g_strcmp0(gatewaypasswd1, "") == 0) {
+		GtkWidget *msgDialog;
+		msgDialog = gtk_message_dialog_new(GTK_WINDOW(mpcp->dialog),
+			GTK_DIALOG_DESTROY_WITH_PARENT,
+			GTK_MESSAGE_ERROR,
+			GTK_BUTTONS_CLOSE,
+			_("No passwords provided"));
+		g_signal_connect(msgDialog, "response", G_CALLBACK(remmina_mpchange_dialog_callback), NULL);
+		gtk_widget_show(msgDialog);
+		return;
+	}
+
 	g_free(mpcp->password);
 	mpcp->password = g_strdup(passwd1);
 	mpcp->changed_passwords_count = 0;
@@ -295,12 +307,10 @@ static void remmina_mpchange_dochange_clicked(GtkButton *btn, gpointer user_data
 	gtk_label_set_text(mpcp->statusLabel, _("Resetting passwords, please wait…"));
 
 	enable_inputs(mpcp, FALSE);
-	//TODO GTK4  make this work again
-	//mpcp->sid = g_idle_add(changenext, (gpointer)mpcp);
 
 	while (changenext(mpcp) == G_SOURCE_CONTINUE){
 		//Currently looping as opposed to repeat calling the function with
-		//g_idle_add to work with gtk4 changes. Needs improved
+		//g_idle_add to work with gtk4 changes. 
 	}
 	gtk_window_destroy(GTK_WINDOW(mpcp->dialog));
 
@@ -361,7 +371,7 @@ static void remmina_mpchange_cleanup(GtkDialog *self, gpointer user_data)
 	g_free(mpcp->gatewaypassword);
 	g_free(mpcp->gatewaydomain);
 	g_free(mpcp);
-	gtk_window_destroy(self);
+	gtk_window_destroy(GTK_WINDOW(self));
 
 }
 
@@ -489,8 +499,10 @@ static gboolean remmina_file_multipasswd_changer_mt(gpointer d)
 	gtk_editable_set_text(GTK_EDITABLE(mpcp->eUsername), mpcp->username);
 	g_signal_connect(G_OBJECT(mpcp->eUsername), "changed", G_CALLBACK(remmina_mpchange_searchfield_changed), (gpointer)mpcp);
 
-	mpcp->eGatewayUsername = GTK_SEARCH_ENTRY(GET_DIALOG_OBJECT("gatewayUsernameEntry"));
-	gtk_editable_set_text(GTK_EDITABLE(mpcp->eGatewayUsername), mpcp->gatewayusername);
+	mpcp->eGatewayUsername = GTK_ENTRY(GET_DIALOG_OBJECT("gatewayUsernameEntry"));
+	if (mpcp->gatewayusername) {
+		gtk_editable_set_text(GTK_EDITABLE(mpcp->eGatewayUsername), mpcp->gatewayusername);
+	}
 	g_signal_connect(G_OBJECT(mpcp->eGatewayUsername), "changed", G_CALLBACK(remmina_mpchange_searchfield_changed), (gpointer)mpcp);
 
 	mpcp->eDomain = GTK_SEARCH_ENTRY(GET_DIALOG_OBJECT("domainEntry"));

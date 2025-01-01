@@ -205,7 +205,6 @@ remmina_scrolled_viewport_new(void)
 	gsv->viewport_motion_handler = 0;
 
 	gtk_widget_set_size_request(GTK_WIDGET(gsv), 1, 1);
-	//gtk_widget_add_events(GTK_WIDGET(gsv), GDK_ENTER_NOTIFY_MASK | GDK_LEAVE_NOTIFY_MASK); //TODO GTK4
 	GtkEventController* motion_event_controller = gtk_event_controller_motion_new();
 	gtk_widget_add_controller(GTK_WIDGET(gsv), GTK_EVENT_CONTROLLER(motion_event_controller));
 	g_signal_connect(G_OBJECT(gsv), "destroy", G_CALLBACK(remmina_scrolled_viewport_destroy), NULL);

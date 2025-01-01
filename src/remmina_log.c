@@ -462,17 +462,15 @@ void remmina_log_printf(const gchar *fmt, ...)
 	IDLE_ADD(remmina_log_print_real, text);
 }
 
-static gboolean remmina_log_on_keypress(GtkWidget *widget, GdkEvent *event, gpointer user_data)
+static gboolean remmina_log_on_keypress(GtkWidget *widget, guint keyval, guint keycode, GdkModifierType state, gpointer user_data)
 {
 	TRACE_CALL(__func__);
 
 	if (!log_window)
 		return FALSE;
 
-	GdkKeyEvent *e = (GdkKeyEvent *)event;
-
-	if ((gdk_event_get_modifier_state(GDK_EVENT(e)) & GDK_CONTROL_MASK) == GDK_CONTROL_MASK) {
-		if (gdk_key_event_get_keyval(GDK_EVENT(e)) == GDK_KEY_t) {
+	if ((state & GDK_CONTROL_MASK) == GDK_CONTROL_MASK) {
+		if (keyval == GDK_KEY_t) {
 			remmina_log_stats();
 		}
 		return TRUE;

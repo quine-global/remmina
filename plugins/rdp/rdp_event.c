@@ -538,27 +538,27 @@ static void remmina_rdp_event_translate_pos(RemminaProtocolWidget *gp, int ix, i
 	}
 }
 
-static void remmina_rdp_event_reverse_translate_pos_reverse(RemminaProtocolWidget *gp, int ix, int iy, int *ox, int *oy)
-{
-	TRACE_CALL(__func__);
-	rfContext *rfi = GET_PLUGIN_DATA(gp);
+// static void remmina_rdp_event_reverse_translate_pos_reverse(RemminaProtocolWidget *gp, int ix, int iy, int *ox, int *oy)
+// {
+// 	TRACE_CALL(__func__);
+// 	rfContext *rfi = GET_PLUGIN_DATA(gp);
 
-	/*
-	 * Translate a position from RDP coordinates (ix,iy) to
-	 * local window coordinates and put result on (*ox,*uy)
-	 * */
+// 	/*
+// 	 * Translate a position from RDP coordinates (ix,iy) to
+// 	 * local window coordinates and put result on (*ox,*uy)
+// 	 * */
 
-	if (!rfi || !rfi->connected || rfi->is_reconnecting)
-		return;
+// 	if (!rfi || !rfi->connected || rfi->is_reconnecting)
+// 		return;
 
-	if ((rfi->scale == REMMINA_PROTOCOL_WIDGET_SCALE_MODE_SCALED) && (rfi->scale_width >= 1) && (rfi->scale_height >= 1)) {
-		*ox = (ix * rfi->scale_width) / remmina_plugin_service->protocol_plugin_get_width(gp);
-		*oy = (iy * rfi->scale_height) / remmina_plugin_service->protocol_plugin_get_height(gp);
-	} else {
-		*ox = ix;
-		*oy = iy;
-	}
-}
+// 	if ((rfi->scale == REMMINA_PROTOCOL_WIDGET_SCALE_MODE_SCALED) && (rfi->scale_width >= 1) && (rfi->scale_height >= 1)) {
+// 		*ox = (ix * rfi->scale_width) / remmina_plugin_service->protocol_plugin_get_width(gp);
+// 		*oy = (iy * rfi->scale_height) / remmina_plugin_service->protocol_plugin_get_height(gp);
+// 	} else {
+// 		*ox = ix;
+// 		*oy = iy;
+// 	}
+// } TODO GTK4?
 
 void remmina_rdp_mouse_jitter(RemminaProtocolWidget *gp){
 	TRACE_CALL(__func__);
@@ -796,7 +796,7 @@ static gboolean remmina_rdp_event_on_scroll(GtkWidget *widget, gdouble x, gdoubl
 		flag = PTR_FLAGS_WHEEL | 0x0188;  // -120 (one scroll unit) in 9 bits two's complement
 		break;
 
-	case GDK_SCROLL_RIGHT:
+ 	case GDK_SCROLL_RIGHT:
 		flag = PTR_FLAGS_HWHEEL | 0x0078; // 120 is one scroll unit defined in WM_MOUSEWHEEL
 		break;
 
@@ -804,6 +804,8 @@ static gboolean remmina_rdp_event_on_scroll(GtkWidget *widget, gdouble x, gdoubl
 		flag = PTR_FLAGS_HWHEEL | 0x0188; // -120 (one scroll unit) in 9 bits two's complement
 		break;
 
+// #if GTK_CHECK_VERSION(3, 4, 0)
+// 	case GDK_SCROLL_SMOOTH:
 
 
 // #if GTK_CHECK_VERSION(3, 4, 0)
@@ -1017,9 +1019,6 @@ gboolean remmina_rdp_event_on_clipboard(GdkClipboard *GdkClipboard, GdkEvent *ev
 {
 	/* Signal handler for GTK clipboard owner-change */
 	TRACE_CALL(__func__);
-	RemminaPluginRdpEvent rdp_event = { 0 };
-	CLIPRDR_FORMAT_LIST *pFormatList;
-	GObject *new_owner;
 
 	/* Usually "owner-change" is fired when a user presses "COPY" on the client
 	 * OR when this plugin calls gtk_clipboard_set_with_owner()
@@ -1033,22 +1032,22 @@ gboolean remmina_rdp_event_on_clipboard(GdkClipboard *GdkClipboard, GdkEvent *ev
 	if (rfi)
 		remmina_rdp_clipboard_abort_client_format_data_request(rfi);
 
-	new_owner = gtk_clipboard_get_owner(GdkClipboard);
-	if (new_owner != (GObject *)gp) {
-		/* To do: avoid this when the new owner is another remmina protocol widget of
-		 * the same remmina application */
-		REMMINA_PLUGIN_DEBUG("gp=%p owner-change: new owner is different than me: new=%p me=%p",
-				     gp, new_owner, gp);
+	// new_owner = gtk_clipboard_get_owner(GdkClipboard);
+	// if (new_owner != (GObject *)gp) {
+	// 	/* To do: avoid this when the new owner is another remmina protocol widget of
+	// 	 * the same remmina application */
+	// 	REMMINA_PLUGIN_DEBUG("gp=%p owner-change: new owner is different than me: new=%p me=%p",
+	// 			     gp, new_owner, gp);
 
-		REMMINA_PLUGIN_DEBUG("gp=%p owner-change: new owner is not me: Sending local clipboard format list to server.",
-			gp, new_owner, gp);
-		pFormatList = remmina_rdp_cliprdr_get_client_format_list(gp);
-		rdp_event.type = REMMINA_RDP_EVENT_TYPE_CLIPBOARD_SEND_CLIENT_FORMAT_LIST;
-		rdp_event.clipboard_formatlist.pFormatList = pFormatList;
-		remmina_rdp_event_event_push(gp, &rdp_event);
-	} else {
-		REMMINA_PLUGIN_DEBUG("    ... but I'm the owner!");
-	}
+	// 	REMMINA_PLUGIN_DEBUG("gp=%p owner-change: new owner is not me: Sending local clipboard format list to server.",
+	// 		gp, new_owner, gp);
+	// 	pFormatList = remmina_rdp_cliprdr_get_client_format_list(gp);
+	// 	rdp_event.type = REMMINA_RDP_EVENT_TYPE_CLIPBOARD_SEND_CLIENT_FORMAT_LIST;
+	// 	rdp_event.clipboard_formatlist.pFormatList = pFormatList;
+	// 	remmina_rdp_event_event_push(gp, &rdp_event);
+	// } else {
+	// 	REMMINA_PLUGIN_DEBUG("    ... but I'm the owner!");
+	// } TODO GTK4
 	return TRUE;
 }
 
@@ -1095,7 +1094,7 @@ void remmina_rdp_event_init(RemminaProtocolWidget *gp)
 
 	gtk_widget_set_can_focus(rfi->drawing_area, TRUE);
 
-	remmina_plugin_service->protocol_plugin_register_hostkey(gp, rfi->drawing_area);
+
 
 	s = remmina_plugin_service->pref_get_value("rdp_use_client_keymap");
 	rfi->use_client_keymap = (s && s[0] == '1' ? TRUE : FALSE);
@@ -1143,6 +1142,7 @@ void remmina_rdp_event_init(RemminaProtocolWidget *gp)
 	gtk_widget_add_controller(GTK_WIDGET(rfi->drawing_area), GTK_EVENT_CONTROLLER(key_event_controller));
 	g_signal_connect(key_event_controller, "key-pressed", G_CALLBACK(remmina_rdp_event_on_key_press), gp);
 	g_signal_connect(key_event_controller, "key-released", G_CALLBACK(remmina_rdp_event_on_key_release), gp);
+	remmina_plugin_service->protocol_plugin_register_hostkey(gp, rfi->drawing_area);
 
 
 	GtkEventControllerFocus* focus_event_controller = (GtkEventControllerFocus*)gtk_event_controller_focus_new();
@@ -1237,7 +1237,7 @@ void remmina_rdp_event_uninit(RemminaProtocolWidget *gp)
 	if (rfi->surface) {
 		cairo_surface_flush(rfi->surface);
 		cairo_surface_mark_dirty(rfi->surface);
-		cairo_surface_destroy(rfi->surface);
+		cairo_surface_destroy(rfi->surface); //TODO GTK4 figure out segfault
 		rfi->surface = NULL;
 	}
 

@@ -559,9 +559,9 @@ static GtkWidget* rmplugin_x2go_choose_session_dialog_factory(X2GoCustomUserData
 
 	GtkWidget *scrolled_window = gtk_scrolled_window_new(NULL, NULL);
 
-	gtk_box_pack_start(GTK_BOX(gtk_dialog_get_content_area(
+	gtk_box_prepend(GTK_BOX(gtk_dialog_get_content_area(
 				GTK_DIALOG(widget_gtk_dialog))
-			   ), GTK_WIDGET(scrolled_window), TRUE, TRUE, 5);
+			   ));
 
 	gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW (scrolled_window),
 				       GTK_POLICY_AUTOMATIC,

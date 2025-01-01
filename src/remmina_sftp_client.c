@@ -58,11 +58,11 @@
 
 G_DEFINE_TYPE(RemminaSFTPClient, remmina_sftp_client, REMMINA_TYPE_FTP_CLIENT)
 
-// #define SET_CURSOR(cur) 
-// 	if (GDK_IS_WINDOW(gtk_widget_get_window(GTK_WIDGET(client)))) 
-// 	{ 
-// 		gdk_window_set_cursor(gtk_widget_get_window(GTK_WIDGET(client)), cur); 
-// 	}
+// #define SET_CURSOR(cur) \
+// 	GtkNative* native = gtk_widget_get_native((GTK_WIDGET(client)));\
+// 	GdkSurface *surface = gtk_native_get_surface(native);\
+// 	gdk_surface_set_cursor((surface), cur); 
+
 
 static void
 remmina_sftp_client_class_init(RemminaSFTPClientClass *klass)
@@ -846,7 +846,7 @@ remmina_sftp_client_on_canceltask(RemminaSFTPClient *client, gint taskid, gpoint
 	dialog = gtk_message_dialog_new(GTK_WINDOW(gtk_widget_get_root(GTK_WIDGET(client))),
 					GTK_DIALOG_MODAL, GTK_MESSAGE_QUESTION, GTK_BUTTONS_YES_NO,
 					_("Are you sure you want to cancel the file transfer in progress?"));
-	//ret = gtk_dialog_run(GTK_DIALOG(dialog));
+	//ret = gtk_dialog_run(GTK_DIALOG(dialog)); //TODO gtk4
 	gtk_window_destroy(GTK_WINDOW(dialog));
 	if (ret == GTK_RESPONSE_YES) {
 		/* Make sure we are still handling the same task before we clear the flag */
@@ -998,7 +998,7 @@ remmina_sftp_client_confirm_resume(RemminaSFTPClient *client, const gchar *path)
 	gtk_widget_set_valign(GTK_WIDGET(widget), GTK_ALIGN_CENTER);
 	gtk_box_append(GTK_BOX(vbox), widget);
 
-	//response = gtk_dialog_run(GTK_DIALOG(dialog));
+	//response = gtk_dialog_run(GTK_DIALOG(dialog)); //TODO GTK4
 	gtk_window_destroy(GTK_WINDOW(dialog));
 	return response;
 }

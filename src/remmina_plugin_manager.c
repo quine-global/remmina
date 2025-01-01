@@ -166,25 +166,6 @@ static gboolean remmina_plugin_manager_register_plugin(RemminaPlugin *plugin)
 	return TRUE;
 }
 
-gboolean remmina_gtksocket_available()
-{
-	// GdkDisplayManager* dm;
-	// GdkDisplay* d;
-	// gboolean available;
-
-	// dm = gdk_display_manager_get();
-	// d = gdk_display_manager_get_default_display(dm);
-	// available = FALSE;
-
-// #ifdef GDK_WINDOWING_X11
-// 	if (GDK_IS_X11_DISPLAY(d)) {
-// 		/* GtkSocket support is available only under X.Org */
-// 		available = TRUE;
-// 	}
-// #endif
-// 	return available;
-	return FALSE; //TODO GTK4
-}
 
 RemminaPluginService remmina_plugin_manager_service =
 {
@@ -272,7 +253,6 @@ RemminaPluginService remmina_plugin_manager_service =
 	remmina_public_open_unix_sock,
 	remmina_public_get_server_port,
 	remmina_masterthread_exec_is_main_thread,
-	remmina_gtksocket_available,
 	remmina_protocol_widget_get_profile_remote_width,
 	remmina_protocol_widget_get_profile_remote_height,
 	remmina_protocol_widget_get_name,
@@ -769,7 +749,7 @@ static gboolean remmina_plugin_manager_show_for_each_available(RemminaPlugin *pl
 void result_dialog_cleanup(GtkDialog * dialog, gint response_id, gpointer user_data)
 {
 	TRACE_CALL(__func__);
-	gtk_window_destroy(GTK_WIDGET(dialog));
+	gtk_window_destroy(GTK_WINDOW(dialog));
 
 	gtk_widget_hide(remmina_plugin_signal_data->label);
 	gtk_spinner_stop(GTK_SPINNER(remmina_plugin_signal_data->spinner));
@@ -1373,6 +1353,7 @@ void remmina_plugin_manager_show(GtkWindow *parent)
 	GtkWidget *scrolledwindow;
 	GtkWidget *tree, *available_tree;
 	GtkWidget *label = gtk_label_new("Downloading...");
+	gtk_widget_set_visible(label, FALSE);
 	GtkCellRenderer *renderer;
 	GtkTreeViewColumn *column;
 	GtkListStore *store, *available_store;
@@ -1403,14 +1384,15 @@ void remmina_plugin_manager_show(GtkWindow *parent)
 		GtkWidget* tree_box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
 		gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scrolledwindow), tree_box);
 
-		gtk_box_append(GTK_BOX(tree_box), available_tree);
+		
 		GtkLabel *label_available = (GtkLabel*)gtk_label_new("Available");
 		GtkLabel *label_installed = (GtkLabel*)gtk_label_new("Installed");
 		gtk_widget_set_halign(GTK_WIDGET(label_available), GTK_ALIGN_START);
 		gtk_widget_set_halign(GTK_WIDGET(label_installed), GTK_ALIGN_START);
-		gtk_box_append(GTK_BOX(tree_box), GTK_WIDGET(label_available));
-		gtk_box_append(GTK_BOX(tree_box), tree);
 		gtk_box_append(GTK_BOX(tree_box), GTK_WIDGET(label_installed));
+		gtk_box_append(GTK_BOX(tree_box), tree);
+		gtk_box_append(GTK_BOX(tree_box), GTK_WIDGET(label_available));
+		gtk_box_append(GTK_BOX(tree_box), available_tree);
 		
 		gtk_widget_show(tree);
 		gtk_widget_show(available_tree);

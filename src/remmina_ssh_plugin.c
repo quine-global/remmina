@@ -535,12 +535,7 @@ remmina_plugin_ssh_vte_paste_clipboard(GSimpleAction* self, GVariant* parameter,
 	vte_terminal_paste_clipboard(VTE_TERMINAL(vte));
 }
 
-void
-remmina_plugin_ssh_vte_save_session_action(GSimpleAction* self, GVariant* parameter, RemminaProtocolWidget *gp)
-{
-	TRACE_CALL(__func__);
-	remmina_plugin_ssh_vte_save_session(gp);
-}
+
 
 
 void
@@ -579,6 +574,13 @@ remmina_plugin_ssh_vte_save_session(RemminaProtocolWidget *gp)
 
 	g_object_unref(stream);
 	g_free(err);
+}
+
+void
+remmina_plugin_ssh_vte_save_session_action(GSimpleAction* self, GVariant* parameter, RemminaProtocolWidget *gp)
+{
+	TRACE_CALL(__func__);
+	remmina_plugin_ssh_vte_save_session(gp);
 }
 
 /** Send a keystroke to the plugin window */
@@ -745,13 +747,9 @@ GtkWidget *remmina_plugin_pop_search_new(GtkWidget *relative_to, RemminaProtocol
 	search_widget->reveal_button = GTK_WIDGET(GET_OBJECT("reveal_button"));
 	search_widget->revealer = GTK_WIDGET(GET_OBJECT("revealer"));
 
-	//gtk_widget_set_can_default(search_widget->search_next_button, TRUE); TODO GTK4
-	//gtk_widget_grab_default(search_widget->search_next_button);
+	gtk_window_set_default_widget(GTK_WINDOW(search_widget->window), search_widget->search_next_button);
 
-	// gtk_entry_set_activates_default(GTK_ENTRY(search_widget->search_entry), TRUE);
-
-	// /* Connect signals */
-	// //gtk_builder_connect_signals(search_widget->builder, NULL); TODO GTK4
+	gtk_entry_set_activates_default(GTK_ENTRY(search_widget->search_entry), TRUE);
 
 	g_signal_connect_swapped(search_widget->close_button, "clicked", G_CALLBACK(gtk_window_destroy), GTK_WIDGET(search_widget->window));
 
@@ -776,9 +774,7 @@ GtkWidget *remmina_plugin_pop_search_new(GtkWidget *relative_to, RemminaProtocol
 	return search_widget->window;
 }
 
-void remmina_plugin_pop_search_action(GSimpleAction* self, GVariant* parameter, RemminaProtocolWidget *gp){
-	remmina_plugin_pop_search(gp);
-}
+
 
 void remmina_plugin_pop_search(RemminaProtocolWidget *gp)
 {
@@ -794,10 +790,13 @@ void remmina_plugin_pop_search(RemminaProtocolWidget *gp)
 	if (GTK_IS_WINDOW(toplevel)) {
 		parent = GTK_WINDOW(toplevel);
 		gtk_window_set_transient_for(GTK_WINDOW(window), parent);
-		//gtk_window_set_position(GTK_WINDOW(window), GTK_WIN_POS_CENTER_ON_PARENT); TODO GTK4
 	}
 	gtk_widget_show(window);
 	REMMINA_DEBUG("After popover");
+}
+
+void remmina_plugin_pop_search_action(GSimpleAction* self, GVariant* parameter, RemminaProtocolWidget *gp){
+	remmina_plugin_pop_search(gp);
 }
 
 void remmina_plugin_ssh_call_sftp(RemminaProtocolWidget *gp)
@@ -829,14 +828,14 @@ remmina_ssh_plugin_popup_menu(GtkGestureClick* self,
 	GSimpleActionGroup* actions = g_simple_action_group_new();
 	gtk_widget_insert_action_group(GTK_WIDGET(gpdata->vte), "ssh", G_ACTION_GROUP(actions));
 
-	g_action_map_add_action(G_ACTION_MAP(actions), select_all_action);
-	g_action_map_add_action(G_ACTION_MAP(actions), copy_action);
-	g_action_map_add_action(G_ACTION_MAP(actions), paste_action);
-	g_action_map_add_action(G_ACTION_MAP(actions), save_action);
-	g_action_map_add_action(G_ACTION_MAP(actions), font_incr_action);
-	g_action_map_add_action(G_ACTION_MAP(actions), font_decr_action);
-	g_action_map_add_action(G_ACTION_MAP(actions), find_text_action);
-	g_action_map_add_action(G_ACTION_MAP(actions), sftp_action);
+	g_action_map_add_action(G_ACTION_MAP(actions), G_ACTION(select_all_action));
+	g_action_map_add_action(G_ACTION_MAP(actions), G_ACTION(copy_action));
+	g_action_map_add_action(G_ACTION_MAP(actions), G_ACTION(paste_action));
+	g_action_map_add_action(G_ACTION_MAP(actions), G_ACTION(save_action));
+	g_action_map_add_action(G_ACTION_MAP(actions), G_ACTION(font_incr_action));
+	g_action_map_add_action(G_ACTION_MAP(actions), G_ACTION(font_decr_action));
+	g_action_map_add_action(G_ACTION_MAP(actions), G_ACTION(find_text_action));
+	g_action_map_add_action(G_ACTION_MAP(actions), G_ACTION(sftp_action));
 
 	g_signal_connect(G_OBJECT(select_all_action), "activate",
 			 G_CALLBACK(remmina_plugin_ssh_vte_select_all), gpdata->vte);
@@ -877,7 +876,7 @@ remmina_ssh_plugin_popup_menu(GtkGestureClick* self,
 	g_menu_append_item(menu, sftp);
 	GdkRectangle coords = {.x = x, .y = y, .width = 0, .height = 0};
 	GtkPopover* popover_menu = (GtkPopover*)gtk_popover_menu_new_from_model(G_MENU_MODEL(menu));
-	gtk_widget_set_parent(popover_menu, gpdata->vte);
+	gtk_widget_set_parent(GTK_WIDGET(popover_menu), gpdata->vte);
 	gtk_popover_set_pointing_to(popover_menu, &coords);
 	gtk_popover_popup(popover_menu);
 
@@ -922,23 +921,14 @@ void remmina_plugin_ssh_popup_ui(RemminaProtocolWidget *gp)
 {
 	TRACE_CALL(__func__);
 	RemminaPluginSshData *gpdata = GET_PLUGIN_DATA(gp);
-	/* Context menu for slection and clipboard */
-	GtkWidget *menu = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-
-	
 
 	GtkGesture* click_gesture = gtk_gesture_click_new();
 	gtk_gesture_single_set_button(GTK_GESTURE_SINGLE(click_gesture), MOUSE_BUTTON_RIGHT);
-	// gtk_event_controller_set_propagation_phase (GTK_EVENT_CONTROLLER(click_gesture),
-    //                                           GTK_PHASE_CAPTURE );
 	gtk_widget_add_controller(GTK_WIDGET(gpdata->vte), GTK_EVENT_CONTROLLER(click_gesture));
 
 	g_signal_connect(click_gesture, "pressed",
 			 G_CALLBACK(remmina_ssh_plugin_popup_menu), gp);
 
-
-
-	//gtk_widget_show_all(menu);
 }
 
 static void
@@ -1345,7 +1335,7 @@ remmina_plugin_ssh_init(RemminaProtocolWidget *gp)
 	gpdata->vte_session_file = g_file_new_for_path(fp);
 	g_free(fp);
 
-	g_signal_connect(G_OBJECT(vte), "size-allocate", G_CALLBACK(remmina_plugin_ssh_on_size_allocate), gp); //TODO GTK4
+	g_signal_connect(G_OBJECT(vte), "size-allocate", G_CALLBACK(remmina_plugin_ssh_on_size_allocate), gp); 
 	g_signal_connect(G_OBJECT(vte), "unrealize", G_CALLBACK(remmina_plugin_ssh_eof), gp);
 	g_signal_connect(G_OBJECT(vte), "eof", G_CALLBACK(remmina_plugin_ssh_eof), gp);
 	g_signal_connect(G_OBJECT(vte), "child-exited", G_CALLBACK(remmina_plugin_ssh_eof), gp);

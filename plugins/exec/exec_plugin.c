@@ -144,6 +144,31 @@ static void remmina_plugin_exec_init(RemminaProtocolWidget *gp)
 
 }
 
+typedef struct {
+	GtkDialog *	dialog;
+	GMainLoop *		loop;
+	gint			response;
+	gboolean		destroyed;
+} ExecRunInfo;
+
+static void shutdown_loop(GMainLoop *loop)
+{
+	if (g_main_loop_is_running(loop))
+		g_main_loop_quit(loop);
+}
+
+void exec_dialog_cleanup(GtkDialog * dialog, gint response_id, gpointer user_data)
+{
+	TRACE_CALL(__func__);
+
+	ExecRunInfo* eri = (ExecRunInfo*)user_data;
+	eri->response = response_id;
+	shutdown_loop(eri->loop);
+
+}
+
+
+
 static gboolean remmina_plugin_exec_run(RemminaProtocolWidget *gp)
 {
 	TRACE_CALL(__func__);
@@ -157,6 +182,7 @@ static gboolean remmina_plugin_exec_run(RemminaProtocolWidget *gp)
 	gint child_stdout, child_stderr;
 	GtkDialog *dialog;
 	GIOChannel *out_ch, *err_ch;
+	gint result = 0;
 
 	REMMINA_PLUGIN_DEBUG("[%s] Plugin run", PLUGIN_NAME);
 	RemminaPluginExecData *gpdata = GET_PLUGIN_DATA(gp);
@@ -213,17 +239,25 @@ static gboolean remmina_plugin_exec_run(RemminaProtocolWidget *gp)
 		dialog = GTK_DIALOG(gtk_message_dialog_new(NULL, GTK_DIALOG_MODAL,
 					GTK_MESSAGE_QUESTION, GTK_BUTTONS_YES_NO,
 			_("Warning: Running a command synchronously may cause Remmina not to respond.\nDo you really want to continue?")));
-		// gint result = gtk_dialog_run (GTK_DIALOG (dialog));
 
-		// switch (result)
-		// {
-		// 	case GTK_RESPONSE_YES:
-		// 		break;
-		// 	default:
-		// 		gtk_window_destroy(GTK_WINDOW(dialog));
-		// 		return FALSE;
-		// 		break;
-		// } TODO GTK4
+		//Blocking dialogs are not longer supported in GTK4, so use a new main loop to handle blocking on warning
+		ExecRunInfo eri = { NULL, NULL, GTK_RESPONSE_CANCEL, FALSE };
+		g_signal_connect(G_OBJECT(dialog), "response", G_CALLBACK(exec_dialog_cleanup), &eri);
+		gtk_widget_show(GTK_WIDGET(dialog));
+		eri.loop = g_main_loop_new(NULL, FALSE);
+		g_main_loop_run(eri.loop);
+		result = eri.response;
+		g_main_loop_unref(eri.loop);
+
+		switch (result)
+		{
+			case GTK_RESPONSE_YES:
+				break;
+			default:
+				gtk_window_destroy(GTK_WINDOW(dialog));
+				return FALSE;
+				break;
+		} 
 		gtk_window_destroy(GTK_WINDOW(dialog));
 		REMMINA_PLUGIN_DEBUG("[%s] Run Sync", PLUGIN_NAME);
 		g_spawn_sync (NULL,				    // CWD or NULL

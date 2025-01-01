@@ -272,6 +272,7 @@ void remmina_message_panel_setup_question(RemminaMessagePanel *mp, const gchar *
 		w = gtk_button_new_with_label(_("Yes"));
 		gtk_widget_set_valign(GTK_WIDGET(w), GTK_ALIGN_CENTER);
 		g_object_set_data(G_OBJECT(w), btn_response_key, (void *)GTK_RESPONSE_YES);
+
 	}
 	
 	g_signal_connect(G_OBJECT(w), "clicked", G_CALLBACK(remmina_message_panel_button_clicked_callback), mp);
@@ -456,7 +457,6 @@ void remmina_message_panel_setup_auth(RemminaMessagePanel *mp, RemminaMessagePan
 
 	/* Buttons, ok and cancel */
 	bbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-	//gtk_button_box_set_layout (GTK_BUTTON_BOX (bbox), GTK_BUTTONBOX_EDGE); TODO GTK4
 	gtk_box_set_spacing (GTK_BOX (bbox), 40);
 	gtk_widget_set_margin_top (GTK_WIDGET(bbox), 9);
 	gtk_widget_set_margin_bottom (GTK_WIDGET(bbox), 18);
@@ -607,9 +607,6 @@ void remmina_message_panel_setup_auth_x509(RemminaMessagePanel *mp, RemminaMessa
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, grid_row, 1, 1);
 	clientkey_file = gtk_button_new();
 	gtk_widget_show(clientkey_file);
-	gtk_widget_set_halign(GTK_WIDGET(clientkey_file), GTK_ALIGN_FILL);
-	gtk_widget_set_valign(GTK_WIDGET(clientkey_file), GTK_ALIGN_FILL);
-	gtk_widget_set_margin_top (GTK_WIDGET(clientkey_file), 9);
 	gtk_widget_set_margin_bottom (GTK_WIDGET(clientkey_file), 3);
 	gtk_widget_set_margin_start (GTK_WIDGET(clientkey_file), 6);
 	gtk_widget_set_margin_end (GTK_WIDGET(clientkey_file), 18);
@@ -618,7 +615,6 @@ void remmina_message_panel_setup_auth_x509(RemminaMessagePanel *mp, RemminaMessa
 
 	/* Buttons, ok and cancel */
 	bbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-	//gtk_button_box_set_layout (GTK_BUTTON_BOX (bbox), GTK_BUTTONBOX_EDGE); TODO GTK4
 	gtk_box_set_spacing (GTK_BOX (bbox), 40);
 	gtk_widget_set_margin_top (GTK_WIDGET(bbox), 9);
 	gtk_widget_set_margin_bottom (GTK_WIDGET(bbox), 18);
@@ -630,11 +626,9 @@ void remmina_message_panel_setup_auth_x509(RemminaMessagePanel *mp, RemminaMessa
 	gtk_button_set_use_underline(GTK_BUTTON(button_ok), TRUE);
 	//gtk_widget_show(button_ok);
 	gtk_box_append(GTK_BOX(bbox), button_ok);
-	//gtk_grid_attach(GTK_GRID(grid), button_ok, 0, grid_row, 1, 1);
 	/* Buttons, ok and cancel */
 	button_cancel = gtk_button_new_with_label(_("_Cancel"));
 	gtk_button_set_use_underline(GTK_BUTTON(button_cancel), TRUE);
-	//gtk_widget_show(button_cancel);
 	gtk_box_append(GTK_BOX(bbox), button_cancel);
 	gtk_grid_attach(GTK_GRID(grid), bbox, 0, grid_row, 3, 1);
 	/* Pack it into the panel */

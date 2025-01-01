@@ -77,6 +77,13 @@ void remmina_pref_dialog_on_key_chooser(GtkWidget *widget, gpointer user_data)
 	remmina_key_chooser_new(GTK_WINDOW(remmina_pref_dialog->dialog), FALSE, widget);
 }
 
+void remmina_pref_on_button_resolutions_clicked_callback( GtkDialog* self, gint response_id, gpointer user_data)
+{
+	g_free(remmina_pref.resolutions);
+	remmina_pref.resolutions = remmina_string_list_get_text();
+	gtk_window_destroy(GTK_WINDOW(self));
+}
+
 /* Show the available resolutions list dialog */
 void remmina_pref_on_button_resolutions_clicked(GtkWidget *widget, gpointer user_data)
 {
@@ -87,10 +94,9 @@ void remmina_pref_on_button_resolutions_clicked(GtkWidget *widget, gpointer user
 	remmina_string_list_set_text(remmina_pref.resolutions, TRUE);
 	remmina_string_list_set_titles(_("Resolutions"), _("Configure the available resolutions"));
 	gtk_window_set_transient_for(GTK_WINDOW(dialog), GTK_WINDOW(remmina_pref_dialog->dialog));
-	//gtk_dialog_run(dialog);
-	g_free(remmina_pref.resolutions);
-	remmina_pref.resolutions = remmina_string_list_get_text();
-	gtk_window_destroy(GTK_WINDOW(dialog));
+	gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
+	g_signal_connect(dialog, "destroy", G_CALLBACK(remmina_pref_on_button_resolutions_clicked_callback), NULL);
+	gtk_widget_show(GTK_WIDGET(dialog));
 }
 
 
@@ -181,6 +187,11 @@ void remmina_pref_on_color_scheme_selected(GtkWidget *widget, gpointer user_data
 	g_object_unref(source);
 }
 
+void remmina_pref_dialog_clear_recent_callback( GtkDialog* self, gint response_id, gpointer user_data)
+{
+	gtk_window_destroy(GTK_WINDOW(self));
+}
+
 void remmina_pref_dialog_clear_recent(GtkWidget *widget, gpointer user_data)
 {
 	TRACE_CALL(__func__);
@@ -190,8 +201,16 @@ void remmina_pref_dialog_clear_recent(GtkWidget *widget, gpointer user_data)
 	dialog = GTK_DIALOG(gtk_message_dialog_new(GTK_WINDOW(remmina_pref_dialog->dialog),
 						   GTK_DIALOG_MODAL, GTK_MESSAGE_INFO, GTK_BUTTONS_OK,
 						   _("Recent lists cleared.")));
-	//gtk_dialog_run(dialog);
-	gtk_window_destroy(GTK_WINDOW(dialog));
+	g_signal_connect(dialog, "response", G_CALLBACK(remmina_pref_dialog_clear_recent_callback), NULL);
+
+	gtk_widget_show(GTK_WIDGET(dialog));
+}
+
+void remmina_pref_on_button_keystrokes_clicked_callback( GtkDialog* self, gint response_id, gpointer user_data)
+{
+	g_free(remmina_pref.keystrokes);
+	remmina_pref.keystrokes = remmina_string_list_get_text();
+	gtk_window_destroy(GTK_WINDOW(self));
 }
 
 /* Configure custom keystrokes to send to the plugins */
@@ -203,10 +222,10 @@ void remmina_pref_on_button_keystrokes_clicked(GtkWidget *widget, gpointer user_
 	remmina_string_list_set_text(remmina_pref.keystrokes, TRUE);
 	remmina_string_list_set_titles(_("Keystrokes"), _("Configure the keystrokes"));
 	gtk_window_set_transient_for(GTK_WINDOW(dialog), GTK_WINDOW(remmina_pref_dialog->dialog));
-	//gtk_dialog_run(dialog);
-	g_free(remmina_pref.keystrokes);
-	remmina_pref.keystrokes = remmina_string_list_get_text();
-	gtk_window_destroy(GTK_WINDOW(dialog));
+	gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
+	g_signal_connect(dialog, "response", G_CALLBACK(remmina_pref_on_button_keystrokes_clicked_callback), NULL);
+	gtk_widget_show(GTK_WIDGET(dialog));
+	
 }
 
 void remmina_prefdiag_on_grab_color_activated(GtkSwitch *widget, gpointer user_data)
@@ -226,15 +245,9 @@ void remmina_prefdiag_on_use_password_activated(GtkSwitch *sw, gpointer user_dat
 		gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->switch_security_lock_edit), TRUE);
 		gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->switch_security_lock_view_passwords), TRUE);
 		if (unlock_password == NULL || unlock_password[0] == '\0') {
-			if (remmina_passwd(GTK_WINDOW(remmina_pref_dialog->dialog), &unlock_password)) {
-				remmina_pref_set_value("unlock_password", g_strdup(unlock_password));
-				remmina_pref.unlock_password = g_strdup(unlock_password);
-			} else {
-				remmina_pref.unlock_password = "";
-				remmina_pref_set_value("unlock_password", "");
-			}
+			remmina_passwd(GTK_WINDOW(remmina_pref_dialog->dialog), &unlock_password);
 		}
-		g_free(unlock_password), unlock_password = NULL;
+		
 	} else {
 		gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->switch_security_lock_connect), FALSE);
 		gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->switch_security_lock_edit), FALSE);
@@ -248,18 +261,28 @@ void remmina_pref_dialog_on_action_close(GSimpleAction *action, GVariant *param,
 {
 	TRACE_CALL(__func__);
 	gtk_window_set_transient_for(GTK_WINDOW(remmina_pref_dialog->dialog), NULL);
-	gtk_window_destroy(remmina_pref_dialog->dialog);
+	
+	int page_count = gtk_notebook_get_n_pages(remmina_pref_dialog->notebook_preferences);
+
+
+
+	for (int i = 0; i < page_count; i++ ){
+		GtkScrolledWindow* page = (GtkScrolledWindow*)gtk_notebook_get_nth_page(remmina_pref_dialog->notebook_preferences, i);
+		gtk_notebook_remove_page(remmina_pref_dialog->notebook_preferences, -1);
+		g_object_unref((page));
+	}
+		g_object_unref(remmina_pref_dialog->notebook_preferences);
+
+
+
+
+	gtk_window_destroy(GTK_WINDOW(remmina_pref_dialog->dialog));
+	g_signal_emit_by_name(G_OBJECT(remmina_pref_dialog->dialog), "destroy");
 
 	/* Reload to use new preferences */
 	// remmina_main_reload_preferences();
 }
 
-void remmina_pref_dialog_on_close_clicked(GtkWidget *widget, RemminaPrefDialog *dialog)
-{
-	TRACE_CALL(__func__);
-	gtk_window_set_transient_for(GTK_WINDOW(remmina_pref_dialog->dialog), NULL);
-	gtk_window_destroy(remmina_pref_dialog->dialog);
-}
 
 void remmina_pref_on_dialog_destroy(GtkWidget *widget, gpointer user_data)
 {
@@ -447,7 +470,7 @@ static gboolean remmina_pref_dialog_add_pref_plugin(gchar *name, RemminaPlugin *
 {
 	TRACE_CALL(__func__);
 	RemminaPrefPlugin *pref_plugin;
-	GtkWidget *vbox;
+	GtkWidget *window;
 	GtkWidget *widget;
 
 	pref_plugin = (RemminaPrefPlugin *)plugin;
@@ -456,12 +479,13 @@ static gboolean remmina_pref_dialog_add_pref_plugin(gchar *name, RemminaPlugin *
 	gtk_widget_set_halign(widget, GTK_ALIGN_START);
 	gtk_widget_show(widget);
 
-	vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
-	gtk_widget_show(vbox);
-	gtk_notebook_append_page(GTK_NOTEBOOK(remmina_pref_dialog->notebook_preferences), vbox, widget);
+	window = gtk_scrolled_window_new();
+	gtk_widget_show(window);
+	gtk_notebook_append_page(GTK_NOTEBOOK(remmina_pref_dialog->notebook_preferences), window, widget);
+	
 
 	widget = pref_plugin->get_pref_body(pref_plugin);
-	gtk_box_append(GTK_BOX(vbox), widget);
+	gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(window), widget);
 
 	return FALSE;
 }
@@ -764,7 +788,8 @@ GtkWidget *remmina_pref_dialog_new(gint default_tab, GtkWindow *parent)
 {
 	TRACE_CALL(__func__);
 	GSimpleActionGroup *actions;
-	// GtkShortcutController *accel_group = NULL;
+	GtkShortcut* shortcut = NULL;
+	GtkEventController* shortcut_controller;
 
 	remmina_pref_dialog = g_new0(RemminaPrefDialog, 1);
 	remmina_pref_dialog->priv = g_new0(RemminaPrefDialogPriv, 1);
@@ -907,18 +932,18 @@ GtkWidget *remmina_pref_dialog_new(gint default_tab, GtkWindow *parent)
 #endif
 	/* Non widget objects */
 	actions = g_simple_action_group_new();
-	// g_action_map_add_action_entries(G_ACTION_MAP(actions), pref_actions, G_N_ELEMENTS(pref_actions), remmina_pref_dialog->dialog);
 	gtk_widget_insert_action_group(GTK_WIDGET(remmina_pref_dialog->dialog), "pref", G_ACTION_GROUP(actions));
 	g_action_map_add_action_entries(G_ACTION_MAP(actions), pref_actions, G_N_ELEMENTS(pref_actions), remmina_pref_dialog->dialog);
 	g_object_unref(actions);
-	/* Accelerators */
-	// accel_group = gtk_shortcut_controller_new();
-	//gtk_window_add_accel_group(GTK_WINDOW(remmina_pref_dialog->dialog), accel_group);
-	// gtk_accel_group_connect(accel_group, GDK_KEY_Q, GDK_CONTROL_MASK, 0,
-	// 			g_cclosure_new_swap(G_CALLBACK(remmina_pref_dialog_on_action_close), NULL, NULL)); TODO GTK4
 
-	/* Connect signals */
-	//gtk_builder_connect_signals(remmina_pref_dialog->builder, NULL); TODO GTK4
+	//Keyboard shortcuts
+	shortcut_controller = gtk_shortcut_controller_new();
+	shortcut = gtk_shortcut_new(gtk_keyval_trigger_new(GDK_KEY_Q, GDK_CONTROL_MASK), gtk_named_action_new ("pref.close"));
+	gtk_shortcut_controller_add_shortcut(GTK_SHORTCUT_CONTROLLER(shortcut_controller), shortcut);
+	gtk_widget_add_controller(GTK_WIDGET(remmina_pref_dialog->dialog), GTK_EVENT_CONTROLLER (shortcut_controller));
+
+
+
 	/* Initialize the window and load the preferences */
 	remmina_pref_dialog_init();
 

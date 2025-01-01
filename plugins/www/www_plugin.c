@@ -812,8 +812,6 @@ static void remmina_plugin_www_save_snapshot(GObject *object, GAsyncResult *resu
 	GError *err = NULL;
 	GdkTexture *surface;
 	//unsigned char* buffer;
-	int width;
-	int height;
 	GString *pngstr;
 	gchar *pngname;
 	GDateTime *date = g_date_time_new_now_utc();
@@ -821,12 +819,11 @@ static void remmina_plugin_www_save_snapshot(GObject *object, GAsyncResult *resu
 	remminafile = remmina_plugin_service->protocol_plugin_get_file(gp);
 
 	surface = webkit_web_view_get_snapshot_finish(WEBKIT_WEB_VIEW(webview), result, &err);
-	if (err)
+	if (err){
 		REMMINA_PLUGIN_DEBUG("An error happened generating the snapshot: %s\n", err->message);
-	//buffer = cairo_image_surface_get_data (surface);
-	width = gdk_texture_get_width(surface);
-	height = gdk_texture_get_height(surface);
-	//cairo_format = cairo_image_surface_get_format (surface);
+		return;
+	}
+
 
 
 	pngstr = g_string_new(g_strdup_printf("%s/%s.png",
@@ -855,7 +852,8 @@ static void remmina_plugin_www_save_snapshot(GObject *object, GAsyncResult *resu
 	if (g_file_test(pngname, G_FILE_TEST_EXISTS))
 		www_utils_send_notification("www-plugin-screenshot-is-ready-id", _("Screenshot taken"), pngname);
 
-	g_free(surface);
+	g_object_unref(surface);
+
 }
 static gboolean remmina_plugin_www_get_snapshot(RemminaProtocolWidget *gp, RemminaPluginScreenshotData *rpsd)
 {

@@ -85,6 +85,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                         <layout>
                           <property name="column">1</property>
                           <property name="row">4</property>
+                          <property name="column-span">2</property>
                         </layout>
                       </object>
                     </child>
@@ -117,6 +118,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                           <item translatable="yes">Hyper</item>
                         </items>
                         <layout>
+                          <property name="column-span">2</property>
                           <property name="column">1</property>
                           <property name="row">5</property>
                         </layout>
@@ -141,12 +143,14 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                       <object class="GtkEntry" id="entry_options_scroll">
                         <property name="visible">True</property>
                         <property name="can-focus">True</property>
+                        <property name="margin-start">6</property>
                         <property name="margin-end">18</property>
                         <property name="max-length">3</property>
                         <property name="width-chars">24</property>
                         <layout>
                           <property name="column">1</property>
                           <property name="row">7</property>
+                          <property name="column-span">2</property>
                         </layout>
                       </object>
                     </child>
@@ -202,6 +206,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="halign">start</property>
+                        <property name="margin-start">6</property>
                         <property name="margin-end">18</property>
                         <signal name="clicked" handler="remmina_pref_on_button_keystrokes_clicked" swapped="no"/>
                         <layout>
@@ -238,6 +243,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                         <layout>
                           <property name="column">1</property>
                           <property name="row">2</property>
+                          <property name="column-span">2</property>
                         </layout>
                       </object>
                     </child>
@@ -248,6 +254,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="halign">start</property>
+                        <property name="margin-start">6</property>
                         <property name="margin-end">18</property>
                         <signal name="clicked" handler="remmina_pref_on_button_resolutions_clicked" swapped="no"/>
                         <layout>
@@ -286,6 +293,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                         <layout>
                           <property name="column">1</property>
                           <property name="row">3</property>
+                          <property name="column-span">2</property>
                         </layout>
                       </object>
                     </child>
@@ -320,6 +328,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                         <layout>
                           <property name="column">1</property>
                           <property name="row">0</property>
+                          <property name="column-span">2</property>
                         </layout>
                       </object>
                     </child>
@@ -383,6 +392,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                         <layout>
                           <property name="column">1</property>
                           <property name="row">1</property>
+                          <property name="column-span">2</property>
                         </layout>
                       </object>
                     </child>
@@ -672,6 +682,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                         <layout>
                           <property name="column">1</property>
                           <property name="row">2</property>
+                          <property name="column-span">2</property>
                         </layout>
                       </object>
                     </child>
@@ -693,6 +704,8 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                       <object class="GtkComboBoxText" id="comboboxtext_appearance_tab_interface">
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
+                        <property name="margin-start">6</property>
+                        <property name="margin-end">18</property>
                         <items>
                           <item id="0" translatable="yes">By group</item>
                           <item id="1" translatable="yes">By protocol</item>
@@ -701,6 +714,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                         </items>
                         <layout>
                           <property name="column">1</property>
+                          <property name="column-span">2</property>
                           <property name="row">1</property>
                         </layout>
                       </object>
@@ -752,6 +766,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                         <layout>
                           <property name="column">1</property>
                           <property name="row">3</property>
+                          <property name="column-span">2</property>
                         </layout>
                       </object>
                     </child>
@@ -1157,7 +1172,7 @@ It changes the background colour of connection names in the Remmina connection t
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
-                        <property name="margin-end">6</property>
+                        <property name="margin-end">18</property>
                         <layout>
                           <property name="column">1</property>
                           <property name="row">3</property>
@@ -1403,12 +1418,15 @@ It changes the background colour of connection names in the Remmina connection t
                         <property name="margin-bottom">18</property>
                         <property name="label" translatable="yes">Multi monitor</property>
                         <property name="ellipsize">start</property>
+                        <layout>
+                          <property name="column">0</property>
+                          <property name="row">11</property>
+                        </layout>
                       </object>
- 
                     </child>
-                     <child>
-                      <object class="GtkButton" id="button_keyboard_clipboard">
-                        <property name="label" translatable="yes">Send-clipboard</property>
+                    <child>
+                      <object class="GtkButton" id="button_keyboard_multimon">
+                        <property name="label" translatable="yes">Multi monitor</property>
                         <property name="width-request">100</property>
                         <property name="visible">True</property>
                         <property name="can-focus">True</property>
@@ -1423,6 +1441,23 @@ It changes the background colour of connection names in the Remmina connection t
                         <signal name="clicked" handler="remmina_pref_dialog_on_key_chooser" swapped="no"/>
                       </object>
                     </child>
+                     <child>
+                      <object class="GtkButton" id="button_keyboard_clipboard">
+                        <property name="label" translatable="yes">Send-clipboard</property>
+                        <property name="width-request">100</property>
+                        <property name="visible">True</property>
+                        <property name="can-focus">True</property>
+                        <property name="receives-default">True</property>
+                        <property name="margin-start">6</property>
+                        <property name="margin-end">18</property>
+                        <property name="margin-bottom">18</property>
+                         <layout>
+                          <property name="column">1</property>
+                          <property name="row">12</property>
+                        </layout>
+                        <signal name="clicked" handler="remmina_pref_dialog_on_key_chooser" swapped="no"/>
+                      </object>
+                    </child>
                     <child>
                       <object class="GtkLabel" id="label_keyboard_clipboard">
                         <property name="visible">True</property>
@@ -1433,6 +1468,10 @@ It changes the background colour of connection names in the Remmina connection t
                         <property name="margin-bottom">18</property>
                         <property name="label" translatable="yes">Send clipboard as keystrokes</property>
                         <property name="ellipsize">start</property>
+                        <layout>
+                          <property name="column">0</property>
+                          <property name="row">12</property>
+                        </layout>
                       </object>
                     </child>
                   </object>
