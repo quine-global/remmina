@@ -60,7 +60,6 @@
 #include "remmina_plugin_manager.h"
 #include "remmina_bug_report.h"
 #include "remmina_log.h"
-#include "remmina_icon.h"
 #include "remmina_main.h"
 #include "remmina_exec.h"
 #include "remmina_mpchange.h"
@@ -1027,7 +1026,6 @@ void remmina_main_handle_delete_single(GtkDialog *self, gint response_id, gpoint
 		gchar *delfilename = g_strdup(remminamain->priv->selected_filename);
 		remmina_file_delete(delfilename);
 		g_free(delfilename), delfilename = NULL;
-		remmina_icon_populate_menu();
 		remmina_main_load_files();
 		
 	}
@@ -1112,7 +1110,6 @@ void remmina_main_handle_delete_multiple(GtkDialog *self, gint response_id, gpoi
 			gchar *delfilename = g_strdup(file_to_delete);
 			remmina_file_delete(delfilename);
 			g_free(delfilename), delfilename = NULL;
-			remmina_icon_populate_menu();
 			remmina_main_load_files();
 			list = g_list_next(list);
 		}
@@ -1132,7 +1129,7 @@ void remmina_main_on_action_connection_delete_multiple(GSimpleAction *action, GV
 	dialog = gtk_message_dialog_new(remminamain->window, GTK_DIALOG_MODAL, GTK_MESSAGE_QUESTION, GTK_BUTTONS_YES_NO,
 				_("Are you sure you want to delete the selected files?"));
 
-	gtk_window_set_modal(GTK_WINDOW(dialog), true);
+	gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
 	g_signal_connect(dialog, "response", G_CALLBACK(remmina_main_handle_delete_multiple), NULL);
 	gtk_widget_show(dialog);
 

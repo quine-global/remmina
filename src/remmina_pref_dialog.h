@@ -97,12 +97,7 @@ typedef struct _RemminaPrefDialog {
 	GtkEntry *		entry_grab_color;
 	GtkButton *		button_options_recent_items_clear;
 	GtkButton *		button_options_resolutions;
-
-	GtkCheckButton *	checkbutton_applet_new_connection_on_top;
-	GtkCheckButton *	checkbutton_applet_hide_totals;
-	GtkCheckButton *	checkbutton_applet_disable_tray;
 	GtkCheckButton *	checkbutton_dark_theme;
-	GtkCheckButton *	checkbutton_applet_start_in_tray;
 
 	GtkButton *		button_keyboard_host_key;
 	GtkButton *		button_keyboard_fullscreen;

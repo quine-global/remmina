@@ -53,7 +53,6 @@
 #include "remmina.h"
 #include "remmina_exec.h"
 #include "remmina_file_manager.h"
-#include "remmina_icon.h"
 #include "remmina_log.h"
 #include "remmina_main.h"
 #include "remmina_masterthread_exec.h"
@@ -298,7 +297,6 @@ static void remmina_on_startup(GApplication *app)
 	remmina_widget_pool_init();
 	remmina_sftp_plugin_register();
 	remmina_ssh_plugin_register();
-	remmina_icon_init();
 	g_set_application_name("Remmina");
 	gtk_window_set_default_icon_name(REMMINA_APP_ID);
 

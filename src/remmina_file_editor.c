@@ -47,7 +47,6 @@
 #include "remmina_file.h"
 #include "remmina_file_editor.h"
 #include "remmina_file_manager.h"
-#include "remmina_icon.h"
 #include "remmina_main.h"
 #include "remmina_plugin_manager.h"
 #include "remmina_pref_dialog.h"
@@ -1929,7 +1928,6 @@ static void remmina_file_editor_on_save(GtkWidget *button, RemminaFileEditor *gf
 	remmina_file_editor_file_save(gfe);
 
 	remmina_file_save(gfe->priv->remmina_file);
-	remmina_icon_populate_menu();
 
 	gtk_window_destroy(GTK_WINDOW(gfe));
 }
@@ -1973,7 +1971,6 @@ static void remmina_file_editor_on_save_connect(GtkWidget *button, RemminaFileEd
 	remmina_file_editor_file_save(gfe);
 
 	remmina_file_save(gfe->priv->remmina_file);
-	remmina_icon_populate_menu();
 
 	gf = remmina_file_dup(gfe->priv->remmina_file);
 	/* Put server into name for Quick Connect */

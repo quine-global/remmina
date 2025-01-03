@@ -51,8 +51,6 @@
 #include "remmina.h"
 #include "remmina_main.h"
 #include "rcw.h"
-#include "remmina_applet_menu_item.h"
-#include "remmina_applet_menu.h"
 #include "remmina_file.h"
 #include "remmina_file_manager.h"
 #include "remmina_log.h"
