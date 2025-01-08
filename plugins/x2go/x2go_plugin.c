@@ -353,7 +353,7 @@ static gboolean rmplugin_x2go_open_dialog(X2GoCustomUserData *custom_data)
 				 NULL);
 	}
 
-	gtk_widget_show_all(widget_gtk_dialog);
+	gtk_window_present(widget_gtk_dialog);
 
 	// Delete ddata object and reference 'dialog-data' in gp.
 	g_object_set_data(G_OBJECT(gp), "dialog-data", NULL);
@@ -603,7 +603,6 @@ static GtkWidget* rmplugin_x2go_choose_session_dialog_factory(X2GoCustomUserData
 	gtk_tree_view_set_headers_visible(GTK_TREE_VIEW(tree_view), TRUE);
 	gtk_tree_view_set_headers_clickable (GTK_TREE_VIEW(tree_view), FALSE);
 	gtk_tree_view_set_enable_search(GTK_TREE_VIEW(tree_view), TRUE);
-	gtk_widget_show (tree_view);
 	gtk_container_add (GTK_CONTAINER(scrolled_window), tree_view);
 
 	GtkTreeViewColumn *tree_view_col = NULL;
@@ -2715,7 +2714,6 @@ static void rmplugin_x2go_init(RemminaProtocolWidget *gp)
 
 	gpdata->socket = gtk_socket_new();
 	rm_plugin_service->protocol_plugin_register_hostkey(gp, gpdata->socket);
-	gtk_widget_show(gpdata->socket);
 
 	g_signal_connect(G_OBJECT(gpdata->socket), "plug-added",
 			 G_CALLBACK(rmplugin_x2go_on_plug_added), gp);

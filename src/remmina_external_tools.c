@@ -85,8 +85,6 @@ gboolean remmina_external_tools_from_filename(RemminaMain *remminamain, gchar* r
 	}
 	g_dir_close(dir);
 
-	//gtk_widget_show_all(menu);
-
 	/* Note: event can be NULL here when called from view_onPopupMenu;
 	 *  gdk_event_get_time() accepts a NULL argument
 	 */

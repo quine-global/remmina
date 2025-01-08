@@ -468,7 +468,6 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 
 	/* Create the content */
 	widget = gtk_label_new(_("Keyboard layout"));
-	gtk_widget_show(widget);
 	gtk_widget_set_halign(GTK_WIDGET(widget), GTK_ALIGN_START);
 	gtk_widget_set_valign(GTK_WIDGET(widget), GTK_ALIGN_CENTER);
 	gtk_widget_set_margin_end(GTK_WIDGET(widget), 6);
@@ -478,7 +477,6 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 
 	grid->keyboard_layout_store = gtk_list_store_new(2, G_TYPE_UINT, G_TYPE_STRING);
 	widget = gtk_combo_box_new_with_model(GTK_TREE_MODEL(grid->keyboard_layout_store));
-	gtk_widget_show(widget);
 	gtk_widget_set_margin_start(GTK_WIDGET(widget), 6);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, 0, 2, 1);
 	g_object_ref(widget);
@@ -491,7 +489,6 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 	g_object_ref(widget);
 
 	widget = gtk_label_new("-");
-	gtk_widget_show(widget);
 	gtk_widget_set_halign(GTK_WIDGET(widget), GTK_ALIGN_START);
 	gtk_widget_set_valign(GTK_WIDGET(widget), GTK_ALIGN_CENTER);
 	gtk_widget_set_margin_start(GTK_WIDGET(widget), 6);
@@ -501,7 +498,6 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 	remmina_rdp_settings_grid_load_layout(grid);
 
 	widget = gtk_check_button_new_with_label(_("Use client keyboard mapping"));
-	gtk_widget_show(widget);
 	gtk_widget_set_margin_start(GTK_WIDGET(widget), 6);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, 2, 1, 1);
 	grid->use_client_keymap_check = widget;
@@ -513,13 +509,11 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 	g_free(s);
 
 	widget = gtk_label_new(_("Keyboard scancode remapping"));
-	gtk_widget_show(widget);
 	gtk_widget_set_margin_start(GTK_WIDGET(widget), 6);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, 3, 1, 1);
 	gtk_widget_set_halign(GTK_WIDGET(widget), GTK_ALIGN_START);
 	gtk_widget_set_valign(GTK_WIDGET(widget), GTK_ALIGN_CENTER);
 	widget = gtk_entry_new();
-	gtk_widget_show(widget);
 	gtk_widget_set_halign(GTK_WIDGET(widget), GTK_ALIGN_END);
 	gtk_widget_set_valign(GTK_WIDGET(widget), GTK_ALIGN_CENTER);
 	gtk_grid_attach(GTK_GRID(grid), widget, 2, 3, 1, 1);
@@ -540,7 +534,6 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 	g_object_ref(widget);
 
 	widget = gtk_label_new(_("Quality settings"));
-	gtk_widget_show(widget);
 	gtk_widget_set_halign(GTK_WIDGET(widget), GTK_ALIGN_START);
 	gtk_widget_set_valign(GTK_WIDGET(widget), GTK_ALIGN_CENTER);
 	gtk_widget_set_margin_end(GTK_WIDGET(widget), 6);
@@ -549,7 +542,6 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 
 	grid->quality_store = gtk_list_store_new(2, G_TYPE_UINT, G_TYPE_STRING);
 	widget = gtk_combo_box_new_with_model(GTK_TREE_MODEL(grid->quality_store));
-	gtk_widget_show(widget);
 	gtk_widget_set_margin_start(GTK_WIDGET(widget), 6);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, 4, 2, 1);
 
@@ -563,7 +555,6 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 	remmina_rdp_settings_grid_load_quality(grid);
 
 	widget = gtk_check_button_new_with_label(_("Wallpaper"));
-	gtk_widget_show(widget);
 	gtk_widget_set_margin_start(GTK_WIDGET(widget), 6);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, 5, 1, 1);
 	g_signal_connect(G_OBJECT(widget), "toggled",
@@ -571,14 +562,12 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 	grid->wallpaper_check = widget;
 
 	widget = gtk_check_button_new_with_label(_("Window drag"));
-	gtk_widget_show(widget);
 	gtk_grid_attach(GTK_GRID(grid), widget, 2, 5, 1, 1);
 	g_signal_connect(G_OBJECT(widget), "toggled",
 			 G_CALLBACK(remmina_rdp_settings_quality_option_on_toggled), grid);
 	grid->windowdrag_check = widget;
 
 	widget = gtk_check_button_new_with_label(_("Menu animation"));
-	gtk_widget_show(widget);
 	gtk_widget_set_margin_start(GTK_WIDGET(widget), 6);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, 6, 1, 1);
 	g_signal_connect(G_OBJECT(widget), "toggled",
@@ -586,14 +575,12 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 	grid->menuanimation_check = widget;
 
 	widget = gtk_check_button_new_with_label(_("Theme"));
-	gtk_widget_show(widget);
 	gtk_grid_attach(GTK_GRID(grid), widget, 2, 6, 1, 1);
 	g_signal_connect(G_OBJECT(widget), "toggled",
 			 G_CALLBACK(remmina_rdp_settings_quality_option_on_toggled), grid);
 	grid->theme_check = widget;
 
 	widget = gtk_check_button_new_with_label(_("Cursor shadow"));
-	gtk_widget_show(widget);
 	gtk_widget_set_margin_start(GTK_WIDGET(widget), 6);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, 7, 1, 1);
 	g_signal_connect(G_OBJECT(widget), "toggled",
@@ -601,14 +588,12 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 	grid->cursorshadow_check = widget;
 
 	widget = gtk_check_button_new_with_label(_("Cursor blinking"));
-	gtk_widget_show(widget);
 	gtk_grid_attach(GTK_GRID(grid), widget, 2, 7, 1, 1);
 	g_signal_connect(G_OBJECT(widget), "toggled",
 			 G_CALLBACK(remmina_rdp_settings_quality_option_on_toggled), grid);
 	grid->cursorblinking_check = widget;
 
 	widget = gtk_check_button_new_with_label(_("Font smoothing"));
-	gtk_widget_show(widget);
 	gtk_widget_set_margin_start(GTK_WIDGET(widget), 6);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, 8, 1, 1);
 	g_signal_connect(G_OBJECT(widget), "toggled",
@@ -616,7 +601,6 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 	grid->fontsmoothing_check = widget;
 
 	widget = gtk_check_button_new_with_label(_("Composition"));
-	gtk_widget_show(widget);
 	gtk_grid_attach(GTK_GRID(grid), widget, 2, 8, 1, 1);
 	g_signal_connect(G_OBJECT(widget), "toggled",
 			 G_CALLBACK(remmina_rdp_settings_quality_option_on_toggled), grid);
@@ -626,7 +610,6 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 
 
 	widget = gtk_label_new(_("Remote scale factor"));
-	gtk_widget_show(widget);
 	gtk_widget_set_halign(GTK_WIDGET(widget), GTK_ALIGN_START);
 	gtk_widget_set_valign(GTK_WIDGET(widget), GTK_ALIGN_CENTER);
 	gtk_widget_set_margin_end(GTK_WIDGET(widget), 6);
@@ -641,26 +624,22 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 	remmina_rdp_settings_grid_load_desktoporientation_combo(grid);
 
 	widget = gtk_label_new(_("Desktop scale factor %"));
-	gtk_widget_show(widget);
 	gtk_widget_set_halign(GTK_WIDGET(widget), GTK_ALIGN_START);
 	gtk_widget_set_valign(GTK_WIDGET(widget), GTK_ALIGN_CENTER);
 	gtk_widget_set_margin_start(GTK_WIDGET(widget), 6);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, 9, 1, 1);
 
 	widget = gtk_spin_button_new_with_range(0, 10000, 1);
-	gtk_widget_show(widget);
 	gtk_grid_attach(GTK_GRID(grid), widget, 2, 9, 1, 1);
 	grid->desktop_scale_factor_spin = widget;
 
 	widget = gtk_label_new(_("Device scale factor %"));
-	gtk_widget_show(widget);
 	gtk_widget_set_halign(GTK_WIDGET(widget), GTK_ALIGN_START);
 	gtk_widget_set_valign(GTK_WIDGET(widget), GTK_ALIGN_CENTER);
 	gtk_widget_set_margin_start(GTK_WIDGET(widget), 6);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, 10, 1, 1);
 
 	widget = gtk_combo_box_new_with_model(GTK_TREE_MODEL(grid->device_scale_factor_store));
-	gtk_widget_show(widget);
 	gtk_grid_attach(GTK_GRID(grid), widget, 2, 10, 1, 1);
 	g_object_ref(widget);
 
@@ -679,7 +658,6 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 	remmina_rdp_settings_appscale_on_changed(GTK_COMBO_BOX(grid->device_scale_factor_combo), grid);
 
 	widget = gtk_label_new(_("Desktop orientation"));
-	gtk_widget_show(widget);
 	gtk_widget_set_halign(GTK_WIDGET(widget), GTK_ALIGN_START);
 	gtk_widget_set_valign(GTK_WIDGET(widget), GTK_ALIGN_CENTER);
 	gtk_widget_set_margin_end(GTK_WIDGET(widget), 6);
@@ -687,7 +665,6 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, 11, 1, 1);
 
 	widget = gtk_combo_box_new_with_model(GTK_TREE_MODEL(grid->desktop_orientation_store));
-	gtk_widget_show(widget);
 	gtk_widget_set_margin_start(GTK_WIDGET(widget), 6);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, 11, 2, 1);
 	g_object_ref(widget);
@@ -701,7 +678,6 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 	remmina_rdp_settings_set_combo_active_item(GTK_COMBO_BOX(grid->desktop_orientation_combo), desktopOrientation);
 
 	widget = gtk_label_new(_("Input device settings"));
-	gtk_widget_show(widget);
 	gtk_widget_set_halign(GTK_WIDGET(widget), GTK_ALIGN_START);
 	gtk_widget_set_valign(GTK_WIDGET(widget), GTK_ALIGN_CENTER);
 	gtk_widget_set_margin_end(GTK_WIDGET(widget), 6);
@@ -709,7 +685,6 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, 12, 1, 1);
 
 	widget = gtk_check_button_new_with_label(_("Disable smooth scrolling"));
-	gtk_widget_show(widget);
 	gtk_widget_set_margin_start(GTK_WIDGET(widget), 6);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, 12, 2, 1);
 	grid->disable_smooth_scrolling_check = widget;
@@ -721,20 +696,17 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 	g_free(s);
 
 	widget = gtk_label_new(_("General settings"));
-	gtk_widget_show(widget);
 	gtk_widget_set_halign(GTK_WIDGET(widget), GTK_ALIGN_START);
 	gtk_widget_set_valign(GTK_WIDGET(widget), GTK_ALIGN_CENTER);
 	gtk_widget_set_margin_end(GTK_WIDGET(widget), 6);
 	gtk_widget_set_margin_start(GTK_WIDGET(widget), 18);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, 13, 1, 1);
 	widget = gtk_label_new(_("Reconnect attempts number"));
-	gtk_widget_show(widget);
 	gtk_widget_set_halign(GTK_WIDGET(widget), GTK_ALIGN_START);
 	gtk_widget_set_valign(GTK_WIDGET(widget), GTK_ALIGN_CENTER);
 	gtk_widget_set_margin_start(GTK_WIDGET(widget), 6);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, 13, 1, 1);
 	widget = gtk_entry_new();
-	gtk_widget_show(widget);
 	gtk_widget_set_halign(GTK_WIDGET(widget), GTK_ALIGN_END);
 	gtk_widget_set_valign(GTK_WIDGET(widget), GTK_ALIGN_CENTER);
 	gtk_grid_attach(GTK_GRID(grid), widget, 2, 13, 1, 1);
@@ -750,20 +722,17 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 
 
 	widget = gtk_label_new(_("Auth settings"));
-	gtk_widget_show(widget);
 	gtk_widget_set_halign(GTK_WIDGET(widget), GTK_ALIGN_START);
 	gtk_widget_set_valign(GTK_WIDGET(widget), GTK_ALIGN_CENTER);
 	gtk_widget_set_margin_end(GTK_WIDGET(widget), 6);
 	gtk_widget_set_margin_start(GTK_WIDGET(widget), 18);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, 14, 1, 1);
 	widget = gtk_label_new(_("FreeRDP auth-pkg-list"));
-	gtk_widget_show(widget);
 	gtk_widget_set_halign(GTK_WIDGET(widget), GTK_ALIGN_START);
 	gtk_widget_set_valign(GTK_WIDGET(widget), GTK_ALIGN_CENTER);
 	gtk_widget_set_margin_start(GTK_WIDGET(widget), 6);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, 14, 1, 1);
 	widget = gtk_entry_new();
-	gtk_widget_show(widget);
 	gtk_widget_set_halign(GTK_WIDGET(widget), GTK_ALIGN_END);
 	gtk_widget_set_valign(GTK_WIDGET(widget), GTK_ALIGN_CENTER);
 	gtk_grid_attach(GTK_GRID(grid), widget, 2, 14, 1, 1);
@@ -785,7 +754,7 @@ GtkWidget *remmina_rdp_settings_new(RemminaPrefPlugin* plugin)
 	GtkWidget *widget;
 
 	widget = GTK_WIDGET(g_object_new(REMMINA_TYPE_PLUGIN_RDPSET_GRID, NULL));
-	gtk_widget_show(widget);
+	gtk_widget_set_visible(widget, TRUE);
 
 	return widget;
 }

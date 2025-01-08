@@ -253,7 +253,6 @@ void remmina_public_create_group(GtkGrid *grid, const gchar *group, gint row, gi
 	gchar *str;
 
 	widget = gtk_label_new(NULL);
-	gtk_widget_show(widget);
 	gtk_widget_set_halign(GTK_WIDGET(widget), GTK_ALIGN_START);
 	gtk_widget_set_valign(GTK_WIDGET(widget), GTK_ALIGN_CENTER);
 	str = g_markup_printf_escaped("<b>%s</b>", group);
@@ -262,7 +261,6 @@ void remmina_public_create_group(GtkGrid *grid, const gchar *group, gint row, gi
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, row, 1, 2);
 
 	widget = gtk_label_new(NULL);
-	gtk_widget_show(widget);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, row + 1, 1, 1);
 }
 

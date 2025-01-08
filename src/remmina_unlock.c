@@ -214,7 +214,7 @@ gint remmina_unlock_new(GtkWindow *parent)
 		//Blocking dialogs are not longer supported in GTK4, so use a new main loop to handle blocking on user passwd.
 		UnlockRunInfo uri = { NULL, NULL, GTK_RESPONSE_CANCEL, FALSE };
 		g_signal_connect(G_OBJECT(remmina_unlock_dialog->dialog), "response", G_CALLBACK(unlock_dialog_cleanup), &uri);
-		gtk_widget_show(GTK_WIDGET(remmina_unlock_dialog->dialog));
+		gtk_window_present(GTK_WINDOW(remmina_unlock_dialog->dialog));
 		uri.loop = g_main_loop_new(NULL, FALSE);
 		g_main_loop_run(uri.loop);
 		result = uri.response;

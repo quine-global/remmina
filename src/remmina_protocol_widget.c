@@ -1727,7 +1727,7 @@ static int remmina_protocol_widget_dialog(enum panel_type dtype, RemminaProtocol
 		mpri.mp = d->gp->priv->auth_message_panel;
 
 		if (!gtk_widget_get_visible(GTK_WIDGET(mpri.mp)))
-			gtk_widget_show(GTK_WIDGET(mpri.mp));
+			gtk_widget_set_visible(GTK_WIDGET(mpri.mp), TRUE);
 		response_handler = g_signal_connect(mpri.mp, "response", G_CALLBACK(run_response_handler), &mpri);
 		unmap_handler = g_signal_connect(mpri.mp, "unmap", G_CALLBACK(run_unmap_handler), &mpri);
 		destroy_handler = g_signal_connect(mpri.mp, "destroy", G_CALLBACK(run_destroy_handler), &mpri);
@@ -2111,7 +2111,7 @@ void remmina_protocol_widget_chat_open(RemminaProtocolWidget *gp, const gchar *n
 		g_signal_connect_swapped(G_OBJECT(gp->priv->chat_window), "destroy",
 					 G_CALLBACK(remmina_protocol_widget_chat_on_destroy), gp);
 		g_signal_connect_swapped(G_OBJECT(gp->priv->chat_window), "destroy", G_CALLBACK(on_destroy), gp);
-		gtk_widget_show(gp->priv->chat_window);
+		gtk_window_present(gp->priv->chat_window);
 	}
 }
 

@@ -76,7 +76,6 @@ void remmina_string_list_on_cell_edited(GtkCellRendererText *cell, const gchar *
 		if (string_list->priv->validation_func) {
 			if (!((*string_list->priv->validation_func)(text, &error))) {
 				gtk_label_set_text(string_list->label_status, error);
-				gtk_widget_show(GTK_WIDGET(string_list->label_status));
 				g_free(error);
 			}else  {
 				gtk_widget_hide(GTK_WIDGET(string_list->label_status));
@@ -268,7 +267,6 @@ void remmina_string_list_set_titles(gchar *title1, gchar *title2)
 	/* Set title label */
 	if (title2 && strlen(title2) > 0) {
 		gtk_label_set_text(string_list->label_title, title2);
-		gtk_widget_show(GTK_WIDGET(string_list->label_title));
 	}else  {
 		gtk_widget_hide(GTK_WIDGET(string_list->label_title));
 	}

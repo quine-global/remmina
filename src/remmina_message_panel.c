@@ -168,8 +168,6 @@ void remmina_message_panel_setup_progress(RemminaMessagePanel *mp, const gchar *
 
 	gtk_box_append(GTK_BOX(mp), GTK_WIDGET(hbox));
 
-	//gtk_widget_show_all(GTK_WIDGET(mp));
-
 }
 
 void remmina_message_panel_setup_message(RemminaMessagePanel *mp, const gchar *message, RemminaMessagePanelCallback response_callback, gpointer response_callback_data)
@@ -207,8 +205,6 @@ void remmina_message_panel_setup_message(RemminaMessagePanel *mp, const gchar *m
 
 	gtk_box_append(GTK_BOX(mp), GTK_WIDGET(cbox));
 
-	//gtk_widget_show_all(GTK_WIDGET(mp));
-
 }
 
 void remmina_message_panel_setup_question(RemminaMessagePanel *mp, const gchar *message, RemminaMessagePanelCallback response_callback, gpointer response_callback_data, gboolean accept)
@@ -236,7 +232,6 @@ void remmina_message_panel_setup_question(RemminaMessagePanel *mp, const gchar *
 	grid = gtk_grid_new();
 	gtk_widget_set_halign(GTK_WIDGET(grid), GTK_ALIGN_CENTER);
 	gtk_widget_set_valign(GTK_WIDGET(grid), GTK_ALIGN_CENTER);
-	gtk_widget_show(grid);
 	gtk_grid_set_row_spacing(GTK_GRID(grid), 6);
 	gtk_grid_set_column_spacing(GTK_GRID(grid), 6);
 
@@ -250,7 +245,6 @@ void remmina_message_panel_setup_question(RemminaMessagePanel *mp, const gchar *
 	gtk_widget_set_margin_bottom (GTK_WIDGET(w), 9);
 	gtk_widget_set_margin_start (GTK_WIDGET(w), 18);
 	gtk_widget_set_margin_end (GTK_WIDGET(w), 18);
-	gtk_widget_show(w);
 	gtk_grid_attach(GTK_GRID(grid), w, 0, 0, 2, 1);
 
 	if (accept){
@@ -290,8 +284,6 @@ void remmina_message_panel_setup_question(RemminaMessagePanel *mp, const gchar *
 
 	gtk_box_append(GTK_BOX(mp), GTK_WIDGET(grid));
 
-	//gtk_widget_show_all(GTK_WIDGET(mp));
-
 }
 
 void remmina_message_panel_setup_auth(RemminaMessagePanel *mp, RemminaMessagePanelCallback response_callback, gpointer response_callback_data, const gchar *title, const gchar *password_prompt, unsigned flags)
@@ -319,7 +311,6 @@ void remmina_message_panel_setup_auth(RemminaMessagePanel *mp, RemminaMessagePan
 	grid = gtk_grid_new();
 	gtk_widget_set_halign(GTK_WIDGET(grid), GTK_ALIGN_CENTER);
 	gtk_widget_set_valign(GTK_WIDGET(grid), GTK_ALIGN_CENTER);
-	gtk_widget_show(grid);
 	gtk_grid_set_row_spacing(GTK_GRID(grid), 6);
 	gtk_grid_set_column_spacing(GTK_GRID(grid), 6);
 
@@ -334,7 +325,6 @@ void remmina_message_panel_setup_auth(RemminaMessagePanel *mp, RemminaMessagePan
 	gtk_widget_set_margin_bottom (GTK_WIDGET(widget), 9);
 	gtk_widget_set_margin_start (GTK_WIDGET(widget), 18);
 	gtk_widget_set_margin_end (GTK_WIDGET(widget), 18);
-	gtk_widget_show(widget);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, grid_row, 3, 1);
 	grid_row++;
 
@@ -347,7 +337,6 @@ void remmina_message_panel_setup_auth(RemminaMessagePanel *mp, RemminaMessagePan
 		gtk_widget_set_margin_bottom (GTK_WIDGET(widget), 3);
 		gtk_widget_set_margin_start (GTK_WIDGET(widget), 18);
 		gtk_widget_set_margin_end (GTK_WIDGET(widget), 6);
-		gtk_widget_show(widget);
 		gtk_grid_attach(GTK_GRID(grid), widget, 0, grid_row, 1, 1);
 
 		username_entry = gtk_entry_new();
@@ -381,7 +370,6 @@ void remmina_message_panel_setup_auth(RemminaMessagePanel *mp, RemminaMessagePan
 	gtk_widget_set_margin_bottom (GTK_WIDGET(widget), 3);
 	gtk_widget_set_margin_start (GTK_WIDGET(widget), 18);
 	gtk_widget_set_margin_end (GTK_WIDGET(widget), 6);
-	gtk_widget_show(widget);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, grid_row, 1, 1);
 
 	password_entry = gtk_entry_new();
@@ -408,7 +396,6 @@ void remmina_message_panel_setup_auth(RemminaMessagePanel *mp, RemminaMessagePan
 		gtk_widget_set_margin_bottom (GTK_WIDGET(widget), 3);
 		gtk_widget_set_margin_start (GTK_WIDGET(widget), 18);
 		gtk_widget_set_margin_end (GTK_WIDGET(widget), 6);
-		gtk_widget_show(widget);
 		gtk_grid_attach(GTK_GRID(grid), widget, 0, grid_row, 1, 1);
 
 		domain_entry = gtk_entry_new();
@@ -419,7 +406,6 @@ void remmina_message_panel_setup_auth(RemminaMessagePanel *mp, RemminaMessagePan
 		gtk_widget_set_margin_start (GTK_WIDGET(domain_entry), 6);
 		gtk_widget_set_margin_end (GTK_WIDGET(domain_entry), 18);
                 gtk_entry_set_activates_default (GTK_ENTRY(domain_entry), TRUE);
-		gtk_widget_show(domain_entry);
 		gtk_grid_attach(GTK_GRID(grid), domain_entry, 1, grid_row, 2, 1);
 		gtk_entry_set_max_length(GTK_ENTRY(domain_entry), 100);
 		/* if (default_domain && default_domain[0] != '\0') {
@@ -437,7 +423,6 @@ void remmina_message_panel_setup_auth(RemminaMessagePanel *mp, RemminaMessagePan
 	gtk_widget_set_margin_bottom (GTK_WIDGET(widget), 9);
 	gtk_widget_set_margin_start (GTK_WIDGET(widget), 18);
 	gtk_widget_set_margin_end (GTK_WIDGET(widget), 6);
-	gtk_widget_show(widget);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, grid_row, 1, 1);
 	save_password_switch = gtk_switch_new();
 	gtk_widget_set_halign(GTK_WIDGET(save_password_switch), GTK_ALIGN_START);
@@ -517,7 +502,6 @@ void remmina_message_panel_setup_auth_x509(RemminaMessagePanel *mp, RemminaMessa
 	grid = gtk_grid_new();
 	gtk_widget_set_halign(GTK_WIDGET(grid), GTK_ALIGN_CENTER);
 	gtk_widget_set_valign(GTK_WIDGET(grid), GTK_ALIGN_CENTER);
-	gtk_widget_show(grid);
 	gtk_grid_set_row_spacing(GTK_GRID(grid), 6);
 	gtk_grid_set_column_spacing(GTK_GRID(grid), 6);
 
@@ -531,7 +515,6 @@ void remmina_message_panel_setup_auth_x509(RemminaMessagePanel *mp, RemminaMessa
 	gtk_widget_set_margin_bottom (GTK_WIDGET(widget), 9);
 	gtk_widget_set_margin_start (GTK_WIDGET(widget), 18);
 	gtk_widget_set_margin_end (GTK_WIDGET(widget), 18);
-	gtk_widget_show(widget);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, grid_row, 3, 1);
 	grid_row++;
 
@@ -543,10 +526,8 @@ void remmina_message_panel_setup_auth_x509(RemminaMessagePanel *mp, RemminaMessa
 	gtk_widget_set_margin_bottom (GTK_WIDGET(widget), 3);
 	gtk_widget_set_margin_start (GTK_WIDGET(widget), 18);
 	gtk_widget_set_margin_end (GTK_WIDGET(widget), 6);
-	gtk_widget_show(widget);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, grid_row, 1, 1);
 	cacert_file = gtk_button_new();
-	gtk_widget_show(cacert_file);
 	gtk_widget_set_halign(GTK_WIDGET(cacert_file), GTK_ALIGN_FILL);
 	gtk_widget_set_valign(GTK_WIDGET(cacert_file), GTK_ALIGN_FILL);
 	gtk_widget_set_margin_top (GTK_WIDGET(cacert_file), 9);
@@ -564,10 +545,8 @@ void remmina_message_panel_setup_auth_x509(RemminaMessagePanel *mp, RemminaMessa
 	gtk_widget_set_margin_bottom (GTK_WIDGET(widget), 3);
 	gtk_widget_set_margin_start (GTK_WIDGET(widget), 18);
 	gtk_widget_set_margin_end (GTK_WIDGET(widget), 6);
-	gtk_widget_show(widget);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, grid_row, 1, 1);
 	cacrl_file = gtk_button_new();
-	gtk_widget_show(cacrl_file);
 	gtk_widget_set_halign(GTK_WIDGET(cacrl_file), GTK_ALIGN_FILL);
 	gtk_widget_set_valign(GTK_WIDGET(cacrl_file), GTK_ALIGN_FILL);
 	gtk_widget_set_margin_top (GTK_WIDGET(cacrl_file), 9);
@@ -585,10 +564,8 @@ void remmina_message_panel_setup_auth_x509(RemminaMessagePanel *mp, RemminaMessa
 	gtk_widget_set_margin_bottom (GTK_WIDGET(widget), 3);
 	gtk_widget_set_margin_start (GTK_WIDGET(widget), 18);
 	gtk_widget_set_margin_end (GTK_WIDGET(widget), 6);
-	gtk_widget_show(widget);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, grid_row, 1, 1);
 	clientcert_file = gtk_button_new();
-	gtk_widget_show(clientcert_file);
 	gtk_widget_set_halign(GTK_WIDGET(clientcert_file), GTK_ALIGN_FILL);
 	gtk_widget_set_margin_start (GTK_WIDGET(clientcert_file), 6);
 	gtk_widget_set_margin_end (GTK_WIDGET(clientcert_file), 18);
@@ -603,10 +580,8 @@ void remmina_message_panel_setup_auth_x509(RemminaMessagePanel *mp, RemminaMessa
 	gtk_widget_set_margin_bottom (GTK_WIDGET(widget), 3);
 	gtk_widget_set_margin_start (GTK_WIDGET(widget), 18);
 	gtk_widget_set_margin_end (GTK_WIDGET(widget), 6);
-	gtk_widget_show(widget);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, grid_row, 1, 1);
 	clientkey_file = gtk_button_new();
-	gtk_widget_show(clientkey_file);
 	gtk_widget_set_margin_bottom (GTK_WIDGET(clientkey_file), 3);
 	gtk_widget_set_margin_start (GTK_WIDGET(clientkey_file), 6);
 	gtk_widget_set_margin_end (GTK_WIDGET(clientkey_file), 18);
@@ -624,7 +599,6 @@ void remmina_message_panel_setup_auth_x509(RemminaMessagePanel *mp, RemminaMessa
 	//gtk_widget_set_can_default (button_ok, TRUE); TODO GTK4
 
 	gtk_button_set_use_underline(GTK_BUTTON(button_ok), TRUE);
-	//gtk_widget_show(button_ok);
 	gtk_box_append(GTK_BOX(bbox), button_ok);
 	/* Buttons, ok and cancel */
 	button_cancel = gtk_button_new_with_label(_("_Cancel"));

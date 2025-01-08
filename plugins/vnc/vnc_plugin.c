@@ -2062,13 +2062,12 @@ static void remmina_plugin_vnc_init(RemminaProtocolWidget *gp)
 	REMMINA_PLUGIN_DEBUG("Disable smooth scrolling is set to %d", disable_smooth_scrolling);
 
 	gpdata->drawing_area = gtk_drawing_area_new();
-	gtk_widget_show(gpdata->drawing_area);
+	gtk_widget_set_visible(gpdata->drawing_area, TRUE);
 
 	aspect_ratio = remmina_plugin_service->file_get_double(remminafile, "aspect_ratio", 0);
 	if (aspect_ratio > 0){
 		GtkWidget* aspectframe = gtk_aspect_frame_new(0, 0, aspect_ratio, FALSE);
 
-		gtk_widget_show(aspectframe);
 		gtk_aspect_frame_set_child(GTK_ASPECT_FRAME(aspectframe), gpdata->drawing_area);
 		gtk_box_append(GTK_BOX(gp), aspectframe);
 	}

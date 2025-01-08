@@ -358,8 +358,8 @@ static void remmina_rdp_event_on_draw(GtkDrawingArea *widget, cairo_t *context, 
 	if (rfi->is_reconnecting) {
 		/* FreeRDP is reconnecting, just show a message to the user */
 
-		width = gtk_widget_get_allocated_width(GTK_WIDGET(widget));
-		height = gtk_widget_get_allocated_height(GTK_WIDGET(widget));
+		width = gtk_widget_get_width(GTK_WIDGET(widget));
+		height = gtk_widget_get_height(GTK_WIDGET(widget));
 
 		/* Draw text */
 		msg = g_strdup_printf(_("Reconnection attempt %d of %d…"),
@@ -1075,7 +1075,7 @@ void remmina_rdp_event_init(RemminaProtocolWidget *gp)
 	REMMINA_PLUGIN_DEBUG("Disable smooth scrolling is set to %d", disable_smooth_scrolling);
 
 	rfi->drawing_area = gtk_drawing_area_new();
-	gtk_widget_show(rfi->drawing_area);
+	gtk_widget_set_visible(rfi->drawing_area, TRUE);
 	gtk_widget_set_hexpand(rfi->drawing_area, TRUE);
 	gtk_widget_set_vexpand(rfi->drawing_area, TRUE);
 	gtk_box_append(GTK_BOX(gp), rfi->drawing_area);

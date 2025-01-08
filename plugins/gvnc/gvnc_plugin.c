@@ -787,7 +787,6 @@ static gboolean gvnc_plugin_open_connection(RemminaProtocolWidget *gp)
 	vnc_display_set_zoom_level(VNC_DISPLAY(gpdata->vnc), opt_zoom);
 #endif
 	remmina_plugin_service->protocol_plugin_signal_connection_opened(gp);
-	gtk_widget_show_all(gpdata->box);
 	return TRUE;
 }
 

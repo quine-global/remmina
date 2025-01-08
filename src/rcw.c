@@ -592,7 +592,6 @@ gboolean rcw_delete(RemminaConnectionWindow *cnnwin)
 							_("Are you sure you want to close %i active connections in the current window?"), nopen);
 			gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
 			g_signal_connect(dialog, "response", G_CALLBACK(rcw_delete_response), cnnwin);
-			gtk_widget_show(dialog);
 		}
 		else if (nopen == 1) {
 			if (remmina_pref.confirm_close) {
@@ -601,9 +600,8 @@ gboolean rcw_delete(RemminaConnectionWindow *cnnwin)
 								_("Are you sure you want to close this last active connection?"));
 				gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
 				g_signal_connect(dialog, "response", G_CALLBACK(rcw_delete_response), cnnwin);
-				gtk_widget_show(dialog);
 			}
-		}
+		}//TODO gtk4 make these windows present
 	}
 	
 
@@ -720,8 +718,7 @@ static gboolean rcw_drop(GtkDropTarget *target, const GValue  *value, double x, 
 		/* Signal all windows that the toolbar must be moved */
 		remmina_widget_pool_foreach(rcw_notify_widget_toolbar_placement, NULL);
 	}
-	if (priv->toolbar)
-		gtk_widget_show(GTK_WIDGET(priv->toolbar));
+
 
 	return TRUE;
 }
@@ -821,7 +818,6 @@ static GtkWidget *rco_create_scrolled_container(RemminaScaleMode scalemode, int 
 	}
 
 	gtk_widget_set_name(scrolled_container, "remmina-scrolled-container");
-	gtk_widget_show(scrolled_container);
 
 	return scrolled_container;
 }
@@ -1135,7 +1131,6 @@ static void remmina_protocol_widget_update_alignment(RemminaConnectionObject *cn
 				gtk_viewport_set_child(GTK_VIEWPORT(cnnobj->viewport), cnnobj->aspectframe);
 				gtk_aspect_frame_set_child(GTK_ASPECT_FRAME(cnnobj->aspectframe), cnnobj->proto);
 				g_object_unref(cnnobj->proto);
-				gtk_widget_show(cnnobj->aspectframe);
 				if (cnnobj != NULL && cnnobj->cnnwin != NULL && cnnobj->cnnwin->priv->notebook != NULL)
 					rcw_grab_focus(cnnobj->cnnwin);
 			} else {
@@ -1293,7 +1288,7 @@ static void rcw_switch_viewmode(RemminaConnectionWindow *cnnwin, int newmode)
 		}
 		newwin = rcw_create_fullscreen(GTK_WINDOW(cnnwin), cnnwin->priv->fss_view_mode);
 		rcw_migrate(cnnwin, newwin);
-		gtk_widget_show(GTK_WIDGET(newwin));
+		gtk_window_present(GTK_WIDGET(newwin));
 		GtkWindowGroup *wingrp = gtk_window_group_new();
 		gtk_window_group_add_window(wingrp, GTK_WINDOW(newwin));
 		gtk_window_set_transient_for(GTK_WINDOW(newwin), NULL);
@@ -1367,7 +1362,7 @@ static void rco_viewport_fullscreen_mode(GtkWidget *widget, RemminaConnectionObj
 	cnnobj->cnnwin->priv->fss_view_mode = VIEWPORT_FULLSCREEN_MODE;
 	newwin = rcw_create_fullscreen(GTK_WINDOW(cnnobj->cnnwin), VIEWPORT_FULLSCREEN_MODE);
 	rcw_migrate(cnnobj->cnnwin, newwin);
-	gtk_widget_show(GTK_WIDGET(newwin));
+	gtk_window_present(GTK_WINDOW(newwin));
 	GtkWindowGroup *wingrp = gtk_window_group_new();
 	gtk_window_group_add_window(wingrp, GTK_WINDOW(newwin));
 	gtk_window_set_transient_for(GTK_WINDOW(newwin), NULL);
@@ -1383,7 +1378,7 @@ static void rco_scrolled_fullscreen_mode(GtkWidget *widget, RemminaConnectionObj
 	cnnobj->cnnwin->priv->fss_view_mode = SCROLLED_FULLSCREEN_MODE;
 	newwin = rcw_create_fullscreen(GTK_WINDOW(cnnobj->cnnwin), SCROLLED_FULLSCREEN_MODE);
 	rcw_migrate(cnnobj->cnnwin, newwin);
-	gtk_widget_show(GTK_WIDGET(newwin));
+	gtk_window_present(GTK_WINDOW(newwin));
 	GtkWindowGroup *wingrp = gtk_window_group_new();
 	gtk_window_group_add_window(wingrp, GTK_WINDOW(newwin));
 	gtk_window_set_transient_for(GTK_WINDOW(newwin), NULL);
@@ -2131,7 +2126,6 @@ void rcw_toolbar_preferences_check(RemminaConnectionObject *cnnobj,
 	GtkWidget *menuitem;
 
 	menuitem = gtk_toggle_button_new_with_label(g_dgettext(domain, (const gchar *)feature->opt3));
-	gtk_widget_show(menuitem);
 
 	if (enabled) {
 		gboolean initial_value = remmina_file_get_int(cnnobj->remmina_file, feature->opt2, 0);
@@ -2224,7 +2218,6 @@ static void rcw_toolbar_menu(GtkWidget *toggle, RemminaConnectionWindow *cnnwin)
 
 	// g_signal_connect(G_OBJECT(menu), "launch-item", G_CALLBACK(rcw_toolbar_menu_on_launch_item), NULL);
 	// menuitem = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
-	// gtk_widget_show(menuitem);
 
 
 	//gtk_menu_shell_append(GTK_MENU_SHELL(menu), menuitem);
@@ -2360,7 +2353,7 @@ static void rcw_toolbar_screenshot(GtkWidget *toggle, RemminaConnectionWindow *c
 			dialog = gtk_message_dialog_new(NULL, GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_OK,
 							_("Turn off scaling to avoid screenshot distortion."));
 			g_signal_connect(G_OBJECT(dialog), "response", G_CALLBACK(gtk_window_destroy), NULL);
-			gtk_widget_show(dialog);
+			gtk_window_present(GTK_WINDOW(dialog));
 		}
 
 		// Get the screenshot.
@@ -2523,7 +2516,6 @@ rcw_create_toolbar(RemminaConnectionWindow *cnnwin, gint mode)
 	//gtk_button_set_label(GTK_BUTTON(toolitem), _("_Menu"));
 	gtk_widget_set_tooltip_text(toolitem, _("Menu"));
 	gtk_box_append((toolbar), toolitem);
-	gtk_widget_show(GTK_WIDGET(toolitem));
 	g_signal_connect(G_OBJECT(toolitem), "toggled", G_CALLBACK(rcw_toolbar_menu), cnnwin);
 	priv->toolitem_menu = GTK_BUTTON(toolitem);
 
@@ -2532,7 +2524,6 @@ rcw_create_toolbar(RemminaConnectionWindow *cnnwin, gint mode)
 	gtk_button_set_icon_name(GTK_BUTTON(toolitem), "go-home-symbolic");
 	gtk_widget_set_tooltip_text(toolitem, _("Open the Remmina main window"));
 	gtk_box_append((toolbar), toolitem);
-	gtk_widget_show(GTK_WIDGET(toolitem));
 	g_signal_connect(G_OBJECT(toolitem), "clicked", G_CALLBACK(rcw_toolbar_open_main), cnnwin);
 
 	priv->toolitem_new = GTK_BUTTON(toolitem);
@@ -2542,7 +2533,6 @@ rcw_create_toolbar(RemminaConnectionWindow *cnnwin, gint mode)
 	gtk_button_set_icon_name(GTK_BUTTON(toolitem), "org.remmina.Remmina-duplicate-symbolic");
 	gtk_widget_set_tooltip_text(toolitem, _("Duplicate current connection"));
 	gtk_box_append((toolbar), toolitem);
-	gtk_widget_show(GTK_WIDGET(toolitem));
 	g_signal_connect(G_OBJECT(toolitem), "clicked", G_CALLBACK(rcw_toolbar_duplicate), cnnwin);
 	if (!cnnobj)
 		gtk_widget_set_sensitive(GTK_WIDGET(toolitem), FALSE);
@@ -2552,7 +2542,6 @@ rcw_create_toolbar(RemminaConnectionWindow *cnnwin, gint mode)
 	/* Separator */
 	toolitem = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
 	gtk_box_append((toolbar), toolitem);
-	gtk_widget_show(GTK_WIDGET(toolitem));
 
 	/* Auto-Fit */
 	toolitem = gtk_button_new();
@@ -2562,7 +2551,6 @@ rcw_create_toolbar(RemminaConnectionWindow *cnnwin, gint mode)
 	g_signal_connect(G_OBJECT(toolitem), "clicked", G_CALLBACK(rcw_toolbar_autofit), cnnwin);
 	priv->toolitem_autofit = GTK_BUTTON(toolitem);
 	gtk_box_append((toolbar), toolitem);
-	gtk_widget_show(GTK_WIDGET(toolitem));
 
 
 	/* Fullscreen toggle */
@@ -2571,7 +2559,6 @@ rcw_create_toolbar(RemminaConnectionWindow *cnnwin, gint mode)
 	rcw_set_tooltip(GTK_WIDGET(toolitem), _("Toggle fullscreen mode"),
 			remmina_pref.shortcutkey_fullscreen, 0);
 	gtk_box_append((toolbar), toolitem);
-	gtk_widget_show(GTK_WIDGET(toolitem));
 	priv->toolitem_fullscreen = GTK_BUTTON(toolitem);
 	if (kioskmode) {
 		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(toolitem), FALSE);
@@ -2582,10 +2569,8 @@ rcw_create_toolbar(RemminaConnectionWindow *cnnwin, gint mode)
 
 	/* Fullscreen drop-down options */
 	toolitem = gtk_button_new();
-	gtk_widget_show(GTK_WIDGET(toolitem));
 	gtk_box_append((toolbar), toolitem);
 	widget = gtk_toggle_button_new();
-	gtk_widget_show(widget);
 	//gtk_container_set_border_width(GTK_CONTAINER(widget), 0);
 	//gtk_button_set_relief(GTK_BUTTON(widget), GTK_RELIEF_NONE);
 #if GTK_CHECK_VERSION(3, 20, 0)
@@ -2603,7 +2588,6 @@ rcw_create_toolbar(RemminaConnectionWindow *cnnwin, gint mode)
 #else
 	arrow = gtk_arrow_new(GTK_ARROW_DOWN, GTK_SHADOW_NONE);
 #endif
-	gtk_widget_show(arrow);
 	gtk_button_set_child(GTK_BUTTON(widget), arrow);
 	g_signal_connect(G_OBJECT(widget), "toggled", G_CALLBACK(rcw_toolbar_fullscreen_option), cnnwin);
 	priv->fullscreen_option_button = widget;
@@ -2617,7 +2601,6 @@ rcw_create_toolbar(RemminaConnectionWindow *cnnwin, gint mode)
 		rcw_set_tooltip(GTK_WIDGET(toolitem), _("Multi monitor"),
 				remmina_pref.shortcutkey_multimon, 0);
 		gtk_box_append(GTK_BOX(toolbar), toolitem);
-		gtk_widget_show(GTK_WIDGET(toolitem));
 		g_signal_connect(G_OBJECT(toolitem), "toggled", G_CALLBACK(rcw_toolbar_multi_monitor_mode), cnnwin);
 		priv->toolitem_multimon = GTK_BUTTON(toolitem);
 		if (!cnnobj)
@@ -2633,7 +2616,6 @@ rcw_create_toolbar(RemminaConnectionWindow *cnnwin, gint mode)
 	rcw_set_tooltip(GTK_WIDGET(toolitem), _("Toggle dynamic resolution update"),
 			remmina_pref.shortcutkey_dynres, 0);
 	gtk_box_append(GTK_BOX(toolbar), toolitem);
-	gtk_widget_show(GTK_WIDGET(toolitem));
 	g_signal_connect(G_OBJECT(toolitem), "toggled", G_CALLBACK(rcw_toolbar_dynres), cnnwin);
 	priv->toolitem_dynres = GTK_BUTTON(toolitem);
 
@@ -2642,16 +2624,13 @@ rcw_create_toolbar(RemminaConnectionWindow *cnnwin, gint mode)
 	gtk_button_set_icon_name(GTK_BUTTON(toolitem), "org.remmina.Remmina-scale-symbolic");
 	rcw_set_tooltip(GTK_WIDGET(toolitem), _("Toggle scaled mode"), remmina_pref.shortcutkey_scale, 0);
 	gtk_box_append(GTK_BOX(toolbar), toolitem);
-	gtk_widget_show(GTK_WIDGET(toolitem));
 	g_signal_connect(G_OBJECT(toolitem), "toggled", G_CALLBACK(rcw_toolbar_scaled_mode), cnnwin);
 	priv->toolitem_scale = GTK_BUTTON(toolitem);
 
 	/* Scaler aspect ratio dropdown menu */
 	toolitem = gtk_button_new();
-	gtk_widget_show(GTK_WIDGET(toolitem));
 	gtk_box_append(GTK_BOX(toolbar), toolitem);
 	widget = gtk_toggle_button_new();
-	gtk_widget_show(widget);
 	//gtk_container_set_border_width(GTK_CONTAINER(widget), 0);
 	//gtk_button_set_relief(GTK_BUTTON(widget), GTK_RELIEF_NONE);
 #if GTK_CHECK_VERSION(3, 20, 0)
@@ -2667,7 +2646,6 @@ rcw_create_toolbar(RemminaConnectionWindow *cnnwin, gint mode)
 #else
 	arrow = gtk_arrow_new(GTK_ARROW_DOWN, GTK_SHADOW_NONE);
 #endif
-	gtk_widget_show(arrow);
 	gtk_button_set_child(GTK_BUTTON(widget), arrow);
 	g_signal_connect(G_OBJECT(toolitem), "clicked", G_CALLBACK(rcw_toolbar_scaler_option), cnnwin);
 	priv->scaler_option_button = widget;
@@ -2675,7 +2653,6 @@ rcw_create_toolbar(RemminaConnectionWindow *cnnwin, gint mode)
 	/* Separator */
 	toolitem = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
 	gtk_box_append(GTK_BOX(toolbar), toolitem);
-	gtk_widget_show(GTK_WIDGET(toolitem));
 
 	/* Switch tabs */
 	toolitem = gtk_toggle_button_new();
@@ -2683,7 +2660,6 @@ rcw_create_toolbar(RemminaConnectionWindow *cnnwin, gint mode)
 	rcw_set_tooltip(GTK_WIDGET(toolitem), _("Switch tab pages"), remmina_pref.shortcutkey_prevtab,
 			remmina_pref.shortcutkey_nexttab);
 	gtk_box_append(GTK_BOX(toolbar), toolitem);
-	gtk_widget_show(GTK_WIDGET(toolitem));
 	g_signal_connect(G_OBJECT(toolitem), "toggled", G_CALLBACK(rcw_toolbar_switch_page), cnnwin);
 	priv->toolitem_switch_page = GTK_BUTTON(toolitem);
 
@@ -2693,7 +2669,6 @@ rcw_create_toolbar(RemminaConnectionWindow *cnnwin, gint mode)
 	rcw_set_tooltip(GTK_WIDGET(toolitem), _("Grab all keyboard events"),
 			remmina_pref.shortcutkey_grab, 0);
 	gtk_box_append(GTK_BOX(toolbar), toolitem);
-	gtk_widget_show(GTK_WIDGET(toolitem));
 	g_signal_connect(G_OBJECT(toolitem), "toggled", G_CALLBACK(rcw_toolbar_grab), cnnwin);
 	priv->toolitem_grab = GTK_BUTTON(toolitem);
 	if (!cnnobj)
@@ -2709,7 +2684,6 @@ rcw_create_toolbar(RemminaConnectionWindow *cnnwin, gint mode)
 	gtk_button_set_icon_name(GTK_BUTTON(toolitem), "org.remmina.Remmina-preferences-system-symbolic");
 	gtk_widget_set_tooltip_text(toolitem, _("Preferences"));
 	gtk_box_append(GTK_BOX(toolbar), toolitem);
-	gtk_widget_show(GTK_WIDGET(toolitem));
 	g_signal_connect(G_OBJECT(toolitem), "toggled", G_CALLBACK(rcw_toolbar_preferences), cnnwin);
 	priv->toolitem_preferences = GTK_BUTTON(toolitem);
 
@@ -2718,34 +2692,29 @@ rcw_create_toolbar(RemminaConnectionWindow *cnnwin, gint mode)
 	gtk_button_set_icon_name(GTK_BUTTON(toolitem), "org.remmina.Remmina-system-run-symbolic");
 	gtk_widget_set_tooltip_text(toolitem, _("Tools"));
 	gtk_box_append(GTK_BOX(toolbar), toolitem);
-	gtk_widget_show(GTK_WIDGET(toolitem));
 	g_signal_connect(G_OBJECT(toolitem), "toggled", G_CALLBACK(rcw_toolbar_tools), cnnwin);
 	priv->toolitem_tools = GTK_BUTTON(toolitem);
 
 	/* Separator */
 	toolitem = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
 	gtk_box_append(GTK_BOX(toolbar), toolitem);
-	gtk_widget_show(GTK_WIDGET(toolitem));
 
 	toolitem = gtk_button_new_with_label( "_Screenshot");
 	gtk_button_set_icon_name(GTK_BUTTON(toolitem), "org.remmina.Remmina-camera-photo-symbolic");
 	rcw_set_tooltip(GTK_WIDGET(toolitem), _("Screenshot"), remmina_pref.shortcutkey_screenshot, 0);
 	gtk_box_append(GTK_BOX(toolbar), toolitem);
-	gtk_widget_show(GTK_WIDGET(toolitem));
 	g_signal_connect(G_OBJECT(toolitem), "clicked", G_CALLBACK(rcw_toolbar_screenshot), cnnwin);
 	priv->toolitem_screenshot = GTK_BUTTON(toolitem);
 
 	/* Separator */
 	toolitem = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
 	gtk_box_append(GTK_BOX(toolbar), toolitem);
-	gtk_widget_show(GTK_WIDGET(toolitem));
 
 	/* Minimize */
 	toolitem = gtk_button_new_with_label("_Bottom");
 	gtk_button_set_icon_name(GTK_BUTTON(toolitem), "org.remmina.Remmina-go-bottom-symbolic");
 	rcw_set_tooltip(GTK_WIDGET(toolitem), _("Minimize window"), remmina_pref.shortcutkey_minimize, 0);
 	gtk_box_append(GTK_BOX(toolbar), toolitem);
-	gtk_widget_show(GTK_WIDGET(toolitem));
 	g_signal_connect(G_OBJECT(toolitem), "clicked", G_CALLBACK(rcw_toolbar_minimize), cnnwin);
 	if (kioskmode)
 		gtk_widget_set_sensitive(GTK_WIDGET(toolitem), FALSE);
@@ -2755,7 +2724,6 @@ rcw_create_toolbar(RemminaConnectionWindow *cnnwin, gint mode)
 	gtk_button_set_icon_name(GTK_BUTTON(toolitem), "org.remmina.Remmina-reconnect-symbolic");
 	gtk_widget_set_tooltip_text(GTK_WIDGET(toolitem), _("Reconnect"));
 	gtk_box_append(GTK_BOX(toolbar), toolitem);
-	gtk_widget_show(GTK_WIDGET(toolitem));
 	g_signal_connect(G_OBJECT(toolitem), "clicked", G_CALLBACK(rcw_toolbar_reconnect), cnnwin);
 
 
@@ -2764,7 +2732,6 @@ rcw_create_toolbar(RemminaConnectionWindow *cnnwin, gint mode)
 	gtk_button_set_icon_name(GTK_BUTTON(toolitem), "org.remmina.Remmina-disconnect-symbolic");
 	rcw_set_tooltip(GTK_WIDGET(toolitem), _("Disconnect"), remmina_pref.shortcutkey_disconnect, 0);
 	gtk_box_append(GTK_BOX(toolbar), toolitem);
-	gtk_widget_show(GTK_WIDGET(toolitem));
 	g_signal_connect(G_OBJECT(toolitem), "clicked", G_CALLBACK(rcw_toolbar_disconnect), cnnwin);
 
 	priv->toolbar_is_reconfiguring = FALSE;
@@ -2941,7 +2908,7 @@ static void rcw_set_toolbar_visibility(RemminaConnectionWindow *cnnwin)
 		if (remmina_pref.hide_connection_toolbar)
 			gtk_widget_hide(priv->toolbar);
 		else
-			gtk_widget_show(priv->toolbar);
+			gtk_widget_set_visible(priv->toolbar, TRUE);
 	}
 }
 
@@ -3340,18 +3307,15 @@ static void rcw_create_floating_toolbar(RemminaConnectionWindow *cnnwin, gint mo
 	ftb_widget = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
 
 	vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
-	gtk_widget_show(vbox);
 
 	gtk_box_append(GTK_BOX(ftb_widget), vbox);
 
 	tb = rcw_create_toolbar(cnnwin, mode);
 	hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-	gtk_widget_show(hbox);
 
 
 	/* The pin button */
 	pinbutton = gtk_button_new();
-	gtk_widget_show(pinbutton);
 	gtk_box_append(GTK_BOX(hbox), pinbutton);
 	//gtk_button_set_relief(GTK_BUTTON(pinbutton), GTK_RELIEF_NONE);
 #if GTK_CHECK_VERSION(3, 20, 0)
@@ -3368,7 +3332,6 @@ static void rcw_create_floating_toolbar(RemminaConnectionWindow *cnnwin, gint mo
 
 	label = gtk_label_new("");
 	gtk_label_set_max_width_chars(GTK_LABEL(label), 50);
-	gtk_widget_show(label);
 
 	gtk_box_append(GTK_BOX(hbox), label);
 
@@ -3385,7 +3348,6 @@ static void rcw_create_floating_toolbar(RemminaConnectionWindow *cnnwin, gint mo
 	}
 
 	priv->floating_toolbar_widget = ftb_widget;
-	gtk_widget_show(ftb_widget);
 }
 
 static void rcw_toolbar_place_signal(RemminaConnectionWindow *cnnwin, gpointer data)
@@ -3766,10 +3728,8 @@ static GtkWidget *rco_create_tab_label(RemminaConnectionObject *cnnobj)
 	GtkButton *button;
 
 	hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
-	gtk_widget_show(hbox);
 
 	widget = gtk_image_new_from_icon_name(remmina_file_get_icon_name(cnnobj->remmina_file));
-	gtk_widget_show(widget);
 	gtk_box_append(GTK_BOX(hbox), widget);
 
 	gchar* label = remmina_file_get_string(cnnobj->remmina_file, "name");
@@ -3836,8 +3796,6 @@ static GtkWidget *rcw_append_new_page(RemminaConnectionWindow *cnnwin, RemminaCo
 	if (gtk_widget_get_parent(cnnobj->scrolled_container) != NULL)
 		printf("REMMINA WARNING in %s: scrolled_container already has a parent\n", __func__);
 	gtk_box_append(GTK_BOX(page), cnnobj->scrolled_container);
-
-	gtk_widget_show(page);
 
 	return page;
 }
@@ -3984,7 +3942,6 @@ rcw_create_notebook(RemminaConnectionWindow *cnnwin)
 	notebook = GTK_NOTEBOOK(gtk_notebook_new());
 
 	gtk_notebook_set_scrollable(GTK_NOTEBOOK(notebook), TRUE);
-	gtk_widget_show(GTK_WIDGET(notebook));
 
 	g_signal_connect(G_OBJECT(notebook), "create-window", G_CALLBACK(rcw_on_notebook_create_window), NULL);
 	g_signal_connect(G_OBJECT(notebook), "switch-page", G_CALLBACK(rcw_on_switch_page), cnnwin);
@@ -4055,8 +4012,7 @@ static RemminaConnectionWindow *rcw_create_scrolled(gint width, gint height, gbo
 
 	/* The notebook and all its child must be realized now, or a reparent will
 	 * call unrealize() and will destroy a GtkSocket */
-	gtk_widget_show(grid);
-	gtk_widget_show(GTK_WIDGET(cnnwin));
+	gtk_window_present(GTK_WINDOW(cnnwin));
 	GtkWindowGroup *wingrp = gtk_window_group_new();
 
 	gtk_window_group_add_window(wingrp, GTK_WINDOW(cnnwin));
@@ -4147,12 +4103,6 @@ static void rcw_create_overlay_ftb_overlay(RemminaConnectionWindow *cnnwin)
 	priv->overlay_ftb_fr = fr;
 	gtk_box_append(GTK_BOX(priv->overlay_ftb_overlay), fr);
 	gtk_frame_set_child(GTK_FRAME(fr), vbox);
-
-	gtk_widget_show(vbox);
-	gtk_widget_show(revealer);
-	gtk_widget_show(handle);
-	gtk_widget_show(priv->overlay_ftb_overlay);
-	gtk_widget_show(fr);
 
 	if (remmina_pref.floating_toolbar_placement == FLOATING_TOOLBAR_PLACEMENT_BOTTOM || 
 		remmina_pref.floating_toolbar_placement == FLOATING_TOOLBAR_PLACEMENT_BOTTOM_RIGHT || 
@@ -4269,7 +4219,6 @@ RemminaConnectionWindow *rcw_create_fullscreen(GtkWindow *old, gint view_mode)
 	cnnwin->priv->overlay = gtk_overlay_new();
 	gtk_window_set_child(GTK_WINDOW(cnnwin), cnnwin->priv->overlay);
 	gtk_overlay_set_child(GTK_OVERLAY(cnnwin->priv->overlay), GTK_WIDGET(notebook));
-	gtk_widget_show(GTK_WIDGET(cnnwin->priv->overlay));
 
 	cnnwin->priv->notebook = notebook;
 	cnnwin->priv->view_mode = view_mode;
@@ -4543,7 +4492,7 @@ void rco_on_connect(RemminaProtocolWidget *gp, RemminaConnectionObject *cnnobj)
 	remmina_file_save(cnnobj->remmina_file);
 
 	if (cnnobj->cnnwin->priv->floating_toolbar_widget)
-		gtk_widget_show(cnnobj->cnnwin->priv->floating_toolbar_widget);
+		gtk_widget_set_visible(cnnobj->cnnwin->priv->floating_toolbar_widget, TRUE);
 
 	actions = g_simple_action_group_new();	
 	g_action_map_add_action_entries(G_ACTION_MAP(actions), rcw_actions, G_N_ELEMENTS(rcw_actions), cnnobj);
@@ -4668,7 +4617,7 @@ gboolean rcw_open_from_filename(const gchar *filename)
 		dialog = gtk_message_dialog_new(NULL, GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE,
 						_("The file “%s” is corrupted, unreadable, or could not be found."), filename);
 		g_signal_connect(G_OBJECT(dialog), "response", G_CALLBACK(gtk_window_destroy), NULL);
-		gtk_widget_show(dialog);
+		gtk_window_present(dialog);
 		remmina_widget_pool_register(dialog);
 		return FALSE;
 	}
@@ -4801,7 +4750,7 @@ GtkWidget *rcw_open_from_file_full(RemminaFile *remminafile, GCallback disconnec
 	/* Create the viewport to make the RemminaProtocolWidget scrollable */
 	cnnobj->viewport = gtk_viewport_new(NULL, NULL);
 	gtk_widget_set_name(cnnobj->viewport, "remmina-cw-viewport");
-	gtk_widget_show(cnnobj->viewport);
+	gtk_widget_set_visible(cnnobj->viewport, TRUE);
 	//gtk_container_set_border_width(GTK_CONTAINER(cnnobj->viewport), 0);
 	//gtk_viewport_set_shadow_type(GTK_VIEWPORT(cnnobj->viewport), GTK_SHADOW_NONE);
 
@@ -4859,8 +4808,6 @@ GtkWidget *rcw_open_from_file_full(RemminaFile *remminafile, GCallback disconnec
 
 	// Do not call remmina_protocol_widget_update_alignment(cnnobj); here or cnnobj->proto will not fill its parent size
 	// and remmina_protocol_widget_update_remote_resolution() cannot autodetect available space
-
-	gtk_widget_show(cnnobj->proto);
 
 	GtkEventControllerMotion* motion_event_controller = (GtkEventControllerMotion*)gtk_event_controller_motion_new();
 	gtk_event_controller_set_propagation_phase(GTK_EVENT_CONTROLLER(motion_event_controller), GTK_PHASE_CAPTURE);
@@ -4923,13 +4870,13 @@ GtkWidget *rcw_open_from_file_full(RemminaFile *remminafile, GCallback disconnec
 		// g_list_foreach(children, set_label_selectable, NULL);
 		// g_list_free(children); TODO GTK4
 
-		gtk_widget_show(dialog);
+		gtk_window_present(dialog);
 
 		return NULL;    /* Should we destroy something before returning? */
 	}
 
 	if (cnnobj->cnnwin->priv->floating_toolbar_widget)
-		gtk_widget_show(cnnobj->cnnwin->priv->floating_toolbar_widget);
+		gtk_widget_set_visible(cnnobj->cnnwin->priv->floating_toolbar_widget, TRUE);
 
 	if (remmina_protocol_widget_has_error((RemminaProtocolWidget *)cnnobj->proto)) {
 		printf("OK, an error occurred in initializing the protocol plugin before connecting. The error is %s.\n"
@@ -5012,7 +4959,7 @@ void rco_destroy_message_panel(RemminaConnectionObject *cnnobj, RemminaMessagePa
 		}
 
 		if (lastPanel)
-			gtk_widget_show(GTK_WIDGET(lastPanel));
+			gtk_widget_set_visible(GTK_WIDGET(lastPanel), TRUE);
 	}
 }
 
@@ -5056,7 +5003,7 @@ void rco_show_message_panel(RemminaConnectionObject *cnnobj, RemminaMessagePanel
 	gtk_box_reorder_child_after(GTK_BOX(page), GTK_WIDGET(mp), NULL);
 
 	/* Show the message panel */
-	gtk_widget_show(GTK_WIDGET(mp));
+	gtk_widget_set_visible(GTK_WIDGET(mp), TRUE);
 
 	/* Focus the correct field of the RemminaMessagePanel */
 	remmina_message_panel_focus_auth_entry(mp);

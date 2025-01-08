@@ -1143,7 +1143,6 @@ gboolean remmina_info_show_response(gpointer user_data)
 
 
 	/* Show the modal news dialog */
-	gtk_widget_show(GTK_WIDGET(remmina_info_dialog->dialog));
 	gtk_window_present(GTK_WINDOW(remmina_info_dialog->dialog));
 	if (parent) {
 		gtk_window_set_transient_for(GTK_WINDOW(remmina_info_dialog->dialog), parent);

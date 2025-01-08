@@ -266,7 +266,7 @@ static void remmina_exec_connect(const gchar *data)
 
 	protocolserver = g_strsplit(data, "://", 2);
 	if (strncmp(protocol, "WWW", 3) == 0){
-		server = data;
+		server = g_strdup(data);
 	}
 	else{
 		server = g_strdup(protocolserver[1]);
@@ -393,7 +393,7 @@ void remmina_exec_command(RemminaCommandType command, const gchar* data)
 			gtk_window_present(mainwindow);
 		}else  {
 			widget = remmina_main_new();
-			gtk_widget_show(widget);
+			gtk_widget_set_visible(widget, TRUE);
 		}
 		break;
 
@@ -408,7 +408,7 @@ void remmina_exec_command(RemminaCommandType command, const gchar* data)
 		}else  {
 			/* Create a new preference dialog */
 			widget = remmina_pref_dialog_new(atoi(data), NULL);
-			gtk_widget_show(widget);
+			gtk_widget_set_visible(widget, TRUE);
 		}
 		break;
 
@@ -427,7 +427,7 @@ void remmina_exec_command(RemminaCommandType command, const gchar* data)
 		}else  {
 			widget = remmina_file_editor_new_full(NULL, data);
 		}
-		gtk_widget_show(widget);
+		gtk_widget_set_visible(widget, TRUE);
 		break;
 
 	case REMMINA_COMMAND_CONNECT:
@@ -450,7 +450,7 @@ void remmina_exec_command(RemminaCommandType command, const gchar* data)
 					break;
 		widget = remmina_file_editor_new_from_filename(data);
 		if (widget)
-			gtk_widget_show(widget);
+			gtk_widget_set_visible(widget, TRUE);
 		break;
 
 	case REMMINA_COMMAND_ABOUT:
@@ -493,7 +493,7 @@ void remmina_exec_command(RemminaCommandType command, const gchar* data)
 			widget = gtk_message_dialog_new(NULL, GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK,
 				_("Plugin %s is not registered."), data);
 			g_signal_connect(G_OBJECT(widget), "response", G_CALLBACK(gtk_window_destroy), NULL);
-			gtk_widget_show(widget);
+			gtk_widget_set_visible(widget, TRUE);
 			remmina_widget_pool_register(widget);
 		}
 		break;

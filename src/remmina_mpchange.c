@@ -267,7 +267,7 @@ static void remmina_mpchange_dochange_clicked(GtkButton *btn, gpointer user_data
 			GTK_BUTTONS_CLOSE,
 			_("The passwords do not match"));
 		g_signal_connect(msgDialog, "response", G_CALLBACK(remmina_mpchange_dialog_callback), NULL);
-		gtk_widget_show(msgDialog);
+		gtk_window_present(msgDialog);
 		return;
 	}
 	gatewaypasswd1 = gtk_editable_get_text(GTK_EDITABLE(mpcp->eGatewayPassword1));
@@ -280,7 +280,7 @@ static void remmina_mpchange_dochange_clicked(GtkButton *btn, gpointer user_data
 			GTK_BUTTONS_CLOSE,
 			_("The Gateway passwords do not match"));
 		g_signal_connect(msgDialog, "response", G_CALLBACK(remmina_mpchange_dialog_callback), NULL);
-		gtk_widget_show(msgDialog);
+		gtk_window_present(msgDialog);
 		return;
 	}
 
@@ -292,7 +292,7 @@ static void remmina_mpchange_dochange_clicked(GtkButton *btn, gpointer user_data
 			GTK_BUTTONS_CLOSE,
 			_("No passwords provided"));
 		g_signal_connect(msgDialog, "response", G_CALLBACK(remmina_mpchange_dialog_callback), NULL);
-		gtk_widget_show(msgDialog);
+		gtk_window_present(msgDialog);
 		return;
 	}
 
@@ -357,9 +357,9 @@ static void remmina_mpchange_cleanup(GtkDialog *self, gpointer user_data)
 		GtkWindow* mainwindow = remmina_main_get_window();
 		if (mainwindow)
 			gtk_window_set_transient_for(GTK_WINDOW(msgDialog), mainwindow);
-		gtk_window_set_modal(GTK_WINDOW(msgDialog), true);
+		gtk_window_set_modal(GTK_WINDOW(msgDialog), TRUE);
 		g_signal_connect(msgDialog, "response", G_CALLBACK(remmina_mpchange_handle_dialog_response), (gpointer)mpcp);
-		gtk_widget_show(msgDialog);
+		gtk_window_present(msgDialog);
 	}
 
 	// Free data
@@ -546,8 +546,8 @@ static gboolean remmina_file_multipasswd_changer_mt(gpointer d)
 	mpcp->btnCancelChange = GTK_BUTTON(GET_DIALOG_OBJECT("btnCancelChange"));
 	g_signal_connect(mpcp->btnCancelChange, "clicked", G_CALLBACK(remmina_mpchange_cancelchange_clicked), (gpointer)mpcp);
 
-	gtk_window_set_modal(GTK_WINDOW(dialog), true);
-	gtk_widget_show(GTK_WIDGET(dialog));
+	gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
+	gtk_window_present(GTK_WINDOW(dialog));
 
 
 

@@ -153,7 +153,7 @@ void remmina_log_start(void)
 		g_signal_connect(getstat, "clicked", G_CALLBACK(remmina_log_stats), NULL);
 		g_signal_connect(start, "notify::active", G_CALLBACK(remmina_log_start_stop), NULL);
 		g_signal_connect(G_OBJECT(log_window), "destroy", G_CALLBACK(remmina_log_end), NULL);
-		gtk_widget_show(log_window);
+		gtk_window_present(log_window);
 	}
 
 	remmina_log_print(_("This window can help you find connection problems.\n"
@@ -488,12 +488,10 @@ static void remmina_log_window_init(RemminaLogWindow *logwin)
 	//gtk_container_set_border_width(GTK_CONTAINER(logwin), 4);
 
 	scrolledwindow = gtk_scrolled_window_new();
-	gtk_widget_show(scrolledwindow);
 	gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scrolledwindow), GTK_POLICY_NEVER, GTK_POLICY_ALWAYS);
 	gtk_window_set_child(GTK_WINDOW(logwin), scrolledwindow);
 
 	widget = gtk_text_view_new();
-	gtk_widget_show(widget);
 	gtk_text_view_set_wrap_mode(GTK_TEXT_VIEW(widget), GTK_WRAP_WORD_CHAR);
 	gtk_text_view_set_editable(GTK_TEXT_VIEW(widget), FALSE);
 	gtk_text_view_set_monospace(GTK_TEXT_VIEW(widget), TRUE);

@@ -95,7 +95,7 @@ void remmina_pref_on_button_resolutions_clicked(GtkWidget *widget, gpointer user
 	gtk_window_set_transient_for(GTK_WINDOW(dialog), GTK_WINDOW(remmina_pref_dialog->dialog));
 	gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
 	g_signal_connect(dialog, "destroy", G_CALLBACK(remmina_pref_on_button_resolutions_clicked_callback), NULL);
-	gtk_widget_show(GTK_WIDGET(dialog));
+	gtk_window_present(GTK_WINDOW(dialog));
 }
 
 
@@ -202,7 +202,7 @@ void remmina_pref_dialog_clear_recent(GtkWidget *widget, gpointer user_data)
 						   _("Recent lists cleared.")));
 	g_signal_connect(dialog, "response", G_CALLBACK(remmina_pref_dialog_clear_recent_callback), NULL);
 
-	gtk_widget_show(GTK_WIDGET(dialog));
+	gtk_window_present(GTK_WINDOW(dialog));
 }
 
 void remmina_pref_on_button_keystrokes_clicked_callback( GtkDialog* self, gint response_id, gpointer user_data)
@@ -223,7 +223,7 @@ void remmina_pref_on_button_keystrokes_clicked(GtkWidget *widget, gpointer user_
 	gtk_window_set_transient_for(GTK_WINDOW(dialog), GTK_WINDOW(remmina_pref_dialog->dialog));
 	gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
 	g_signal_connect(dialog, "response", G_CALLBACK(remmina_pref_on_button_keystrokes_clicked_callback), NULL);
-	gtk_widget_show(GTK_WIDGET(dialog));
+	gtk_window_present(GTK_WINDOW(dialog));
 	
 }
 
@@ -458,10 +458,8 @@ static gboolean remmina_pref_dialog_add_pref_plugin(gchar *name, RemminaPlugin *
 
 	widget = gtk_label_new(pref_plugin->pref_label);
 	gtk_widget_set_halign(widget, GTK_ALIGN_START);
-	gtk_widget_show(widget);
 
 	window = gtk_scrolled_window_new();
-	gtk_widget_show(window);
 	gtk_notebook_append_page(GTK_NOTEBOOK(remmina_pref_dialog->notebook_preferences), window, widget);
 	
 

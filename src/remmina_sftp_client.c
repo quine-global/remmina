@@ -784,7 +784,7 @@ remmina_sftp_client_on_opendir(RemminaSFTPClient *client, gchar *dir, gpointer d
 						GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK,
 						_("Could not open the folder “%s”. %s"), dir,
 						ssh_get_error(REMMINA_SSH(client->sftp)->session));
-		gtk_widget_show(dialog);
+		gtk_window_present(dialog);
 		g_signal_connect(G_OBJECT(dialog), "response", G_CALLBACK(gtk_window_destroy), NULL);
 		g_free(newdir_conv);
 		return;
@@ -974,26 +974,21 @@ remmina_sftp_client_confirm_resume(RemminaSFTPClient *client, const gchar *path)
 	//gtk_container_set_border_width(GTK_CONTAINER(dialog), 4);
 
 	hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
-	gtk_widget_show(hbox);
 	gtk_box_append(GTK_BOX(gtk_dialog_get_content_area(GTK_DIALOG(dialog))),
 			   hbox);
 
 	widget = gtk_image_new_from_icon_name("dialog-question");
-	gtk_widget_show(widget);
 	gtk_box_append(GTK_BOX(hbox), widget);
 
 	vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
-	gtk_widget_show(vbox);
 	gtk_box_append(GTK_BOX(hbox), vbox);
 
 	widget = gtk_label_new(_("The following file already exists in the target folder:"));
-	gtk_widget_show(widget);
 	gtk_widget_set_halign(GTK_WIDGET(widget), GTK_ALIGN_START);
 	gtk_widget_set_valign(GTK_WIDGET(widget), GTK_ALIGN_CENTER);
 	gtk_box_append(GTK_BOX(vbox), widget);
 
 	widget = gtk_label_new(filename);
-	gtk_widget_show(widget);
 	gtk_widget_set_halign(GTK_WIDGET(widget), GTK_ALIGN_START);
 	gtk_widget_set_valign(GTK_WIDGET(widget), GTK_ALIGN_CENTER);
 	gtk_box_append(GTK_BOX(vbox), widget);

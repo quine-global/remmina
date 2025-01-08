@@ -553,7 +553,7 @@ remmina_plugin_ssh_vte_save_session(RemminaProtocolWidget *gp)
 		// TRANSLATORS: %s is a placeholder for an error message
 		widget = gtk_message_dialog_new(NULL, GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK, _("Error: %s"), err->message);
 		g_signal_connect(G_OBJECT(widget), "response", G_CALLBACK(gtk_window_destroy), NULL);
-		gtk_widget_show(widget);
+		gtk_window_present(GTK_WINDOW(widget));
 		return;
 	}
 
@@ -791,7 +791,7 @@ void remmina_plugin_pop_search(RemminaProtocolWidget *gp)
 		parent = GTK_WINDOW(toplevel);
 		gtk_window_set_transient_for(GTK_WINDOW(window), parent);
 	}
-	gtk_widget_show(window);
+	gtk_window_present(window);
 	REMMINA_DEBUG("After popover");
 }
 
@@ -1023,7 +1023,6 @@ remmina_plugin_ssh_init(RemminaProtocolWidget *gp)
 	gpdata->closed = FALSE;
 
 	hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-	gtk_widget_show(hbox);
 
 
 
@@ -1308,7 +1307,6 @@ remmina_plugin_ssh_init(RemminaProtocolWidget *gp)
 
 	vscrollbar = gtk_scrollbar_new(GTK_ORIENTATION_VERTICAL, vadjustment);
 
-	gtk_widget_show(vscrollbar);
 	gtk_box_append(GTK_BOX(hbox), vscrollbar);
 
 	const gchar *dir;
@@ -1341,7 +1339,6 @@ remmina_plugin_ssh_init(RemminaProtocolWidget *gp)
 	g_signal_connect(G_OBJECT(vte), "child-exited", G_CALLBACK(remmina_plugin_ssh_eof), gp);
 	remmina_plugin_ssh_popup_ui(gp);
 	gtk_box_append(GTK_BOX(gp), hbox);
-	gtk_widget_show(hbox);
 }
 
 /**

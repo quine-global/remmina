@@ -796,7 +796,6 @@ static void remmina_main_load_files()
 
 	// gtk_box_pack_start (GTK_BOX(remminamain->statusbar_main), remminamain->network_icon, FALSE, FALSE, 0);
 	// gtk_box_append(GTK_BOX(remminamain->statusbar_main), remminamain->network_icon); TODO GTK4
-	gtk_widget_show (remminamain->network_icon);
 
 }
 
@@ -905,7 +904,7 @@ void remmina_main_on_action_connection_new(GSimpleAction *action, GVariant *para
 	widget = remmina_file_editor_new();
 	g_signal_connect(G_OBJECT(widget), "destroy", G_CALLBACK(remmina_main_file_editor_destroy), remminamain);
 	gtk_window_set_transient_for(GTK_WINDOW(widget), remminamain->window);
-	gtk_widget_show(widget);
+	gtk_widget_set_visible(widget, TRUE);
 	remmina_main_load_files();
 }
 
@@ -982,7 +981,7 @@ void remmina_main_on_action_connection_copy(GSimpleAction *action, GVariant *par
 	if (widget) {
 		g_signal_connect(G_OBJECT(widget), "destroy", G_CALLBACK(remmina_main_file_editor_destroy), remminamain);
 		gtk_window_set_transient_for(GTK_WINDOW(widget), remminamain->window);
-		gtk_widget_show(widget);
+		gtk_window_present(widget);
 	}
 	/* Select the file previously selected */
 	if (remminamain->priv->selected_filename)
@@ -1013,7 +1012,7 @@ void remmina_main_on_action_connection_edit(GSimpleAction *action, GVariant *par
 	widget = remmina_file_editor_new_from_filename(remminamain->priv->selected_filename);
 	if (widget) {
 		gtk_window_set_transient_for(GTK_WINDOW(widget), remminamain->window);
-		gtk_widget_show(widget);
+		gtk_window_present(widget);
 	}
 /* Select the file previously selected */
 	if (remminamain->priv->selected_filename)
@@ -1058,7 +1057,7 @@ void remmina_main_on_action_connection_delete(GSimpleAction *action, GVariant *p
 					_("Are you sure you want to delete “%s”?"), remminamain->priv->selected_name);
 	g_signal_connect(dialog, "response", G_CALLBACK(remmina_main_handle_delete_single), NULL);
 
-	gtk_widget_show(GTK_WIDGET(dialog));
+	gtk_window_present(GTK_WINDOW(dialog));
 }
 
 void remmina_main_handle_message_close(GtkDialog *self, gint response_id, gpointer user_data)
@@ -1085,7 +1084,7 @@ void remmina_main_handle_delete_multiple(GtkDialog *self, gint response_id, gpoi
 					_("Failed to delete files!"));
 				gtk_window_set_modal(GTK_WINDOW(dialog_warning), true);
 				g_signal_connect(dialog_warning, "response", G_CALLBACK(remmina_main_handle_message_close), NULL);
-				gtk_widget_show(dialog_warning);
+				gtk_window_present(dialog_warning);
 				gtk_window_destroy(GTK_WINDOW(self));
 				remmina_main_clear_selection_data();
 				return;
@@ -1131,7 +1130,7 @@ void remmina_main_on_action_connection_delete_multiple(GSimpleAction *action, GV
 
 	gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
 	g_signal_connect(dialog, "response", G_CALLBACK(remmina_main_handle_delete_multiple), NULL);
-	gtk_widget_show(dialog);
+	gtk_window_present(dialog);
 
 	
 }
@@ -1182,8 +1181,7 @@ void remmina_main_on_action_application_preferences(GSimpleAction *action, GVari
 
 	GtkWidget *widget = remmina_pref_dialog_new(tab_num, remminamain->window);
 
-	//gtk_widget_show_all(widget);
-	gtk_widget_show(widget);
+	gtk_window_present(widget);
 	/* Reload to use new preferences */
 	remmina_main_reload_preferences();
 }
@@ -1288,24 +1286,35 @@ static void remmina_main_import_file_list(GSList *files)
 		dlg = gtk_message_dialog_new(remminamain->window, GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK,
 					     _("Unable to import:\n%s"), err->str);
 		g_signal_connect(G_OBJECT(dlg), "response", G_CALLBACK(gtk_window_destroy), NULL);
-		gtk_widget_show(dlg);
+		gtk_window_present(dlg);
 	}
 	g_string_free(err, TRUE);
 	if (imported)
 		remmina_main_load_files();
 }
 
-static void remmina_main_action_tools_import_on_response(GtkNativeDialog *dialog, gint response_id, gpointer user_data)
+static void remmina_main_action_tools_import_on_response(GObject *gobject, GAsyncResult *result, gpointer data)
 {
 	TRACE_CALL(__func__);
 	GSList *files = NULL;
+	GListModel *response = NULL;
+	GError* error = NULL;
+	gpointer file = NULL;
 
-	if (response_id == GTK_RESPONSE_ACCEPT) {
-		gchar* path = g_file_get_path(gtk_file_chooser_get_file(GTK_FILE_CHOOSER(dialog)));
-		files = g_slist_append(files, path);
-		remmina_main_import_file_list(files);
+	response = gtk_file_dialog_open_multiple_finish(GTK_FILE_DIALOG (gobject), result, &error);
+	
+	if (error == NULL) {
+		int index = 0;
+		while (file = g_list_model_get_item(response, index)){
+			gchar* path = g_file_get_path(file);
+			files = g_slist_append(files, path);
+			index += 1;
+		}
+
 	}
-	gtk_window_destroy(GTK_WINDOW(dialog));
+	remmina_main_import_file_list(files);
+
+	g_free(response);
 }
 
 static void remmina_set_file_chooser_filters(GtkFileChooser *chooser)
@@ -1333,14 +1342,15 @@ static void remmina_set_file_chooser_filters(GtkFileChooser *chooser)
 void remmina_main_on_action_tools_import(GSimpleAction *action, GVariant *param, gpointer data)
 {
 	TRACE_CALL(__func__);
-	GtkWidget *dialog;
+	GtkFileDialog *dialog;
 
 	dialog = gtk_file_chooser_dialog_new(_("Import"), remminamain->window, GTK_FILE_CHOOSER_ACTION_OPEN, "Import",
 					     GTK_RESPONSE_ACCEPT, NULL);
-	gtk_file_chooser_set_select_multiple(GTK_FILE_CHOOSER(dialog), TRUE);
-	remmina_set_file_chooser_filters(GTK_FILE_CHOOSER(dialog));
-	g_signal_connect(G_OBJECT(dialog), "response", G_CALLBACK(remmina_main_action_tools_import_on_response), NULL);
-	gtk_widget_show(dialog);
+	dialog = gtk_file_dialog_new();
+	gtk_file_dialog_set_title(dialog, _("Import"));
+
+	gtk_file_dialog_open_multiple(dialog, remminamain->window, NULL, G_CALLBACK(remmina_main_action_tools_import_on_response), NULL);
+
 }
 
 static void on_export_save_response (GtkDialog *dialog, int response, RemminaFile *remminafile)
@@ -1367,7 +1377,7 @@ void remmina_main_on_action_tools_export(GSimpleAction *action, GVariant *param,
 		dialog = gtk_message_dialog_new(remminamain->window, GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK,
 						_("Select the connection profile."));
 		g_signal_connect(G_OBJECT(dialog), "response", G_CALLBACK(gtk_window_destroy), NULL);
-		gtk_widget_show(dialog);
+		gtk_window_present(dialog);
 		return;
 	}
 	
@@ -1376,7 +1386,7 @@ void remmina_main_on_action_tools_export(GSimpleAction *action, GVariant *param,
 		dialog = gtk_message_dialog_new(remminamain->window, GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK,
 						_("Remmina couldn't export."));
 		g_signal_connect(G_OBJECT(dialog), "response", G_CALLBACK(gtk_window_destroy), NULL);
-		gtk_widget_show(dialog);
+		gtk_window_present(dialog);
 		return;
 	}
 	
@@ -1393,7 +1403,7 @@ void remmina_main_on_action_tools_export(GSimpleAction *action, GVariant *param,
 		dialog = gtk_message_dialog_new(remminamain->window, GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK,
 						_("This protocol does not support exporting."));
 		g_signal_connect(G_OBJECT(dialog), "response", G_CALLBACK(gtk_window_destroy), NULL);
-		gtk_widget_show(dialog);
+		gtk_window_present(dialog);
 		return;
 	}
 }
@@ -1689,7 +1699,6 @@ static gboolean remmina_main_add_tool_plugin(gchar *name, RemminaPlugin *plugin,
 	RemminaToolPlugin *tool_plugin = (RemminaToolPlugin *)plugin;
 	GtkWidget *menuitem = gtk_button_new_with_label(plugin->description);
 
-	gtk_widget_show(menuitem);
 	//gtk_menu_shell_append(GTK_MENU_SHELL(remminamain->menu_popup_full), menuitem);
 	g_signal_connect(G_OBJECT(menuitem), "activate", G_CALLBACK(tool_plugin->exec_func), tool_plugin);
 	return FALSE;

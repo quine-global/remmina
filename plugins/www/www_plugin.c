@@ -796,7 +796,6 @@ static gboolean remmina_plugin_www_open_connection(RemminaProtocolWidget *gp)
 	}
 #endif
 	remmina_plugin_service->protocol_plugin_signal_connection_opened(gp);
-	gtk_widget_show(gpdata->box);
 
 	return TRUE;
 }

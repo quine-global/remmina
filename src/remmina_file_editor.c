@@ -187,8 +187,8 @@ static void remmina_file_editor_show_validation_error_popup(RemminaFileEditor * 
 		return;
 	}
 
-	gint widget_width = gtk_widget_get_allocated_width(failed_widget);
-	gint widget_height = gtk_widget_get_allocated_height(failed_widget);
+	gint widget_width = gtk_widget_get_width(failed_widget);
+	gint widget_height = gtk_widget_get_height(failed_widget);
 
 	GtkWidget *err_label = gtk_label_new("");
 	GtkWidget *alert_icon = NULL;
@@ -228,7 +228,7 @@ static void remmina_file_editor_show_validation_error_popup(RemminaFileEditor * 
 	gtk_box_append(GTK_BOX(err_window), GTK_WIDGET(box));
 
 	//Display everything.
-	gtk_widget_show(GTK_WIDGET(err_window));
+	gtk_window_present(GTK_WINDOW(err_window));
 
 	// Mouse click and focus-loss will delete the err_window.
 	g_signal_connect(G_OBJECT(err_window), "focus-out-event",
@@ -352,14 +352,11 @@ static void remmina_file_editor_create_notebook_container(RemminaFileEditor *gfe
 	gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(gfe->priv->config_scrollable),
 				       GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);	
 	gtk_widget_set_vexpand(GTK_WIDGET(gfe->priv->config_scrollable), TRUE);
-	gtk_widget_show(gfe->priv->config_scrollable);
 
 	gtk_viewport_set_child(GTK_VIEWPORT(gfe->priv->config_viewport), gfe->priv->config_container);
-	gtk_widget_show(gfe->priv->config_viewport);
 	
 	gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(gfe->priv->config_scrollable), gfe->priv->config_viewport);
 	gtk_scrolled_window_set_min_content_height(GTK_SCROLLED_WINDOW(gfe->priv->config_scrollable), 400);
-	gtk_widget_show(gfe->priv->config_container);
 
 	gtk_box_append(GTK_BOX(gfe->priv->config_box), gfe->priv->config_scrollable);
 }
@@ -374,25 +371,19 @@ static GtkWidget *remmina_file_editor_create_notebook_tab(RemminaFileEditor *gfe
 	GtkWidget *widget;
 
 	tablabel = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-	gtk_widget_show(tablabel);
 
 	widget = gtk_image_new_from_icon_name(stock_id);
 	gtk_box_append(GTK_BOX(tablabel), widget);
-	gtk_widget_show(widget);
 
 	widget = gtk_label_new(label);
 	gtk_box_append(GTK_BOX(tablabel), widget);
-	gtk_widget_show(widget);
 
 	tabbody = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
-	gtk_widget_show(tabbody);
 	gtk_notebook_append_page(GTK_NOTEBOOK(gfe->priv->config_container), tabbody, tablabel);
 
 	grid = gtk_grid_new();
-	gtk_widget_show(grid);
 	gtk_grid_set_row_spacing(GTK_GRID(grid), 8);
 	gtk_grid_set_column_spacing(GTK_GRID(grid), 8);
-	//gtk_container_set_border_width(GTK_CONTAINER(grid), 15);
 	gtk_box_append(GTK_BOX(tabbody), grid);
 
 	return grid;
@@ -505,7 +496,6 @@ static void remmina_file_editor_create_server(RemminaFileEditor *gfe, const Remm
 	gchar *s;
 
 	widget = gtk_label_new(_("Server"));
-	gtk_widget_show(widget);
 	gtk_widget_set_valign(widget, GTK_ALIGN_CENTER);
 	gtk_widget_set_halign(widget, GTK_ALIGN_START);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, row, 1, row + 1);
@@ -513,7 +503,6 @@ static void remmina_file_editor_create_server(RemminaFileEditor *gfe, const Remm
 	s = remmina_pref_get_recent(plugin->name);
 	widget = remmina_public_create_combo_entry(s, remmina_file_get_string(gfe->priv->remmina_file, "server"), TRUE);
 	gtk_widget_set_hexpand(widget, TRUE);
-	gtk_widget_show(widget);
 	gtk_widget_set_tooltip_markup(widget, _(server_tips));
 	gfe->priv->server_combo = widget;
 	g_free(s);
@@ -523,14 +512,12 @@ static void remmina_file_editor_create_server(RemminaFileEditor *gfe, const Remm
 		gfe->priv->avahi_service_type = (const gchar *)setting->opt1;
 
 		hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-		gtk_widget_show(hbox);
 		gtk_box_append(GTK_BOX(hbox), widget);
 
 		widget = gtk_button_new_with_label("…");
 		s = g_strdup_printf(_("Browse the network to find a %s server"), plugin->name);
 		gtk_widget_set_tooltip_text(widget, s);
 		g_free(s);
-		gtk_widget_show(widget);
 		gtk_box_append(GTK_BOX(hbox), widget);
 		g_signal_connect(G_OBJECT(widget), "clicked", G_CALLBACK(remmina_file_editor_browse_avahi), gfe);
 
@@ -549,7 +536,6 @@ static GtkWidget *remmina_file_editor_create_password(RemminaFileEditor *gfe, Gt
 	GtkWidget *widget;
 
 	widget = gtk_label_new(label);
-	gtk_widget_show(widget);
 #if GTK_CHECK_VERSION(3, 12, 0)
 	gtk_widget_set_margin_end(widget, 40);
 #else
@@ -560,7 +546,6 @@ static GtkWidget *remmina_file_editor_create_password(RemminaFileEditor *gfe, Gt
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, row, 1, 1);
 
 	widget = gtk_entry_new();
-	gtk_widget_show(widget);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, row, 1, 1);
 	gtk_entry_set_max_length(GTK_ENTRY(widget), 0);
 	gtk_entry_set_visibility(GTK_ENTRY(widget), FALSE);
@@ -602,7 +587,7 @@ static void remmina_file_editor_browse_resolution(GtkWidget *button, RemminaFile
 	remmina_string_list_set_text(remmina_pref.resolutions, TRUE);
 	remmina_string_list_set_titles(_("Resolutions"), _("Configure the available resolutions"));
 	gtk_window_set_transient_for(GTK_WINDOW(dialog), GTK_WINDOW(gfe));
-	gtk_widget_show(GTK_WIDGET(dialog));
+	gtk_window_present(GTK_WIDGET(dialog));
 	g_signal_connect(G_OBJECT(dialog), "response", G_CALLBACK(remmina_file_editor_update_resolution), gfe);
 	
 }
@@ -635,39 +620,31 @@ static void remmina_file_editor_create_resolution(RemminaFileEditor *gfe, const 
 		res_str = NULL;
 
 	widget = gtk_label_new(_("Resolution"));
-	gtk_widget_show(widget);
 	gtk_widget_set_valign(widget, GTK_ALIGN_CENTER);
 	gtk_widget_set_halign(widget, GTK_ALIGN_START);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, row, 1, 1);
 
 	hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
 	widget = gtk_check_button_new_with_label(_("Use initial window size"));
-	gtk_widget_show(widget);
 	gtk_box_append(GTK_BOX(hbox), widget);
 	gfe->priv->resolution_iws_radio = widget;
 	widget = gtk_check_button_new_with_label(_("Use client resolution"));
-	gtk_widget_show(widget);
 	gtk_box_append(GTK_BOX(hbox), widget);
 	gfe->priv->resolution_auto_radio = widget;
 	gtk_grid_attach(GTK_GRID(grid), hbox, 1, row, 1, 1);
-	gtk_widget_show(hbox);
 
 	hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-	gtk_widget_show(hbox);
 	gtk_grid_attach(GTK_GRID(grid), hbox, 1, row + 1, 1, 1);
 
 	widget = gtk_check_button_new_with_label(_("Custom"));
-	gtk_widget_show(widget);
 	gtk_box_append(GTK_BOX(hbox), widget);
 	gfe->priv->resolution_custom_radio = widget;
 
 	widget = remmina_public_create_combo_text_d(remmina_pref.resolutions, res_str, NULL);
-	gtk_widget_show(widget);
 	gtk_box_append(GTK_BOX(hbox), widget);
 	gfe->priv->resolution_custom_combo = widget;
 
 	widget = gtk_button_new_with_label("…");
-	gtk_widget_show(widget);
 	gtk_box_append(GTK_BOX(hbox), widget);
 	g_signal_connect(G_OBJECT(widget), "clicked", G_CALLBACK(remmina_file_editor_browse_resolution), gfe);
 
@@ -697,7 +674,6 @@ static void remmina_file_editor_create_assistance(RemminaFileEditor *gfe, const 
 
 	widget = gtk_toggle_button_new_with_label(_("Assistance Mode"));
 	gtk_widget_set_halign(widget, GTK_ALIGN_START);
-	gtk_widget_show(widget);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, row, 1, 1);
 	gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(widget), remmina_file_get_int(gfe->priv->remmina_file, "assistance_mode", 0));
 	gfe->priv->assistance_toggle = widget;
@@ -706,13 +682,11 @@ static void remmina_file_editor_create_assistance(RemminaFileEditor *gfe, const 
 
 	widget = gtk_label_new("Assistance file");
 	gtk_widget_set_halign(widget, GTK_ALIGN_END);
-	gtk_widget_show(widget);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, row+1, 1, 1);
 	gfe->priv->assistance_file_label = widget;
 
 	widget = gtk_entry_new();
 	gtk_widget_set_halign(widget, GTK_ALIGN_START);
-	gtk_widget_show(widget);
 	
 	if (remmina_file_get_string(gfe->priv->remmina_file, "assistance_file") != NULL) {
 		gtk_editable_set_text(GTK_EDITABLE(widget), remmina_file_get_string(gfe->priv->remmina_file, "assistance_file"));
@@ -722,13 +696,11 @@ static void remmina_file_editor_create_assistance(RemminaFileEditor *gfe, const 
 
 	widget = gtk_label_new("Assistance Password");
 	gtk_widget_set_halign(widget, GTK_ALIGN_END);
-	gtk_widget_show(widget);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, row+2, 1, 1);
 	gfe->priv->assistance_password_label = widget;
 
 	widget = gtk_entry_new();
 	gtk_widget_set_halign(widget, GTK_ALIGN_START);
-	gtk_widget_show(widget);
 
 	if (remmina_file_get_string(gfe->priv->remmina_file, "assistance_pass") != NULL) {
 		gtk_editable_set_text(GTK_EDITABLE(widget), remmina_file_get_string(gfe->priv->remmina_file, "assistance_pass"));
@@ -749,7 +721,6 @@ static GtkWidget *remmina_file_editor_create_text2(RemminaFileEditor *gfe, GtkWi
 	GtkWidget *widget;
 
 	widget = gtk_label_new(label);
-	gtk_widget_show(widget);
 #if GTK_CHECK_VERSION(3, 12, 0)
 	gtk_widget_set_margin_start(widget, left);
 	gtk_widget_set_margin_end(widget, right);
@@ -762,7 +733,6 @@ static GtkWidget *remmina_file_editor_create_text2(RemminaFileEditor *gfe, GtkWi
 	gtk_grid_attach(GTK_GRID(grid), widget, col, row, 1, 1);
 
 	widget = gtk_entry_new();
-	gtk_widget_show(widget);
 	gtk_grid_attach(GTK_GRID(grid), widget, col + 1, row, 1, 1);
 	gtk_entry_set_max_length(GTK_ENTRY(widget), 300);
 	gtk_widget_set_hexpand(widget, TRUE);
@@ -813,7 +783,6 @@ static GtkWidget *remmina_file_editor_create_textarea(RemminaFileEditor *gfe, Gt
 		gtk_text_buffer_place_cursor(buffer, &start);
 	}
 	
-	gtk_widget_show(widget);
 	gtk_widget_set_hexpand(widget, TRUE);
 	gtk_widget_set_size_request(GTK_WIDGET(view), 320, 300);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, row, 1, 1);
@@ -828,7 +797,6 @@ static GtkWidget *remmina_file_editor_create_select(RemminaFileEditor *gfe, GtkW
 	GtkWidget *widget;
 
 	widget = gtk_label_new(label);
-	gtk_widget_show(widget);
 	gtk_widget_set_valign(widget, GTK_ALIGN_CENTER);
 	gtk_widget_set_halign(widget, GTK_ALIGN_START);
 	if (setting_name)
@@ -836,7 +804,6 @@ static GtkWidget *remmina_file_editor_create_select(RemminaFileEditor *gfe, GtkW
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, row, 1, 1);
 
 	widget = remmina_public_create_combo_map(list, value, FALSE, gfe->priv->plugin->domain);
-	gtk_widget_show(widget);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, row, 1, 1);
 
 	return widget;
@@ -850,13 +817,11 @@ static GtkWidget *remmina_file_editor_create_combo(RemminaFileEditor *gfe, GtkWi
 	GtkWidget *widget;
 
 	widget = gtk_label_new(label);
-	gtk_widget_show(widget);
 	gtk_widget_set_valign(widget, GTK_ALIGN_CENTER);
 	gtk_widget_set_halign(widget, GTK_ALIGN_START);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, row, 1, 1);
 
 	widget = remmina_public_create_combo_entry(list, value, FALSE);
-	gtk_widget_show(widget);
 	gtk_widget_set_hexpand(widget, TRUE);
 	if (setting_name)
 		gtk_widget_set_name(widget, setting_name);
@@ -872,7 +837,6 @@ static GtkWidget *remmina_file_editor_create_check(RemminaFileEditor *gfe, GtkWi
 	TRACE_CALL(__func__);
 	GtkWidget *widget;
 	widget = gtk_check_button_new_with_label(label);
-	gtk_widget_show(widget);
 	if (setting_name)
 		gtk_widget_set_name(widget, setting_name);
 	gtk_grid_attach(GTK_GRID(grid), widget, top, row, 1, 1);
@@ -903,19 +867,16 @@ remmina_file_editor_create_chooser(RemminaFileEditor *gfe, GtkWidget *grid, gint
 
 	// Create property label
 	widget = gtk_label_new(label);
-	gtk_widget_show(widget);
 	gtk_widget_set_valign(widget, GTK_ALIGN_CENTER);
 	gtk_widget_set_halign(widget, GTK_ALIGN_START);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, row, 1, 1);
 
 	hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-	gtk_widget_show(hbox);
 	gtk_grid_attach(GTK_GRID(grid), hbox, 1, row, 1, 1);
 
 	// Create check-button
 	check = gtk_check_button_new();
 	gtk_widget_set_margin_end(check, 5);
-	gtk_widget_show(check);
 	gtk_check_button_set_active(GTK_CHECK_BUTTON(check), (value && value[0] == '/'));
 	gtk_box_append(GTK_BOX(hbox), check);
 
@@ -924,7 +885,6 @@ remmina_file_editor_create_chooser(RemminaFileEditor *gfe, GtkWidget *grid, gint
 	gtk_widget_set_hexpand(widget, TRUE);
 	if (setting_name)
 		gtk_widget_set_name(widget, setting_name);
-	gtk_widget_show(widget);
 	if (value)
 		gtk_button_set_label(GTK_BUTTON(widget), value);
 	gtk_box_append(GTK_BOX(hbox), widget);
@@ -969,7 +929,6 @@ static GtkWidget *remmina_file_editor_create_int(RemminaFileEditor *gfe, GtkWidg
 	GtkWidget *widget;
 
 	widget = gtk_label_new(label);
-	gtk_widget_show(widget);
 #if GTK_CHECK_VERSION(3, 12, 0)
 	gtk_widget_set_margin_start(widget, left);
 	gtk_widget_set_margin_end(widget, right);
@@ -982,7 +941,6 @@ static GtkWidget *remmina_file_editor_create_int(RemminaFileEditor *gfe, GtkWidg
 	gtk_grid_attach(GTK_GRID(grid), widget, col, row, 1, 1);
 
 	widget = gtk_entry_new();
-	gtk_widget_show(widget);
 	gtk_grid_attach(GTK_GRID(grid), widget, col + 1, row, 1, 1);
 	gtk_entry_set_max_length(GTK_ENTRY(widget), 300);
 	gtk_widget_set_hexpand(widget, TRUE);
@@ -1012,20 +970,14 @@ static GtkWidget *remmina_file_editor_create_double(RemminaFileEditor *gfe,
 	GtkWidget *widget;
 
 	widget = gtk_label_new(label);
-	gtk_widget_show(widget);
-#if GTK_CHECK_VERSION(3, 12, 0)
 	gtk_widget_set_margin_start(widget, left);
 	gtk_widget_set_margin_end(widget, right);
-#else
-	gtk_widget_set_margin_left(widget, left);
-	gtk_widget_set_margin_right(widget, right);
-#endif
+
 	gtk_widget_set_valign(widget, GTK_ALIGN_CENTER);
 	gtk_widget_set_halign(widget, GTK_ALIGN_START);
 	gtk_grid_attach(GTK_GRID(grid), widget, col, row, 1, 1);
 
 	widget = gtk_entry_new();
-	gtk_widget_show(widget);
 	gtk_grid_attach(GTK_GRID(grid), widget, col + 1, row, 1, 1);
 	gtk_entry_set_max_length(GTK_ENTRY(widget), 300);
 	gtk_widget_set_hexpand(widget, TRUE);
@@ -1232,7 +1184,6 @@ static void remmina_file_editor_create_behavior_tab(RemminaFileEditor *gfe)
 
 	/* Sandbox disclaimer*/
 	widget = gtk_label_new(NULL);
-	gtk_widget_show(widget);
 	gtk_widget_set_halign(GTK_WIDGET(widget), GTK_ALIGN_START);
 	gtk_widget_set_valign(GTK_WIDGET(widget), GTK_ALIGN_CENTER);
 	gtk_label_set_text(GTK_LABEL(widget), "* Local commands may not function properly if run in a sandboxed environment *");
@@ -1464,7 +1415,6 @@ static void remmina_file_editor_create_ssh_tunnel_tab(RemminaFileEditor *gfe, Re
 
 
 	remmina_file_editor_ssh_tunnel_enabled_check_on_toggled(NULL, gfe, ssh_setting);
-	//gtk_widget_show_all(grid);
 	g_free(p);
 #endif
 }
@@ -2124,7 +2074,6 @@ GtkWidget *remmina_file_editor_new_from_file(RemminaFile *remminafile)
 
 	/* Create the "Profile" group on the top (for name, protocol, label, group) */
 	grid = gtk_grid_new();
-	gtk_widget_show(grid);
 	gtk_grid_set_row_spacing(GTK_GRID(grid), 4);
 	gtk_grid_set_column_spacing(GTK_GRID(grid), 8);
 	gtk_grid_set_column_homogeneous(GTK_GRID(grid), TRUE);
@@ -2136,14 +2085,12 @@ GtkWidget *remmina_file_editor_new_from_file(RemminaFile *remminafile)
 
 	/* Profile: Name */
 	widget = gtk_label_new(_("Name"));
-	gtk_widget_show(widget);
 	gtk_widget_set_valign(widget, GTK_ALIGN_CENTER);
 	gtk_widget_set_halign(widget, GTK_ALIGN_START);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, 3, 2, 1);
 	gtk_grid_set_column_spacing(GTK_GRID(grid), 10);
 
 	widget = gtk_entry_new();
-	gtk_widget_show(widget);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, 3, 3, 1);
 	gtk_entry_set_max_length(GTK_ENTRY(widget), 100);
 	priv->name_entry = widget;
@@ -2161,7 +2108,6 @@ GtkWidget *remmina_file_editor_new_from_file(RemminaFile *remminafile)
 
 	/* Profile: Group */
 	widget = gtk_label_new(_("Group"));
-	gtk_widget_show(widget);
 	gtk_widget_set_valign(widget, GTK_ALIGN_CENTER);
 	gtk_widget_set_halign(widget, GTK_ALIGN_START);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, 6, 2, 1);
@@ -2169,7 +2115,6 @@ GtkWidget *remmina_file_editor_new_from_file(RemminaFile *remminafile)
 	groups = remmina_file_manager_get_groups();
 	priv->group_combo = remmina_public_create_combo_entry(groups, remmina_file_get_string(remminafile, "group"), FALSE);
 	g_free(groups);
-	gtk_widget_show(priv->group_combo);
 	gtk_grid_attach(GTK_GRID(grid), priv->group_combo, 1, 6, 3, 1);
 	gtk_widget_set_sensitive(priv->group_combo, FALSE);
 
@@ -2179,14 +2124,12 @@ GtkWidget *remmina_file_editor_new_from_file(RemminaFile *remminafile)
 
 	/* Profile: Labels */
 	widget = gtk_label_new(_("Labels"));
-	gtk_widget_show(widget);
 	gtk_widget_set_valign(widget, GTK_ALIGN_CENTER);
 	gtk_widget_set_halign(widget, GTK_ALIGN_START);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, 9, 2, 1);
 	gtk_grid_set_column_spacing(GTK_GRID(grid), 10);
 
 	widget = gtk_entry_new();
-	gtk_widget_show(widget);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, 9, 3, 1);
 	gtk_entry_set_max_length(GTK_ENTRY(widget), 255);
 	priv->labels_entry = widget;
@@ -2204,13 +2147,11 @@ GtkWidget *remmina_file_editor_new_from_file(RemminaFile *remminafile)
 
 	/* Profile: Protocol */
 	widget = gtk_label_new(_("Protocol"));
-	gtk_widget_show(widget);
 	gtk_widget_set_valign(widget, GTK_ALIGN_CENTER);
 	gtk_widget_set_halign(widget, GTK_ALIGN_START);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, 12, 2, 1);
 
 	widget = remmina_public_create_combo(TRUE);
-	gtk_widget_show(widget);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, 12, 3, 1);
 	priv->protocol_combo = widget;
 	remmina_plugin_manager_for_each_plugin(REMMINA_PLUGIN_TYPE_PROTOCOL, remmina_file_editor_iterate_protocol, gfe);
@@ -2218,7 +2159,6 @@ GtkWidget *remmina_file_editor_new_from_file(RemminaFile *remminafile)
 
 	/* Create the "Preference" frame */
 	widget = gtk_box_new(GTK_ORIENTATION_VERTICAL, 20);
-	gtk_widget_show(widget);
 	gtk_box_append(GTK_BOX(gtk_dialog_get_content_area(GTK_DIALOG(gfe))), widget);
 	gtk_widget_set_valign(gtk_dialog_get_content_area(GTK_DIALOG(gfe)), GTK_ALIGN_FILL);
 	priv->config_box = widget;
@@ -2266,8 +2206,8 @@ GtkWidget *remmina_file_editor_new_copy(const gchar *filename)
 	} else {
 		dialog = gtk_message_dialog_new(NULL, GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE,
 						_("Could not find the file “%s”."), filename);
-		gtk_widget_show((dialog));
-		gtk_window_destroy(GTK_WINDOW(dialog));
+		gtk_window_present((dialog));
+		gtk_window_destroy(GTK_WINDOW(dialog));//TODO gtk4
 		return NULL;
 	}
 }
@@ -2285,7 +2225,7 @@ GtkWidget *remmina_file_editor_new_from_filename(const gchar *filename)
 	} else {
 		GtkWidget *dialog = gtk_message_dialog_new(NULL, GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE,
 							   _("Could not find the file “%s”."), filename);
-		gtk_widget_show(GTK_WIDGET(dialog));
+		gtk_window_present(GTK_WIDGET(dialog));
 		return NULL;
 	}
 }

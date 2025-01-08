@@ -769,7 +769,7 @@ void remmina_plugin_manager_download_result_dialog(GtkDialog * dialog, gchar * m
 	gtk_window_set_default_size(GTK_WINDOW(child_dialog), 500, 50);
 	gtk_box_append(GTK_BOX (content_area), label);
 	g_signal_connect(G_OBJECT(child_dialog), "response", G_CALLBACK(result_dialog_cleanup), NULL);
-	gtk_widget_show(child_dialog);
+	gtk_window_present(child_dialog);
 }
 
 void remmina_plugin_manager_toggle_checkbox(GtkCellRendererToggle * cell, gchar * path, GtkListStore * model)
@@ -1322,7 +1322,7 @@ void remmina_plugin_manager_on_response(GtkDialog * dialog, gint response_id, gp
 						if (gtk_widget_get_visible(label)) {
 							continue;
 						} else {
-							gtk_widget_show(label);
+							gtk_widget_set_visible(label, TRUE);
 							gtk_spinner_start(GTK_SPINNER(spinner));
 						}
 					}
@@ -1375,7 +1375,6 @@ void remmina_plugin_manager_show(GtkWindow *parent)
 
 	scrolledwindow = gtk_scrolled_window_new();
 	gtk_widget_set_vexpand(scrolledwindow, TRUE);
-	gtk_widget_show(scrolledwindow);
 	gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scrolledwindow), GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
 	gtk_box_append(GTK_BOX(gtk_dialog_get_content_area(GTK_DIALOG(dialog))), scrolledwindow);
 
@@ -1393,12 +1392,6 @@ void remmina_plugin_manager_show(GtkWindow *parent)
 		gtk_box_append(GTK_BOX(tree_box), tree);
 		gtk_box_append(GTK_BOX(tree_box), GTK_WIDGET(label_available));
 		gtk_box_append(GTK_BOX(tree_box), available_tree);
-		
-		gtk_widget_show(tree);
-		gtk_widget_show(available_tree);
-		gtk_widget_show(tree_box);
-		gtk_widget_show(GTK_WIDGET(label_available));
-		gtk_widget_show(GTK_WIDGET(label_installed));
 
 		store = gtk_list_store_new(6, G_TYPE_BOOLEAN, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING);
 		available_store = gtk_list_store_new(6, G_TYPE_BOOLEAN, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING);
@@ -1477,7 +1470,7 @@ void remmina_plugin_manager_show(GtkWindow *parent)
 	remmina_plugin_window = (GtkDialog*)dialog;
 	remmina_plugin_signal_data = data;
 
-	gtk_widget_show(GTK_WIDGET(dialog));
+	gtk_window_present(GTK_WINDOW(dialog));
 }
 
 RemminaFilePlugin* remmina_plugin_manager_get_import_file_handler(const gchar *file)
