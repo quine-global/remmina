@@ -1313,15 +1313,14 @@ static void remmina_main_action_tools_import_on_response(GObject *gobject, GAsyn
 
 	}
 	remmina_main_import_file_list(files);
-
+	g_free(data);
 	g_free(response);
 }
 
-static void remmina_set_file_chooser_filters(GtkFileChooser *chooser)
+static void remmina_set_file_chooser_filters(GtkFileDialog *chooser, GListStore* filter_list)
 {
 	GtkFileFilter *filter;
-
-	g_return_if_fail(GTK_IS_FILE_CHOOSER(chooser));
+	
 
 	filter = gtk_file_filter_new();
 	gtk_file_filter_set_name(filter, _("RDP Files"));
@@ -1329,13 +1328,15 @@ static void remmina_set_file_chooser_filters(GtkFileChooser *chooser)
 	gtk_file_filter_add_pattern(filter, "*.rdpx");
 	gtk_file_filter_add_pattern(filter, "*.RDP");
 	gtk_file_filter_add_pattern(filter, "*.RDPX");
-	gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(chooser), filter);
-	gtk_file_chooser_set_filter(GTK_FILE_CHOOSER(chooser), filter);
+	gtk_file_dialog_set_default_filter(chooser, filter);
+	g_list_store_append(filter_list, filter);
 
 	filter = gtk_file_filter_new();
 	gtk_file_filter_set_name(filter, _("All Files"));
 	gtk_file_filter_add_pattern(filter, "*");
-	gtk_file_chooser_add_filter(chooser, filter);
+	g_list_store_append(filter_list, filter);
+
+	gtk_file_dialog_set_filters(chooser, filter_list);
 	
 }
 
@@ -1343,26 +1344,30 @@ void remmina_main_on_action_tools_import(GSimpleAction *action, GVariant *param,
 {
 	TRACE_CALL(__func__);
 	GtkFileDialog *dialog;
+	GListStore* filter_list = g_list_store_new(GTK_TYPE_FILE_FILTER);
 
-	dialog = gtk_file_chooser_dialog_new(_("Import"), remminamain->window, GTK_FILE_CHOOSER_ACTION_OPEN, "Import",
-					     GTK_RESPONSE_ACCEPT, NULL);
 	dialog = gtk_file_dialog_new();
 	gtk_file_dialog_set_title(dialog, _("Import"));
+	remmina_set_file_chooser_filters(dialog, filter_list);
 
-	gtk_file_dialog_open_multiple(dialog, remminamain->window, NULL, G_CALLBACK(remmina_main_action_tools_import_on_response), NULL);
+	gtk_file_dialog_open_multiple(dialog, remminamain->window, NULL, G_CALLBACK(remmina_main_action_tools_import_on_response), filter_list);
 
 }
 
-static void on_export_save_response (GtkDialog *dialog, int response, RemminaFile *remminafile)
+static void on_export_save_response (GObject *gobject, GAsyncResult *result, gpointer data)
 {
-  	if (response == GTK_RESPONSE_ACCEPT){
-		RemminaFilePlugin *plugin = remmina_plugin_manager_get_export_file_handler(remminafile);
-		if (plugin){
-    		plugin->export_func(plugin, remminafile, g_file_get_path(gtk_file_chooser_get_file(GTK_FILE_CHOOSER(dialog))));
+	TRACE_CALL(__func__);
+	GError* error = NULL;
+	RemminaFile* remminafile = (RemminaFile*)data;
+	RemminaFilePlugin *plugin = remmina_plugin_manager_get_export_file_handler(remminafile);
+	if (plugin){
+		GFile* file = gtk_file_dialog_save_finish(gobject, result, error);
+		if (error == NULL) {
+			plugin->export_func(plugin, remminafile, g_file_get_path(file));
 		}
-    }
+		
+	}
 	remmina_file_free(remminafile);
-  	gtk_window_destroy (GTK_WINDOW (dialog));
 }
 
 
@@ -1374,36 +1379,33 @@ void remmina_main_on_action_tools_export(GSimpleAction *action, GVariant *param,
 	GtkWidget *dialog;
 
 	if (!remminamain->priv->selected_filename){
-		dialog = gtk_message_dialog_new(remminamain->window, GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK,
-						_("Select the connection profile."));
-		g_signal_connect(G_OBJECT(dialog), "response", G_CALLBACK(gtk_window_destroy), NULL);
-		gtk_window_present(dialog);
+		dialog = gtk_alert_dialog_new(_("Select the connection profile."));
+		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), remminamain->window);
 		return;
 	}
 	
 	remminafile = remmina_file_load(remminamain->priv->selected_filename);
 	if (remminafile == NULL){
-		dialog = gtk_message_dialog_new(remminamain->window, GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK,
-						_("Remmina couldn't export."));
-		g_signal_connect(G_OBJECT(dialog), "response", G_CALLBACK(gtk_window_destroy), NULL);
-		gtk_window_present(dialog);
+		dialog = gtk_alert_dialog_new(_("Remmina couldn't export."));
+		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), remminamain->window);
 		return;
 	}
 	
 	plugin = remmina_plugin_manager_get_export_file_handler(remminafile);
 	if (plugin) {
-		dialog = gtk_file_chooser_dialog_new(plugin->export_hints, remminamain->window,
-						     GTK_FILE_CHOOSER_ACTION_SAVE, _("_Save"), GTK_RESPONSE_ACCEPT, NULL);
-		g_signal_connect(dialog, "response", G_CALLBACK (on_export_save_response), remminafile);
-		remmina_set_file_chooser_filters(GTK_FILE_CHOOSER(dialog));
-		gtk_window_present (GTK_WINDOW (dialog));
+		GListStore* filter_list = g_list_store_new(GTK_TYPE_FILE_FILTER);
+
+		dialog = gtk_file_dialog_new();
+		gtk_file_dialog_set_title(dialog, _("Save"));
+		remmina_set_file_chooser_filters(dialog, filter_list);
+		gtk_file_dialog_save(GTK_FILE_DIALOG(dialog), remminamain->window, NULL, on_export_save_response, remminafile);
+
+
 	} else 
 	{
 		remmina_file_free(remminafile);
-		dialog = gtk_message_dialog_new(remminamain->window, GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK,
-						_("This protocol does not support exporting."));
-		g_signal_connect(G_OBJECT(dialog), "response", G_CALLBACK(gtk_window_destroy), NULL);
-		gtk_window_present(dialog);
+		dialog = gtk_alert_dialog_new(_("This protocol does not support exporting."));
+		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), remminamain->window);
 		return;
 	}
 }

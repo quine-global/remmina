@@ -305,32 +305,28 @@ static void remmina_file_editor_button_on_toggled(GtkToggleButton *togglebutton,
 }
 
 static void
-on_open_response (GtkDialog *dialog, int response, gpointer user_data)
+on_open_response (GObject *gobject, GAsyncResult *result, gpointer data)
 {
-  if (response == GTK_RESPONSE_ACCEPT)
-    {
-      GtkFileChooser *chooser = GTK_FILE_CHOOSER (dialog);
+	TRACE_CALL(__func__);
+	GError* error = NULL;
+	GFile *response = NULL;
 
-      g_autoptr(GFile) file = gtk_file_chooser_get_file (chooser);
+	response = gtk_file_dialog_open_finish(GTK_FILE_DIALOG (gobject), result, &error);
 
-	  gtk_button_set_label(GTK_BUTTON(user_data), g_file_get_path(file));
-    }
-
-  gtk_window_destroy (GTK_WINDOW (dialog));
+	if (error == NULL) { 
+		gtk_button_set_label(GTK_BUTTON(data), g_file_get_path(response));
+	}
 }
 
 static void
 remmina_file_editor_chooser_on_checked(GtkWidget *widget, gpointer user_data)
 {
-	GtkWidget *dialog;
-	GtkFileChooserAction action = GTK_FILE_CHOOSER_ACTION_OPEN;
+	GtkFileDialog *dialog;
 
-	dialog = gtk_file_chooser_dialog_new("Open File", NULL, action, _("_Cancel"), GTK_RESPONSE_CANCEL,
-                                        _("_Open"), GTK_RESPONSE_ACCEPT, NULL);
+	dialog = gtk_file_dialog_new();
+	gtk_file_dialog_set_title(dialog, _("Open File"));
 
-	g_signal_connect(dialog, "response", G_CALLBACK(on_open_response),  widget);
-
-	gtk_window_present(GTK_WINDOW (dialog));
+	gtk_file_dialog_open(dialog, NULL, NULL, on_open_response, widget);
 }
 
 static void remmina_file_editor_button_on_checked(GtkCheckButton *checkbutton, GtkWidget *widget)

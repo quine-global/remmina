@@ -100,54 +100,44 @@ void remmina_pref_on_button_resolutions_clicked(GtkWidget *widget, gpointer user
 
 
 static void
-on_open_response (GtkDialog *dialog, int response, gpointer user_data)
+on_select_folder_response (GObject *gobject, GAsyncResult *result, gpointer data)
 {
-  if (response == GTK_RESPONSE_ACCEPT)
-    {
-      GtkFileChooser *chooser = GTK_FILE_CHOOSER (dialog);
+	GError* error = NULL;
 
-      g_autoptr(GFile) file = gtk_file_chooser_get_file (chooser);
+	GFile* file = gtk_file_dialog_select_folder_finish(GTK_FILE_DIALOG (gobject), result, &error);
+	if (error == NULL) {
+		gchar* type = g_object_get_data(data, "dir");
+		if (g_strcmp0("data", type) == 0){
+			remmina_pref.datadir_path = g_file_get_path(file);
+		}
+		else  if (g_strcmp0("screenshots", type) == 0){
+			remmina_pref.screenshot_path = g_file_get_path(file);
+		}
+		gtk_button_set_label(GTK_BUTTON(data), g_file_get_path(file));
 
-	  gchar* type = g_object_get_data(user_data, "dir");
-	  if (g_strcmp0("data", type) == 0){
-		remmina_pref.datadir_path = g_file_get_path(file);
-	  }
-	  else  if (g_strcmp0("screenshots", type) == 0){
-		remmina_pref.screenshot_path = g_file_get_path(file);
-	  }
-	  
-
-	  gtk_button_set_label(GTK_BUTTON(user_data), g_file_get_path(file));
-    }
-
-  gtk_window_destroy (GTK_WINDOW (dialog));
+	}
 }
 
 
 void remmina_pref_on_choose_path_clicked(GtkWidget *widget, gpointer user_data)
 {
-	GtkWidget *dialog;
-	GtkFileChooserAction action = GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER;
+	GtkFileDialog *dialog;
+	dialog = gtk_file_dialog_new();
+	gtk_file_dialog_set_title(dialog, _("Select Folder"));
 
-	dialog = gtk_file_chooser_dialog_new("Open File", NULL, action, _("_Cancel"), GTK_RESPONSE_CANCEL,
-                                        _("_Open"), GTK_RESPONSE_ACCEPT, NULL);
+	gtk_file_dialog_select_folder(dialog, NULL, NULL, on_select_folder_response, widget);
 
-	g_signal_connect(dialog, "response", G_CALLBACK(on_open_response),  widget);
 
-	gtk_window_present(GTK_WINDOW (dialog));
 }
 
 void remmina_pref_on_choose_colour_clicked(GtkWidget *widget, gpointer user_data)
 {
-	GtkWidget *dialog;
-	GtkFileChooserAction action = GTK_FILE_CHOOSER_ACTION_OPEN;
+	GtkFileDialog *dialog;
 
-	dialog = gtk_file_chooser_dialog_new("Open File", NULL, action, _("_Cancel"), GTK_RESPONSE_CANCEL,
-                                        _("_Open"), GTK_RESPONSE_ACCEPT, NULL);
+	dialog = gtk_file_dialog_new();
+	gtk_file_dialog_set_title(dialog, _("Open File"));
 
-	g_signal_connect(dialog, "response", G_CALLBACK(on_open_response),  widget);
-
-	gtk_window_present(GTK_WINDOW (dialog));
+	// gtk_file_dialog_open(dialog, NULL, NULL, on_open_response, widget);
 }
 
 /* Re-initialize the remmina_pref_init to reload the color scheme when a color scheme
@@ -871,6 +861,7 @@ GtkWidget *remmina_pref_dialog_new(gint default_tab, GtkWindow *parent)
 	remmina_dir = g_build_path("/", g_get_user_config_dir(), "remmina", NULL);
 	destpath = g_strdup_printf("%s/remmina.colors", remmina_dir);
 	remmina_pref_dialog->button_term_cs = GTK_FILE_CHOOSER(GET_OBJECT("button_term_cs"));
+	g_object_set_data(G_OBJECT(remmina_pref_dialog->filechooserbutton_options_screenshots_path), "dir", "colour");
 	const gchar *fc_tooltip_text = g_strconcat(_("Picking a terminal colouring file replaces the file: "),
 						   "\n",
 						   destpath,

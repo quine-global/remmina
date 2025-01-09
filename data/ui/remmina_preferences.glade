@@ -1006,7 +1006,6 @@ It changes the background colour of connection names in the Remmina connection t
                           <property name="column">0</property>
                           <property name="row">2</property>
                         </layout>
-                        <signal name="toggled" handler="remmina_pref_dialog_disable_tray_icon_on_toggled" swapped="no"/>
                       </object>
                     </child>
                     <child>
