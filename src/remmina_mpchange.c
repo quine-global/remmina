@@ -166,10 +166,6 @@ static void remmina_mpchange_file_list_callback(RemminaFile *remminafile, gpoint
 
 }
 
-void remmina_mpchange_dialog_callback( GtkDialog* self, gint response_id, gpointer user_data){
-	gtk_window_destroy(GTK_WINDOW(self));
-}
-
 static void remmina_mpchange_checkbox_toggle(GtkCellRendererToggle *cell, gchar *path_string, gpointer user_data)
 {
 	TRACE_CALL(__func__);
@@ -260,39 +256,27 @@ static void remmina_mpchange_dochange_clicked(GtkButton *btn, gpointer user_data
 	passwd2 = gtk_editable_get_text(GTK_EDITABLE(mpcp->ePassword2));
 
 	if (g_strcmp0(passwd1, passwd2) != 0) {
-		GtkWidget *msgDialog;
-		msgDialog = gtk_message_dialog_new(GTK_WINDOW(mpcp->dialog),
-			GTK_DIALOG_DESTROY_WITH_PARENT,
-			GTK_MESSAGE_ERROR,
-			GTK_BUTTONS_CLOSE,
-			_("The passwords do not match"));
-		g_signal_connect(msgDialog, "response", G_CALLBACK(remmina_mpchange_dialog_callback), NULL);
-		gtk_window_present(msgDialog);
+		GtkAlertDialog *dialog;
+		dialog = gtk_alert_dialog_new(_("The passwords do not match"));
+		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
+		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), GTK_WINDOW(mpcp->dialog));
 		return;
 	}
 	gatewaypasswd1 = gtk_editable_get_text(GTK_EDITABLE(mpcp->eGatewayPassword1));
 	gatewaypasswd2 = gtk_editable_get_text(GTK_EDITABLE(mpcp->eGatewayPassword2));
 	if (g_strcmp0(gatewaypasswd1, gatewaypasswd2) != 0) {
-		GtkWidget *msgDialog;
-		msgDialog = gtk_message_dialog_new(GTK_WINDOW(mpcp->dialog),
-			GTK_DIALOG_DESTROY_WITH_PARENT,
-			GTK_MESSAGE_ERROR,
-			GTK_BUTTONS_CLOSE,
-			_("The Gateway passwords do not match"));
-		g_signal_connect(msgDialog, "response", G_CALLBACK(remmina_mpchange_dialog_callback), NULL);
-		gtk_window_present(msgDialog);
+		GtkAlertDialog *dialog;
+		dialog = gtk_alert_dialog_new(_("The Gateway passwords do not match"));
+		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
+		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), GTK_WINDOW(mpcp->dialog));
 		return;
 	}
 
 	if (g_strcmp0(passwd1, "") == 0  && g_strcmp0(gatewaypasswd1, "") == 0) {
-		GtkWidget *msgDialog;
-		msgDialog = gtk_message_dialog_new(GTK_WINDOW(mpcp->dialog),
-			GTK_DIALOG_DESTROY_WITH_PARENT,
-			GTK_MESSAGE_ERROR,
-			GTK_BUTTONS_CLOSE,
-			_("No passwords provided"));
-		g_signal_connect(msgDialog, "response", G_CALLBACK(remmina_mpchange_dialog_callback), NULL);
-		gtk_window_present(msgDialog);
+		GtkAlertDialog *dialog;
+		dialog = gtk_alert_dialog_new(_("No passwords provided"));
+		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
+		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), GTK_WINDOW(mpcp->dialog));
 		return;
 	}
 
@@ -326,12 +310,6 @@ static void remmina_mpchange_cancelchange_clicked(GtkButton *btn, gpointer user_
 
 }
 
-static void remmina_mpchange_handle_dialog_response(GtkDialog *self, gpointer user_data)
-{
-	gtk_window_destroy(GTK_WINDOW(self));
-
-}
-
 static void remmina_mpchange_cleanup(GtkDialog *self, gpointer user_data)
 {
 	TRACE_CALL(__func__);
@@ -348,18 +326,10 @@ static void remmina_mpchange_cleanup(GtkDialog *self, gpointer user_data)
 	}
 
 	if (mpcp->changed_passwords_count) {
-		GtkWidget *msgDialog;
-		msgDialog = gtk_message_dialog_new(GTK_WINDOW(mpcp->dialog),
-			GTK_DIALOG_DESTROY_WITH_PARENT,
-			GTK_MESSAGE_INFO,
-			GTK_BUTTONS_OK,
-			ngettext("%d password changed.", "%d passwords changed.", mpcp->changed_passwords_count), mpcp->changed_passwords_count);
-		GtkWindow* mainwindow = remmina_main_get_window();
-		if (mainwindow)
-			gtk_window_set_transient_for(GTK_WINDOW(msgDialog), mainwindow);
-		gtk_window_set_modal(GTK_WINDOW(msgDialog), TRUE);
-		g_signal_connect(msgDialog, "response", G_CALLBACK(remmina_mpchange_handle_dialog_response), (gpointer)mpcp);
-		gtk_window_present(msgDialog);
+		GtkAlertDialog *dialog;
+		dialog = gtk_alert_dialog_new(ngettext("%d password changed.", "%d passwords changed.", mpcp->changed_passwords_count), mpcp->changed_passwords_count);
+		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
+		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), GTK_WINDOW(mpcp->dialog));
 	}
 
 	// Free data
@@ -466,12 +436,10 @@ static gboolean remmina_file_multipasswd_changer_mt(gpointer d)
 		}
 	}
 	if (initerror) {
-		GtkWidget *msgDialog;
-		msgDialog = gtk_message_dialog_new(mainwindow, GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_OK,
-			"%s", initerror);
-		//gtk_dialog_run(GTK_DIALOG(msgDialog));
-		gtk_window_set_modal(GTK_WINDOW(msgDialog), true);
-		//gtk_window_destroy(msgDialog);
+		GtkAlertDialog *dialog;
+		dialog = gtk_alert_dialog_new("%s", initerror);
+		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
+		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), mainwindow);
 		return FALSE;
 	}
 

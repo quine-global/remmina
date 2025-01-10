@@ -37,11 +37,6 @@
 static void remmina_plugin_spice_usb_connect_failed_cb(GObject *, SpiceUsbDevice *, GError *, RemminaProtocolWidget *);
 
 
-
-void spice_dialog_response( GtkDialog* self, gint response_id, gpointer user_data){
-	gtk_window_destroy(GTK_WINDOW(self));
-}
-
 void remmina_plugin_spice_select_usb_devices(RemminaProtocolWidget *gp)
 {
 	TRACE_CALL(__func__);
@@ -71,7 +66,6 @@ void remmina_plugin_spice_select_usb_devices(RemminaProtocolWidget *gp)
 	gtk_box_prepend(GTK_BOX(gtk_dialog_get_content_area(GTK_DIALOG(dialog))),
 		usb_device_widget);
 	gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
-	g_signal_connect(dialog, "response", G_CALLBACK(spice_dialog_response), NULL);
 	gtk_window_present(dialog);
 }
 
@@ -79,7 +73,7 @@ static void remmina_plugin_spice_usb_connect_failed_cb(GObject *object, SpiceUsb
 {
 	TRACE_CALL(__func__);
 
-	GtkWidget *dialog;
+	GtkAlertDialog *dialog;
 
 	if (error->domain == G_IO_ERROR && error->code == G_IO_ERROR_CANCELLED) {
 		return;
@@ -90,16 +84,7 @@ static void remmina_plugin_spice_usb_connect_failed_cb(GObject *object, SpiceUsb
 	 * (and add the GTK_DIALOG_DESTROY_WITH_PARENT flag) if it becomes
 	 * accessible from the Remmina plugin API.
 	 */
-	dialog = gtk_message_dialog_new(NULL,
-		GTK_DIALOG_MODAL,
-		GTK_MESSAGE_ERROR,
-		GTK_BUTTONS_CLOSE,
-		_("USB redirection error"));
-	gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(dialog),
-		"%s",
-		error->message);
-	gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
-	g_signal_connect(dialog, "response", G_CALLBACK(spice_dialog_response), NULL);
-	gtk_window_present(dialog);
-	
+	dialog = gtk_alert_dialog_new_("USB redirection error");
+	gtk_alert_dialog_set_detail(dialog, error->message);
+	gtk_alert_dialog_show(dialog, NULL);
 }

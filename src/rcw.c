@@ -557,12 +557,16 @@ static void rcw_close_all_connections(RemminaConnectionWindow *cnnwin)
 	}
 }
 
-void rcw_delete_response( GtkDialog* self, gint response_id, gpointer user_data){
-	gtk_window_destroy(GTK_WINDOW(self));
-	if (response_id != GTK_RESPONSE_YES){
+void rcw_delete_response(GObject *gobject, GAsyncResult *result, gpointer user_data){
+	GError *err = NULL;
+	int button = gtk_alert_dialog_choose_finish (GTK_ALERT_DIALOG(gobject), result, &err);
+	if (err){
 		return;
 	}
-	rcw_close_all_connections(user_data);
+	if (button == 1){
+		rcw_close_all_connections(user_data);
+	}
+	
 	
 }
 
@@ -571,7 +575,7 @@ gboolean rcw_delete(RemminaConnectionWindow *cnnwin)
 	TRACE_CALL(__func__);
 	RemminaConnectionWindowPriv *priv = cnnwin->priv;
 	GtkNotebook *notebook = GTK_NOTEBOOK(priv->notebook);
-	GtkWidget *dialog;
+	GtkAlertDialog *dialog;
 	gint i, n, nopen;
 
 	if (!REMMINA_IS_CONNECTION_WINDOW(cnnwin))
@@ -587,21 +591,25 @@ gboolean rcw_delete(RemminaConnectionWindow *cnnwin)
 				nopen ++;
 		}
 		if (nopen > 1) {
-			dialog = gtk_message_dialog_new(GTK_WINDOW(cnnwin), GTK_DIALOG_MODAL, GTK_MESSAGE_QUESTION,
-							GTK_BUTTONS_YES_NO,
-							_("Are you sure you want to close %i active connections in the current window?"), nopen);
-			gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
-			g_signal_connect(dialog, "response", G_CALLBACK(rcw_delete_response), cnnwin);
+			dialog = gtk_alert_dialog_new(_("Are you sure you want to close %i active connections in the current window?"), nopen);
+			gtk_alert_dialog_set_modal(dialog, TRUE);
+			const char* buttons[] = {_("Cancel"), _("Proceed"), NULL};
+			gtk_alert_dialog_set_buttons(dialog, buttons);
+			gtk_alert_dialog_set_cancel_button (dialog, 0); 
+			gtk_alert_dialog_set_default_button (dialog, 1); 
+			gtk_alert_dialog_choose(dialog, cnnwin, NULL, rcw_delete_response, cnnwin);
 		}
 		else if (nopen == 1) {
 			if (remmina_pref.confirm_close) {
-				dialog = gtk_message_dialog_new(GTK_WINDOW(cnnwin), GTK_DIALOG_MODAL, GTK_MESSAGE_QUESTION,
-								GTK_BUTTONS_YES_NO,
-								_("Are you sure you want to close this last active connection?"));
-				gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
-				g_signal_connect(dialog, "response", G_CALLBACK(rcw_delete_response), cnnwin);
+				dialog = gtk_alert_dialog_new(_("Are you sure you want to close this last active connection?"));
+				gtk_alert_dialog_set_modal(dialog, TRUE);
+				const char* buttons[] = {_("Cancel"), _("Proceed"), NULL};
+				gtk_alert_dialog_set_buttons(dialog, buttons);
+				gtk_alert_dialog_set_cancel_button (dialog, 0); 
+				gtk_alert_dialog_set_default_button (dialog, 1); 
+				gtk_alert_dialog_choose(dialog, cnnwin, NULL, rcw_delete_response, cnnwin);
 			}
-		}//TODO gtk4 make these windows present
+		}
 	}
 	
 
@@ -2287,7 +2295,7 @@ static void rcw_toolbar_screenshot(GtkWidget *toggle, RemminaConnectionWindow *c
 	gint width, height;
 	GString *pngstr;
 	gchar *pngname;
-	GtkWidget *dialog;
+	GtkAlertDialog *dialog;
 	RemminaProtocolWidget *gp;
 	RemminaPluginScreenshotData rpsd;
 	RemminaConnectionObject *cnnobj;
@@ -2350,10 +2358,9 @@ static void rcw_toolbar_screenshot(GtkWidget *toggle, RemminaConnectionWindow *c
 		/* Warn the user if image is distorted */
 		if (cnnobj->plugin_can_scale &&
 		    get_current_allowed_scale_mode(cnnobj, NULL, NULL) == REMMINA_PROTOCOL_WIDGET_SCALE_MODE_SCALED) {
-			dialog = gtk_message_dialog_new(NULL, GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_OK,
-							_("Turn off scaling to avoid screenshot distortion."));
-			g_signal_connect(G_OBJECT(dialog), "response", G_CALLBACK(gtk_window_destroy), NULL);
-			gtk_window_present(GTK_WINDOW(dialog));
+			dialog = gtk_alert_dialog_new(_("Turn off scaling to avoid screenshot distortion."));
+			gtk_alert_dialog_set_modal(dialog, TRUE);
+			gtk_alert_dialog_show(dialog, NULL);
 		}
 
 		// Get the screenshot.
@@ -4614,11 +4621,9 @@ gboolean rcw_open_from_filename(const gchar *filename)
 		rcw_open_from_file(remminafile);
 		return TRUE;
 	} else {
-		dialog = gtk_message_dialog_new(NULL, GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE,
-						_("The file “%s” is corrupted, unreadable, or could not be found."), filename);
-		g_signal_connect(G_OBJECT(dialog), "response", G_CALLBACK(gtk_window_destroy), NULL);
-		gtk_window_present(dialog);
-		remmina_widget_pool_register(dialog);
+		dialog = dialog = gtk_alert_dialog_new(_("The file “%s” is corrupted, unreadable, or could not be found."), filename);
+		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
+		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), NULL);
 		return FALSE;
 	}
 }
@@ -4665,23 +4670,25 @@ enum GTKSOCKET_NOT_AVAIL_RESPONSE_TYPE {
  * @brief Gets called if the user interacts with the
  *	  gtksocket-is-not-available-warning-dialog
  */
-static void rcw_gtksocket_not_available_dialog_response(GtkDialog *			self,
-							gint				response_id,
-							RemminaConnectionObject *	cnnobj)
+static void rcw_gtksocket_not_available_dialog_response(GObject *gobject, GAsyncResult *result, gpointer user_data)
 {
 	TRACE_CALL(__func__);
 
-	// GError *error = NULL;
+	GError *error = NULL;
+	RemminaConnectionObject* cnnobj = (RemminaConnectionObject*)user_data;
+	int button = gtk_alert_dialog_choose_finish (gobject, result, &error);
+	if (error) {
+		return;
+	}
 
-	if (response_id == GTKSOCKET_NOT_AVAIL_RESPONSE_OPEN_BROWSER) {
-		gtk_show_uri(GTK_WINDOW(self), _("https://gitlab.com/Remmina/Remmina/-/wikis/GtkSocket-feature-is-not-available-in-a-Wayland-session"), GDK_CURRENT_TIME);
+	if (button == 1) {
+		gtk_show_uri(NULL, _("https://gitlab.com/Remmina/Remmina/-/wikis/GtkSocket-feature-is-not-available-in-a-Wayland-session"), GDK_CURRENT_TIME);
 	}
 
 	// Close the current page since it's useless without GtkSocket.
 	// The user would need to manually click the close button.
 	if (cnnobj) rco_disconnect_current_page(cnnobj);
 
-	gtk_window_destroy(GTK_WINDOW(self));
 }
 
 GtkWidget *rcw_open_from_file_full(RemminaFile *remminafile, GCallback disconnect_cb, gpointer data, guint *handler)
@@ -4717,10 +4724,7 @@ GtkWidget *rcw_open_from_file_full(RemminaFile *remminafile, GCallback disconnec
 		GtkWindow *wparent;
 		wparent = remmina_main_get_window();
 		msg = remmina_protocol_widget_get_error_message((RemminaProtocolWidget *)cnnobj->proto);
-		dialog = gtk_message_dialog_new(wparent, GTK_DIALOG_DESTROY_WITH_PARENT,
-						GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE, "%s", msg);
-		//gtk_dialog_run(GTK_DIALOG(dialog));
-		gtk_window_destroy(GTK_WINDOW(dialog));
+		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), wparent);
 		/* We should destroy cnnobj->proto and cnnobj now… TODO: Fix this leak */
 		return NULL;
 	}
@@ -4844,17 +4848,13 @@ GtkWidget *rcw_open_from_file_full(RemminaFile *remminafile, GCallback disconnec
 			  "workaround, please visit the Remmina wiki at:\n\n"
 			  "https://gitlab.com/Remmina/Remmina/-/wikis/GtkSocket-feature-is-not-available-in-a-Wayland-session");
 
-		dialog = gtk_message_dialog_new(
-			GTK_WINDOW(cnnobj->cnnwin),
-			GTK_DIALOG_MODAL,
-			GTK_MESSAGE_WARNING,
-			GTK_BUTTONS_OK,
-			"%s", title);
-
-		gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(dialog), "%s",
-							 err_msg);
-		gtk_dialog_add_button(GTK_DIALOG(dialog), _("Open in web browser"),
-				      GTKSOCKET_NOT_AVAIL_RESPONSE_OPEN_BROWSER);
+		dialog = dialog = gtk_alert_dialog_new("%s", title);
+		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
+		gtk_alert_dialog_set_detail(GTK_ALERT_DIALOG(dialog), err_msg);
+		const char* buttons[] = {_("Cancel"), _("Open in web browser")};
+		gtk_alert_dialog_set_buttons(dialog, buttons);
+		gtk_alert_dialog_set_cancel_button (dialog, 0); 
+  		gtk_alert_dialog_set_default_button (dialog, 1); 
 
 		REMMINA_CRITICAL(g_strdup_printf("%s\n%s", title, err_msg));
 

@@ -176,23 +176,15 @@ void remmina_pref_on_color_scheme_selected(GtkWidget *widget, gpointer user_data
 	g_object_unref(source);
 }
 
-void remmina_pref_dialog_clear_recent_callback( GtkDialog* self, gint response_id, gpointer user_data)
-{
-	gtk_window_destroy(GTK_WINDOW(self));
-}
-
 void remmina_pref_dialog_clear_recent(GtkWidget *widget, gpointer user_data)
 {
 	TRACE_CALL(__func__);
-	GtkDialog *dialog;
+	GtkAlertDialog *dialog;
 
 	remmina_pref_clear_recent();
-	dialog = GTK_DIALOG(gtk_message_dialog_new(GTK_WINDOW(remmina_pref_dialog->dialog),
-						   GTK_DIALOG_MODAL, GTK_MESSAGE_INFO, GTK_BUTTONS_OK,
-						   _("Recent lists cleared.")));
-	g_signal_connect(dialog, "response", G_CALLBACK(remmina_pref_dialog_clear_recent_callback), NULL);
-
-	gtk_window_present(GTK_WINDOW(dialog));
+	dialog = gtk_alert_dialog_new(_("Recent lists cleared."));
+	gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
+	gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), GTK_WINDOW(remmina_pref_dialog->dialog));
 }
 
 void remmina_pref_on_button_keystrokes_clicked_callback( GtkDialog* self, gint response_id, gpointer user_data)

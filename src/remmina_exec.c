@@ -490,11 +490,9 @@ void remmina_exec_command(RemminaCommandType command, const gchar* data)
 		if (plugin) {
 			plugin->entry_func(plugin);
 		}else  {
-			widget = gtk_message_dialog_new(NULL, GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK,
-				_("Plugin %s is not registered."), data);
-			g_signal_connect(G_OBJECT(widget), "response", G_CALLBACK(gtk_window_destroy), NULL);
-			gtk_widget_set_visible(widget, TRUE);
-			remmina_widget_pool_register(widget);
+			widget = (GtkWidget*)gtk_alert_dialog_new(_("Plugin %s is not registered."), data);
+			gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(widget), TRUE);
+			gtk_alert_dialog_show(GTK_ALERT_DIALOG(widget), NULL);
 		}
 		break;
 

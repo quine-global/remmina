@@ -544,16 +544,16 @@ remmina_plugin_ssh_vte_save_session(RemminaProtocolWidget *gp)
 	TRACE_CALL(__func__);
 	RemminaPluginSshData *gpdata = GET_PLUGIN_DATA(gp);
 
-	GtkWidget *widget;
+	GtkAlertDialog *dialog;
 	GError *err = NULL;
 
 	GFileOutputStream *stream = g_file_replace(gpdata->vte_session_file, NULL, FALSE, G_FILE_CREATE_NONE, NULL, &err);
 
 	if (err != NULL) {
 		// TRANSLATORS: %s is a placeholder for an error message
-		widget = gtk_message_dialog_new(NULL, GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK, _("Error: %s"), err->message);
-		g_signal_connect(G_OBJECT(widget), "response", G_CALLBACK(gtk_window_destroy), NULL);
-		gtk_window_present(GTK_WINDOW(widget));
+		dialog = gtk_alert_dialog_new(_("Error: %s"), err->message);
+		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
+		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), NULL);
 		return;
 	}
 

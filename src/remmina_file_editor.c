@@ -446,7 +446,7 @@ static void remmina_file_editor_ssh_tunnel_enabled_check_on_toggled(GtkToggleBut
 	}
 	s = remmina_file_get_string(gfe->priv->remmina_file, "ssh_tunnel_privatekey");
 	if (s)
-		gtk_file_chooser_set_file(GTK_FILE_CHOOSER(gfe->priv->ssh_tunnel_privatekey_chooser), g_file_new_for_path(s), NULL);
+		gtk_button_set_label(GTK_BUTTON(gfe->priv->ssh_tunnel_privatekey_chooser), (s));
 	s = remmina_file_get_string(gfe->priv->remmina_file, "ssh_tunnel_certfile");
 	if (s)
 		gtk_button_set_label(GTK_BUTTON(gfe->priv->ssh_tunnel_certfile_chooser), s);
@@ -1825,7 +1825,7 @@ static void remmina_file_editor_on_default(GtkWidget *button, RemminaFileEditor 
 {
 	TRACE_CALL(__func__);
 	RemminaFile *gf;
-	GtkWidget *dialog;
+	GtkAlertDialog *dialog;
 
 	GtkWidget *failed_widget = NULL;
 	GError *err = remmina_file_editor_update(gfe, &failed_widget);
@@ -1853,10 +1853,9 @@ static void remmina_file_editor_on_default(GtkWidget *button, RemminaFileEditor 
 	remmina_file_save(gf);
 	remmina_file_free(gf);
 
-	dialog = gtk_message_dialog_new(GTK_WINDOW(gfe), GTK_DIALOG_MODAL, GTK_MESSAGE_INFO,
-					GTK_BUTTONS_OK, _("Default settings saved."));
-	//gtk_dialog_run(GTK_DIALOG(dialog)); TODO GTK4
-	gtk_window_destroy(GTK_WINDOW(dialog));
+	dialog = gtk_alert_dialog_new(_("Default settings saved."));
+	gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
+	gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), GTK_WINDOW(gfe));
 }
 
 static void remmina_file_editor_on_save(GtkWidget *button, RemminaFileEditor *gfe)
@@ -2193,17 +2192,16 @@ GtkWidget *remmina_file_editor_new_copy(const gchar *filename)
 {
 	TRACE_CALL(__func__);
 	RemminaFile *remminafile;
-	GtkWidget *dialog;
+	GtkAlertDialog *dialog;
 
 	remminafile = remmina_file_copy(filename);
 
 	if (remminafile) {
 		return remmina_file_editor_new_from_file(remminafile);
 	} else {
-		dialog = gtk_message_dialog_new(NULL, GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE,
-						_("Could not find the file “%s”."), filename);
-		gtk_window_present((dialog));
-		gtk_window_destroy(GTK_WINDOW(dialog));//TODO gtk4
+		dialog = gtk_alert_dialog_new(_("Could not find the file “%s”."), filename);
+		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
+		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), NULL);
 		return NULL;
 	}
 }
@@ -2219,9 +2217,9 @@ GtkWidget *remmina_file_editor_new_from_filename(const gchar *filename)
 			return NULL;
 		return remmina_file_editor_new_from_file(remminafile);
 	} else {
-		GtkWidget *dialog = gtk_message_dialog_new(NULL, GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE,
-							   _("Could not find the file “%s”."), filename);
-		gtk_window_present(GTK_WIDGET(dialog));
+		GtkAlertDialog *dialog = gtk_alert_dialog_new(_("Could not find the file “%s”."), filename);
+		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
+		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), NULL);
 		return NULL;
 	}
 }

@@ -561,11 +561,9 @@ static void remmina_ftp_client_toolbar_download(GObject *object, RemminaFTPClien
 	remmina_ftp_client_get_download_dir(client);
 }
 
-void remmina_ftp_client_delete_callback(GtkDialog *self, gint response_id, gpointer user_data)
+void remmina_ftp_client_delete_callback(GObject *gobject, GAsyncResult *result, gpointer user_data)
 {
 	TRACE_CALL(__func__);
-	if (response_id != GTK_RESPONSE_YES)
-		return;
 
 	RemminaFTPClient *client = (RemminaFTPClient*)user_data;
 	RemminaFTPClientPriv *priv = (RemminaFTPClientPriv*)client->priv;
@@ -576,36 +574,44 @@ void remmina_ftp_client_delete_callback(GtkDialog *self, gint response_id, gpoin
 	gchar *name;
 	gchar *path;
 	gboolean ret = TRUE;
+	GError* err = NULL;
 
-	selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(priv->file_list_view));
-	if (!selection)
+	int button = gtk_alert_dialog_choose_finish (GTK_ALERT_DIALOG(gobject), result, &err);
+	if (err != NULL){
 		return;
-	list = gtk_tree_selection_get_selected_rows(selection, NULL);
-	if (!list)
-		return;
-
-	list_iter = g_list_first(list);
-	while (list_iter) {
-		gtk_tree_model_get_iter(priv->file_list_sort, &iter, (GtkTreePath*)list_iter->data);
-
-		gtk_tree_model_get(priv->file_list_sort, &iter, REMMINA_FTP_FILE_COLUMN_TYPE, &type,
-			REMMINA_FTP_FILE_COLUMN_NAME, &name, -1);
-
-		path = remmina_public_combine_path(priv->current_directory, name);
-		g_signal_emit(G_OBJECT(client), remmina_ftp_client_signals[DELETE_FILE_SIGNAL], 0, type, path, &ret);
-		g_free(name);
-		g_free(path);
-		if (!ret)
-			break;
-
-		list_iter = g_list_next(list_iter);
 	}
-	g_list_free(list);
 
-	if (ret) {
-		remmina_ftp_client_action_refresh(NULL, client);
-	} 
-	gtk_window_destroy(GTK_WINDOW(self));
+	if (button == 1){
+		selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(priv->file_list_view));
+		if (!selection)
+			return;
+		list = gtk_tree_selection_get_selected_rows(selection, NULL);
+		if (!list)
+			return;
+
+		list_iter = g_list_first(list);
+		while (list_iter) {
+			gtk_tree_model_get_iter(priv->file_list_sort, &iter, (GtkTreePath*)list_iter->data);
+
+			gtk_tree_model_get(priv->file_list_sort, &iter, REMMINA_FTP_FILE_COLUMN_TYPE, &type,
+				REMMINA_FTP_FILE_COLUMN_NAME, &name, -1);
+
+			path = remmina_public_combine_path(priv->current_directory, name);
+			g_signal_emit(G_OBJECT(client), remmina_ftp_client_signals[DELETE_FILE_SIGNAL], 0, type, path, &ret);
+			g_free(name);
+			g_free(path);
+			if (!ret)
+				break;
+
+			list_iter = g_list_next(list_iter);
+		}
+		g_list_free(list);
+
+		if (ret) {
+			remmina_ftp_client_action_refresh(NULL, client);
+		} 
+	}
+	
 }
 
 void remmina_ftp_client_action_delete(GSimpleAction *action, GVariant *param, gpointer data)
@@ -613,7 +619,7 @@ void remmina_ftp_client_action_delete(GSimpleAction *action, GVariant *param, gp
 	TRACE_CALL(__func__);
 	RemminaFTPClient *client = (RemminaFTPClient*)data;
 	RemminaFTPClientPriv *priv = (RemminaFTPClientPriv*)client->priv;
-	GtkWidget *dialog;
+	GtkAlertDialog *dialog;
 	GtkTreeSelection *selection;
 	GList *list;
 
@@ -627,10 +633,13 @@ void remmina_ftp_client_action_delete(GSimpleAction *action, GVariant *param, gp
 		return;
 	g_list_free(list);
 
-	dialog = gtk_message_dialog_new(GTK_WINDOW(gtk_widget_get_root(GTK_WIDGET(client))), GTK_DIALOG_MODAL,
-		GTK_MESSAGE_QUESTION, GTK_BUTTONS_YES_NO, _("Are you sure to delete the selected files on server?"));
-	g_signal_connect(dialog, "response", G_CALLBACK(remmina_ftp_client_delete_callback), client);
-	gtk_window_present(dialog);
+	dialog = gtk_alert_dialog_new(_("Are you sure to delete the selected files on server?"));
+
+	const char* buttons[] = {_("Cancel"), _("Proceed"), NULL};
+	gtk_alert_dialog_set_buttons(dialog, buttons);
+	gtk_alert_dialog_set_cancel_button (dialog, 0); 
+	gtk_alert_dialog_set_default_button (dialog, 1); 
+	gtk_alert_dialog_choose(dialog, GTK_WINDOW(gtk_widget_get_root(GTK_WIDGET(client))), NULL, remmina_ftp_client_delete_callback, client);
 }
 
 static void remmina_ftp_client_toolbar_delete(GObject *object, RemminaFTPClient *client)

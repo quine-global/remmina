@@ -1019,23 +1019,28 @@ void remmina_main_on_action_connection_edit(GSimpleAction *action, GVariant *par
 		remmina_main_select_file(remminamain->priv->selected_filename);
 }
 
-void remmina_main_handle_delete_single(GtkDialog *self, gint response_id, gpointer user_data)
+void remmina_main_handle_delete_single(GObject *gobject, GAsyncResult *result, gpointer user_data)
 {
-	if (response_id == GTK_RESPONSE_YES) {
+	TRACE_CALL(__func__);
+	GError *err = NULL;
+	int button = gtk_alert_dialog_choose_finish (GTK_ALERT_DIALOG(gobject), result, &err);
+	if (err) {
+		return;
+	}
+	if (button == 1){
 		gchar *delfilename = g_strdup(remminamain->priv->selected_filename);
 		remmina_file_delete(delfilename);
 		g_free(delfilename), delfilename = NULL;
 		remmina_main_load_files();
 		
 	}
-	gtk_window_destroy(GTK_WINDOW(self));
 	remmina_main_clear_selection_data();
 }
 
 void remmina_main_on_action_connection_delete(GSimpleAction *action, GVariant *param, gpointer data)
 {
 	TRACE_CALL(__func__);
-	GtkWidget *dialog;
+	GtkAlertDialog *dialog;
 
 	if (!remminamain->priv->selected_filename)
 		return;
@@ -1053,39 +1058,38 @@ void remmina_main_on_action_connection_delete(GSimpleAction *action, GVariant *p
 		remminafile = NULL;
 	}
 
-	dialog = gtk_message_dialog_new(remminamain->window, GTK_DIALOG_MODAL, GTK_MESSAGE_QUESTION, GTK_BUTTONS_YES_NO,
-					_("Are you sure you want to delete “%s”?"), remminamain->priv->selected_name);
-	g_signal_connect(dialog, "response", G_CALLBACK(remmina_main_handle_delete_single), NULL);
-
-	gtk_window_present(GTK_WINDOW(dialog));
+	dialog = gtk_alert_dialog_new(_("Are you sure you want to delete “%s”?"), remminamain->priv->selected_name);
+	const char* buttons[] = {_("Cancel"), _("Proceed"), NULL};
+	gtk_alert_dialog_set_buttons(dialog, buttons);
+	gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
+	gtk_alert_dialog_set_cancel_button (dialog, 0); 
+	gtk_alert_dialog_set_default_button (dialog, 1); 
+	gtk_alert_dialog_choose(dialog, remminamain->window, NULL, remmina_main_handle_delete_single, NULL);
 }
 
-void remmina_main_handle_message_close(GtkDialog *self, gint response_id, gpointer user_data)
-{
-	gtk_window_destroy(GTK_WINDOW(self));
-}
-
-void remmina_main_handle_delete_multiple(GtkDialog *self, gint response_id, gpointer user_data)
+void remmina_main_handle_delete_multiple(GObject *gobject, GAsyncResult *result, gpointer user_data)
 {
 	GtkTreeSelection *sel = gtk_tree_view_get_selection(remminamain->tree_files_list);
 	GtkTreeModel *model = gtk_tree_view_get_model(remminamain->tree_files_list);
 	GList *list = gtk_tree_selection_get_selected_rows(sel, &model);
 	gchar *file_to_delete;
+	GError *err = NULL;
 
 	// Delete files if Yes is clicked
-	if (response_id == GTK_RESPONSE_YES) {
+	int button = gtk_alert_dialog_choose_finish (GTK_ALERT_DIALOG(gobject), result, &err);
+	if (err){
+		return;
+	}
+	if (button == 1) {
 		while (list) {
 			GtkTreePath *path = list->data;
 			GtkTreeIter iter;
 			
 			if (!gtk_tree_model_get_iter(model, &iter, path)) {
-				GtkWidget *dialog_warning;
-				dialog_warning = gtk_message_dialog_new(remminamain->window, GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_OK, 
-					_("Failed to delete files!"));
-				gtk_window_set_modal(GTK_WINDOW(dialog_warning), true);
-				g_signal_connect(dialog_warning, "response", G_CALLBACK(remmina_main_handle_message_close), NULL);
-				gtk_window_present(dialog_warning);
-				gtk_window_destroy(GTK_WINDOW(self));
+				GtkAlertDialog *dialog_warning;
+				dialog_warning = gtk_alert_dialog_new(_("Failed to delete files!"));
+				gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog_warning), TRUE);
+				gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog_warning), remminamain->window);
 				remmina_main_clear_selection_data();
 				return;
 			}
@@ -1113,23 +1117,24 @@ void remmina_main_handle_delete_multiple(GtkDialog *self, gint response_id, gpoi
 			list = g_list_next(list);
 		}
 	}
-	
-	gtk_window_destroy(GTK_WINDOW(self));
-	remmina_main_clear_selection_data();
+		remmina_main_clear_selection_data();
 
 }
 
 void remmina_main_on_action_connection_delete_multiple(GSimpleAction *action, GVariant *param, gpointer data)
 {
 	TRACE_CALL(__func__);
-	GtkWidget *dialog;
+	GtkAlertDialog *dialog;
 	
 
-	dialog = gtk_message_dialog_new(remminamain->window, GTK_DIALOG_MODAL, GTK_MESSAGE_QUESTION, GTK_BUTTONS_YES_NO,
-				_("Are you sure you want to delete the selected files?"));
+	dialog = gtk_alert_dialog_new(_("Are you sure you want to delete the selected files?"));
+	gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
+	const char* buttons[] = {_("Cancel"), _("Proceed"), NULL};
+	gtk_alert_dialog_set_buttons(dialog, buttons);
+	gtk_alert_dialog_set_cancel_button (dialog, 0); 
+	gtk_alert_dialog_set_default_button (dialog, 1); 
+	gtk_alert_dialog_choose(dialog, remminamain->window, NULL, remmina_main_handle_delete_multiple, NULL);
 
-	gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
-	g_signal_connect(dialog, "response", G_CALLBACK(remmina_main_handle_delete_multiple), NULL);
 	gtk_window_present(dialog);
 
 	
@@ -1253,7 +1258,7 @@ void remmina_main_toggle_password_view(GtkWidget *widget, gpointer data)
 static void remmina_main_import_file_list(GSList *files)
 {
 	TRACE_CALL(__func__);
-	GtkWidget *dlg;
+	GtkAlertDialog *dlg;
 	GSList *element;
 	gchar *path;
 	RemminaFilePlugin *plugin;
@@ -1283,10 +1288,9 @@ static void remmina_main_import_file_list(GSList *files)
 	g_slist_free(files);
 	if (err->len > 0) {
 		// TRANSLATORS: The placeholder %s is an error message
-		dlg = gtk_message_dialog_new(remminamain->window, GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK,
-					     _("Unable to import:\n%s"), err->str);
-		g_signal_connect(G_OBJECT(dlg), "response", G_CALLBACK(gtk_window_destroy), NULL);
-		gtk_window_present(dlg);
+		dlg = gtk_alert_dialog_new(_("Unable to import:\n%s"), err->str);
+		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dlg), TRUE);
+		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dlg), remminamain->window);
 	}
 	g_string_free(err, TRUE);
 	if (imported)
@@ -1376,10 +1380,11 @@ void remmina_main_on_action_tools_export(GSimpleAction *action, GVariant *param,
 	TRACE_CALL(__func__);
 	RemminaFilePlugin *plugin;
 	RemminaFile *remminafile;
-	GtkWidget *dialog;
+	GtkAlertDialog *dialog;
 
 	if (!remminamain->priv->selected_filename){
 		dialog = gtk_alert_dialog_new(_("Select the connection profile."));
+		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
 		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), remminamain->window);
 		return;
 	}
@@ -1931,22 +1936,21 @@ void remmina_main_update_file_datetime(RemminaFile *file)
 }
 
 void remmina_main_show_dialog(GtkMessageType msg, GtkButtonsType buttons, const gchar* message) {
-	GtkWidget *dialog;
+	GtkAlertDialog *dialog;
 
 	if (remminamain->window) {
-		dialog = gtk_message_dialog_new(remminamain->window, GTK_DIALOG_MODAL, msg, buttons, "%s", message);
-		//gtk_dialog_run(GTK_DIALOG(dialog));
-		gtk_window_destroy(GTK_WINDOW(dialog));
+		dialog = gtk_alert_dialog_new( "%s", message);
+		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
+		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), remminamain->window);
 	}
 }
 
 void remmina_main_show_warning_dialog(const gchar *message) {
-    GtkWidget *dialog;
+    GtkAlertDialog *dialog;
 
     if (remminamain->window) {
-        dialog = gtk_message_dialog_new(remminamain->window, GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_CLOSE,
-                                        message, g_get_application_name());
-        //gtk_dialog_run(GTK_DIALOG(dialog));
-        gtk_window_destroy(GTK_WINDOW(dialog));
+        dialog = gtk_alert_dialog_new(message, g_get_application_name());
+        gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
+		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), remminamain->window);
     }
 }
