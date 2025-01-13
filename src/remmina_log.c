@@ -153,7 +153,7 @@ void remmina_log_start(void)
 		g_signal_connect(getstat, "clicked", G_CALLBACK(remmina_log_stats), NULL);
 		g_signal_connect(start, "notify::active", G_CALLBACK(remmina_log_start_stop), NULL);
 		g_signal_connect(G_OBJECT(log_window), "destroy", G_CALLBACK(remmina_log_end), NULL);
-		gtk_window_present(log_window);
+		gtk_window_present(GTK_WINDOW(log_window));
 	}
 
 	remmina_log_print(_("This window can help you find connection problems.\n"

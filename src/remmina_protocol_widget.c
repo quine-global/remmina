@@ -2111,7 +2111,7 @@ void remmina_protocol_widget_chat_open(RemminaProtocolWidget *gp, const gchar *n
 		g_signal_connect_swapped(G_OBJECT(gp->priv->chat_window), "destroy",
 					 G_CALLBACK(remmina_protocol_widget_chat_on_destroy), gp);
 		g_signal_connect_swapped(G_OBJECT(gp->priv->chat_window), "destroy", G_CALLBACK(on_destroy), gp);
-		gtk_window_present(gp->priv->chat_window);
+		gtk_window_present(GTK_WINDOW(gp->priv->chat_window));
 	}
 }
 

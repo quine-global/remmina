@@ -66,7 +66,7 @@ void remmina_plugin_spice_select_usb_devices(RemminaProtocolWidget *gp)
 	gtk_box_prepend(GTK_BOX(gtk_dialog_get_content_area(GTK_DIALOG(dialog))),
 		usb_device_widget);
 	gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
-	gtk_window_present(dialog);
+	gtk_window_present(GTK_WINDOW(dialog));
 }
 
 static void remmina_plugin_spice_usb_connect_failed_cb(GObject *object, SpiceUsbDevice *usb_device, GError *error, RemminaProtocolWidget *gp)
@@ -84,7 +84,7 @@ static void remmina_plugin_spice_usb_connect_failed_cb(GObject *object, SpiceUsb
 	 * (and add the GTK_DIALOG_DESTROY_WITH_PARENT flag) if it becomes
 	 * accessible from the Remmina plugin API.
 	 */
-	dialog = gtk_alert_dialog_new_("USB redirection error");
+	dialog = gtk_alert_dialog_new("USB redirection error");
 	gtk_alert_dialog_set_detail(dialog, error->message);
 	gtk_alert_dialog_show(dialog, NULL);
 }

@@ -583,7 +583,7 @@ static void remmina_file_editor_browse_resolution(GtkWidget *button, RemminaFile
 	remmina_string_list_set_text(remmina_pref.resolutions, TRUE);
 	remmina_string_list_set_titles(_("Resolutions"), _("Configure the available resolutions"));
 	gtk_window_set_transient_for(GTK_WINDOW(dialog), GTK_WINDOW(gfe));
-	gtk_window_present(GTK_WIDGET(dialog));
+	gtk_window_present(GTK_WINDOW(dialog));
 	g_signal_connect(G_OBJECT(dialog), "response", G_CALLBACK(remmina_file_editor_update_resolution), gfe);
 	
 }
@@ -1547,7 +1547,7 @@ static void remmina_file_editor_save_ssh_tunnel_tab(RemminaFileEditor *gfe)
 		remmina_file_set_string(
 		priv->remmina_file,
 		"ssh_tunnel_privatekey",
-		(priv->ssh_tunnel_privatekey_chooser ? g_file_get_path(gtk_file_chooser_get_file(GTK_FILE_CHOOSER(priv->ssh_tunnel_privatekey_chooser))) : NULL));
+		(priv->ssh_tunnel_privatekey_chooser ? gtk_button_get_label(GTK_BUTTON(priv->ssh_tunnel_privatekey_chooser)) : NULL));
 	}
 	else {
 		remmina_file_set_string(priv->remmina_file, "ssh_tunnel_privatekey", NULL);
@@ -1716,24 +1716,24 @@ static GError *remmina_file_editor_update_settings(RemminaFileEditor *	gfe,
 			}
 
 			remmina_file_set_string(priv->remmina_file, (gchar *)key, value);
-		} else if (GTK_IS_FILE_CHOOSER(widget)) {
-			char* value = gtk_widget_get_sensitive(GTK_WIDGET(widget)) ? g_file_get_path(gtk_file_chooser_get_file(GTK_FILE_CHOOSER(widget))) : NULL;
+		// } else if (GTK_IS_FILE_CHOOSER(widget)) {
+		// 	char* value = gtk_widget_get_sensitive(GTK_WIDGET(widget)) ? g_file_get_path(gtk_file_chooser_get_file(GTK_FILE_CHOOSER(widget))) : NULL;
 
-			if (!gtk_widget_get_sensitive(GTK_WIDGET(widget))) {
-				remmina_file_set_string(priv->remmina_file, (gchar *)key, value);
-				continue;
-			}
+		// 	if (!gtk_widget_get_sensitive(GTK_WIDGET(widget))) {
+		// 		remmina_file_set_string(priv->remmina_file, (gchar *)key, value);
+		// 		continue;
+		// 	}
 
-			if (!remmina_file_editor_validate_settings(gfe, (gchar *)key, value, &err)) {
-				// Error while validating!
-				// err should be set now.
-				g_free(value);
-				*failed_widget = widget;
-				break;
-			}
+		// 	if (!remmina_file_editor_validate_settings(gfe, (gchar *)key, value, &err)) {
+		// 		// Error while validating!
+		// 		// err should be set now.
+		// 		g_free(value);
+		// 		*failed_widget = widget;
+		// 		break;
+		// 	}
 
-			remmina_file_set_string(priv->remmina_file, (gchar *)key, value);
-			g_free(value);
+		// 	remmina_file_set_string(priv->remmina_file, (gchar *)key, value);
+		// 	g_free(value);
 		} else if (GTK_IS_CHECK_BUTTON(widget)) {
 			gboolean value = gtk_check_button_get_active(GTK_CHECK_BUTTON(widget));
 
@@ -1935,45 +1935,17 @@ static void remmina_file_editor_init(RemminaFileEditor *gfe)
 {
 	TRACE_CALL(__func__);
 	RemminaFileEditorPriv *priv;
-	GtkWidget *widget;
-	int margin = 5;
+	GtkBox* child = NULL;
 
 	priv = g_new0(RemminaFileEditorPriv, 1);
 	gfe->priv = priv;
 
 	/* Create the editor dialog */
 	gtk_window_set_title(GTK_WINDOW(gfe), _("Remote Connection Profile"));
+	child = (GtkBox*)gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+	gtk_widget_set_valign(GTK_WIDGET(child), GTK_ALIGN_FILL);
+	gtk_window_set_child(GTK_WINDOW(gfe), GTK_WIDGET(child));
 
-	/* Cancel button */
-	widget = gtk_dialog_add_button(GTK_DIALOG(gfe), (_("_Cancel")), GTK_RESPONSE_CANCEL);
-	g_signal_connect(G_OBJECT(widget), "clicked", G_CALLBACK(remmina_file_editor_on_cancel), gfe);
-	set_margin_widget(widget, &margin);
-
-	/* Save as default button */
-	widget = gtk_dialog_add_button(GTK_DIALOG(gfe), (_("Save as Default")), GTK_RESPONSE_OK);
-	gtk_widget_set_tooltip_text(GTK_WIDGET(widget), _("Use the current settings as the default for all new connection profiles"));
-	g_signal_connect(G_OBJECT(widget), "clicked", G_CALLBACK(remmina_file_editor_on_default), gfe);
-	set_margin_widget(widget, &margin);
-	
-	/* Save button*/
-	widget = gtk_dialog_add_button(GTK_DIALOG(gfe), (_("_Save")), GTK_RESPONSE_APPLY);
-	g_signal_connect(G_OBJECT(widget), "clicked", G_CALLBACK(remmina_file_editor_on_save), gfe);
-	gtk_widget_set_sensitive(widget, FALSE);
-	priv->save_button = widget;
-	set_margin_widget(widget, &margin);
-	
-	/* Connect button */
-	widget = gtk_dialog_add_button(GTK_DIALOG(gfe), (_("Connect")), GTK_RESPONSE_ACCEPT);
-	g_signal_connect(G_OBJECT(widget), "clicked", G_CALLBACK(remmina_file_editor_on_connect), gfe);
-	set_margin_widget(widget, &margin);
-
-	/* Save and Connect button */
-	widget = gtk_dialog_add_button(GTK_DIALOG(gfe), (_("_Save and Connect")), GTK_RESPONSE_OK);
-	gtk_window_set_default_widget(GTK_WINDOW(gfe), widget); // TODO: It doesn't work
-	g_signal_connect(G_OBJECT(widget), "clicked", G_CALLBACK(remmina_file_editor_on_save_connect), gfe);
-	set_margin_widget(widget, &margin);
-
-	gtk_dialog_set_default_response(GTK_DIALOG(gfe), GTK_RESPONSE_OK);
 	gtk_window_set_default_size(GTK_WINDOW(gfe), 800, 600);
 	
 	/* Signals */
@@ -2048,6 +2020,56 @@ void remmina_file_editor_file_save(RemminaFileEditor *gfe)
 	}
 }
 
+GtkWidget* remmina_file_editor_create_buttons(RemminaFileEditor* gfe)
+{
+	TRACE_CALL(__func__);
+	GtkWidget* widget;
+	RemminaFileEditorPriv *priv = gfe->priv;
+	int margin = 5;
+	GtkBox* box = (GtkBox*)gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+	/* Cancel button */
+	widget = gtk_button_new_with_label(_("Cancel"));
+	gtk_widget_set_hexpand(widget, TRUE);
+	gtk_box_append(box, widget);
+	g_signal_connect(G_OBJECT(widget), "clicked", G_CALLBACK(remmina_file_editor_on_cancel), gfe);
+	set_margin_widget(widget, &margin);
+
+	/* Save as default button */
+	widget = gtk_button_new_with_label(_("Save as Default"));
+	gtk_widget_set_hexpand(widget, TRUE);
+	gtk_widget_set_tooltip_text(GTK_WIDGET(widget), _("Use the current settings as the default for all new connection profiles"));
+	gtk_box_append(box, widget);
+	g_signal_connect(G_OBJECT(widget), "clicked", G_CALLBACK(remmina_file_editor_on_default), gfe);
+	set_margin_widget(widget, &margin);
+	
+	/* Save button*/
+	widget = gtk_button_new_with_label((_("Save")));
+	gtk_widget_set_hexpand(widget, TRUE);
+	gtk_box_append(box, widget);
+	g_signal_connect(G_OBJECT(widget), "clicked", G_CALLBACK(remmina_file_editor_on_save), gfe);
+	gtk_widget_set_sensitive(widget, FALSE);
+	priv->save_button = widget;
+	set_margin_widget(widget, &margin);
+	
+	/* Connect button */
+	widget = gtk_button_new_with_label(_("Connect"));
+	gtk_widget_set_hexpand(widget, TRUE);
+	gtk_box_append(box, widget);
+	g_signal_connect(G_OBJECT(widget), "clicked", G_CALLBACK(remmina_file_editor_on_connect), gfe);
+	set_margin_widget(widget, &margin);
+
+	/* Save and Connect button */
+	widget = gtk_button_new_with_label(_("Save and Connect"));
+	gtk_widget_set_hexpand(widget, TRUE);
+	gtk_window_set_default_widget(GTK_WINDOW(gfe), widget); // TODO: It doesn't work
+	gtk_box_append(box, widget);
+	g_signal_connect(G_OBJECT(widget), "clicked", G_CALLBACK(remmina_file_editor_on_save_connect), gfe);
+	set_margin_widget(widget, &margin);
+
+	// gtk_dialog_set_default_response(GTK_DIALOG(gfe), GTK_RESPONSE_OK); // TODO GTK4 setdefault action
+	return GTK_WIDGET(box);
+}
+
 GtkWidget *remmina_file_editor_new_from_file(RemminaFile *remminafile)
 {
 	TRACE_CALL(__func__);
@@ -2059,22 +2081,20 @@ GtkWidget *remmina_file_editor_new_from_file(RemminaFile *remminafile)
 	gchar *s;
 	const gchar *cs;
 	int margin = 10;
+	GtkWidget* button_box = NULL;
 
 	gfe = REMMINA_FILE_EDITOR(g_object_new(REMMINA_TYPE_FILE_EDITOR, NULL));
 	priv = gfe->priv;
 	priv->remmina_file = remminafile;
 
-	if (remmina_file_get_filename(remminafile) == NULL)
-		gtk_dialog_set_response_sensitive(GTK_DIALOG(gfe), GTK_RESPONSE_APPLY, FALSE);
-
-	/* Create the "Profile" group on the top (for name, protocol, label, group) */
+		/* Create the "Profile" group on the top (for name, protocol, label, group) */
 	grid = gtk_grid_new();
 	gtk_grid_set_row_spacing(GTK_GRID(grid), 4);
 	gtk_grid_set_column_spacing(GTK_GRID(grid), 8);
 	gtk_grid_set_column_homogeneous(GTK_GRID(grid), TRUE);
 	//gtk_container_set_border_width(GTK_CONTAINER(grid), 8);
 	set_margin_widget(grid, &margin);
-	gtk_box_append(GTK_BOX(gtk_dialog_get_content_area(GTK_DIALOG(gfe))), grid);
+	gtk_box_append(GTK_BOX(gtk_window_get_child(GTK_WINDOW(gfe))), grid);
 
 	gboolean profile_file_exists = (remmina_file_get_filename(remminafile) != NULL);
 
@@ -2154,12 +2174,16 @@ GtkWidget *remmina_file_editor_new_from_file(RemminaFile *remminafile)
 
 	/* Create the "Preference" frame */
 	widget = gtk_box_new(GTK_ORIENTATION_VERTICAL, 20);
-	gtk_box_append(GTK_BOX(gtk_dialog_get_content_area(GTK_DIALOG(gfe))), widget);
-	gtk_widget_set_valign(gtk_dialog_get_content_area(GTK_DIALOG(gfe)), GTK_ALIGN_FILL);
+	gtk_box_append(GTK_BOX(gtk_window_get_child(GTK_WINDOW(gfe))), widget);
+	gtk_widget_set_valign(gtk_window_get_child(GTK_WINDOW(gfe)), GTK_ALIGN_FILL);
 	priv->config_box = widget;
 
 	priv->config_container = NULL;
 	priv->config_scrollable = NULL;
+
+	/* Create the response button frame */
+	button_box = remmina_file_editor_create_buttons(gfe);
+	gtk_box_append(GTK_BOX(gtk_window_get_child(GTK_WINDOW(gfe))), button_box);
 
 	remmina_file_editor_protocol_combo_on_changed(GTK_COMBO_BOX(priv->protocol_combo), gfe);
 

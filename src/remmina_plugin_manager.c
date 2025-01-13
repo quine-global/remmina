@@ -769,7 +769,7 @@ void remmina_plugin_manager_download_result_dialog(GtkDialog * dialog, gchar * m
 	gtk_window_set_default_size(GTK_WINDOW(child_dialog), 500, 50);
 	gtk_box_append(GTK_BOX (content_area), label);
 	g_signal_connect(G_OBJECT(child_dialog), "response", G_CALLBACK(result_dialog_cleanup), NULL);
-	gtk_window_present(child_dialog);
+	gtk_window_present(GTK_WINDOW(child_dialog));
 }
 
 void remmina_plugin_manager_toggle_checkbox(GtkCellRendererToggle * cell, gchar * path, GtkListStore * model)

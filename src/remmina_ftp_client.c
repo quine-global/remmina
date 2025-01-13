@@ -367,12 +367,6 @@ static void remmina_ftp_client_open_dir(RemminaFTPClient *client, const gchar *d
 	//NORMAL_CURSOR TODO GTK4
 }
 
-static void remmina_ftp_client_dir_on_activate(GtkWidget *widget, RemminaFTPClient *client)
-{
-	TRACE_CALL(__func__);
-	remmina_ftp_client_open_dir(client, gtk_combo_box_text_get_active_text(GTK_COMBO_BOX_TEXT(widget)));
-} 
-
 static void remmina_ftp_client_dir_on_changed(GtkWidget *widget, RemminaFTPClient *client)
 {
 	TRACE_CALL(__func__);
@@ -1187,8 +1181,6 @@ static void remmina_ftp_client_init(RemminaFTPClient *client)
 
 	/* Setup the internal signals */
 	g_signal_connect(G_OBJECT(client), "destroy", G_CALLBACK(remmina_ftp_client_destroy), NULL);
-	// g_signal_connect(G_OBJECT(priv->directory_combo), "activate",
-	// 	G_CALLBACK(remmina_ftp_client_dir_on_activate), client); 
 	g_signal_connect(G_OBJECT(priv->directory_combo), "changed", G_CALLBACK(remmina_ftp_client_dir_on_changed), client);
 	g_signal_connect(G_OBJECT(gtk_tree_view_get_selection(GTK_TREE_VIEW(priv->file_list_view))), "changed",
 		G_CALLBACK(remmina_ftp_client_file_selection_on_changed), client);

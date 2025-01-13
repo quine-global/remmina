@@ -176,4 +176,6 @@ gboolean remmina_passwd(GtkWindow *parent, gchar **unlock_password)
 	g_signal_connect(G_OBJECT(remmina_passwd_dialog->dialog), "response", G_CALLBACK(passwd_dialog_cleanup), NULL);
 	gtk_window_present(GTK_WINDOW(remmina_passwd_dialog->dialog));
 
+	//TODO GTK4 run dialog in new loop to return user response
+
 }

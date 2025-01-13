@@ -58,11 +58,6 @@
 
 G_DEFINE_TYPE(RemminaSFTPClient, remmina_sftp_client, REMMINA_TYPE_FTP_CLIENT)
 
-// #define SET_CURSOR(cur) \
-// 	GtkNative* native = gtk_widget_get_native((GTK_WIDGET(client)));\
-// 	GdkSurface *surface = gtk_native_get_surface(native);\
-// 	gdk_surface_set_cursor((surface), cur); 
-
 
 static void
 remmina_sftp_client_class_init(RemminaSFTPClientClass *klass)
@@ -846,7 +841,6 @@ remmina_sftp_client_on_canceltask(RemminaSFTPClient *client, gint taskid, gpoint
 {
 	TRACE_CALL(__func__);
 	GtkAlertDialog *dialog;
-	gint ret;
 
 	if (client->taskid != taskid) return TRUE;
 

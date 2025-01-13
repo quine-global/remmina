@@ -104,7 +104,7 @@ void remmina_plugin_spice_file_transfer_new_cb(SpiceMainChannel *main_channel, S
 		G_CALLBACK(remmina_plugin_spice_file_transfer_progress_cb),
 		gp);
 
-	gtk_window_present(gpdata->file_transfer_dialog);
+	gtk_window_present(GTK_WINDOW(gpdata->file_transfer_dialog));
 }
 
 static RemminaPluginSpiceXferWidgets * remmina_plugin_spice_xfer_widgets_new(SpiceFileTransferTask *task)

@@ -597,7 +597,7 @@ gboolean rcw_delete(RemminaConnectionWindow *cnnwin)
 			gtk_alert_dialog_set_buttons(dialog, buttons);
 			gtk_alert_dialog_set_cancel_button (dialog, 0); 
 			gtk_alert_dialog_set_default_button (dialog, 1); 
-			gtk_alert_dialog_choose(dialog, cnnwin, NULL, rcw_delete_response, cnnwin);
+			gtk_alert_dialog_choose(dialog, GTK_WINDOW(cnnwin), NULL, rcw_delete_response, cnnwin);
 		}
 		else if (nopen == 1) {
 			if (remmina_pref.confirm_close) {
@@ -607,7 +607,7 @@ gboolean rcw_delete(RemminaConnectionWindow *cnnwin)
 				gtk_alert_dialog_set_buttons(dialog, buttons);
 				gtk_alert_dialog_set_cancel_button (dialog, 0); 
 				gtk_alert_dialog_set_default_button (dialog, 1); 
-				gtk_alert_dialog_choose(dialog, cnnwin, NULL, rcw_delete_response, cnnwin);
+				gtk_alert_dialog_choose(dialog, GTK_WINDOW(cnnwin), NULL, rcw_delete_response, cnnwin);
 			}
 		}
 	}
@@ -696,11 +696,6 @@ static gboolean rcw_drop(GtkDropTarget *target, const GValue  *value, double x, 
 {
 	GtkAllocation wa;
 	gint new_toolbar_placement;
-	RemminaConnectionWindowPriv *priv;
-	RemminaConnectionWindow *cnnwin;
-
-	cnnwin = (RemminaConnectionWindow *)user_data;
-	priv = cnnwin->priv;	
 
 	GtkWidget* widget = gtk_event_controller_get_widget(GTK_EVENT_CONTROLLER(target));
 	gtk_widget_get_allocation(widget, &wa);
@@ -1296,7 +1291,7 @@ static void rcw_switch_viewmode(RemminaConnectionWindow *cnnwin, int newmode)
 		}
 		newwin = rcw_create_fullscreen(GTK_WINDOW(cnnwin), cnnwin->priv->fss_view_mode);
 		rcw_migrate(cnnwin, newwin);
-		gtk_window_present(GTK_WIDGET(newwin));
+		gtk_window_present(GTK_WINDOW(newwin));
 		GtkWindowGroup *wingrp = gtk_window_group_new();
 		gtk_window_group_add_window(wingrp, GTK_WINDOW(newwin));
 		gtk_window_set_transient_for(GTK_WINDOW(newwin), NULL);
@@ -3739,7 +3734,7 @@ static GtkWidget *rco_create_tab_label(RemminaConnectionObject *cnnobj)
 	widget = gtk_image_new_from_icon_name(remmina_file_get_icon_name(cnnobj->remmina_file));
 	gtk_box_append(GTK_BOX(hbox), widget);
 
-	gchar* label = remmina_file_get_string(cnnobj->remmina_file, "name");
+	gchar* label = g_strdup(remmina_file_get_string(cnnobj->remmina_file, "name"));
 	if (strlen(label) > 100){
 		label[99] = 0;
 	}
@@ -3764,7 +3759,7 @@ static GtkWidget *rco_create_tab_label(RemminaConnectionObject *cnnobj)
 	gtk_box_append(GTK_BOX(hbox), GTK_WIDGET(button));
 
 	g_signal_connect(G_OBJECT(button), "clicked", G_CALLBACK(rco_on_close_button_clicked), cnnobj);
-
+	g_free(label);
 
 	return hbox;
 }
@@ -4611,7 +4606,7 @@ gboolean rcw_open_from_filename(const gchar *filename)
 {
 	TRACE_CALL(__func__);
 	RemminaFile *remminafile;
-	GtkWidget *dialog;
+	GtkAlertDialog *dialog;
 
 	remminafile = remmina_file_manager_load_file(filename);
 	if (remminafile) {
@@ -4621,7 +4616,7 @@ gboolean rcw_open_from_filename(const gchar *filename)
 		rcw_open_from_file(remminafile);
 		return TRUE;
 	} else {
-		dialog = dialog = gtk_alert_dialog_new(_("The file “%s” is corrupted, unreadable, or could not be found."), filename);
+		dialog = gtk_alert_dialog_new(_("The file “%s” is corrupted, unreadable, or could not be found."), filename);
 		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
 		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), NULL);
 		return FALSE;
@@ -4676,7 +4671,7 @@ static void rcw_gtksocket_not_available_dialog_response(GObject *gobject, GAsync
 
 	GError *error = NULL;
 	RemminaConnectionObject* cnnobj = (RemminaConnectionObject*)user_data;
-	int button = gtk_alert_dialog_choose_finish (gobject, result, &error);
+	int button = gtk_alert_dialog_choose_finish (GTK_ALERT_DIALOG(gobject), result, &error);
 	if (error) {
 		return;
 	}
@@ -4697,7 +4692,7 @@ GtkWidget *rcw_open_from_file_full(RemminaFile *remminafile, GCallback disconnec
 	RemminaConnectionObject *cnnobj;
 
 	gint ret;
-	GtkWidget *dialog;
+	GtkAlertDialog *dialog;
 	GtkWidget *newpage;
 	gint width, height;
 	gboolean maximize;
@@ -4724,6 +4719,7 @@ GtkWidget *rcw_open_from_file_full(RemminaFile *remminafile, GCallback disconnec
 		GtkWindow *wparent;
 		wparent = remmina_main_get_window();
 		msg = remmina_protocol_widget_get_error_message((RemminaProtocolWidget *)cnnobj->proto);
+		dialog = gtk_alert_dialog_new(_("%s"), msg);
 		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), wparent);
 		/* We should destroy cnnobj->proto and cnnobj now… TODO: Fix this leak */
 		return NULL;
@@ -4848,20 +4844,15 @@ GtkWidget *rcw_open_from_file_full(RemminaFile *remminafile, GCallback disconnec
 			  "workaround, please visit the Remmina wiki at:\n\n"
 			  "https://gitlab.com/Remmina/Remmina/-/wikis/GtkSocket-feature-is-not-available-in-a-Wayland-session");
 
-		dialog = dialog = gtk_alert_dialog_new("%s", title);
+		dialog = gtk_alert_dialog_new("%s", title);
 		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
 		gtk_alert_dialog_set_detail(GTK_ALERT_DIALOG(dialog), err_msg);
 		const char* buttons[] = {_("Cancel"), _("Open in web browser")};
-		gtk_alert_dialog_set_buttons(dialog, buttons);
-		gtk_alert_dialog_set_cancel_button (dialog, 0); 
-  		gtk_alert_dialog_set_default_button (dialog, 1); 
+		gtk_alert_dialog_set_buttons(GTK_ALERT_DIALOG(dialog), buttons);
+		gtk_alert_dialog_set_cancel_button (GTK_ALERT_DIALOG(dialog), 0); 
+  		gtk_alert_dialog_set_default_button (GTK_ALERT_DIALOG(dialog), 1); 
 
 		REMMINA_CRITICAL(g_strdup_printf("%s\n%s", title, err_msg));
-
-		g_signal_connect(G_OBJECT(dialog),
-				 "response",
-				 G_CALLBACK(rcw_gtksocket_not_available_dialog_response),
-				 cnnobj);
 
 		// Make Text selectable. Usefull because of the link in the text.
 		// GtkWidget *area = gtk_message_dialog_get_message_area(GTK_MESSAGE_DIALOG(dialog));
@@ -4870,7 +4861,7 @@ GtkWidget *rcw_open_from_file_full(RemminaFile *remminafile, GCallback disconnec
 		// g_list_foreach(children, set_label_selectable, NULL);
 		// g_list_free(children); TODO GTK4
 
-		gtk_window_present(dialog);
+		gtk_alert_dialog_choose(dialog, GTK_WINDOW(cnnobj->cnnwin), NULL, rcw_gtksocket_not_available_dialog_response, cnnobj);
 
 		return NULL;    /* Should we destroy something before returning? */
 	}

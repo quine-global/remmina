@@ -791,7 +791,7 @@ void remmina_plugin_pop_search(RemminaProtocolWidget *gp)
 		parent = GTK_WINDOW(toplevel);
 		gtk_window_set_transient_for(GTK_WINDOW(window), parent);
 	}
-	gtk_window_present(window);
+	gtk_window_present(GTK_WINDOW(window));
 	REMMINA_DEBUG("After popover");
 }
 

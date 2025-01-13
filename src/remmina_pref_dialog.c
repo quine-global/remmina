@@ -145,13 +145,13 @@ void remmina_pref_on_choose_colour_clicked(GtkWidget *widget, gpointer user_data
 void remmina_pref_on_color_scheme_selected(GtkWidget *widget, gpointer user_data)
 {
 	TRACE_CALL(__func__);
-	gchar *sourcepath;
+	const gchar *sourcepath;
 	gchar *remmina_dir;
 	gchar *destpath;
 	GFile *source;
 	GFile *destination;
 
-	sourcepath = g_file_get_path(gtk_file_chooser_get_file(remmina_pref_dialog->button_term_cs));
+	sourcepath = gtk_button_get_label(GTK_BUTTON(remmina_pref_dialog->button_term_cs));
 	source = g_file_new_for_path(sourcepath);
 
 	remmina_dir = g_build_path("/", g_get_user_config_dir(), "remmina", NULL);
@@ -168,9 +168,8 @@ void remmina_pref_on_color_scheme_selected(GtkWidget *widget, gpointer user_data
 			    NULL,
 			    NULL);
 		/* Here we should reinitialize the widget */
-		gtk_file_chooser_set_file(remmina_pref_dialog->button_term_cs, source, NULL);
+		gtk_button_set_label(GTK_BUTTON(remmina_pref_dialog->button_term_cs), destpath);
 	}
-	g_free(sourcepath);
 	g_free(remmina_dir);
 	g_free(destpath);
 	g_object_unref(source);
@@ -519,7 +518,7 @@ static void remmina_pref_dialog_init(void)
 	gtk_switch_set_active(GTK_SWITCH(remmina_pref_dialog->switch_options_deny_screenshot_clipboard), remmina_pref.deny_screenshot_clipboard);
 	gtk_check_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_appearance_fullscreen_on_auto), remmina_pref.fullscreen_on_auto);
 	gtk_check_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_appearance_show_tabs), remmina_pref.always_show_tab);
-	gtk_toggle_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_appearance_mp_left), remmina_pref.mp_left);
+	gtk_check_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_appearance_mp_left), remmina_pref.mp_left);
 	gtk_check_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_appearance_show_notes), remmina_pref.always_show_notes);
 	gtk_check_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_appearance_hide_toolbar), remmina_pref.hide_connection_toolbar);
 	gtk_check_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_appearance_hide_searchbar), remmina_pref.hide_searchbar);
@@ -852,7 +851,7 @@ GtkWidget *remmina_pref_dialog_new(gint default_tab, GtkWindow *parent)
 	gchar *destpath;
 	remmina_dir = g_build_path("/", g_get_user_config_dir(), "remmina", NULL);
 	destpath = g_strdup_printf("%s/remmina.colors", remmina_dir);
-	remmina_pref_dialog->button_term_cs = GTK_FILE_CHOOSER(GET_OBJECT("button_term_cs"));
+	remmina_pref_dialog->button_term_cs = GTK_BUTTON(GET_OBJECT("button_term_cs"));
 	g_object_set_data(G_OBJECT(remmina_pref_dialog->filechooserbutton_options_screenshots_path), "dir", "colour");
 	const gchar *fc_tooltip_text = g_strconcat(_("Picking a terminal colouring file replaces the file: "),
 						   "\n",
@@ -861,7 +860,7 @@ GtkWidget *remmina_pref_dialog_new(gint default_tab, GtkWindow *parent)
 						   _("This file contains the “Custom” terminal colour scheme selectable from the “Advanced” tab of terminal connections and editable in the “Terminal” tab in the settings."),
 						   NULL);
 	gtk_widget_set_tooltip_text(GTK_WIDGET(remmina_pref_dialog->button_term_cs), fc_tooltip_text);
-	gtk_file_chooser_set_current_folder(GTK_FILE_CHOOSER(remmina_pref_dialog->button_term_cs), g_file_new_for_path(REMMINA_RUNTIME_TERM_CS_DIR), NULL);
+	gtk_button_set_label(GTK_BUTTON(remmina_pref_dialog->button_term_cs), REMMINA_RUNTIME_TERM_CS_DIR);
 	g_free(destpath);
 #endif
 #endif
