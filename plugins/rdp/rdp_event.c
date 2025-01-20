@@ -538,27 +538,27 @@ static void remmina_rdp_event_translate_pos(RemminaProtocolWidget *gp, int ix, i
 	}
 }
 
-// static void remmina_rdp_event_reverse_translate_pos_reverse(RemminaProtocolWidget *gp, int ix, int iy, int *ox, int *oy)
-// {
-// 	TRACE_CALL(__func__);
-// 	rfContext *rfi = GET_PLUGIN_DATA(gp);
+static void remmina_rdp_event_reverse_translate_pos_reverse(RemminaProtocolWidget *gp, int ix, int iy, int *ox, int *oy)
+{
+	TRACE_CALL(__func__);
+	rfContext *rfi = GET_PLUGIN_DATA(gp);
 
-// 	/*
-// 	 * Translate a position from RDP coordinates (ix,iy) to
-// 	 * local window coordinates and put result on (*ox,*uy)
-// 	 * */
+	/*
+	 * Translate a position from RDP coordinates (ix,iy) to
+	 * local window coordinates and put result on (*ox,*uy)
+	 * */
 
-// 	if (!rfi || !rfi->connected || rfi->is_reconnecting)
-// 		return;
+	if (!rfi || !rfi->connected || rfi->is_reconnecting)
+		return;
 
-// 	if ((rfi->scale == REMMINA_PROTOCOL_WIDGET_SCALE_MODE_SCALED) && (rfi->scale_width >= 1) && (rfi->scale_height >= 1)) {
-// 		*ox = (ix * rfi->scale_width) / remmina_plugin_service->protocol_plugin_get_width(gp);
-// 		*oy = (iy * rfi->scale_height) / remmina_plugin_service->protocol_plugin_get_height(gp);
-// 	} else {
-// 		*ox = ix;
-// 		*oy = iy;
-// 	}
-// } TODO GTK4?
+	if ((rfi->scale == REMMINA_PROTOCOL_WIDGET_SCALE_MODE_SCALED) && (rfi->scale_width >= 1) && (rfi->scale_height >= 1)) {
+		*ox = (ix * rfi->scale_width) / remmina_plugin_service->protocol_plugin_get_width(gp);
+		*oy = (iy * rfi->scale_height) / remmina_plugin_service->protocol_plugin_get_height(gp);
+	} else {
+		*ox = ix;
+		*oy = iy;
+	}
+} 
 
 void remmina_rdp_mouse_jitter(RemminaProtocolWidget *gp){
 	TRACE_CALL(__func__);
@@ -773,9 +773,11 @@ static gboolean remmina_rdp_event_on_scroll(GtkWidget *widget, gdouble x, gdoubl
 	TRACE_CALL(__func__);
 	gint flag;
 	RemminaPluginRdpEvent rdp_event = { 0 };
-	// float windows_delta;
+	float windows_delta;
 	RemminaFile *remminafile;
 	rfContext *rfi = GET_PLUGIN_DATA(gp);
+	double dx = 0;
+	double dy = 0;
 
 	remminafile = remmina_plugin_service->protocol_plugin_get_file(gp);
 	if (remmina_plugin_service->file_get_int(remminafile, "viewonly", FALSE))
@@ -804,32 +806,27 @@ static gboolean remmina_rdp_event_on_scroll(GtkWidget *widget, gdouble x, gdoubl
 		flag = PTR_FLAGS_HWHEEL | 0x0188; // -120 (one scroll unit) in 9 bits two's complement
 		break;
 
-// #if GTK_CHECK_VERSION(3, 4, 0)
-// 	case GDK_SCROLL_SMOOTH:
 
+	case GDK_SCROLL_SMOOTH:
+		gdk_scroll_event_get_deltas(event, &dx, &dy);
+		if (dy != 0.0) {
+			flag = PTR_FLAGS_WHEEL;
+			windows_delta = dy * -120;
+		} else if (dx != 0.0) {
+			flag = PTR_FLAGS_HWHEEL;
+			windows_delta = dx * 120;
+		} else {
+			return FALSE;
+		}
 
-// #if GTK_CHECK_VERSION(3, 4, 0)
-// 	case GDK_SCROLL_SMOOTH:
+		if (windows_delta > 255)
+			windows_delta = 255;
+		if (windows_delta < -256)
+			windows_delta = -256;
 
-// 		if (event->delta_y != 0.0) {
-// 			flag = PTR_FLAGS_WHEEL;
-// 			windows_delta = event->delta_y * -120;
-// 		} else if (event->delta_x != 0.0) {
-// 			flag = PTR_FLAGS_HWHEEL;
-// 			windows_delta = event->delta_x * 120;
-// 		} else {
-// 			return FALSE;
-// 		}
+		flag = PTR_FLAGS_WHEEL | ((short)windows_delta & WheelRotationMask);
 
-// 		if (windows_delta > 255)
-// 			windows_delta = 255;
-// 		if (windows_delta < -256)
-// 			windows_delta = -256;
-
-// 		flag = PTR_FLAGS_WHEEL | ((short)windows_delta & WheelRotationMask);
-
-// 		break;
-// #endif TODO GTK4
+		break;
 
 	default:
 		return FALSE;
@@ -1161,7 +1158,7 @@ void remmina_rdp_event_init(RemminaProtocolWidget *gp)
 
 	if (!remmina_plugin_service->file_get_int(remminafile, "disableclipboard", FALSE)) {
 		clipboard = gtk_widget_get_clipboard(rfi->drawing_area);
-		rfi->clipboard.clipboard_handler = g_signal_connect(clipboard, "owner-change", G_CALLBACK(remmina_rdp_event_on_clipboard), gp);
+		rfi->clipboard.clipboard_handler = g_signal_connect(clipboard, "changed", G_CALLBACK(remmina_rdp_event_on_clipboard), gp);
 	}
 
 	rfi->pressed_keys = g_array_new(FALSE, TRUE, sizeof(RemminaPluginRdpEvent));
@@ -1237,7 +1234,7 @@ void remmina_rdp_event_uninit(RemminaProtocolWidget *gp)
 	if (rfi->surface) {
 		cairo_surface_flush(rfi->surface);
 		cairo_surface_mark_dirty(rfi->surface);
-		cairo_surface_destroy(rfi->surface); //TODO GTK4 figure out segfault
+		cairo_surface_destroy(rfi->surface); 
 		rfi->surface = NULL;
 	}
 
@@ -1368,6 +1365,7 @@ static BOOL remmina_rdp_event_create_cursor(RemminaProtocolWidget *gp, RemminaPl
 	// rfContext *rfi = GET_PLUGIN_DATA(gp);
 	rdpPointer *pointer = (rdpPointer *)ui->cursor.pointer;
 	cairo_surface_t *surface;
+	GdkTexture* texture = NULL;
 	UINT8 *data = malloc(pointer->width * pointer->height * 4);
 
 	if (!freerdp_image_copy_from_pointer_data(
@@ -1386,8 +1384,16 @@ static BOOL remmina_rdp_event_create_cursor(RemminaProtocolWidget *gp, RemminaPl
 	cairo_surface_mark_dirty(surface);
 	cairo_surface_destroy(surface);
 	free(data);
-	((rfPointer *)ui->cursor.pointer)->cursor = gdk_cursor_new_from_name("default", NULL);//gdk_cursor_new_from_pixbuf(rfi->display, pixbuf, pointer->xPos, pointer->yPos);
+	
+	texture = gdk_texture_new_for_pixbuf(pixbuf);
+	if (texture != NULL){
+		((rfPointer *)ui->cursor.pointer)->cursor = gdk_cursor_new_from_texture(texture, pointer->xPos, pointer->yPos, NULL);	
+	}
+	else {
+		((rfPointer *)ui->cursor.pointer)->cursor = gdk_cursor_new_from_name("default", NULL);
+	}
 	g_object_unref(pixbuf);
+	g_object_unref(texture);
 
 	return TRUE;
 }
@@ -1401,39 +1407,35 @@ static void remmina_rdp_event_free_cursor(RemminaProtocolWidget *gp, RemminaPlug
 
 static BOOL remmina_rdp_event_set_pointer_position(RemminaProtocolWidget *gp, gint x, gint y)
 {
-// 	TRACE_CALL(__func__);
-// 	GdkSurface *w, *nw;
-// 	gint nx, ny, wx, wy;
+	TRACE_CALL(__func__);
+	GdkSurface *w, *nw;
+	gint nx, ny, wx, wy;
 
-// #if GTK_CHECK_VERSION(3, 20, 0)
-// 	GdkSeat *seat;
-// #else
-// 	GdkDeviceManager *manager;
-// #endif
-// 	GdkDevice *dev;
-// 	rfContext *rfi = GET_PLUGIN_DATA(gp);
+#if GTK_CHECK_VERSION(3, 20, 0)
+	GdkSeat *seat;
+#else
+	GdkDeviceManager *manager;
+#endif
+	GdkDevice *dev;
+	rfContext *rfi = GET_PLUGIN_DATA(gp);
 
-// 	if (rfi == NULL)
-// 		return FALSE;
+	if (rfi == NULL)
+		return FALSE;
 
-// 	w = gtk_widget_get_window(rfi->drawing_area);
-// #if GTK_CHECK_VERSION(3, 20, 0)
-// 	seat = gdk_display_get_default_seat(gdk_display_get_default());
-// 	dev = gdk_seat_get_pointer(seat);
-// #else
-// 	manager = gdk_display_get_device_manager(gdk_display_get_default());
-// 	dev = gdk_device_manager_get_client_pointer(manager);
-// #endif
+	w = gtk_widget_get_window(rfi->drawing_area);
+	seat = gdk_display_get_default_seat(gdk_display_get_default());
+	dev = gdk_seat_get_pointer(seat);
 
-// 	//nw = gdk_device_get_window_at_position(dev, NULL, NULL);
 
-// 	if (nw == w) {
-// 		nx = 0;
-// 		ny = 0;
-// 		remmina_rdp_event_reverse_translate_pos_reverse(gp, x, y, &nx, &ny);
-// 		gdk_window_get_root_coords(w, nx, ny, &wx, &wy);
-// 		gdk_device_warp(dev, gdk_window_get_screen(w), wx, wy);
-// 	}
+	nw = gdk_device_get_surface_at_position(dev, NULL, NULL);
+
+	if (nw == w) {
+		nx = 0;
+		ny = 0;
+		remmina_rdp_event_reverse_translate_pos_reverse(gp, x, y, &nx, &ny);
+		gdk_window_get_root_coords(w, nx, ny, &wx, &wy);
+		gdk_device_warp(dev, gdk_window_get_screen(w), wx, wy);
+	}
 	return TRUE;
 }
 

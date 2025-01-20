@@ -964,16 +964,16 @@ void remmina_rdp_cliprdr_request_data_all(gpointer data, gpointer user_data)
 	RemminaProtocolWidget *gp = (RemminaProtocolWidget *)user_data;
 	rfContext *rfi = GET_PLUGIN_DATA(gp);
 	GdkClipboard *GdkClipboard = gtk_widget_get_clipboard(rfi->drawing_area);
-	guint* int_data = (guint*)(data);
+	guint int_data = (guint)(data);
 	
-	gpointer ret = remmina_rdp_cliprdr_request_data(GdkClipboard, *int_data, gp);
-	if (*int_data == CF_UNICODETEXT || *int_data == CF_TEXT ){
+	gpointer ret = remmina_rdp_cliprdr_request_data(GdkClipboard, int_data, gp);
+	if (int_data == CF_UNICODETEXT || int_data == CF_TEXT ){
 		gdk_clipboard_set (GdkClipboard, G_TYPE_STRING, (char*)ret);
 	}
-	else if (*int_data == CB_FORMAT_JPEG || *int_data == CB_FORMAT_PNG || *int_data == CF_DIBV5 ){
+	else if (int_data == CB_FORMAT_JPEG || int_data == CB_FORMAT_PNG || int_data == CF_DIBV5 ){
 		gdk_clipboard_set (GdkClipboard, GDK_TYPE_PIXBUF, (char*)ret);
 	}
-	else if  (*int_data == CB_FORMAT_TEXTURILIST ){
+	else if  (int_data == CB_FORMAT_TEXTURILIST ){
 		gdk_clipboard_set (GdkClipboard, GDK_TYPE_TEXTURE, (char*)ret);
 	}
 	else{

@@ -1482,7 +1482,7 @@ static gboolean remmina_plugin_vnc_on_button_press(GtkGestureClick *self, gint n
 	remmina_plugin_vnc_event_push(gp, REMMINA_PLUGIN_VNC_EVENT_POINTER, GINT_TO_POINTER(coordinates.x), GINT_TO_POINTER(coordinates.y),
 				      GINT_TO_POINTER(gpdata->button_mask));
 
-	gtk_widget_grab_focus(gpdata->drawing_area);	//TODO GTK4 works, but seems like a hack.   
+	gtk_widget_grab_focus(gpdata->drawing_area);
 	return FALSE;
 }
 

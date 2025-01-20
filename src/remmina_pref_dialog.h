@@ -56,7 +56,6 @@ typedef struct _RemminaPrefDialog {
 	GtkButton *	filechooserbutton_options_screenshots_path;
 	GtkEntry *		entry_options_screenshot_name;
 	GtkSwitch *		switch_appearance_grab_color;
-	GtkSwitch *		switch_options_deny_screenshot_clipboard;
 	GtkSwitch *		switch_options_remember_last_view_mode;
 	GtkSwitch *		switch_options_confirm_close;
 	GtkSwitch *		switch_security_use_primary_password;

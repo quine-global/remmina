@@ -361,27 +361,6 @@ static void remmina_www_web_view_js_finished(GObject *object, GAsyncResult *resu
 		g_error_free(error);
 		return;
 	}
-
-// #if WEBKIT_CHECK_VERSION(2, 21, 1)
-// 	gchar *str_value;
-// 	JSCValue *value = webkit_javascript_result_get_js_value(js_result);
-// 	if (jsc_value_is_string(value) || jsc_value_is_boolean(value)) {
-// 		JSCException *exception;
-
-// 		str_value = jsc_value_to_string(value);
-// 		exception = jsc_context_get_exception(jsc_value_get_context(value));
-// 		if (exception)
-// 			REMMINA_PLUGIN_DEBUG("Could not run JavaScript code: %s", jsc_exception_get_message(exception));
-// 		else
-// 			g_print("Script result: %s\n", str_value);
-// 		g_free(str_value);
-// 	} else {
-// 		str_value = jsc_value_to_string(value);
-// 		REMMINA_PLUGIN_DEBUG("Received something other than a string from JavaScript: %s", str_value);
-// 		g_free(str_value);
-// 	}
-// #endif
-	// if (js_result) webkit_javascript_result_unref(js_result); TODO GTK4
 }
 
 static gboolean remmina_www_query_feature(RemminaProtocolWidget *gp, const RemminaProtocolFeature *feature)

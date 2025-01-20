@@ -2066,7 +2066,7 @@ GtkWidget* remmina_file_editor_create_buttons(RemminaFileEditor* gfe)
 	g_signal_connect(G_OBJECT(widget), "clicked", G_CALLBACK(remmina_file_editor_on_save_connect), gfe);
 	set_margin_widget(widget, &margin);
 
-	// gtk_dialog_set_default_response(GTK_DIALOG(gfe), GTK_RESPONSE_OK); // TODO GTK4 setdefault action
+	gtk_window_set_default_widget(GTK_WINDOW(gfe), widget);
 	return GTK_WIDGET(box);
 }
 

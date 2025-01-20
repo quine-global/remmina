@@ -591,13 +591,18 @@ gboolean rcw_delete(RemminaConnectionWindow *cnnwin)
 				nopen ++;
 		}
 		if (nopen > 1) {
-			dialog = gtk_alert_dialog_new(_("Are you sure you want to close %i active connections in the current window?"), nopen);
-			gtk_alert_dialog_set_modal(dialog, TRUE);
-			const char* buttons[] = {_("Cancel"), _("Proceed"), NULL};
-			gtk_alert_dialog_set_buttons(dialog, buttons);
-			gtk_alert_dialog_set_cancel_button (dialog, 0); 
-			gtk_alert_dialog_set_default_button (dialog, 1); 
-			gtk_alert_dialog_choose(dialog, GTK_WINDOW(cnnwin), NULL, rcw_delete_response, cnnwin);
+			if (remmina_pref.confirm_close) {
+				dialog = gtk_alert_dialog_new(_("Are you sure you want to close %i active connections in the current window?"), nopen);
+				gtk_alert_dialog_set_modal(dialog, TRUE);
+				const char* buttons[] = {_("Cancel"), _("Proceed"), NULL};
+				gtk_alert_dialog_set_buttons(dialog, buttons);
+				gtk_alert_dialog_set_cancel_button (dialog, 0); 
+				gtk_alert_dialog_set_default_button (dialog, 1); 
+				gtk_alert_dialog_choose(dialog, GTK_WINDOW(cnnwin), NULL, rcw_delete_response, cnnwin);
+			}
+			else {
+				rcw_close_all_connections(cnnwin);
+			}
 		}
 		else if (nopen == 1) {
 			if (remmina_pref.confirm_close) {
@@ -608,6 +613,9 @@ gboolean rcw_delete(RemminaConnectionWindow *cnnwin)
 				gtk_alert_dialog_set_cancel_button (dialog, 0); 
 				gtk_alert_dialog_set_default_button (dialog, 1); 
 				gtk_alert_dialog_choose(dialog, GTK_WINDOW(cnnwin), NULL, rcw_delete_response, cnnwin);
+			}
+			else {
+				rcw_close_all_connections(cnnwin);
 			}
 		}
 	}
@@ -1150,6 +1158,8 @@ static void remmina_protocol_widget_update_alignment(RemminaConnectionObject *cn
 				g_object_ref(cnnobj->proto);
 				//gtk_container_remove(GTK_CONTAINER(cnnobj->aspectframe), cnnobj->proto);
 				//gtk_container_remove(GTK_CONTAINER(cnnobj->viewport), cnnobj->aspectframe);
+				gtk_aspect_frame_set_child(cnnobj->aspectframe, NULL);
+				gtk_viewport_set_child(GTK_VIEWPORT(cnnobj->viewport), NULL);
 				g_object_unref(cnnobj->aspectframe);
 				cnnobj->aspectframe = NULL;
 				gtk_viewport_set_child(GTK_VIEWPORT(cnnobj->viewport), cnnobj->proto);
@@ -2284,8 +2294,6 @@ static void rcw_toolbar_screenshot(GtkWidget *toggle, RemminaConnectionWindow *c
 {
 	TRACE_CALL(__func__);
 
-	GdkPixbuf *screenshot =NULL;
-	GdkSurface *active_window;
 	cairo_t *cr;
 	gint width, height;
 	GString *pngstr;
@@ -2308,87 +2316,7 @@ static void rcw_toolbar_screenshot(GtkWidget *toggle, RemminaConnectionWindow *c
 	// We will take a screenshot of the currently displayed RemminaProtocolWidget.
 	gp = REMMINA_PROTOCOL_WIDGET(cnnobj->proto);
 
-	gchar *denyclip = remmina_pref_get_value("deny_screenshot_clipboard");
-
-	REMMINA_DEBUG("deny_screenshot_clipboard is set to %s", denyclip);
-
-	// GdkClipboard *c = gdk_display_get_clipboard(gdk_display_get_default());
-
-	// Ask the plugin if it can give us a screenshot
-	if (remmina_protocol_widget_plugin_screenshot(gp, &rpsd)) {
-		// Good, we have a screenshot from the plugin !
-
-		REMMINA_DEBUG("Screenshot from plugin: w=%d h=%d bpp=%d bytespp=%d\n",
-			      rpsd.width, rpsd.height, rpsd.bitsPerPixel, rpsd.bytesPerPixel);
-
-		width = rpsd.width;
-		height = rpsd.height;
-
-		if (rpsd.bitsPerPixel == 32)
-			cairo_format = CAIRO_FORMAT_ARGB32;
-		else if (rpsd.bitsPerPixel == 24)
-			cairo_format = CAIRO_FORMAT_RGB24;
-		else
-			cairo_format = CAIRO_FORMAT_RGB16_565;
-
-		stride = cairo_format_stride_for_width(cairo_format, width);
-
-		srcsurface = cairo_image_surface_create_for_data(rpsd.buffer, cairo_format, width, height, stride);
-		// Transfer the PixBuf in the main clipboard selection
-		if (denyclip && (g_strcmp0(denyclip, "true"))){
-			// gtk_clipboard_set_image(c, gdk_pixbuf_get_from_surface(
-			// 				srcsurface, 0, 0, width, height));
-		}
-		surface = cairo_image_surface_create(CAIRO_FORMAT_RGB24, width, height);
-		cr = cairo_create(surface);
-		cairo_set_source_surface(cr, srcsurface, 0, 0);
-		cairo_set_operator(cr, CAIRO_OPERATOR_SOURCE);
-		cairo_paint(cr);
-		cairo_surface_destroy(srcsurface);
-
-		free(rpsd.buffer);
-	} else {
-		// The plugin is not releasing us a screenshot, just try to catch one via GTK
-
-		/* Warn the user if image is distorted */
-		if (cnnobj->plugin_can_scale &&
-		    get_current_allowed_scale_mode(cnnobj, NULL, NULL) == REMMINA_PROTOCOL_WIDGET_SCALE_MODE_SCALED) {
-			dialog = gtk_alert_dialog_new(_("Turn off scaling to avoid screenshot distortion."));
-			gtk_alert_dialog_set_modal(dialog, TRUE);
-			gtk_alert_dialog_show(dialog, NULL);
-		}
-
-		// Get the screenshot.
-		GtkNative* native = gtk_widget_get_native((GTK_WIDGET(gp)));
-		GdkSurface *window = gtk_native_get_surface(native);
-		active_window = window;
-		// width = gdk_window_get_width(gtk_widget_get_window(GTK_WIDGET(cnnobj->cnnwin)));
-		width = gdk_surface_get_width(active_window);
-		// height = gdk_window_get_height(gtk_widget_get_window(GTK_WIDGET(cnnobj->cnnwin)));
-		height = gdk_surface_get_height(active_window);
-
-		//screenshot = gdk_pixbuf_get_from_window(active_window, 0, 0, width, height);
-		if (screenshot == NULL)
-			g_print("gdk_pixbuf_get_from_window failed\n");
-
-		// Transfer the PixBuf in the main clipboard selection
-		// if (denyclip && (g_strcmp0(denyclip, "true")))
-		// 	gtk_clipboard_set_image(c, screenshot);
-		// Prepare the destination Cairo surface.
-		surface = cairo_image_surface_create(CAIRO_FORMAT_RGB24, width, height);
-		cr = cairo_create(surface);
-
-		// Copy the source pixbuf to the surface and paint it.
-		gdk_cairo_set_source_pixbuf(cr, screenshot, 0, 0);
-		cairo_paint(cr);
-
-		// Deallocate screenshot pixbuf
-		g_object_unref(screenshot);
-	}
-
-	//home/antenore/Pictures/remmina_%p_%h_%Y  %m %d-%H%M%S.png pngname
-	//home/antenore/Pictures/remmina_st_  _2018 9 24-151958.240374.png
-
+	//generate screenshot name
 	pngstr = g_string_new(g_strdup_printf("%s/%s.png",
 					      remmina_pref.screenshot_path,
 					      remmina_pref.screenshot_name));
@@ -2411,15 +2339,83 @@ static void rcw_toolbar_screenshot(GtkWidget *toggle, RemminaConnectionWindow *c
 	g_date_time_unref(date);
 	pngname = g_string_free(pngstr, FALSE);
 
-	cairo_surface_write_to_png(surface, pngname);
+	// Ask the plugin if it can give us a screenshot
+	if (remmina_protocol_widget_plugin_screenshot(gp, &rpsd)) {
+		// Good, we have a screenshot from the plugin !
 
-	/* send a desktop notification */
-	if (g_file_test(pngname, G_FILE_TEST_EXISTS))
-		remmina_public_send_notification("remmina-screenshot-is-ready-id", _("Screenshot taken"), pngname);
+		REMMINA_DEBUG("Screenshot from plugin: w=%d h=%d bpp=%d bytespp=%d\n",
+			      rpsd.width, rpsd.height, rpsd.bitsPerPixel, rpsd.bytesPerPixel);
 
-	//Clean up and return.
-	cairo_destroy(cr);
-	cairo_surface_destroy(surface);
+		width = rpsd.width;
+		height = rpsd.height;
+
+		if (rpsd.bitsPerPixel == 32)
+			cairo_format = CAIRO_FORMAT_ARGB32;
+		else if (rpsd.bitsPerPixel == 24)
+			cairo_format = CAIRO_FORMAT_RGB24;
+		else
+			cairo_format = CAIRO_FORMAT_RGB16_565;
+
+		stride = cairo_format_stride_for_width(cairo_format, width);
+
+		srcsurface = cairo_image_surface_create_for_data(rpsd.buffer, cairo_format, width, height, stride);
+		// Transfer the PixBuf in the main clipboard selection
+
+		surface = cairo_image_surface_create(CAIRO_FORMAT_RGB24, width, height);
+		cr = cairo_create(surface);
+		cairo_set_source_surface(cr, srcsurface, 0, 0);
+		cairo_set_operator(cr, CAIRO_OPERATOR_SOURCE);
+		cairo_paint(cr);
+		cairo_surface_destroy(srcsurface);
+
+		free(rpsd.buffer);
+
+
+		cairo_surface_write_to_png(surface, pngname);
+
+		/* send a desktop notification */
+		if (g_file_test(pngname, G_FILE_TEST_EXISTS))
+			remmina_public_send_notification("remmina-screenshot-is-ready-id", _("Screenshot taken"), pngname);
+
+		//Clean up and return.
+		cairo_destroy(cr);
+		cairo_surface_destroy(surface);
+	} else {
+		// The plugin is not releasing us a screenshot, just try to catch one via GTK
+
+		/* Warn the user if image is distorted */
+		if (cnnobj->plugin_can_scale &&
+		    get_current_allowed_scale_mode(cnnobj, NULL, NULL) == REMMINA_PROTOCOL_WIDGET_SCALE_MODE_SCALED) {
+			dialog = gtk_alert_dialog_new(_("Turn off scaling to avoid screenshot distortion."));
+			gtk_alert_dialog_set_modal(dialog, TRUE);
+			gtk_alert_dialog_show(dialog, NULL);
+		}
+
+		// Get the screenshot. Followed the basic steps detailed in the below issue
+		// https://discourse.gnome.org/t/taking-a-screenshot-in-gtk4-from-pygobject-or-gsk-support-in-pygobject/4883
+		GtkNative* native = gtk_widget_get_native((GTK_WIDGET(gp)));
+		GdkSurface *gdk_surface = gtk_native_get_surface(native);
+		GdkPaintable* paintable = gtk_widget_paintable_new(GTK_WIDGET(gp));
+		GtkSnapshot* snapshot = gtk_snapshot_new();
+		gdk_paintable_snapshot(paintable, snapshot, gtk_widget_get_width(GTK_WIDGET(gp)), gtk_widget_get_height(GTK_WIDGET(gp)));
+		GskRenderNode* render_node = gtk_snapshot_to_node(snapshot);
+		GskRenderer* renderer = gsk_renderer_new_for_surface(gdk_surface);
+		// gsk_renderer_realize(renderer, gdk_surface, NULL);
+		GdkTexture* texture = gsk_renderer_render_texture(renderer, render_node, NULL);
+		gdk_texture_save_to_png(texture, pngname);
+		/* send a desktop notification */
+		if (g_file_test(pngname, G_FILE_TEST_EXISTS)){
+			remmina_public_send_notification("remmina-screenshot-is-ready-id", _("Screenshot taken"), pngname);
+		}
+
+		g_object_unref(paintable);
+		g_free(snapshot);
+		gsk_renderer_unrealize(renderer);
+		gsk_render_node_unref(render_node);
+		g_free(texture);
+
+	}
+
 }
 
 static void rcw_toolbar_minimize(GtkWidget *toggle, RemminaConnectionWindow *cnnwin)
@@ -2865,10 +2861,10 @@ static void rco_update_toolbar(RemminaConnectionObject *cnnobj)
 	test_floating_toolbar = (priv->floating_toolbar_widget != NULL);
 
 	if (test_floating_toolbar) {
-		const gchar *str = remmina_file_get_string(cnnobj->remmina_file, "name");
 		const gchar *format;
 		GdkRGBA rgba;
 		gchar *bg;
+		char* css[256];
 
 		bg = g_strdup(remmina_pref.grab_color);
 		if (!gdk_rgba_parse(&rgba, bg)) {
@@ -2878,23 +2874,31 @@ static void rco_update_toolbar(RemminaConnectionObject *cnnobj)
 			REMMINA_DEBUG("Using %s as background color", bg);
 		}
 
+		snprintf(css, 256, " \
+				.green { \
+					background: %s; \
+					color: black; \
+				}", bg);
+				REMMINA_DEBUG("Using %s as css color", css);
+		GtkCssProvider *provider = gtk_css_provider_new();
+		gtk_css_provider_load_from_string(provider, css);
+		GdkDisplay *display = gdk_display_get_default ();
+		gtk_style_context_add_provider_for_display (display,
+                                            GTK_STYLE_PROVIDER (provider),
+                                            GTK_STYLE_PROVIDER_PRIORITY_FALLBACK);
+
 		if (remmina_file_get_int(cnnobj->remmina_file, "keyboard_grab", FALSE)) {
 			if (remmina_pref_get_boolean("grab_color_switch")) {
-				// gtk_widget_override_background_color(priv->overlay_ftb_fr, GTK_STATE_NORMAL, &rgba);
-				format = g_strconcat("<span bgcolor=\"", bg, "\" size=\"large\"><b>(G: ON) - \%s</b></span>", NULL);
+				gtk_widget_add_css_class(GTK_WIDGET(gtk_frame_get_child(GTK_FRAME(priv->overlay_ftb_fr))), "green");
+				gtk_label_set_label(GTK_LABEL(priv->floating_toolbar_label), "(G:ON)");
 			} else {
-				// gtk_widget_override_background_color(priv->overlay_ftb_fr, GTK_STATE_NORMAL, NULL);
-				format = "<big><b>(G: ON) - \%s</b></big>";
+				gtk_widget_remove_css_class(GTK_WIDGET(gtk_frame_get_child(GTK_FRAME(priv->overlay_ftb_fr))), "green");
+				gtk_label_set_label(GTK_LABEL(priv->floating_toolbar_label), "(G:OFF)");
 			}
 		} else {
-			// gtk_widget_override_background_color(priv->overlay_ftb_fr, GTK_STATE_NORMAL, NULL); TODO GTK4
-			format = "<big><b>(G:OFF) - \%s</b></big>";
+			gtk_widget_remove_css_class(GTK_WIDGET(gtk_frame_get_child(GTK_FRAME(priv->overlay_ftb_fr))), "green");
+			gtk_label_set_label(GTK_LABEL(priv->floating_toolbar_label), "(G:OFF)");
 		}
-		gchar *markup;
-
-		markup = g_markup_printf_escaped(format, str);
-		gtk_label_set_markup(GTK_LABEL(priv->floating_toolbar_label), markup);
-		g_free(markup);
 		g_free(bg);
 	}
 
@@ -3849,7 +3853,10 @@ static gboolean rcw_on_switch_page_finalsel(gpointer user_data)
 		if (priv->view_mode != SCROLLED_WINDOW_MODE)
 			rco_check_resize(cnnobj);
 	}
-	priv->spf_eventsourceid = 0;
+	if (priv != NULL){
+		priv->spf_eventsourceid = 0;
+	}
+	
 	return FALSE;
 }
 
@@ -3942,6 +3949,7 @@ rcw_create_notebook(RemminaConnectionWindow *cnnwin)
 	GtkNotebook *notebook;
 
 	notebook = GTK_NOTEBOOK(gtk_notebook_new());
+	gtk_notebook_set_group_name(notebook, "Remmina");
 
 	gtk_notebook_set_scrollable(GTK_NOTEBOOK(notebook), TRUE);
 
@@ -4370,7 +4378,7 @@ static gboolean rcw_hostkey_func(RemminaProtocolWidget *gp, guint keyval, gboole
 		gtk_notebook_set_current_page(GTK_NOTEBOOK(priv->notebook), i);
 	} else if (keyval == remmina_pref.shortcutkey_clipboard && !extrahardening) {
 		if (remmina_protocol_widget_plugin_receives_keystrokes(REMMINA_PROTOCOL_WIDGET(cnnobj->proto))) {
-			// remmina_protocol_widget_send_clipboard((RemminaProtocolWidget*)cnnobj->proto, G_OBJECT(cnnobj->proto)); TODO GT4
+			remmina_protocol_widget_send_clipboard((RemminaProtocolWidget*)cnnobj->proto, G_OBJECT(cnnobj->proto)); //TODO GT4
 		}
 	} else if (keyval == remmina_pref.shortcutkey_scale && !extrahardening) {
 		if (gtk_widget_is_sensitive(GTK_WIDGET(priv->toolitem_scale))) {
@@ -4998,4 +5006,5 @@ void rco_show_message_panel(RemminaConnectionObject *cnnobj, RemminaMessagePanel
 
 	/* Focus the correct field of the RemminaMessagePanel */
 	remmina_message_panel_focus_auth_entry(mp);
+	gtk_widget_set_halign(GTK_WIDGET(mp), GTK_ALIGN_FILL);
 }

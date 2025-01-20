@@ -124,18 +124,18 @@ remmina_cell_renderer_pixbuf_new(void)
 /* --------------------- RemminaFTPClient ----------------------------*/
 G_DEFINE_TYPE( RemminaFTPClient, remmina_ftp_client, GTK_TYPE_GRID)
 
-// #define BUSY_CURSOR 
-// 	if (GDK_IS_WINDOW(gtk_widget_get_window(GTK_WIDGET(client)))) 
-// 	{
-// 		gdk_window_set_cursor(gtk_widget_get_window(GTK_WIDGET(client)), gdk_cursor_new_from_name("wait", NULL)); 
-// 		gdk_display_flush(gdk_display_get_default()); 
-// 	}
+#define BUSY_CURSOR \
+	if (client != NULL) \
+	{ \
+		gtk_widget_set_cursor(GTK_WIDGET(client), gdk_cursor_new_from_name("wait", NULL)); \
+		gdk_display_flush(gdk_display_get_default()); \
+	}
 
-// #define NORMAL_CURSOR 
-// 	if (GDK_IS_WINDOW(gtk_widget_get_window(GTK_WIDGET(client)))) 
-// 	{ 
-// 		gdk_window_set_cursor(gtk_widget_get_window(GTK_WIDGET(client)), NULL); 
-// 	} //TODO GTK4
+#define NORMAL_CURSOR \
+	if (client != NULL) \
+	{ \
+		gtk_widget_set_cursor(GTK_WIDGET(client), NULL); \
+	} 
 
 struct _RemminaFTPClientPriv {
 	GtkWidget *directory_combo;
@@ -362,22 +362,15 @@ static void remmina_ftp_client_cell_data_progress(GtkTreeViewColumn *col, GtkCel
 static void remmina_ftp_client_open_dir(RemminaFTPClient *client, const gchar *dir)
 {
 	TRACE_CALL(__func__);
-	//BUSY_CURSOR TODO GTK4
+	BUSY_CURSOR
 	g_signal_emit(G_OBJECT(client), remmina_ftp_client_signals[OPEN_DIR_SIGNAL], 0, dir);
-	//NORMAL_CURSOR TODO GTK4
+	NORMAL_CURSOR 
 }
 
 static void remmina_ftp_client_dir_on_changed(GtkWidget *widget, RemminaFTPClient *client)
 {
 	TRACE_CALL(__func__);
-	// GtkWidget *entry = gtk_bin_get_child(GTK_BIN(widget));
 
-	// if (!gtk_widget_is_focus(entry)) {
-	// 	gtk_widget_grab_focus(entry);
-	// 	/* If the text was changed but the entry is not the focus, it should be changed by the drop-down list.
-	// 	   Not sure this will always work in the future, but it works right now :) */
-	// 	remmina_ftp_client_open_dir(client, gtk_editable_get_text(GTK_ENTRY(entry)));
-	// }
 	if (!gtk_widget_is_focus(widget)) {
 		gtk_widget_grab_focus(widget);
 		remmina_ftp_client_open_dir(client, gtk_combo_box_text_get_active_text(GTK_COMBO_BOX_TEXT(widget)));
@@ -891,7 +884,6 @@ static GtkWidget* remmina_ftp_client_create_toolbar(RemminaFTPClient *client)
 	gint i = 0;
 
 	box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-	//gtk_button_box_set_layout(GTK_BUTTON_BOX(box), GTK_BUTTONBOX_START); //TODO gtk4 figure out how to set layout
 	gtk_grid_attach(GTK_GRID(client), box, 0, 0, 1, 1);
 
 	button = gtk_button_new_with_label(_("Home"));
