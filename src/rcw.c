@@ -2400,7 +2400,6 @@ static void rcw_toolbar_screenshot(GtkWidget *toggle, RemminaConnectionWindow *c
 		gdk_paintable_snapshot(paintable, snapshot, gtk_widget_get_width(GTK_WIDGET(gp)), gtk_widget_get_height(GTK_WIDGET(gp)));
 		GskRenderNode* render_node = gtk_snapshot_to_node(snapshot);
 		GskRenderer* renderer = gsk_renderer_new_for_surface(gdk_surface);
-		// gsk_renderer_realize(renderer, gdk_surface, NULL);
 		GdkTexture* texture = gsk_renderer_render_texture(renderer, render_node, NULL);
 		gdk_texture_save_to_png(texture, pngname);
 		/* send a desktop notification */
@@ -4043,6 +4042,8 @@ static void rcw_create_overlay_ftb_overlay(RemminaConnectionWindow *cnnwin)
 
 	GtkWidget *revealer;
 	RemminaConnectionWindowPriv *priv;
+	GdkContentProvider* content;
+	GtkDragSource* drag_source;
 
 	priv = cnnwin->priv;
 
@@ -4063,8 +4064,6 @@ static void rcw_create_overlay_ftb_overlay(RemminaConnectionWindow *cnnwin)
 	priv->overlay_ftb_overlay = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
 
 	GtkWidget *vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
-
-	//gtk_container_set_border_width(GTK_CONTAINER(vbox), 0);
 
 	GtkWidget *handle = gtk_drawing_area_new();
 
@@ -4138,6 +4137,14 @@ static void rcw_create_overlay_ftb_overlay(RemminaConnectionWindow *cnnwin)
 	if (remmina_pref.fullscreen_toolbar_visibility == FLOATING_TOOLBAR_VISIBILITY_DISABLE)
 		/* toolbar in fullscreenmode disabled, hide everything */
 		gtk_widget_hide(fr);
+
+
+	drag_source = gtk_drag_source_new();
+
+	content = gdk_content_provider_new_typed(G_TYPE_OBJECT, cnnwin->priv->floating_toolbar_widget);
+	gtk_drag_source_set_content(drag_source, content);
+	g_object_unref(content);
+	gtk_widget_add_controller(GTK_WIDGET(cnnwin->priv->floating_toolbar_widget), (GtkEventController*)drag_source);
 }
 
 
@@ -4237,12 +4244,7 @@ RemminaConnectionWindow *rcw_create_fullscreen(GtkWindow *old, gint view_mode)
 	/* Create the floating toolbar */
 	rcw_create_overlay_ftb_overlay(cnnwin);
 
-	drag_source = gtk_drag_source_new();
-
-	content = gdk_content_provider_new_typed(G_TYPE_OBJECT, cnnwin->priv->overlay);
-	gtk_drag_source_set_content(drag_source, content);
-	g_object_unref(content);
-	gtk_widget_add_controller(GTK_WIDGET(cnnwin->priv->overlay), (GtkEventController*)drag_source);
+	
 
 	
 

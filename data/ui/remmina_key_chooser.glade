@@ -17,7 +17,6 @@
         <child>
           <object class="GtkBox" id="dialog-action_area1">
             <property name="can_focus">False</property>
-            <property name="layout_style">end</property>
             <property name="halign">center</property>
             <child>
               <object class="GtkButton" id="button_remove">
@@ -34,11 +33,6 @@
                 <property name="can_focus">True</property>
                 <property name="receives_default">True</property>
               </object>
-              <packing>
-                <property name="expand">True</property>
-                <property name="fill">True</property>
-                <property name="position">1</property>
-              </packing>
             </child>
           </object>
         </child>
@@ -59,10 +53,6 @@
                 <property name="label" translatable="yes">Allow key modifiers</property>
                 <property name="justify">right</property>
               </object>
-              <packing>
-                <property name="left-attach">0</property>
-                <property name="top-attach">0</property>
-              </packing>
             </child>
             <child>
               <object class="GtkSwitch" id="switch_option_key_modifier">
@@ -72,11 +62,6 @@
                 <property name="valign">center</property>
                 <property name="margin-end">18</property>
               </object>
-              <packing>
-                <property name="left-attach">1</property>
-                <property name="top-attach">0</property>
-                <property name="width">2</property>
-              </packing>
             </child>
           </object>
         </child>
@@ -92,11 +77,6 @@
               </object>
             </child>
           </object>
-          <packing>
-            <property name="expand">True</property>
-            <property name="fill">True</property>
-            <property name="position">2</property>
-          </packing>
         </child>
       </object>
     </child>

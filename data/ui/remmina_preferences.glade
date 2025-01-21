@@ -397,35 +397,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                       </object>
                     </child>
                     <child>
-                      <object class="GtkLabel" id="label_options_deny_screenshot_clipboard">
-                        <property name="visible">True</property>
-                        <property name="can-focus">False</property>
-                        <property name="tooltip-text" translatable="yes">Only save generated screenshots, don't copy them to clipboard.</property>
-                        <property name="halign">start</property>
-                        <property name="margin-start">18</property>
-                        <property name="margin-end">6</property>
-                        <property name="label" translatable="yes">Prevent screenshots from entering clipboard</property>
-                        <property name="justify">right</property>
-                        <layout>
-                          <property name="column">0</property>
-                          <property name="row">11</property>
-                        </layout>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkSwitch" id="switch_options_deny_screenshot_clipboard">
-                        <property name="visible">True</property>
-                        <property name="can-focus">True</property>
-                        <property name="halign">start</property>
-                        <property name="valign">center</property>
-                        <property name="margin-end">18</property>
-                        <layout>
-                          <property name="column">1</property>
-                          <property name="row">11</property>
-                        </layout>
-                      </object>
-                    </child>
-                    <child>
                       <object class="GtkEntry" id="entry_options_recent_items">
                         <property name="visible">True</property>
                         <property name="can-focus">True</property>
@@ -941,104 +912,7 @@ It changes the background colour of connection names in the Remmina connection t
             <property name="label" translatable="yes">Appearance</property>
           </object>
         </child>
-        <child>
-          <object class="GtkScrolledWindow" id="scrolled_applet">
-            <property name="visible">True</property>
-            <property name="can-focus">True</property>
-            <!-- <property name="shadow-type">in</property> -->
-            <child>
-              <object class="GtkViewport">
-                <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <property name="focusable">True</property>erty>
-                <child>
-                  <!-- n-columns=3 n-rows=4 -->
-                  <object class="GtkGrid" id="grid_applet">
-                    <property name="visible">True</property>
-                    <property name="can-focus">True</property>
-                    <property name="focusable">True</property>
-                    <property name="row-spacing">5</property>
-                    <property name="column-spacing">7</property>
-                    <child>
-                      <object class="GtkCheckButton" id="checkbutton_applet_new_connection_on_top">
-                        <property name="label" translatable="yes">Show new connection on top of the menu</property>
-                        <property name="visible">True</property>
-                        <property name="can-focus">True</property>
-                        <property name="receives-default">False</property>
-                        <property name="halign">start</property>
-                        <property name="margin-start">18</property>
-                        <property name="margin-end">18</property>
-                        <property name="margin-top">18</property>
-                        <property name="hexpand">True</property>
-                        <layout>
-                          <property name="column">0</property>
-                          <property name="row">0</property>
-                        </layout>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkCheckButton" id="checkbutton_applet_hide_totals">
-                        <property name="label" translatable="yes">Hide total count shown in the group menu</property>
-                        <property name="visible">True</property>
-                        <property name="can-focus">True</property>
-                        <property name="receives-default">False</property>
-                        <property name="halign">start</property>
-                        <property name="margin-start">18</property>
-                        <property name="margin-end">18</property>
-                        <property name="hexpand">True</property>
-                        <layout>
-                          <property name="column">0</property>
-                          <property name="row">1</property>
-                        </layout>->
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkCheckButton" id="checkbutton_applet_disable_tray">
-                        <property name="label" translatable="yes">No tray icon</property>
-                        <property name="visible">True</property>
-                        <property name="can-focus">True</property>
-                        <property name="receives-default">False</property>
-                        <property name="halign">start</property>
-                        <property name="margin-start">18</property>
-                        <property name="margin-end">18</property>
-                        <property name="hexpand">True</property>
-                        <layout>
-                          <property name="column">0</property>
-                          <property name="row">2</property>
-                        </layout>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkCheckButton" id="checkbutton_applet_start_in_tray">
-                        <property name="label" translatable="yes">Start in tray upon user login</property>
-                        <property name="visible">True</property>
-                        <property name="can-focus">True</property>
-                        <property name="receives-default">False</property>
-                        <property name="halign">start</property>
-                        <property name="margin-start">18</property>
-                        <property name="margin-end">18</property>
-                        <property name="margin-bottom">18</property>
-                        <property name="hexpand">True</property>
-                        <layout>
-                          <property name="column">0</property>
-                          <property name="row">3</property>
-                        </layout>>
-                      </object>
-                    </child>
-                  </object>
-                </child>
-              </object>
-            </child>
-          </object>
-        </child>
-        <child type="tab">
-          <object class="GtkLabel" id="label_tab_applet">
-            <property name="visible">True</property>
-            <property name="can-focus">False</property>
-            <property name="halign">start</property>
-            <property name="label" translatable="yes">Applet</property>
-          </object>
-        </child>
+
         <child>
           <object class="GtkScrolledWindow" id="scrolled_keyboard">
             <property name="visible">True</property>
@@ -2076,7 +1950,7 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                         <layout>
                           <property name="column">1</property>
                           <property name="row">3</property>
-                          <property name="column-span">3</property>
+                          <property name="column-span">1</property>
                         </layout>
                       </object>
                     </child>

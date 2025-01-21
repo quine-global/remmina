@@ -1232,9 +1232,9 @@ void remmina_rdp_event_uninit(RemminaProtocolWidget *gp)
 	while ((ui = (RemminaPluginRdpUiObject *)g_async_queue_try_pop(rfi->ui_queue)) != NULL)
 		remmina_rdp_event_free_event(gp, ui);
 	if (rfi->surface) {
-		cairo_surface_flush(rfi->surface);
-		cairo_surface_mark_dirty(rfi->surface);
-		cairo_surface_destroy(rfi->surface); 
+		// cairo_surface_flush(rfi->surface); todo gtk4
+		// cairo_surface_mark_dirty(rfi->surface);
+		// cairo_surface_destroy(rfi->surface); 
 		rfi->surface = NULL;
 	}
 
