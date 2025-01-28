@@ -1333,6 +1333,11 @@ static void remmina_set_file_chooser_filters(GtkFileDialog *chooser, GListStore*
 	g_list_store_append(filter_list, filter);
 
 	filter = gtk_file_filter_new();
+	gtk_file_filter_set_name(filter, _("Virt-Viewer Files"));
+	gtk_file_filter_add_pattern(filter, "*.vv");
+	gtk_file_chooser_add_filter(chooser, filter);
+
+	filter = gtk_file_filter_new();
 	gtk_file_filter_set_name(filter, _("All Files"));
 	gtk_file_filter_add_pattern(filter, "*");
 	g_list_store_append(filter_list, filter);
@@ -1508,16 +1513,22 @@ static gboolean remmina_main_quickconnect(void)
 
 	remminafile = remmina_file_new();
 	server = g_strdup(gtk_editable_get_text(GTK_EDITABLE(remminamain->entry_quick_connect_server)));
-	if (g_hostname_to_ascii(server) == NULL)
+	if (g_hostname_to_ascii(server) == NULL){
+		g_free(server), server = NULL;
 		return FALSE;
+	}
 	/* If server contain /, e.g. vnc://, it won't connect
 	 * We could search for an array of invalid characters, but
 	 * it's better to find a way to correctly parse and validate addresses
 	 */
-	if (g_strrstr(server, "/") != NULL)
+	if (g_strrstr(server, "/") != NULL) {
+		g_free(server), server = NULL;
 		return FALSE;
-	if (is_empty(server))
+	}
+	if (is_empty(server)){
+		g_free(server), server = NULL;
 		return FALSE;
+	}
 
 	/* check if server is an IP address and trim whitespace if so */
 	server_trimmed = g_strdup(server);

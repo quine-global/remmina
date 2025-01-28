@@ -577,7 +577,7 @@ void remmina_protocol_widget_send_keystrokes(RemminaProtocolWidget *gp, gchar* w
 										  keystrokes_replaces[i].replace));
 			REMMINA_DEBUG("Keystrokes after replacement is \'%s\'", keystrokes);
 		}
-		gchar *iter = g_strdup(keystrokes);
+		gchar *iter = keystrokes;
 		keyvals = (guint *)g_malloc(strlen(keystrokes));
 		while (TRUE) {
 			/* Process each character in the keystrokes */
@@ -672,7 +672,7 @@ void remmina_protocol_widget_send_clip_strokes(GdkClipboard *clipboard, const gc
 										    text_replaces[i].replace));
 				REMMINA_DEBUG("Text clipboard after replacement is \'%s\'", text);
 			}
-			gchar *iter = g_strdup(text);
+			gchar *iter = text;
 			REMMINA_DEBUG("Iter: %s", iter),
 			keyvals = (guint *)g_malloc(strlen(text));
 			while (TRUE) {
@@ -1118,7 +1118,7 @@ gchar *remmina_protocol_widget_start_direct_tunnel(RemminaProtocolWidget *gp, gi
 	if (!server)
 		return g_strdup("");
 
-	if (strstr(g_strdup(server), "unix:///") != NULL) {
+	if (strstr(server, "unix:///") != NULL) {
 		REMMINA_DEBUG("%s is a UNIX socket", server);
 		return g_strdup(server);
 	}
