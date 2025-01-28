@@ -136,7 +136,6 @@ gint remmina_unlock_new(GtkWindow *parent)
 
 	gdouble unlock_timeout;
 	gdouble elapsed = 0.0;
-	gboolean lock = FALSE;
 	gboolean rc;
 	int result = 0;
 

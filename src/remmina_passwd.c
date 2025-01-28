@@ -148,7 +148,7 @@ void passwd_dialog_cleanup(GtkDialog * dialog, gint response_id, gpointer user_d
 
 }
 
-gboolean remmina_passwd(GtkWindow *parent, gchar **unlock_password)
+void remmina_passwd(GtkWindow *parent, gchar **unlock_password)
 {
 	TRACE_CALL(__func__);
 

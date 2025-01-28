@@ -1405,39 +1405,6 @@ static void remmina_rdp_event_free_cursor(RemminaProtocolWidget *gp, RemminaPlug
 	ui->cursor.pointer->cursor = NULL;
 }
 
-static BOOL remmina_rdp_event_set_pointer_position(RemminaProtocolWidget *gp, gint x, gint y)
-{
-	TRACE_CALL(__func__);
-	GdkSurface *w, *nw;
-	gint nx, ny, wx, wy;
-
-#if GTK_CHECK_VERSION(3, 20, 0)
-	GdkSeat *seat;
-#else
-	GdkDeviceManager *manager;
-#endif
-	GdkDevice *dev;
-	rfContext *rfi = GET_PLUGIN_DATA(gp);
-
-	if (rfi == NULL)
-		return FALSE;
-
-	w = gtk_widget_get_window(rfi->drawing_area);
-	seat = gdk_display_get_default_seat(gdk_display_get_default());
-	dev = gdk_seat_get_pointer(seat);
-
-
-	nw = gdk_device_get_surface_at_position(dev, NULL, NULL);
-
-	if (nw == w) {
-		nx = 0;
-		ny = 0;
-		remmina_rdp_event_reverse_translate_pos_reverse(gp, x, y, &nx, &ny);
-		gdk_window_get_root_coords(w, nx, ny, &wx, &wy);
-		gdk_device_warp(dev, gdk_window_get_screen(w), wx, wy);
-	}
-	return TRUE;
-}
 
 static void remmina_rdp_event_cursor(RemminaProtocolWidget *gp, RemminaPluginRdpUiObject *ui)
 {
@@ -1456,10 +1423,6 @@ static void remmina_rdp_event_cursor(RemminaProtocolWidget *gp, RemminaPluginRdp
 	case REMMINA_RDP_POINTER_SET:
 		gtk_widget_set_cursor((rfi->drawing_area), ui->cursor.pointer->cursor);
 		ui->retval = 1;
-		break;
-
-	case REMMINA_RDP_POINTER_SETPOS:
-		ui->retval = remmina_rdp_event_set_pointer_position(gp, ui->pos.x, ui->pos.y) ? 1 : 0;
 		break;
 
 	case REMMINA_RDP_POINTER_NULL:
