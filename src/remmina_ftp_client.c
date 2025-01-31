@@ -46,6 +46,7 @@
 #include "remmina_ftp_client.h"
 #include "remmina_masterthread_exec.h"
 #include "remmina/remmina_trace_calls.h"
+#include "remmina_log.h"
 
 /* -------------------- RemminaCellRendererPixbuf ----------------------- */
 /* A tiny cell renderer that extends the default pixbuf cell render to accept activation */
@@ -371,9 +372,14 @@ static void remmina_ftp_client_dir_on_changed(GtkWidget *widget, RemminaFTPClien
 {
 	TRACE_CALL(__func__);
 
+	gchar* dir_selection;
 	if (!gtk_widget_is_focus(widget)) {
 		gtk_widget_grab_focus(widget);
-		remmina_ftp_client_open_dir(client, gtk_combo_box_text_get_active_text(GTK_COMBO_BOX_TEXT(widget)));
+		dir_selection = gtk_combo_box_text_get_active_text(GTK_COMBO_BOX_TEXT(widget));
+		if (g_strcmp0(dir_selection, client->priv->current_directory)){
+			remmina_ftp_client_open_dir(client, dir_selection);
+		}
+		g_free(dir_selection);
 	}
 
 }
@@ -1291,11 +1297,12 @@ void remmina_ftp_client_set_dir(RemminaFTPClient *client, const gchar *dir)
 		g_free(t);
 	}
 
-	gtk_combo_box_text_prepend_text(GTK_COMBO_BOX_TEXT(priv->directory_combo), dir);
-	// gtk_combo_box_set_active(GTK_COMBO_BOX(priv->directory_combo), 0);
-
 	g_free(priv->current_directory);
 	priv->current_directory = g_strdup(dir);
+
+	gtk_combo_box_text_prepend_text(GTK_COMBO_BOX_TEXT(priv->directory_combo), dir);
+	gtk_combo_box_set_active(GTK_COMBO_BOX(priv->directory_combo), 0);
+
 }
 
 gchar*

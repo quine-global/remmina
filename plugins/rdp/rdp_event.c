@@ -1012,11 +1012,11 @@ static gboolean remmina_rdp_event_on_key_release(GtkWidget *widget, guint keyval
 	return remmina_rdp_event_on_key_real(widget, keyval, keycode, state, gp, False);
 }
 
-gboolean remmina_rdp_event_on_clipboard(GdkClipboard *GdkClipboard, GdkEvent *event, RemminaProtocolWidget *gp)
+gboolean remmina_rdp_event_on_clipboard(GdkClipboard *clipboard, GdkEvent *event, RemminaProtocolWidget *gp)
 {
 	/* Signal handler for GTK clipboard owner-change */
 	TRACE_CALL(__func__);
-
+	RemminaPluginRdpEvent rdp_event = { 0 };
 	/* Usually "owner-change" is fired when a user presses "COPY" on the client
 	 * OR when this plugin calls gtk_clipboard_set_with_owner()
 	 * after receiving a RDP server format list in remmina_rdp_cliprdr_server_format_list()
@@ -1029,22 +1029,16 @@ gboolean remmina_rdp_event_on_clipboard(GdkClipboard *GdkClipboard, GdkEvent *ev
 	if (rfi)
 		remmina_rdp_clipboard_abort_client_format_data_request(rfi);
 
-	// new_owner = gtk_clipboard_get_owner(GdkClipboard);
-	// if (new_owner != (GObject *)gp) {
-	// 	/* To do: avoid this when the new owner is another remmina protocol widget of
-	// 	 * the same remmina application */
-	// 	REMMINA_PLUGIN_DEBUG("gp=%p owner-change: new owner is different than me: new=%p me=%p",
-	// 			     gp, new_owner, gp);
 
-	// 	REMMINA_PLUGIN_DEBUG("gp=%p owner-change: new owner is not me: Sending local clipboard format list to server.",
-	// 		gp, new_owner, gp);
-	// 	pFormatList = remmina_rdp_cliprdr_get_client_format_list(gp);
-	// 	rdp_event.type = REMMINA_RDP_EVENT_TYPE_CLIPBOARD_SEND_CLIENT_FORMAT_LIST;
-	// 	rdp_event.clipboard_formatlist.pFormatList = pFormatList;
-	// 	remmina_rdp_event_event_push(gp, &rdp_event);
-	// } else {
-	// 	REMMINA_PLUGIN_DEBUG("    ... but I'm the owner!");
-	// } TODO GTK4
+	if (gdk_clipboard_is_local(clipboard)){
+		// If it's local, we can do nothing here
+	}
+	else{
+		CLIPRDR_FORMAT_LIST * pFormatList = remmina_rdp_cliprdr_get_client_format_list(gp);
+		rdp_event.type = REMMINA_RDP_EVENT_TYPE_CLIPBOARD_SEND_CLIENT_FORMAT_LIST;
+		rdp_event.clipboard_formatlist.pFormatList = pFormatList;
+		remmina_rdp_event_event_push(gp, &rdp_event);
+	}
 	return TRUE;
 }
 

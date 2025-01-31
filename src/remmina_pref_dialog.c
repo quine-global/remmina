@@ -130,21 +130,19 @@ void remmina_pref_on_choose_path_clicked(GtkWidget *widget, gpointer user_data)
 
 }
 
-void remmina_pref_on_choose_colour_clicked(GtkWidget *widget, gpointer user_data)
-{
-	GtkFileDialog *dialog;
-
-	dialog = gtk_file_dialog_new();
-	gtk_file_dialog_set_title(dialog, _("Open File"));
-
-	// gtk_file_dialog_open(dialog, NULL, NULL, on_open_response, widget);
-}
-
-/* Re-initialize the remmina_pref_init to reload the color scheme when a color scheme
- * file is selected*/
-void remmina_pref_on_color_scheme_selected(GtkWidget *widget, gpointer user_data)
+static void
+remmina_pref_on_choose_colour_response (GObject *gobject, GAsyncResult *result, gpointer data)
 {
 	TRACE_CALL(__func__);
+	GError* error = NULL;
+	GFile *response = NULL;
+
+	response = gtk_file_dialog_open_finish(GTK_FILE_DIALOG (gobject), result, &error);
+
+	if (error == NULL) { 
+		gtk_button_set_label(GTK_BUTTON(data), g_file_get_path(response));
+	}
+
 	const gchar *sourcepath;
 	gchar *remmina_dir;
 	gchar *destpath;
@@ -167,12 +165,23 @@ void remmina_pref_on_color_scheme_selected(GtkWidget *widget, gpointer user_data
 			    NULL,
 			    NULL,
 			    NULL);
-		/* Here we should reinitialize the widget */
-		gtk_button_set_label(GTK_BUTTON(remmina_pref_dialog->button_term_cs), destpath);
+
 	}
 	g_free(remmina_dir);
 	g_free(destpath);
 	g_object_unref(source);
+}
+
+void remmina_pref_on_choose_colour_clicked(GtkWidget *widget, gpointer user_data)
+{
+	GtkFileDialog *dialog;
+	dialog = gtk_file_dialog_new();
+	GFile* theme_dir = g_file_new_for_path(REMMINA_RUNTIME_TERM_CS_DIR);
+	gtk_file_dialog_set_title(dialog, _("Open File"));
+	
+	gtk_file_dialog_set_initial_folder(dialog, theme_dir);
+
+	gtk_file_dialog_open(dialog, NULL, NULL, remmina_pref_on_choose_colour_response, widget);
 }
 
 void remmina_pref_dialog_clear_recent(GtkWidget *widget, gpointer user_data)

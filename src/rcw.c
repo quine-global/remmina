@@ -1426,6 +1426,16 @@ static void rco_fullscreen_set(GSimpleAction* self, GVariant* parameter, gpointe
 	}
 }
 
+static void rcw_leave_popdown( GtkPopover* self, gpointer data){
+	TRACE_CALL(__func__);
+	RemminaConnectionWindow* cnnwin = (RemminaConnectionWindow*)data;
+
+	if (cnnwin->priv->toolbar_is_reconfiguring)
+		return;
+		
+	cnnwin->priv->in_popdown = FALSE;
+}
+
 static void rcw_toolbar_fullscreen_option(GtkWidget *toggle, RemminaConnectionWindow *cnnwin)
 {
 	TRACE_CALL(__func__);
@@ -1466,6 +1476,7 @@ static void rcw_toolbar_fullscreen_option(GtkWidget *toggle, RemminaConnectionWi
 	gtk_widget_set_parent(GTK_WIDGET(popover_menu), toggle);
 	gtk_popover_set_autohide(GTK_POPOVER(popover_menu), TRUE);
 	cnnwin->priv->in_popdown = TRUE;
+	g_signal_connect(popover_menu, "closed", rcw_leave_popdown, cnnwin);
 	gtk_popover_popup(GTK_POPOVER(popover_menu));
 	
 
@@ -1576,6 +1587,8 @@ static void rcw_toolbar_scaler_option(GtkWidget *toggle, RemminaConnectionWindow
 	popover_menu = (GtkPopoverMenu*)gtk_popover_menu_new_from_model(G_MENU_MODEL(menu));
 	gtk_widget_set_parent(GTK_WIDGET(popover_menu), toggle);
 	gtk_popover_set_autohide(GTK_POPOVER(popover_menu), TRUE);
+	cnnwin->priv->in_popdown = TRUE;
+	g_signal_connect(popover_menu, "closed", rcw_leave_popdown, cnnwin);
 	gtk_popover_popup(GTK_POPOVER(popover_menu));
 
 	g_variant_type_free (vtype);
@@ -1671,6 +1684,8 @@ static void rcw_toolbar_switch_page(GtkWidget *toggle, RemminaConnectionWindow *
 
 	popover_menu = (GtkPopoverMenu*)gtk_popover_menu_new_from_model(G_MENU_MODEL(menu));
 	gtk_widget_set_parent(GTK_WIDGET(popover_menu), toggle);
+	cnnwin->priv->in_popdown = TRUE;
+	g_signal_connect(popover_menu, "closed", rcw_leave_popdown, cnnwin);
 	gtk_popover_popup(GTK_POPOVER(popover_menu));
 
 	g_signal_connect(G_OBJECT(popover_menu), "closed", G_CALLBACK(rcw_toolbar_switch_page_popdown),
@@ -2199,6 +2214,8 @@ static void rcw_toolbar_preferences(GtkWidget *toggle, RemminaConnectionWindow *
 
 	popover_menu = (GtkPopoverMenu *)gtk_popover_menu_new_from_model(G_MENU_MODEL(cnnobj->preference_menu));
 	gtk_widget_set_parent(GTK_WIDGET(popover_menu), toggle);
+	cnnwin->priv->in_popdown = TRUE;
+	g_signal_connect(popover_menu, "closed", rcw_leave_popdown, cnnwin);
 	gtk_popover_popup(GTK_POPOVER(popover_menu));
 	
 	g_signal_connect(G_OBJECT(popover_menu), "closed", G_CALLBACK(rcw_toolbar_preferences_popdown), cnnwin);
@@ -2236,6 +2253,8 @@ static void rcw_toolbar_menu(GtkWidget *toggle, RemminaConnectionWindow *cnnwin)
 
 	popover_menu = (GtkPopoverMenu*)gtk_popover_menu_new_from_model(G_MENU_MODEL(cnnobj->connections_menu));
 	gtk_widget_set_parent(GTK_WIDGET(popover_menu), toggle);
+	cnnwin->priv->in_popdown = TRUE;
+	g_signal_connect(popover_menu, "closed", rcw_leave_popdown, cnnwin);
 	gtk_popover_popup(GTK_POPOVER(popover_menu));
 	
 	g_signal_connect(G_OBJECT(popover_menu), "closed", G_CALLBACK(rcw_toolbar_menu_popdown), cnnwin);
@@ -2279,6 +2298,8 @@ static void rcw_toolbar_tools(GtkWidget *toggle, RemminaConnectionWindow *cnnwin
 
 	popover_menu = (GtkPopoverMenu*)gtk_popover_menu_new_from_model(G_MENU_MODEL(cnnobj->toolbar_menu));
 	gtk_widget_set_parent(GTK_WIDGET(popover_menu), toggle);
+	cnnwin->priv->in_popdown = TRUE;
+	g_signal_connect(popover_menu, "closed", rcw_leave_popdown, cnnwin);
 	gtk_popover_popup(GTK_POPOVER(popover_menu));
 	
 	g_signal_connect(G_OBJECT(popover_menu), "closed", G_CALLBACK(rcw_toolbar_tools_popdown), cnnwin);
