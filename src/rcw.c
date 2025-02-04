@@ -249,9 +249,9 @@ static void rcw_class_init(RemminaConnectionWindowClass *klass)
 					"}\n"
 					"GtkDrawingArea {\n"
 					"}\n"
-					// "GtkToolbar {\n"
-					// "  -GtkWidget-window-dragging: 0;\n"
-					// "}\n"
+					"GtkToolbar {\n"
+					"  -GtkWidget-window-dragging: 0;\n"
+					"}\n"
 					"#remmina-connection-window-fullscreen {\n"
 					"  border-color: black;\n"
 					"}\n"
@@ -721,6 +721,7 @@ gboolean rcw_notify_widget_toolbar_placement(GtkWidget *widget, gpointer data)
 
 static gboolean rcw_drop(GtkDropTarget *target, const GValue  *value, double x, double y, gpointer user_data)
 {
+	TRACE_CALL(__func__);
 	GtkAllocation wa;
 	gint new_toolbar_placement;
 
@@ -1432,7 +1433,7 @@ static void rcw_leave_popdown( GtkPopover* self, gpointer data){
 
 	if (cnnwin->priv->toolbar_is_reconfiguring)
 		return;
-		
+
 	cnnwin->priv->in_popdown = FALSE;
 }
 
@@ -3772,11 +3773,7 @@ static GtkWidget *rco_create_tab_label(RemminaConnectionObject *cnnobj)
 
 	button = (GtkButton*)gtk_button_new();      // The "x" to close the tab
 	//gtk_button_set_relief(GTK_BUTTON(button), GTK_RELIEF_NONE);
-#if GTK_CHECK_VERSION(3, 20, 0)
 	gtk_widget_set_focus_on_click(GTK_WIDGET(widget), FALSE);
-#else
-	gtk_button_set_focus_on_click(GTK_BUTTON(button), FALSE);
-#endif
 	gtk_widget_set_name(GTK_WIDGET(button), "remmina-small-button");
 
 	widget = gtk_image_new_from_icon_name("window-close");
@@ -3829,14 +3826,23 @@ static GtkWidget *rcw_append_new_page(RemminaConnectionWindow *cnnwin, RemminaCo
 }
 
 
-static void rcw_update_notebook(RemminaConnectionWindow *cnnwin)
+static void rcw_update_notebook(RemminaConnectionWindow *cnnwin, GtkWidget* child)
 {
 	TRACE_CALL(__func__);
 	GtkNotebook *notebook;
 	gint n;
+	RemminaConnectionObject *cnnobj_newpage;
+	GtkWidget* first_page;
 
 	notebook = GTK_NOTEBOOK(cnnwin->priv->notebook);
+	
+	first_page = gtk_notebook_get_nth_page(notebook, 0);
 
+	if (first_page != child){
+		cnnobj_newpage = g_object_get_data(G_OBJECT(first_page), "cnnobj");
+		g_object_set_data(G_OBJECT(child), "cnnobj", cnnobj_newpage);
+	}
+	
 	switch (cnnwin->priv->view_mode) {
 	case SCROLLED_WINDOW_MODE:
 		n = gtk_notebook_get_n_pages(notebook);
@@ -3899,7 +3905,7 @@ static void rcw_on_page_added(GtkNotebook *notebook, GtkWidget *child, guint pag
 			      RemminaConnectionWindow *cnnwin)
 {
 	if (gtk_notebook_get_n_pages(GTK_NOTEBOOK(cnnwin->priv->notebook)) > 0)
-		rcw_update_notebook(cnnwin);
+		rcw_update_notebook(cnnwin, child);
 }
 
 static void rcw_on_page_removed(GtkNotebook *notebook, GtkWidget *child, guint page_num,
@@ -3933,7 +3939,7 @@ rcw_on_notebook_create_window(GtkNotebook *notebook, GtkWidget *page, gpointer d
 	surface = gtk_native_get_surface(native);
 
 	srccnnwin = RCW(gtk_widget_get_root(GTK_WIDGET(notebook)));
-	dstcnnwin = RCW(remmina_widget_pool_find_by_window(REMMINA_TYPE_CONNECTION_WINDOW, surface));
+	dstcnnwin = NULL;//RCW(remmina_widget_pool_find_by_window(REMMINA_TYPE_CONNECTION_WINDOW, surface)); TODO GTK4
 
 	if (srccnnwin == dstcnnwin)
 		return NULL;
