@@ -223,12 +223,6 @@ static GActionEntry rcw_actions[] = {
 };
 
 
-
-// static GActionEntry scalar_action[] = {
-// 	{ "scalar",  rcw_scaler_keep_aspect,	g_variant_type_new("s"), g_variant_new_string ("keep"), NULL },
-// };
-
-
 static void rcw_class_init(RemminaConnectionWindowClass *klass)
 {
 	TRACE_CALL(__func__);
@@ -240,7 +234,6 @@ static void rcw_class_init(RemminaConnectionWindowClass *klass)
 	 * we will never know its internal area size, because GtkViweport::viewport_get_view_allocation,
 	 * which returns the internal size of the GtkViewport, is private and we cannot access it */
 
-#if GTK_CHECK_VERSION(3, 14, 0)
 	gtk_css_provider_load_from_data(provider,
 					"#remmina-cw-viewport, #remmina-cw-aspectframe {\n"
 					"  padding:0;\n"
@@ -249,9 +242,9 @@ static void rcw_class_init(RemminaConnectionWindowClass *klass)
 					"}\n"
 					"GtkDrawingArea {\n"
 					"}\n"
-					"GtkToolbar {\n"
-					"  -GtkWidget-window-dragging: 0;\n"
-					"}\n"
+					// "GtkToolbar {\n"
+					// "  -GtkWidget-window-dragging: 0;\n"
+					// "}\n"
 					"#remmina-connection-window-fullscreen {\n"
 					"  border-color: black;\n"
 					"}\n"
@@ -309,59 +302,6 @@ static void rcw_class_init(RemminaConnectionWindowClass *klass)
 					"}\n"
 					, -1);
 
-#else
-	gtk_css_provider_load_from_data(provider,
-					"#remmina-cw-viewport, #remmina-cw-aspectframe {\n"
-					"  padding:0;\n"
-					"  border:0;\n"
-					"  background-color: black;\n"
-					"}\n"
-					"#remmina-cw-message-panel {\n"
-					"}\n"
-					"GtkDrawingArea {\n"
-					"}\n"
-					"GtkToolbar {\n"
-					"  -GtkWidget-window-dragging: 0;\n"
-					"}\n"
-					"#remmina-connection-window-fullscreen {\n"
-					"  border-color: black;\n"
-					"}\n"
-					"#remmina-small-button {\n"
-					"  -GtkWidget-focus-padding: 0;\n"
-					"  -GtkWidget-focus-line-width: 0;\n"
-					"  padding: 0;\n"
-					"  border: 0;\n"
-					"}\n"
-					"#remmina-pin-button {\n"
-					"  -GtkWidget-focus-padding: 0;\n"
-					"  -GtkWidget-focus-line-width: 0;\n"
-					"  padding: 2px;\n"
-					"  border: 0;\n"
-					"}\n"
-					"#remmina-scrolled-container {\n"
-					"}\n"
-					"#remmina-scrolled-container.undershoot {\n"
-					"  background: none\n"
-					"}\n"
-					"#remmina-tab-page {\n"
-					"}\n"
-					"#ftbbox-upper {\n"
-					"  border-style: none solid solid solid;\n"
-					"  border-width: 1px;\n"
-					"  border-radius: 4px;\n"
-					"  padding: 0px;\n"
-					"}\n"
-					"#ftbbox-lower {\n"
-					"  border-style: solid solid none solid;\n"
-					"  border-width: 1px;\n"
-					"  border-radius: 4px;\n"
-					"  padding: 0px;\n"
-					"}\n"
-					"#ftb-handle {\n"
-					"}\n"
-
-					, -1);
-#endif
 
 	gtk_style_context_add_provider_for_display(gdk_display_get_default(),
 						  GTK_STYLE_PROVIDER(provider),
@@ -991,7 +931,7 @@ void rco_get_monitor_geometry(RemminaConnectionObject *cnnobj, GdkRectangle *sz)
 	GdkDisplay *display;
 	GdkMonitor *monitor;
 
-	sz->x = sz->y = sz->width = sz->height = 17;
+	sz->x = sz->y = sz->width = sz->height = 300;
 
 	if (!cnnobj)
 		return;
@@ -2014,6 +1954,19 @@ static void rcw_toolbar_multi_monitor_mode(GtkWidget *toggle, RemminaConnectionW
 		if (!gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(cnnwin->priv->toolitem_fullscreen)))
 			gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(cnnwin->priv->toolitem_fullscreen), TRUE);
 		rcw_toolbar_fullscreen(GTK_WIDGET(cnnwin->priv->toolitem_fullscreen), cnnwin);
+
+		if (cnnobj->connected) {
+			gboolean bdyn = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(cnnobj->cnnwin->priv->toolitem_dynres));
+			gboolean bscale = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(cnnobj->cnnwin->priv->toolitem_scale));
+
+			if (bdyn && bscale) {
+				gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(cnnobj->cnnwin->priv->toolitem_scale), FALSE);
+				bscale = FALSE;
+		}
+
+		rco_change_scalemode(cnnobj, bdyn, bscale);
+	}
+
 	} else {
 		REMMINA_DEBUG("Saving multimon as 0");
 		remmina_file_set_int(cnnobj->remmina_file, "multimon", 0);
@@ -2263,15 +2216,6 @@ static void rcw_toolbar_menu(GtkWidget *toggle, RemminaConnectionWindow *cnnwin)
 	// g_signal_connect(G_OBJECT(menu), "launch-item", G_CALLBACK(rcw_toolbar_menu_on_launch_item), NULL);
 	// menuitem = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
 
-
-	//gtk_menu_shell_append(GTK_MENU_SHELL(menu), menuitem);
-// #if GTK_CHECK_VERSION(3, 22, 0)
-// 	gtk_menu_popup_at_widget(GTK_MENU(menu), GTK_WIDGET(toggle),
-// 				 GDK_GRAVITY_SOUTH_WEST, GDK_GRAVITY_NORTH_WEST, NULL);
-// #else
-// 	gtk_menu_popup(GTK_MENU(menu), NULL, NULL, remmina_public_popup_position, widget, 0, gtk_get_current_event_time());
-// #endif
-// 	g_signal_connect(G_OBJECT(menu), "deactivate", G_CALLBACK(rcw_toolbar_menu_popdown), cnnwin);
 }
 
 
@@ -2537,6 +2481,7 @@ rcw_create_toolbar(RemminaConnectionWindow *cnnwin, gint mode)
 	priv->toolbar_is_reconfiguring = TRUE;
 
 	toolbar = (GtkBox*)gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+	gtk_widget_add_css_class (toolbar, "toolbar");
 
 	/* Main actions */
 

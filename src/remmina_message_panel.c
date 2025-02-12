@@ -261,7 +261,6 @@ void remmina_message_panel_setup_question(RemminaMessagePanel *mp, const gchar *
 	else {
 		/* A button for yes and one for no */
 		bbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
-		// gtk_button_box_set_layout(GTK_BUTTON_BOX(bbox), GTK_BUTTONBOX_START); todo gtk4
 		gtk_grid_attach(GTK_GRID(grid), bbox, 0, 1, 1, 1);
 		w = gtk_button_new_with_label(_("Yes"));
 		gtk_widget_set_valign(GTK_WIDGET(w), GTK_ALIGN_CENTER);

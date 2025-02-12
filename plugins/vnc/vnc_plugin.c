@@ -1564,7 +1564,6 @@ static gboolean remmina_plugin_vnc_on_scroll(GtkWidget *widget, gdouble x, gdoub
 		mask = (1 << 6);
 		gpdata->scroll_x_accumulator = 0;
 		break;
-#if GTK_CHECK_VERSION(3, 4, 0)
 	case GDK_SCROLL_SMOOTH:
 		/* RFB does not seems to support SMOOTH scroll, so we accumulate GTK delta requested
 		 * up to 1.0 and then send a normal RFB wheel scroll when the accumulator reaches 1.0 */
@@ -1573,7 +1572,6 @@ static gboolean remmina_plugin_vnc_on_scroll(GtkWidget *widget, gdouble x, gdoub
 		if (!mask)
 			return FALSE;
 		break;
-#endif
 	default:
 		return FALSE;
 	}

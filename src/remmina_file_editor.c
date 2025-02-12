@@ -532,11 +532,8 @@ static GtkWidget *remmina_file_editor_create_password(RemminaFileEditor *gfe, Gt
 	GtkWidget *widget;
 
 	widget = gtk_label_new(label);
-#if GTK_CHECK_VERSION(3, 12, 0)
 	gtk_widget_set_margin_end(widget, 40);
-#else
-	gtk_widget_set_margin_right(widget, 40);
-#endif
+
 	gtk_widget_set_valign(widget, GTK_ALIGN_CENTER);
 	gtk_widget_set_halign(widget, GTK_ALIGN_START);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, row, 1, 1);
@@ -717,13 +714,9 @@ static GtkWidget *remmina_file_editor_create_text2(RemminaFileEditor *gfe, GtkWi
 	GtkWidget *widget;
 
 	widget = gtk_label_new(label);
-#if GTK_CHECK_VERSION(3, 12, 0)
 	gtk_widget_set_margin_start(widget, left);
 	gtk_widget_set_margin_end(widget, right);
-#else
-	gtk_widget_set_margin_left(widget, left);
-	gtk_widget_set_margin_right(widget, right);
-#endif
+
 	gtk_widget_set_valign(widget, GTK_ALIGN_CENTER);
 	gtk_widget_set_halign(widget, GTK_ALIGN_START);
 	gtk_grid_attach(GTK_GRID(grid), widget, col, row, 1, 1);
@@ -925,13 +918,8 @@ static GtkWidget *remmina_file_editor_create_int(RemminaFileEditor *gfe, GtkWidg
 	GtkWidget *widget;
 
 	widget = gtk_label_new(label);
-#if GTK_CHECK_VERSION(3, 12, 0)
 	gtk_widget_set_margin_start(widget, left);
 	gtk_widget_set_margin_end(widget, right);
-#else
-	gtk_widget_set_margin_left(widget, left);
-	gtk_widget_set_margin_right(widget, right);
-#endif
 	gtk_widget_set_valign(widget, GTK_ALIGN_CENTER);
 	gtk_widget_set_halign(widget, GTK_ALIGN_START);
 	gtk_grid_attach(GTK_GRID(grid), widget, col, row, 1, 1);
@@ -2112,9 +2100,7 @@ GtkWidget *remmina_file_editor_new_from_file(RemminaFile *remminafile)
 
 	if (!profile_file_exists) {
 		gtk_editable_set_text(GTK_EDITABLE(widget), _("Quick Connect"));
-#if GTK_CHECK_VERSION(3, 16, 0)
 		gtk_entry_grab_focus_without_selecting(GTK_ENTRY(widget));
-#endif
 		g_signal_connect(G_OBJECT(widget), "changed", G_CALLBACK(remmina_file_editor_entry_on_changed), gfe);
 	} else {
 		cs = remmina_file_get_string(remminafile, "name");
@@ -2151,9 +2137,7 @@ GtkWidget *remmina_file_editor_new_from_file(RemminaFile *remminafile)
 
 	if (!profile_file_exists) {
 		gtk_widget_set_tooltip_text(widget, _("Label1,Label2"));
-#if GTK_CHECK_VERSION(3, 16, 0)
 		gtk_entry_grab_focus_without_selecting(GTK_ENTRY(widget));
-#endif
 		g_signal_connect(G_OBJECT(widget), "changed", G_CALLBACK(remmina_file_editor_entry_on_changed), gfe);
 	} else {
 		cs = remmina_file_get_string(remminafile, "labels");

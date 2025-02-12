@@ -1644,22 +1644,6 @@ void remmina_main_file_list_on_button_press(GtkGestureClick* self, gint n_press,
 	}
 }
 
-/* Show the popup menu by the menu key */
-gboolean remmina_main_file_list_on_key_press(GtkWidget *widget, GdkKeyEvent *event, gpointer user_data)
-{
-	TRACE_CALL(__func__);
-	if (gdk_key_event_get_keyval(GDK_EVENT(event)) == GDK_KEY_Menu) {
-// #if GTK_CHECK_VERSION(3, 22, 0)
-// 		gtk_menu_popup_at_widget(GTK_MENU(remminamain->menu_popup), widget,
-// 					 GDK_GRAVITY_CENTER, GDK_GRAVITY_CENTER,
-// 					 (GdkEvent *)event);
-// #else
-// 		gtk_menu_popup(remminamain->menu_popup, NULL, NULL, NULL, NULL, 0, event->time);
-// #endif
-	}
-	return FALSE;
-}
-
 void remmina_main_quick_search_on_icon_press(GtkEntry *entry, GtkEntryIconPosition icon_pos, GdkEvent *event, gpointer user_data)
 {
 	TRACE_CALL(__func__);
@@ -1738,7 +1722,7 @@ static void remmina_main_init(void)
 
 	remminamain->priv->expanded_group = remmina_string_array_new_from_string(remmina_pref.expanded_group);
 	if (!kioskmode && kioskmode == FALSE)
-		gtk_window_set_title(remminamain->window, _("Remmina Remote Desktop Client 2.0"));
+		gtk_window_set_title(remminamain->window, _("Remmina Remote Desktop Client v1.5"));
 	else
 		gtk_window_set_title(remminamain->window, _("Remmina Kiosk"));
 	if (!kioskmode && kioskmode == FALSE) {
@@ -1817,7 +1801,6 @@ GtkWidget *remmina_main_new(void)
 	GtkDropTarget *drop_target;
 	GtkShortcut* shortcut = NULL;
 	GtkEventController* shortcut_controller;
-	// GtkShortcutController *accel_group = NULL;
 	
 	remminamain = g_new0(RemminaMain, 1);
 	remminamain->priv = g_new0(RemminaMainPriv, 1);

@@ -285,42 +285,6 @@ remmina_public_combo_get_active_text(GtkComboBox *combo)
 	return s;
 }
 
-#if !GTK_CHECK_VERSION(3, 22, 0)
-void remmina_public_popup_position(GtkMenu *menu, gint *x, gint *y, gboolean *push_in, gpointer user_data)
-{
-	TRACE_CALL(__func__);
-	GtkWidget *widget;
-	gint tx, ty;
-	GtkAllocation allocation;
-
-	widget = GTK_WIDGET(user_data);
-	if (gtk_widget_get_window(widget) == NULL) {
-		*x = 0;
-		*y = 0;
-		*push_in = TRUE;
-		return;
-	}
-	gdk_window_get_origin(gtk_widget_get_window(widget), &tx, &ty);
-	gtk_widget_get_allocation(widget, &allocation);
-	/* I’m unsure why the author made the check about a GdkWindow inside the
-	 * widget argument. This function generally is called passing by a ToolButton
-	 * which hasn’t any GdkWindow, therefore the positioning is wrong
-	 * I think the gtk_widget_get_has_window() check should be removed
-	 *
-	 * While leaving the previous check intact I’m checking also if the provided
-	 * widget is a GtkToggleToolButton and position the menu accordingly. */
-	if (gtk_widget_get_has_window(widget) ||
-	    g_strcmp0(gtk_widget_get_name(widget), "GtkToggleToolButton") == 0) {
-		tx += allocation.x;
-		ty += allocation.y;
-	}
-
-	*x = tx;
-	*y = ty + allocation.height - 1;
-	*push_in = TRUE;
-}
-#endif
-
 gchar*
 remmina_public_combine_path(const gchar *path1, const gchar *path2)
 {
@@ -700,29 +664,3 @@ int remmina_public_split_resolution_string(const char *resolution_string, int *w
 	return 1;
 }
 
-/* Return TRUE if current gtk version library in use is greater or equal than
- * the required major.minor.micro */
-gboolean remmina_gtk_check_version(guint major, guint minor, guint micro)
-{
-	guint rtmajor, rtminor, rtmicro;
-	rtmajor = gtk_get_major_version();
-	if (rtmajor > major) {
-		return TRUE;
-	}else if (rtmajor == major) {
-		rtminor = gtk_get_minor_version();
-		if (rtminor > minor) {
-			return TRUE;
-		}else if (rtminor == minor) {
-			rtmicro = gtk_get_micro_version();
-			if (rtmicro >= micro) {
-				return TRUE;
-			}else {
-				return FALSE;
-			}
-		}else {
-			return FALSE;
-		}
-	}else {
-		return FALSE;
-	}
-}

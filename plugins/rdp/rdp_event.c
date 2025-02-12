@@ -109,15 +109,9 @@ static gboolean remmina_rdp_event_on_focus_in(GtkEventControllerFocus *widget, R
 	rdpInput *input;
 	GdkModifierType state;
 
-#if GTK_CHECK_VERSION(3, 20, 0)
 	GdkSeat *seat;
-#else
-	GdkDeviceManager *manager;
-#endif
-	GdkDevice *keyboard = NULL;
 
-	// const gchar *wname = gtk_widget_get_name(gtk_widget_get_toplevel(widget));
-	// REMMINA_PLUGIN_DEBUG("Top level name is: %s", wname);
+	GdkDevice *keyboard = NULL;
 
 	if (!rfi || !rfi->connected || rfi->is_reconnecting)
 		return FALSE;
@@ -125,23 +119,22 @@ static gboolean remmina_rdp_event_on_focus_in(GtkEventControllerFocus *widget, R
 	input = rfi->clientContext.context.input;
 	UINT32 toggle_keys_state = 0;
 
-#if GTK_CHECK_VERSION(3, 20, 0)
 	seat = gdk_display_get_default_seat(gdk_display_get_default());
 	keyboard = gdk_seat_get_pointer(seat);
-#else
-	manager = gdk_display_get_device_manager(gdk_display_get_default());
-	keyboard = gdk_device_manager_get_client_pointer(manager);
-#endif
+
 	GtkNative* native = gtk_widget_get_native((GTK_WIDGET(rfi->drawing_area)));
 	GdkSurface *surface = gtk_native_get_surface(native);
 	gdk_surface_get_device_position(surface, keyboard, NULL, NULL, &state);
 
-	// if (state & GDK_LOCK_MASK)
-	// 	toggle_keys_state |= KBD_SYNC_CAPS_LOCK;
-	// if (state & GDK_MOD2_MASK)
-	// 	toggle_keys_state |= KBD_SYNC_NUM_LOCK;
-	// if (state & GDK_MOD5_MASK)
-	// 	toggle_keys_state |= KBD_SYNC_SCROLL_LOCK;
+	if (gdk_device_get_scroll_lock_state(keyboard)){
+		toggle_keys_state |= KBD_SYNC_SCROLL_LOCK;
+	}
+	if (gdk_device_get_num_lock_state(keyboard)){
+		toggle_keys_state |= KBD_SYNC_NUM_LOCK;
+	}
+	if (gdk_device_get_caps_lock_state(keyboard)){
+		toggle_keys_state |= KBD_SYNC_CAPS_LOCK;
+	}
 
 	input->SynchronizeEvent(input, toggle_keys_state);
 	input->KeyboardEvent(input, KBD_FLAGS_RELEASE, 0x0F);

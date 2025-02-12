@@ -55,95 +55,6 @@ void remmina_scrolled_viewport_measure (GtkWidget* widget, GtkOrientation orient
 
 }
 
-
-/* Event handler when mouse move on borders
- * Note that this handler may repeat itself. Zeroing out viewport_motion_handler before returning FALSE will
- * relay the fact that this specific occurrence of timeout has been cancelled.
- * A new one may be scheduled if the mouse pointer moves to the edge again.
- */
-static gboolean remmina_scrolled_viewport_motion_timeout(gpointer data)
-{
-// 	TRACE_CALL(__func__);
-// 	RemminaScrolledViewport *gsv;
-// 	GtkWidget *child;
-// 	GdkDisplay *display;
-// #if GTK_CHECK_VERSION(3, 20, 0)
-// 	GdkSeat *seat;
-// #else
-// 	GdkDeviceManager *device_manager;
-// #endif
-// 	GdkDevice *pointer;
-// 	GdkDisplay *screen; //TODO GTK4 fix screen changes
-// 	GdkSurface *gsvwin;
-// 	gint x, y, mx, my, w, h, rootx, rooty;
-// 	GtkAdjustment *adj;
-// 	gdouble value;
-
-// 	gsv = REMMINA_SCROLLED_VIEWPORT(data);
-// 	if (!gsv || !gsv->viewport_motion_handler)
-// 		// Either the pointer is nullptr or the source id is already 0
-// 		return FALSE;
-// 	if (!REMMINA_IS_SCROLLED_VIEWPORT(data)) {
-// 		gsv->viewport_motion_handler = 0;
-// 		return FALSE;
-// 	}
-// 	if (gtk_widget_get_first_child(data) == NULL) {
-// 		gsv->viewport_motion_handler = 0;
-// 		return FALSE;
-// 	}
-
-// 	child = gtk_widget_get_first_child((gsv));
-// 	if (!GTK_IS_VIEWPORT(child)) {
-// 		gsv->viewport_motion_handler = 0;
-// 		return FALSE;
-// 	}
-
-// 	//gsvwin = gtk_widget_get_window(GTK_WIDGET(gsv));
-// 	GtkNative* native = gtk_widget_get_native((GTK_WIDGET(gsv)));
-// 	gsvwin = gtk_native_get_surface(native);
-// 	display = gdk_display_get_default();
-// 	if (!display) {
-// 		gsv->viewport_motion_handler = 0;
-// 		return FALSE;
-// 	}
-
-// #if GTK_CHECK_VERSION(3, 20, 0)
-// 	seat = gdk_display_get_default_seat(display);
-// 	pointer = gdk_seat_get_pointer(seat);
-// #else
-// 	device_manager = gdk_display_get_device_manager(display);
-// 	pointer = gdk_device_manager_get_client_pointer(device_manager);
-// #endif
-	// gdk_device_get_position(pointer, &screen, &x, &y);
-
-	// w = gdk_surface_get_width(gsvwin) + SCROLL_BORDER_SIZE;   // Add 2px of black scroll border
-	// h = gdk_surface_get_height(gsvwin) + SCROLL_BORDER_SIZE;  // Add 2px of black scroll border
-
-	// gdk_window_get_root_origin(gsvwin, &rootx, &rooty );
-
-	// x -= rootx;
-	// y -= rooty; 
-
-	// mx = (x <= 0 ? -1 : (x >= w - 1 ? 1 : 0));
-	// my = (y <= 0 ? -1 : (y >= h - 1 ? 1 : 0));
-	// if (mx != 0) {
-	// 	gint step = MAX(10, MIN(remmina_pref.auto_scroll_step, w / 5));
-	// 	adj = gtk_scrollable_get_hadjustment(GTK_SCROLLABLE(child));
-	// 	value = gtk_adjustment_get_value(GTK_ADJUSTMENT(adj)) + (gdouble)(mx * step);
-	// 	value = MAX(0, MIN(value, gtk_adjustment_get_upper(GTK_ADJUSTMENT(adj)) - (gdouble)w + 2.0));
-	// 	gtk_adjustment_set_value(GTK_ADJUSTMENT(adj), value);
-	// }
-	// if (my != 0) {
-	// 	gint step = MAX(10, MIN(remmina_pref.auto_scroll_step, h / 5));
-	// 	adj = gtk_scrollable_get_vadjustment(GTK_SCROLLABLE(child));
-	// 	value = gtk_adjustment_get_value(GTK_ADJUSTMENT(adj)) + (gdouble)(my * step);
-	// 	value = MAX(0, MIN(value, gtk_adjustment_get_upper(GTK_ADJUSTMENT(adj)) - (gdouble)h + 2.0));
-	// 	gtk_adjustment_set_value(GTK_ADJUSTMENT(adj), value);
-	// }
-	// return TRUE; TODO GTK4
-	return TRUE;
-}
-
 static gboolean remmina_scrolled_viewport_enter(GtkWidget *self, gdouble x, gdouble y, gpointer data)
 {
 	TRACE_CALL(__func__);
@@ -159,7 +70,6 @@ static gboolean remmina_scrolled_viewport_leave(GtkWidget *self, gpointer data)
            REMMINA_DEBUG("cleaning motion ...");
            remmina_scrolled_viewport_remove_motion(gsv);
         }
-	gsv->viewport_motion_handler = g_timeout_add(20, remmina_scrolled_viewport_motion_timeout, gsv);
 	return FALSE;
 }
 
