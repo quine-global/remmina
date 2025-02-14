@@ -391,7 +391,7 @@
           </object>
         </child>
         <child>
-          <object class="GtkStatusbar" id="statusbar_main">
+          <object class="GtkBox" id="statusbar_main">
             <property name="focusable">1</property>
           </object>
         </child>

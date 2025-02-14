@@ -345,13 +345,11 @@ static gboolean remmina_main_selection_func(GtkTreeSelection *selection, GtkTree
 			   FILENAME_COLUMN, &remminamain->priv->selected_filename,
 			   -1);
 
-	context_id = gtk_statusbar_get_context_id(remminamain->statusbar_main, "status");
-	gtk_statusbar_pop(remminamain->statusbar_main, context_id);
 	if (remminamain->priv->selected_filename) {
 		g_snprintf(buf, sizeof(buf), "%s (%s)", remminamain->priv->selected_name, remminamain->priv->selected_filename);
-		gtk_statusbar_push(remminamain->statusbar_main, context_id, buf);
+		gtk_label_set_label(remminamain->statusbar_label, buf);
 	} else {
-		gtk_statusbar_push(remminamain->statusbar_main, context_id, remminamain->priv->selected_name);
+		gtk_label_set_label(remminamain->statusbar_label, buf);
 	}
 
 	return TRUE;
@@ -768,9 +766,7 @@ static void remmina_main_load_files()
 				    _("The latest successful connection attempt, or a pre-computed date"));
 	/* Show in the status bar the total number of connections found */
 	g_snprintf(buf, sizeof(buf), ngettext("Total %i item.", "Total %i items.", items_count), items_count);
-	context_id = gtk_statusbar_get_context_id(remminamain->statusbar_main, "status");
-	gtk_statusbar_pop(remminamain->statusbar_main, context_id);
-	gtk_statusbar_push(remminamain->statusbar_main, context_id, buf);
+	gtk_label_set_label(remminamain->statusbar_label, buf);
 
 	remmina_network_monitor_status (remminamain->monitor);
 	if (remminamain->monitor->connected){
@@ -782,20 +778,21 @@ static void remmina_main_load_files()
 	}
 
 	if (GTK_IS_WIDGET(remminamain->network_icon)){
-		if (g_object_is_floating(remminamain->network_icon)){
-			g_object_ref_sink(remminamain->network_icon);
-		}
-		g_object_unref(remminamain->network_icon);
+		// do nothing
+	}
+	else{
+		GIcon *icon = g_themed_icon_new (neticon);
+		remminamain->network_icon = gtk_image_new_from_gicon (icon);
+		gtk_widget_set_tooltip_text (remminamain->network_icon, connection_tooltip);
+		gtk_widget_set_halign(remminamain->network_icon, GTK_ALIGN_END);
+		gtk_widget_set_hexpand(remminamain->network_icon, TRUE);
+
+		g_object_unref (icon);
 	}
 		
-	GIcon *icon = g_themed_icon_new (neticon);
-	remminamain->network_icon = gtk_image_new_from_gicon (icon);
-	gtk_widget_set_tooltip_text (remminamain->network_icon, connection_tooltip);
 
-	g_object_unref (icon);
 
-	// gtk_box_pack_start (GTK_BOX(remminamain->statusbar_main), remminamain->network_icon, FALSE, FALSE, 0);
-	// gtk_box_append(GTK_BOX(remminamain->statusbar_main), remminamain->network_icon); TODO GTK4
+	gtk_box_append(GTK_BOX(remminamain->statusbar_main), remminamain->network_icon); //TODO GTK4
 
 }
 
@@ -1873,8 +1870,9 @@ GtkWidget *remmina_main_new(void)
 	remminamain->column_files_list_plugin = GTK_TREE_VIEW_COLUMN(RM_GET_OBJECT("column_files_list_plugin"));
 	remminamain->column_files_list_date = GTK_TREE_VIEW_COLUMN(RM_GET_OBJECT("column_files_list_date"));
 	remminamain->column_files_list_notes = GTK_TREE_VIEW_COLUMN(RM_GET_OBJECT("column_files_list_notes"));
-	// gtk_tree_view_column_set_fixed_width(remminamain->column_files_list_notes, 100);
 	remminamain->statusbar_main = GTK_STATUSBAR(RM_GET_OBJECT("statusbar_main"));
+	remminamain->statusbar_label = gtk_label_new(NULL);
+	gtk_box_append(GTK_BOX(remminamain->statusbar_main), remminamain->statusbar_label);
 	/* signals */
 	GtkEventControllerKey* key_event_controller = (GtkEventControllerKey*)gtk_event_controller_key_new();
 	gtk_widget_add_controller(GTK_WIDGET(remminamain->entry_quick_connect_server), GTK_EVENT_CONTROLLER(key_event_controller));

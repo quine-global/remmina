@@ -80,7 +80,8 @@ typedef struct _RemminaMain {
 	GtkTreeViewColumn *	column_files_list_plugin;
 	GtkTreeViewColumn *	column_files_list_date;
 	GtkTreeViewColumn *	column_files_list_notes;
-	GtkStatusbar *		statusbar_main;
+	GtkBox *			statusbar_main;
+	GtkLabel *			statusbar_label;
 	GtkWidget *		network_icon;
 	/* Non widget objects */
 	GtkShortcutController *		accelgroup_shortcuts;

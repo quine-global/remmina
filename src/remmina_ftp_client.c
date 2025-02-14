@@ -795,11 +795,9 @@ static GMenu* remmina_ftp_client_popup_menu(RemminaFTPClient *client)
 
 	GMenu* menu = g_menu_new();
 	menuitem = g_menu_item_new(_("Download"), "right.download");
-// 	image = gtk_image_new_from_icon_name("org.remmina.Remmina-document-save-symbolic");
 	g_menu_append_item(menu, menuitem);
 
 	menuitem = g_menu_item_new(_("Upload file"), "right.upload_file");
-	// image = gtk_image_new_from_icon_name("org.remmina.Remmina-document-send-symbolic");
 	g_menu_append_item(menu, menuitem);
 
 	menuitem = g_menu_item_new(_("Upload directory"), "right.upload_dir");

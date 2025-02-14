@@ -80,11 +80,6 @@ void remmina_public_create_group(GtkGrid *grid, const gchar *group, gint row, gi
 
 gchar *remmina_public_combo_get_active_text(GtkComboBox *combo);
 
-#if !GTK_CHECK_VERSION(3, 22, 0)
-/* A function for gtk_menu_popup to get the position right below the widget specified by user_data */
-void remmina_public_popup_position(GtkMenu *menu, gint *x, gint *y, gboolean *push_in, gpointer user_data);
-#endif
-
 /* Combine two paths into one by correctly handling trailing slash. Return newly allocated string */
 gchar *remmina_public_combine_path(const gchar *path1, const gchar *path2);
 
@@ -123,4 +118,3 @@ gchar *remmina_public_str_replace(const gchar *string, const gchar *search, cons
  * and overwrites the original string */
 gchar *remmina_public_str_replace_in_place(gchar *string, const gchar *search, const gchar *replacement);
 int remmina_public_split_resolution_string(const char *resolution_string, int *w, int *h);
-gboolean remmina_gtk_check_version(guint major, guint minor, guint micro);

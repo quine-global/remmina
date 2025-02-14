@@ -37,9 +37,6 @@
 
 #include <ctype.h>
 #include "config.h"
-#ifdef HAVE_LIBAVAHI_UI
-#include <avahi-ui/avahi-ui.h>
-#endif
 #include "remmina_public.h"
 #include "remmina_pref.h"
 #include "rcw.h"
@@ -194,11 +191,6 @@ static void remmina_file_editor_show_validation_error_popup(RemminaFileEditor * 
 	GtkWidget *alert_icon = NULL;
 	GtkWindow *err_window = GTK_WINDOW(gtk_window_new());
 	GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-	// GtkNative* native = gtk_widget_get_native(failed_widget);
-	// GdkSurface *window = gtk_native_get_surface(native);
-
-	// GtkAllocation allocation;
-	// gint failed_widget_x, failed_widget_y;
 
 	gchar *markup = g_strdup_printf("<span size='large'>%s</span>", err->message);
 
@@ -236,42 +228,6 @@ static void remmina_file_editor_show_validation_error_popup(RemminaFileEditor * 
 	g_signal_connect(G_OBJECT(err_window), "button-press-event",
 			 G_CALLBACK(gtk_window_close), NULL);
 }
-
-#ifdef HAVE_LIBAVAHI_UI
-
-static void remmina_file_editor_browse_avahi(GtkWidget *button, RemminaFileEditor *gfe)
-{
-	TRACE_CALL(__func__);
-	GtkWidget *dialog;
-	gchar *host;
-
-	dialog = aui_service_dialog_new(_("Choose a Remote Desktop Server"),
-					GTK_WINDOW(gfe),
-					_("_Cancel"), GTK_RESPONSE_CANCEL,
-					_("_OK"), GTK_RESPONSE_ACCEPT,
-					NULL);
-
-	gtk_window_set_transient_for(GTK_WINDOW(dialog), GTK_WINDOW(gfe));
-	aui_service_dialog_set_resolve_service(AUI_SERVICE_DIALOG(dialog), TRUE);
-	aui_service_dialog_set_resolve_host_name(AUI_SERVICE_DIALOG(dialog), TRUE);
-	aui_service_dialog_set_browse_service_types(AUI_SERVICE_DIALOG(dialog),
-						    gfe->priv->avahi_service_type, NULL);
-
-	// if (gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_ACCEPT) {
-	// 	host = g_strdup_printf("[%s]:%i",
-	// 			       aui_service_dialog_get_host_name(AUI_SERVICE_DIALOG(dialog)),
-	// 			       aui_service_dialog_get_port(AUI_SERVICE_DIALOG(dialog)));
-	// } else {
-		host = NULL;
-	// }
-	gtk_window_destroy(GTK_WINDOW(dialog));
-
-	if (host) {
-		gtk_combo_box_text_prepend_text(gfe->priv->server_combo, host);
-		g_free(host);
-	}
-}
-#endif
 
 static void remmina_file_editor_on_realize(GtkWidget *widget, gpointer user_data)
 {
@@ -486,9 +442,6 @@ static void remmina_file_editor_create_server(RemminaFileEditor *gfe, const Remm
 	TRACE_CALL(__func__);
 	RemminaProtocolPlugin *plugin = gfe->priv->plugin;
 	GtkWidget *widget;
-#ifdef HAVE_LIBAVAHI_UI
-	GtkWidget *hbox;
-#endif
 	gchar *s;
 
 	widget = gtk_label_new(_("Server"));
@@ -502,27 +455,7 @@ static void remmina_file_editor_create_server(RemminaFileEditor *gfe, const Remm
 	gtk_widget_set_tooltip_markup(widget, _(server_tips));
 	gfe->priv->server_combo = widget;
 	g_free(s);
-
-#ifdef HAVE_LIBAVAHI_UI
-	if (setting->opt1) {
-		gfe->priv->avahi_service_type = (const gchar *)setting->opt1;
-
-		hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-		gtk_box_append(GTK_BOX(hbox), widget);
-
-		widget = gtk_button_new_with_label("…");
-		s = g_strdup_printf(_("Browse the network to find a %s server"), plugin->name);
-		gtk_widget_set_tooltip_text(widget, s);
-		g_free(s);
-		gtk_box_append(GTK_BOX(hbox), widget);
-		g_signal_connect(G_OBJECT(widget), "clicked", G_CALLBACK(remmina_file_editor_browse_avahi), gfe);
-
-		gtk_grid_attach(GTK_GRID(grid), hbox, 1, row, 1, 1);
-	} else
-#endif
-	{
-		gtk_grid_attach(GTK_GRID(grid), widget, 1, row, 1, 1);
-	}
+	gtk_grid_attach(GTK_GRID(grid), widget, 1, row, 1, 1);
 }
 
 
@@ -1704,24 +1637,6 @@ static GError *remmina_file_editor_update_settings(RemminaFileEditor *	gfe,
 			}
 
 			remmina_file_set_string(priv->remmina_file, (gchar *)key, value);
-		// } else if (GTK_IS_FILE_CHOOSER(widget)) {
-		// 	char* value = gtk_widget_get_sensitive(GTK_WIDGET(widget)) ? g_file_get_path(gtk_file_chooser_get_file(GTK_FILE_CHOOSER(widget))) : NULL;
-
-		// 	if (!gtk_widget_get_sensitive(GTK_WIDGET(widget))) {
-		// 		remmina_file_set_string(priv->remmina_file, (gchar *)key, value);
-		// 		continue;
-		// 	}
-
-		// 	if (!remmina_file_editor_validate_settings(gfe, (gchar *)key, value, &err)) {
-		// 		// Error while validating!
-		// 		// err should be set now.
-		// 		g_free(value);
-		// 		*failed_widget = widget;
-		// 		break;
-		// 	}
-
-		// 	remmina_file_set_string(priv->remmina_file, (gchar *)key, value);
-		// 	g_free(value);
 		} else if (GTK_IS_CHECK_BUTTON(widget)) {
 			gboolean value = gtk_check_button_get_active(GTK_CHECK_BUTTON(widget));
 

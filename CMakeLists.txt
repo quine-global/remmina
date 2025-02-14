@@ -539,17 +539,6 @@ if(GCRYPT_FOUND)
   add_definitions(-DHAVE_LIBGCRYPT)
 endif()
 
-# avahi for discovery over mDNS/DNS-SD daemon
-# if(UNIX AND NOT APPLE)
-#   find_suggested_package(Avahi)
-#   if(AVAHI_FOUND)
-#     message(STATUS "AVAHI_INCLUDE_DIRS=${AVAHI_INCLUDE_DIRS}")
-#     message(STATUS "AVAHI_LIBRARIES=${AVAHI_LIBRARIES}")
-#     add_definitions(-DHAVE_LIBAVAHI_UI)
-#     add_definitions(-DHAVE_LIBAVAHI_CLIENT)
-#   endif()
-# endif()
-
 option(WITH_ICON_CACHE "Generate the icon cache during install target" ON)
 if(WITH_ICON_CACHE)
   message(STATUS "Icon cache will be generated")

@@ -73,6 +73,9 @@ gboolean remmina_external_tools_from_filename(RemminaMain *remminamain, gchar* r
 	if (dir == NULL)
 		return FALSE;
 
+	GdkRectangle coords;
+	gtk_popover_get_pointing_to(remminamain->menu_popup, &coords);
+
 	menu = g_menu_new();
 
 	while ((name = g_dir_read_name(dir)) != NULL) {
@@ -94,7 +97,7 @@ gboolean remmina_external_tools_from_filename(RemminaMain *remminamain, gchar* r
 
 	GtkPopover* popover_menu = (GtkPopover*)gtk_popover_menu_new_from_model(G_MENU_MODEL(menu));
 	gtk_widget_set_parent(GTK_WIDGET(popover_menu), remminamain->tree_files_list);
-	// gtk_popover_set_pointing_to(popover_menu, &coords);
+	gtk_popover_set_pointing_to(popover_menu, &coords);
 	gtk_popover_popup(popover_menu);
 
 	return TRUE;

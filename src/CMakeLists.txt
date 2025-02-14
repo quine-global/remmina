@@ -34,8 +34,6 @@ list(
   REMMINA_SRCS
   "remmina_about.c"
   "remmina_about.h"
-  "remmina_avahi.c"
-  "remmina_avahi.h"
   "remmina.c"
   "remmina.h"
   "remmina_bug_report.c"
