@@ -488,7 +488,7 @@ static void remmina_pref_dialog_init(void)
 
 #if !defined (HAVE_LIBVTE)
 	align = GTK_WIDGET(GET_OBJECT("alignment_terminal"));
-	// gtk_widget_set_sensitive(align, FALSE);
+	gtk_widget_set_sensitive(align, FALSE);
 #endif
 
 #if !defined (HAVE_LIBSSH)

@@ -100,7 +100,7 @@ remmina_widget_pool_find_by_window(GType type, GdkSurface *window)
 		// for (parent = window; parent ;  parent = gdk_window_get_parent(parent)) { 
 		// 	if (gtk_widget_get_window(widget) == parent)
 		// 		return widget;
-		// }
+		// } TODO GTK4
 		GtkNative* native = gtk_widget_get_native(widget);
 		surface = gtk_native_get_surface(native);
 		if (surface == window){

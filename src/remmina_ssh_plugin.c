@@ -770,7 +770,7 @@ GtkWidget *remmina_plugin_pop_search_new(GtkWidget *relative_to, RemminaProtocol
 
 	g_signal_connect(search_widget->wrap_around_checkbutton, "toggled", G_CALLBACK(remmina_search_widget_wrap_around_toggled), gpdata);
 
-	// remmina_search_widget_update_sensitivity(search_widget);
+	remmina_search_widget_update_sensitivity(search_widget);
 	return search_widget->window;
 }
 
@@ -879,27 +879,6 @@ remmina_ssh_plugin_popup_menu(GtkGestureClick* self,
 	gtk_widget_set_parent(GTK_WIDGET(popover_menu), gpdata->vte);
 	gtk_popover_set_pointing_to(popover_menu, &coords);
 	gtk_popover_popup(popover_menu);
-
-
-
-
-
-
-	// if (gtk_gesture_single_get_current_button(GTK_GESTURE_SINGLE(self)) == MOUSE_BUTTON_RIGHT) {
-	// 	//get coordinates of click
-	// 	GdkRectangle coords = {.x = x, .y = y, .width = 0, .height = 0};		
-	// 	// For now, if more than one selected row, display only a delete menu option
-	// 	if (gtk_tree_selection_count_selected_rows(gtk_tree_view_get_selection(remminamain->tree_files_list)) > 1) {
-	// 		gtk_popover_set_pointing_to(remminamain->menu_popup_delete_rc, &coords);
-	// 		gtk_popover_popup(remminamain->menu_popup_delete_rc);
-
-	// 	}
-	// 	else {
-	// 		gtk_popover_set_pointing_to(remminamain->menu_popup, &coords);
-	// 		gtk_popover_popup(remminamain->menu_popup);
-	// 	}
-	// }
-
 
 	return FALSE;
 }

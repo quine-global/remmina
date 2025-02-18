@@ -93,7 +93,7 @@ RemminaMessagePanel *remmina_message_panel_new()
 		"orientation", GTK_ORIENTATION_VERTICAL,
 		"spacing", 0,
 		NULL);
-	// gtk_widget_set_size_request(mp, 0, 60);
+	gtk_widget_set_size_request(mp, 0, 60);
 
 	priv = remmina_message_panel_get_instance_private(mp);
 
@@ -252,7 +252,6 @@ void remmina_message_panel_setup_question(RemminaMessagePanel *mp, const gchar *
 		gtk_grid_attach(GTK_GRID(grid), w, 0, 1, 1, 1);
 		/* A button for yes and one for no */
 		bbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
-		// gtk_button_box_set_layout(GTK_BUTTON_BOX(bbox), GTK_BUTTONBOX_START);
 		gtk_grid_attach(GTK_GRID(grid), bbox, 0, 2, 1, 1);
 		w = gtk_button_new_with_label(_("Yes"));
 		gtk_widget_set_valign(GTK_WIDGET(w), GTK_ALIGN_CENTER);
@@ -635,10 +634,6 @@ void remmina_message_panel_focus_auth_entry(RemminaMessagePanel *mp)
 		return;
 	priv = remmina_message_panel_get_instance_private(mp);
 
-	/* Activate default button */
-	w = priv->w[REMMINA_MESSAGE_PANEL_BUTTONTOFOCUS];
-	// if (w && G_TYPE_CHECK_INSTANCE_TYPE(w, gtk_button_get_type()))
-	// 	gtk_widget_grab_default(w);
 
 	w = priv->w[REMMINA_MESSAGE_PANEL_USERNAME];
 	if (w == NULL)
@@ -740,8 +735,6 @@ void remmina_message_panel_field_set_filename(RemminaMessagePanel *mp, int entry
 	priv = remmina_message_panel_get_instance_private(mp);
 	if (priv->w[entryid] == NULL)
 		return;
-	// if (!G_TYPE_CHECK_INSTANCE_TYPE(priv->w[entryid], gtk_file_chooser_button_get_type()))
-	// 	return;
 
 	gtk_file_chooser_set_file(GTK_FILE_CHOOSER(priv->w[entryid]), g_file_new_for_path(filename), NULL);
 }
@@ -758,8 +751,6 @@ gchar* remmina_message_panel_field_get_filename(RemminaMessagePanel *mp, int ent
 
 	if (priv->w[entryid] == NULL)
 		return NULL;
-	// if (!G_TYPE_CHECK_INSTANCE_TYPE(priv->w[entryid], gtk_file_chooser_button_get_type()))
-	// 	return NULL;
 
 	return g_file_get_path(gtk_file_chooser_get_file(GTK_FILE_CHOOSER(priv->w[entryid])));
 }

@@ -99,9 +99,7 @@ void remmina_key_chooser_new(GtkWindow *parent_window, gboolean use_modifiers, G
 	g_signal_connect(gtk_builder_get_object(builder, "switch_option_key_modifier"), "state-set",
 		G_CALLBACK(remmina_key_chooser_dialog_set_option_modifier), arguments);
 	
-	/* Connect the GtkEventBox signal */
 	GtkEventControllerKey* key_event_controller = (GtkEventControllerKey*)gtk_event_controller_key_new();
-	// GtkBox* eventbox_key_chooser = GTK_BOX(gtk_builder_get_object(builder, "eventbox_key_chooser"));
 	gtk_widget_add_controller(GTK_WIDGET(dialog), GTK_EVENT_CONTROLLER(key_event_controller));
 	gtk_window_set_modal(GTK_WINDOW(dialog), true);
 

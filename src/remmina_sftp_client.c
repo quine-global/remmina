@@ -663,8 +663,8 @@ remmina_sftp_client_thread_main(gpointer data)
 
 	if (!client->thread_abort && refresh) {
 		tmp = remmina_ftp_client_get_dir(REMMINA_FTP_CLIENT(client));
-		// if (g_strcmp0(tmp, refreshdir) == 0)
-		// 	IDLE_ADD((GSourceFunc)remmina_sftp_client_refresh, client);
+		if (g_strcmp0(tmp, refreshdir) == 0)
+			IDLE_ADD((GSourceFunc)remmina_sftp_client_refresh, client);
 		g_free(tmp);
 	}
 	g_free(refreshdir);
