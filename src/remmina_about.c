@@ -59,9 +59,7 @@ void remmina_about_open(GtkWindow *parent)
 		gtk_window_set_transient_for(GTK_WINDOW(dialog), parent);
 		gtk_window_set_destroy_with_parent(GTK_WINDOW(dialog), TRUE);
 	}
-	
-	g_signal_connect(dialog, "response", G_CALLBACK(gtk_window_destroy), NULL); 
-	
+		
 	gtk_window_present(GTK_WINDOW(dialog));
 	g_object_unref(G_OBJECT(builder));
 }

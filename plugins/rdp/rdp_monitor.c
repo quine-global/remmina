@@ -161,16 +161,16 @@ void remmina_rdp_monitor_get (rfContext *rfi, gchar **monitorids, guint32 *maxwi
 		REMMINA_PLUGIN_DEBUG("Monitor n %d physical  width: %d", i, current->attributes.physicalWidth);
 		current->orig_screen = index;
 		if (!primary_found) {
-			freerdp_settings_set_uint32(settings, FreeRDP_MonitorLocalShiftX, current->x);
-			freerdp_settings_set_uint32(settings, FreeRDP_MonitorLocalShiftY, current->y);
+			freerdp_settings_set_int32(settings, FreeRDP_MonitorLocalShiftX, current->x);
+			freerdp_settings_set_int32(settings, FreeRDP_MonitorLocalShiftY, current->y);
 		}
 		if (!primary_found && current->x == 0 &&
 				current->y == 0)
 		{
 			REMMINA_PLUGIN_DEBUG ("Monitor %d has 0,0 coordinates", index);
 			current->is_primary = TRUE;
-			freerdp_settings_set_uint32(settings, FreeRDP_MonitorLocalShiftX, current->x);
-			freerdp_settings_set_uint32(settings, FreeRDP_MonitorLocalShiftY, current->y);
+			freerdp_settings_set_int32(settings, FreeRDP_MonitorLocalShiftX, current->x);
+			freerdp_settings_set_int32(settings, FreeRDP_MonitorLocalShiftY, current->y);
 			primary_found = TRUE;
 			REMMINA_PLUGIN_DEBUG ("Primary monitor set to id: %d", index);
 		}

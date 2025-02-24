@@ -788,12 +788,9 @@ static void remmina_main_load_files()
 		gtk_widget_set_hexpand(remminamain->network_icon, TRUE);
 
 		g_object_unref (icon);
+		gtk_box_append(GTK_BOX(remminamain->statusbar_main), remminamain->network_icon); 
 	}
 		
-
-
-	gtk_box_append(GTK_BOX(remminamain->statusbar_main), remminamain->network_icon); //TODO GTK4
-
 }
 
 void remmina_main_load_files_cb(GtkEntry *entry, char *string, gpointer user_data)
@@ -1332,7 +1329,7 @@ static void remmina_set_file_chooser_filters(GtkFileDialog *chooser, GListStore*
 	filter = gtk_file_filter_new();
 	gtk_file_filter_set_name(filter, _("Virt-Viewer Files"));
 	gtk_file_filter_add_pattern(filter, "*.vv");
-	gtk_file_chooser_add_filter(chooser, filter);
+	g_list_store_append(filter_list, filter);
 
 	filter = gtk_file_filter_new();
 	gtk_file_filter_set_name(filter, _("All Files"));
@@ -1870,7 +1867,7 @@ GtkWidget *remmina_main_new(void)
 	remminamain->column_files_list_plugin = GTK_TREE_VIEW_COLUMN(RM_GET_OBJECT("column_files_list_plugin"));
 	remminamain->column_files_list_date = GTK_TREE_VIEW_COLUMN(RM_GET_OBJECT("column_files_list_date"));
 	remminamain->column_files_list_notes = GTK_TREE_VIEW_COLUMN(RM_GET_OBJECT("column_files_list_notes"));
-	remminamain->statusbar_main = GTK_STATUSBAR(RM_GET_OBJECT("statusbar_main"));
+	remminamain->statusbar_main = GTK_BOX(RM_GET_OBJECT("statusbar_main"));
 	remminamain->statusbar_label = gtk_label_new(NULL);
 	gtk_box_append(GTK_BOX(remminamain->statusbar_main), remminamain->statusbar_label);
 	/* signals */

@@ -258,7 +258,6 @@ void remmina_pref_dialog_on_action_close(GSimpleAction *action, GVariant *param,
 	for (int i = 0; i < page_count; i++ ){
 		GtkScrolledWindow* page = (GtkScrolledWindow*)gtk_notebook_get_nth_page(remmina_pref_dialog->notebook_preferences, i);
 		gtk_notebook_remove_page(remmina_pref_dialog->notebook_preferences, -1);
-		g_object_unref((page));
 	}
 		g_object_unref(remmina_pref_dialog->notebook_preferences);
 
