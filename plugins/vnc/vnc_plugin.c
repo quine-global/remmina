@@ -1292,8 +1292,14 @@ static gboolean remmina_plugin_vnc_main(RemminaProtocolWidget *gp)
 			REMMINA_PLUGIN_DEBUG("cl->destPort: %d", cl->destPort);
 		}
 
-		cl->appData.useRemoteCursor = (
-			remmina_plugin_service->file_get_int(remminafile, "showcursor", FALSE) ? FALSE : TRUE);
+		int showcursor = remmina_plugin_service->file_get_int(remminafile, "showcursor", FALSE);
+
+		cl->appData.useRemoteCursor = (showcursor ? FALSE : TRUE);
+		if (showcursor){
+			GdkCursor* Cursor = gdk_cursor_new_from_name("none", NULL);
+			gtk_widget_set_cursor(gpdata->drawing_area, Cursor);
+		}
+
 
 		remmina_plugin_vnc_update_quality(cl, quality);
 		remmina_plugin_vnc_update_colordepth(cl, colordepth);

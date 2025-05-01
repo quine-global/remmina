@@ -56,6 +56,7 @@ typedef struct _RemminaPrefDialog {
 	GtkButton *	filechooserbutton_options_screenshots_path;
 	GtkEntry *		entry_options_screenshot_name;
 	GtkSwitch *		switch_appearance_grab_color;
+	GtkSwitch *		switch_options_deny_screenshot_clipboard;
 	GtkSwitch *		switch_options_remember_last_view_mode;
 	GtkSwitch *		switch_options_confirm_close;
 	GtkSwitch *		switch_security_use_primary_password;
@@ -76,6 +77,8 @@ typedef struct _RemminaPrefDialog {
 	GtkCheckButton *	checkbutton_appearance_show_tabs;
 	GtkCheckButton *	checkbutton_appearance_show_notes;
 	GtkCheckButton *	checkbutton_appearance_mp_left;
+	GtkCheckButton *	checkbutton_appearance_start_fullscreen;
+	GtkCheckButton *	checkbutton_appearance_start_dynres;
 	GtkCheckButton *	checkbutton_appearance_hide_toolbar;
 	GtkCheckButton *	checkbutton_appearance_hide_searchbar;
 	GtkComboBox *		comboboxtext_options_double_click;

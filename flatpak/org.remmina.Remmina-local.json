@@ -26,6 +26,7 @@
         "--socket=pulseaudio",
         "--socket=ssh-auth",
         "--socket=wayland",
+        "--env=OPENSSL_CONF=/app/share/legacy-openssl.cnf",
         "--env=DCONF_USER_CONFIG_DIR=.config/dconf",
         "--device=all",
         "--talk-name=ca.desrt.dconf",
@@ -540,7 +541,6 @@
                 "-DWITH_FUSE:BOOL=OFF",
                 "-DWITH_WEBVIEW:BOOL=OFF",
                 "-DWITH_PKCS11:BOOL=ON",
-                "-DWITH_KRB5:BOOL=OFF",
                 "-DALLOW_IN_SOURCE_BUILD=ON"
 
             ],
@@ -548,8 +548,8 @@
                 {
                     "type": "git",
                     "url": "https://github.com/FreeRDP/FreeRDP.git",
-                    "tag": "3.2.0",
-                    "commit": "bb87d4ca5072c40e83ed92130a6674bf245d1f2f",
+                    "tag": "3.14.1",
+                    "commit": "4019dcd4097d550d02dd6b70ee88b6a1189be26c",
                     "x-checker-data": {
                         "type": "git",
                         "tag-pattern": "^([\\d.]+)$"

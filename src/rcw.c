@@ -351,6 +351,10 @@ static RemminaScaleMode get_current_allowed_scale_mode(RemminaConnectionObject *
 	plugin_can_scale = remmina_protocol_widget_query_feature_by_type(REMMINA_PROTOCOL_WIDGET(cnnobj->proto),
 									 REMMINA_PROTOCOL_FEATURE_TYPE_SCALE);
 
+	if (remmina_pref.start_dynres){
+		scalemode = REMMINA_PROTOCOL_WIDGET_SCALE_MODE_DYNRES;
+	}
+
 	/* Forbid scalemode REMMINA_PROTOCOL_WIDGET_SCALE_MODE_DYNRES when not possible */
 	if ((!plugin_has_dynres) && scalemode == REMMINA_PROTOCOL_WIDGET_SCALE_MODE_DYNRES)
 		scalemode = REMMINA_PROTOCOL_WIDGET_SCALE_MODE_NONE;
@@ -358,7 +362,7 @@ static RemminaScaleMode get_current_allowed_scale_mode(RemminaConnectionObject *
 	/* Forbid scalemode REMMINA_PROTOCOL_WIDGET_SCALE_MODE_SCALED when not possible */
 	if (!plugin_can_scale && scalemode == REMMINA_PROTOCOL_WIDGET_SCALE_MODE_SCALED)
 		scalemode = REMMINA_PROTOCOL_WIDGET_SCALE_MODE_NONE;
-
+	
 	if (scale_avail)
 		*scale_avail = plugin_can_scale;
 	if (dynres_avail)
@@ -465,10 +469,16 @@ static void rcw_keyboard_grab(RemminaConnectionWindow *cnnwin)
 static void rcw_close_all_connections(RemminaConnectionWindow *cnnwin)
 {
 	RemminaConnectionWindowPriv *priv = cnnwin->priv;
-	GtkNotebook *notebook = GTK_NOTEBOOK(priv->notebook);
+	GtkNotebook *notebook;
 	GtkWidget *w;
 	RemminaConnectionObject *cnnobj;
 	gint i, n;
+
+	/* connection already closed */
+	if (!priv)
+		return;
+
+	notebook = GTK_NOTEBOOK(priv->notebook);
 
 	if (GTK_IS_WIDGET(notebook)) {
 		n = gtk_notebook_get_n_pages(notebook);
@@ -501,6 +511,12 @@ gboolean rcw_delete(RemminaConnectionWindow *cnnwin)
 	GtkNotebook *notebook = GTK_NOTEBOOK(priv->notebook);
 	GtkAlertDialog *dialog;
 	gint i, n, nopen;
+
+	/* connection already closed */
+	if (!priv)
+		return TRUE;
+
+	notebook = GTK_NOTEBOOK(priv->notebook);
 
 	if (!REMMINA_IS_CONNECTION_WINDOW(cnnwin))
 		return TRUE;
@@ -3115,7 +3131,6 @@ static gboolean rcw_on_configure(GtkWidget *widget,
 	return FALSE;
 }
 
-
 static void rcw_create_floating_toolbar(RemminaConnectionWindow *cnnwin, gint mode)
 {
 	TRACE_CALL(__func__);
@@ -4507,6 +4522,10 @@ GtkWidget *rcw_open_from_file_full(RemminaFile *remminafile, GCallback disconnec
 
 	if (fullscreen)
 		view_mode = VIEWPORT_FULLSCREEN_MODE;
+
+	if (remmina_pref.start_fullscreen){
+		view_mode = VIEWPORT_FULLSCREEN_MODE;
+	}
 
 	/* Create the viewport to make the RemminaProtocolWidget scrollable */
 	cnnobj->viewport = gtk_viewport_new(NULL, NULL);

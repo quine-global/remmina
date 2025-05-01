@@ -140,6 +140,7 @@ typedef struct _RemminaPref {
 	const gchar *		datadir_path;
 	const gchar *		remmina_file_name;
 	const gchar *		screenshot_path;
+	gboolean		deny_screenshot_clipboard;
 	const gchar *		screenshot_name;
 	gboolean		save_view_mode;
 	gint			default_action;
@@ -156,6 +157,8 @@ typedef struct _RemminaPref {
 	gboolean		always_show_tab;
 	gboolean		always_show_notes;
 	gboolean		mp_left;
+	gboolean		start_fullscreen;
+	gboolean		start_dynres;
 	gboolean		hide_connection_toolbar;
 	gboolean		hide_searchbar;
 	gint			default_mode;

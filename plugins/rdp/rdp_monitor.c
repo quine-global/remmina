@@ -166,7 +166,23 @@ void remmina_rdp_monitor_get (rfContext *rfi, gchar **monitorids, guint32 *maxwi
 			freerdp_settings_set_int32(settings, FreeRDP_MonitorLocalShiftX, current->x);
 			freerdp_settings_set_int32(settings, FreeRDP_MonitorLocalShiftY, current->y);
 			primary_found = TRUE;
-			REMMINA_PLUGIN_DEBUG ("Primary monitor set to id: %d", index);
+			if (current->x != 0 || current->y != 0)
+			{
+				REMMINA_PLUGIN_DEBUG ("Primary monitor not at 0,0 coordinates: %d", index);
+				freerdp_settings_set_int32(settings, FreeRDP_MonitorLocalShiftX, current->x);
+				freerdp_settings_set_int32(settings, FreeRDP_MonitorLocalShiftY, current->y);
+			}
+		} else {
+			if (!primary_found && current->x == 0 &&
+					current->y == 0)
+			{
+				REMMINA_PLUGIN_DEBUG ("Monitor %d has 0,0 coordinates", index);
+				current->is_primary = TRUE;
+				freerdp_settings_set_int32(settings, FreeRDP_MonitorLocalShiftX, current->x);
+				freerdp_settings_set_int32(settings, FreeRDP_MonitorLocalShiftY, current->y);
+				primary_found = TRUE;
+				REMMINA_PLUGIN_DEBUG ("Primary monitor set to id: %d", index);
+			}
 		}
 		REMMINA_PLUGIN_DEBUG ("Local X Shift: %d", freerdp_settings_get_uint32(settings, FreeRDP_MonitorLocalShiftX));
 		REMMINA_PLUGIN_DEBUG ("Local Y Shift: %d", freerdp_settings_get_uint32(settings, FreeRDP_MonitorLocalShiftY));
@@ -188,7 +204,9 @@ void remmina_rdp_monitor_get (rfContext *rfi, gchar **monitorids, guint32 *maxwi
 		index++;
 
 	}
+#if FREERDP_VERSION_MAJOR >= 3
 	freerdp_settings_set_monitor_def_array_sorted(settings, rdp_monitors, index);
+#endif
 	freerdp_settings_set_uint32(settings, FreeRDP_MonitorCount, index);
 	/* Subtract monitor shift from monitor variables for server-side use.
 	 * We maintain monitor shift value as Window requires the primary monitor to have a
