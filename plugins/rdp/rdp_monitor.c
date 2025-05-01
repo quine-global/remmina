@@ -98,15 +98,9 @@ void remmina_rdp_monitor_get (rfContext *rfi, gchar **monitorids, guint32 *maxwi
 
 	display = gdk_display_get_default ();
 	monitors = gdk_display_get_monitors(display);
-	//n_monitors = gdk_display_get_n_monitors(display);
 	n_monitors = g_list_model_get_n_items(monitors);
 
-	/* Get monitor at windows currently in use */
-	//w = gtk_widget_get_window(rfi->drawing_area);
-	// GtkNative* native = gtk_widget_get_native((GTK_WIDGET(rfi->drawing_area)));
-	// GtkSurface* surface = gtk_native_get_surface(native);
-	// current_monitor =	gdk_display_get_monitor_at_surface(display, surface);
-	//current_monitor = gdk_display_get_monitor_at_window (display, w);
+	rdpMonitor* rdp_monitors = calloc(n_monitors + 1, sizeof(rdpMonitor));
 
 	/* we got monitorids as options */
 	if (*monitorids)
@@ -134,7 +128,7 @@ void remmina_rdp_monitor_get (rfContext *rfi, gchar **monitorids, guint32 *maxwi
 		}
 
 		monitor = g_list_model_get_item(monitors, index);
-		current = &base[index];
+		current = &rdp_monitors[index];
 		REMMINA_PLUGIN_DEBUG("Monitor n %d", index);
 		/* If the desktop env in use doesn't have the working area concept
 		 * gdk_monitor_get_workarea will return the monitor geometry*/
@@ -147,10 +141,10 @@ void remmina_rdp_monitor_get (rfContext *rfi, gchar **monitorids, guint32 *maxwi
 		 * we must multiply by the scale factor */
 		scale = gdk_monitor_get_scale_factor (monitor);
 		REMMINA_PLUGIN_DEBUG("Monitor n %d scale: %d", index, scale);
-		geometry.x *= scale;
-		geometry.y *= scale;
-		geometry.width *= scale;
-		geometry.height *= scale;
+		// geometry.x *= scale;
+		// geometry.y *= scale;
+		// geometry.width *= scale;
+		// geometry.height *= scale;
 		REMMINA_PLUGIN_DEBUG("Monitor n %d width: %d", index, geometry.width);
 		REMMINA_PLUGIN_DEBUG("Monitor n %d height: %d", index, geometry.height);
 		current->width = geometry.width;
@@ -194,6 +188,7 @@ void remmina_rdp_monitor_get (rfContext *rfi, gchar **monitorids, guint32 *maxwi
 		index++;
 
 	}
+	freerdp_settings_set_monitor_def_array_sorted(settings, rdp_monitors, index);
 	freerdp_settings_set_uint32(settings, FreeRDP_MonitorCount, index);
 	/* Subtract monitor shift from monitor variables for server-side use.
 	 * We maintain monitor shift value as Window requires the primary monitor to have a
@@ -204,7 +199,7 @@ void remmina_rdp_monitor_get (rfContext *rfi, gchar **monitorids, guint32 *maxwi
 	 */
 	for (gint i = 0; i < freerdp_settings_get_uint32(settings, FreeRDP_MonitorCount); i++)
 	{
-		rdpMonitor* current = &base[i];
+		rdpMonitor* current = &rdp_monitors[i];
 		current->x =
 			current->x - freerdp_settings_get_uint32(settings, FreeRDP_MonitorLocalShiftX);
 		REMMINA_PLUGIN_DEBUG("Monitor n %d calculated x: %d", i, current->x);
