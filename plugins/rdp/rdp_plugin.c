@@ -1511,7 +1511,7 @@ static void remmina_rdp_send_ctrlaltdel(RemminaProtocolWidget *gp)
 	rfContext *rfi = GET_PLUGIN_DATA(gp);
 
 	remmina_plugin_service->protocol_plugin_send_keys_signals(rfi->drawing_area,
-								  keys, G_N_ELEMENTS(keys), GDK_KEY_PRESS | GDK_KEY_RELEASE);
+								  keys, G_N_ELEMENTS(keys), GDK_KEY_PRESS | GDK_KEY_RELEASE); //TODO gtk4
 }
 
 static gboolean remmina_rdp_set_connection_type(rdpSettings *settings, guint32 type)
@@ -2669,14 +2669,14 @@ static gboolean complete_cleanup_on_main_thread(gpointer data)
 	RemminaProtocolWidget *gp;
 
 	remmina_rdp_clipboard_free(rfi);
-
+	if (!orphaned) remmina_rdp_event_uninit(gp);
 	gdi_free(rfi->clientContext.context.instance);
 
 	gp = rfi->protocol_widget;
 	if (GET_PLUGIN_DATA(gp) == NULL) orphaned = true; else orphaned = false;
 
 	remmina_rdp_cliprdr_detach_owner(gp);
-	if (!orphaned) remmina_rdp_event_uninit(gp);
+	
 
 	if (!orphaned) g_object_steal_data(G_OBJECT(gp), "plugin-data");
 

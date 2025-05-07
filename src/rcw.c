@@ -404,8 +404,9 @@ static void rcw_kp_ungrab(RemminaConnectionWindow *cnnwin)
 	GtkNative* native = gtk_widget_get_native((GTK_WIDGET(cnnwin)));
 
 	GdkSurface *surface = gtk_native_get_surface(native);
-	gdk_toplevel_restore_system_shortcuts(GDK_TOPLEVEL(surface));
-
+	if (GDK_IS_TOPLEVEL(surface)){
+		gdk_toplevel_restore_system_shortcuts(GDK_TOPLEVEL(surface));
+	}
 }
 
 
@@ -442,15 +443,13 @@ void rcw_grab_notification_check(GObject* self, GParamSpec* pspec, gpointer user
 
 	if (strcmp(g_param_spec_get_name(pspec), "shortcuts-inhibited") == 0) {
 		g_object_get (GDK_TOPLEVEL (self), "shortcuts-inhibited", &(cnnwin->priv->kbcaptured), NULL);
-		
-	}
-			
+	}			
 }
+
 
 static void rcw_keyboard_grab(RemminaConnectionWindow *cnnwin)
 {
 	TRACE_CALL(__func__);
-
 
 	if (cnnwin->priv->kbcaptured) {
 #if DEBUG_KB_GRABBING
@@ -1437,7 +1436,7 @@ void rco_switch_page_activate(GSimpleAction *action, GVariant *param, gpointer d
 			return;
 		}
 
-	page_num = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(action), "new-page-num"));
+	page_num = atoi(g_object_get_data(G_OBJECT(action), "new-page-num"));
 	cnnobj = (RemminaConnectionObject *)g_object_get_data(G_OBJECT(action), "cnnobj");
 
 	RemminaConnectionWindowPriv *priv = cnnobj->cnnwin->priv;
@@ -1490,6 +1489,7 @@ static void rcw_toolbar_switch_page(GtkWidget *toggle, RemminaConnectionWindow *
 		const char* label_base = remmina_file_get_string(cnnobj->remmina_file, "name");
 		strcpy(label, label_base);
 		strcat(label, trail);
+		strcat(label, g_strdup_printf("%i", i));
 		rcw_create_action_names(name, detailed_action, label, "");
 
 
@@ -1498,7 +1498,7 @@ static void rcw_toolbar_switch_page(GtkWidget *toggle, RemminaConnectionWindow *
 		GMenuItem* menuitem = g_menu_item_new(label_base, detailed_action);
 		//save these to be accessed in callback 
 		g_object_set_data(G_OBJECT(action), "cnnobj", (gpointer)cnnobj);
-		g_object_set_data(G_OBJECT(action), "new-page-num", GINT_TO_POINTER(i));
+		g_object_set_data(G_OBJECT(action), "new-page-num", g_strdup_printf("%i", i));
 
 		g_signal_connect (action, "activate", G_CALLBACK (rco_switch_page_activate), menuitem);
 		g_action_map_add_action (G_ACTION_MAP (cur_cnnobj->action_group), G_ACTION (action));
@@ -1760,57 +1760,6 @@ static void rcw_create_toolbar_actions(GSimpleActionGroup* actions, RemminaConne
 
 		
 		
-	}
-
-	/* If the plugin accepts keystrokes include the keystrokes menu */
-	if (remmina_protocol_widget_plugin_receives_keystrokes(REMMINA_PROTOCOL_WIDGET(cnnobj->proto))) {
-		/* Get the registered keystrokes list */
-		keystrokes = g_strsplit(remmina_pref.keystrokes, STRING_DELIMITOR, -1);
-		if (g_strv_length(keystrokes)) {
-			/* Add a keystrokes submenu */
-			GMenu* submenu = g_menu_new();
-			/* Add each registered keystroke */
-			for (i = 0; i < g_strv_length(keystrokes); i++) {
-				keystroke_values = g_strsplit(keystrokes[i], STRING_DELIMITOR2, -1);
-				if (g_strv_length(keystroke_values) > 1) {
-					/* Add the keystroke if no description was available */
-					char name[80];
-					strcpy(name, keystroke_values[0]);
-					char detailed_action[80];
-					strcpy(detailed_action, "rcw.");
-					char* ptr = name;
-					while(*ptr){
-						if (*ptr == ' '){
-							*ptr = '_';
-						}
-						ptr++;
-					}
-					strcat(detailed_action, name);
-					GSimpleAction *action = g_simple_action_new (name, NULL);
-
-					GMenuItem* menuitem = g_menu_item_new(
-						g_strdup(keystroke_values[strlen(keystroke_values[0]) ? 0 : 1]), detailed_action);
-
-					g_object_set_data(G_OBJECT(action), "keystrokes", g_strdup(keystroke_values[1]));
-					g_signal_connect(G_OBJECT(action), "activate",
-								 G_CALLBACK(rcw_handle_keystrokes),
-								 REMMINA_PROTOCOL_WIDGET(cnnobj->proto));
-
-					g_action_map_add_action (G_ACTION_MAP (actions), G_ACTION (action));
-					g_menu_append_item(submenu, menuitem);
-				}
-				g_strfreev(keystroke_values);
-			}
-
-			GMenuItem* menuitem = g_menu_item_new("Send clipboard content as keystrokes", "rcw.send_clipboard_keystrokes");
-			// g_signal_connect_swapped(G_OBJECT(menuitem), "activate",
-			// 			 G_CALLBACK(remmina_protocol_widget_send_clipboard),
-			// 			 REMMINA_PROTOCOL_WIDGET(cnnobj->proto));
-			g_menu_append_item(submenu, menuitem);
-			g_menu_append_submenu(G_MENU(cnnobj->toolbar_menu), "Keystrokes", G_MENU_MODEL(submenu));
-
-		}
-		g_strfreev(keystrokes);
 	}
 }
 
@@ -3587,16 +3536,13 @@ static void rcw_update_notebook(RemminaConnectionWindow *cnnwin, GtkWidget* chil
 	GtkNotebook *notebook;
 	gint n;
 	RemminaConnectionObject *cnnobj_newpage;
-	GtkWidget* first_page;
 
 	notebook = GTK_NOTEBOOK(cnnwin->priv->notebook);
-	
-	first_page = gtk_notebook_get_nth_page(notebook, 0);
-
-	if (first_page != child){
-		cnnobj_newpage = g_object_get_data(G_OBJECT(first_page), "cnnobj");
-		g_object_set_data(G_OBJECT(child), "cnnobj", cnnobj_newpage);
+	cnnobj_newpage = (RemminaConnectionObject *)g_object_get_data(G_OBJECT(child), "cnnobj");
+	if (cnnobj_newpage){
+		cnnobj_newpage->cnnwin = cnnwin;
 	}
+
 	
 	switch (cnnwin->priv->view_mode) {
 	case SCROLLED_WINDOW_MODE:

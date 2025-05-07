@@ -109,7 +109,7 @@ enum panel_type {
 	RPWDT_ACCEPT
 };
 
-G_DEFINE_TYPE(RemminaProtocolWidget, remmina_protocol_widget, GTK_TYPE_BOX) //TODO GTK4 figure out 3rd parameter
+G_DEFINE_TYPE(RemminaProtocolWidget, remmina_protocol_widget, GTK_TYPE_BOX) 
 
 enum {
 	CONNECT_SIGNAL,

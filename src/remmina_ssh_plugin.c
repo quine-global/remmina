@@ -244,9 +244,6 @@ typedef struct _RemminaPluginSshData {
 static RemminaPluginService *remmina_plugin_service = NULL;
 
 static gboolean
-remmina_plugin_ssh_on_size_allocate(GtkWidget *widget, GtkAllocation *alloc, RemminaProtocolWidget *gp);
-
-static gboolean
 valid_color(GdkRGBA const *color)
 {
 	return color->red >= 0. && color->red <= 1. &&
@@ -395,9 +392,6 @@ BREAK:
 
 	remmina_plugin_ssh_vte_terminal_set_encoding_and_pty(VTE_TERMINAL(gpdata->vte), charset, shell->master, shell->slave);
 
-	/* TODO: The following call should be moved on the main thread, or something weird could happen */
-	//remmina_plugin_ssh_on_size_allocate(GTK_WIDGET(gpdata->vte), NULL, gp);
-
 	remmina_plugin_service->protocol_plugin_signal_connection_opened(gp);
 
 	gpdata->thread = 0;
@@ -445,23 +439,6 @@ remmina_plugin_ssh_on_focus_in(GtkWidget *widget, RemminaProtocolWidget *gp)
 	return TRUE;
 }
 
-static gboolean
-remmina_plugin_ssh_on_size_allocate(GtkWidget *widget, GtkAllocation *alloc, RemminaProtocolWidget *gp)
-{
-	TRACE_CALL(__func__);
-	RemminaPluginSshData *gpdata = GET_PLUGIN_DATA(gp);
-	gint cols, rows;
-
-	if (!gtk_widget_get_mapped(widget)) return FALSE;
-
-	cols = vte_terminal_get_column_count(VTE_TERMINAL(widget));
-	rows = vte_terminal_get_row_count(VTE_TERMINAL(widget));
-
-	if (gpdata->shell)
-		remmina_ssh_shell_set_size(gpdata->shell, cols, rows);
-
-	return FALSE;
-}
 
 static void
 remmina_plugin_ssh_set_vte_pref(RemminaProtocolWidget *gp)
@@ -812,7 +789,6 @@ remmina_ssh_plugin_popup_menu(GtkGestureClick* self,
 										gdouble y,
 										gpointer user_data)
 {
-	REMMINA_DEBUG("Got into click place");
 	RemminaProtocolWidget *gp = (RemminaProtocolWidget *)user_data;
 	RemminaPluginSshData *gpdata = GET_PLUGIN_DATA(gp);
 
@@ -827,15 +803,6 @@ remmina_ssh_plugin_popup_menu(GtkGestureClick* self,
 	GSimpleAction *sftp_action = g_simple_action_new("sftp", NULL);
 	GSimpleActionGroup* actions = g_simple_action_group_new();
 	gtk_widget_insert_action_group(GTK_WIDGET(gpdata->vte), "ssh", G_ACTION_GROUP(actions));
-
-	g_action_map_add_action(G_ACTION_MAP(actions), G_ACTION(select_all_action));
-	g_action_map_add_action(G_ACTION_MAP(actions), G_ACTION(copy_action));
-	g_action_map_add_action(G_ACTION_MAP(actions), G_ACTION(paste_action));
-	g_action_map_add_action(G_ACTION_MAP(actions), G_ACTION(save_action));
-	g_action_map_add_action(G_ACTION_MAP(actions), G_ACTION(font_incr_action));
-	g_action_map_add_action(G_ACTION_MAP(actions), G_ACTION(font_decr_action));
-	g_action_map_add_action(G_ACTION_MAP(actions), G_ACTION(find_text_action));
-	g_action_map_add_action(G_ACTION_MAP(actions), G_ACTION(sftp_action));
 
 	g_signal_connect(G_OBJECT(select_all_action), "activate",
 			 G_CALLBACK(remmina_plugin_ssh_vte_select_all), gpdata->vte);
@@ -855,6 +822,14 @@ remmina_ssh_plugin_popup_menu(GtkGestureClick* self,
 			 G_CALLBACK(remmina_plugin_ssh_call_sftp), gp);
 
 
+	g_action_map_add_action(G_ACTION_MAP(actions), G_ACTION(select_all_action));
+	g_action_map_add_action(G_ACTION_MAP(actions), G_ACTION(copy_action));
+	g_action_map_add_action(G_ACTION_MAP(actions), G_ACTION(paste_action));
+	g_action_map_add_action(G_ACTION_MAP(actions), G_ACTION(save_action));
+	g_action_map_add_action(G_ACTION_MAP(actions), G_ACTION(font_incr_action));
+	g_action_map_add_action(G_ACTION_MAP(actions), G_ACTION(font_decr_action));
+	g_action_map_add_action(G_ACTION_MAP(actions), G_ACTION(find_text_action));
+	g_action_map_add_action(G_ACTION_MAP(actions), G_ACTION(sftp_action));
 
 	GMenuItem *select_all = g_menu_item_new(_("Select All (host+A)"), "ssh.select_all");
 	GMenuItem *copy = g_menu_item_new(_("Copy (host+C)"), "ssh.copy");
@@ -884,14 +859,15 @@ remmina_ssh_plugin_popup_menu(GtkGestureClick* self,
 }
 
 gboolean
-remmina_ssh_plugin_copy_selection(GtkWidget *widget, GdkEvent *event, GtkWidget *menu)
+remmina_ssh_plugin_copy_selection(GtkGestureClick* self,
+										gint n_press,
+										gdouble x,
+										gdouble y,
+										gpointer user_data)
 {
-	// if ((event->type == GDK_BUTTON_RELEASE) && (((GdkEventButton *)event)->button == 1)) {
-	// 	if (vte_terminal_get_has_selection(VTE_TERMINAL(widget))){
-	// 			vte_terminal_copy_clipboard_format(VTE_TERMINAL(widget), VTE_FORMAT_TEXT);
-	// 	}
-	// } TODO GTK4
-
+	if (vte_terminal_get_has_selection(VTE_TERMINAL(user_data))){
+			vte_terminal_copy_clipboard_format(VTE_TERMINAL(user_data), VTE_FORMAT_TEXT);
+	}
 	return FALSE;
 }
 
@@ -919,7 +895,6 @@ void remmina_plugin_ssh_popup_ui(RemminaProtocolWidget *gp)
 
 	g_signal_connect(click_gesture, "pressed",
 			 G_CALLBACK(remmina_ssh_plugin_popup_menu), gp);
-
 }
 
 static void
@@ -1301,8 +1276,12 @@ remmina_plugin_ssh_init(RemminaProtocolWidget *gp)
 	gtk_box_append(GTK_BOX(hbox), vscrollbar);
 
 	if (remmina_file_get_int(remminafile, "ssh_copy_on_select", FALSE)){
-		g_signal_connect(G_OBJECT(gpdata->vte), "button_release_event",
-				G_CALLBACK(remmina_ssh_plugin_copy_selection), gpdata->vte);
+		// For some reason connecting this to "released" never triggers, so connect just to pressed for now
+		GtkGesture* click_gesture = gtk_gesture_click_new();
+		gtk_gesture_single_set_button(GTK_GESTURE_SINGLE(click_gesture), 0);
+		gtk_widget_add_controller(GTK_WIDGET(gpdata->vte), GTK_EVENT_CONTROLLER(click_gesture));
+		g_signal_connect(G_OBJECT(click_gesture), "pressed", 
+				G_CALLBACK(remmina_ssh_plugin_copy_selection), gpdata->vte); 
 	}
 
 	const gchar *dir;
@@ -1329,7 +1308,6 @@ remmina_plugin_ssh_init(RemminaProtocolWidget *gp)
 	gpdata->vte_session_file = g_file_new_for_path(fp);
 	g_free(fp);
 
-	g_signal_connect(G_OBJECT(vte), "size-allocate", G_CALLBACK(remmina_plugin_ssh_on_size_allocate), gp); //TODO gtk4 (size allocate is no longer emitted)
 	g_signal_connect(G_OBJECT(vte), "unrealize", G_CALLBACK(remmina_plugin_ssh_eof), gp);
 	g_signal_connect(G_OBJECT(vte), "eof", G_CALLBACK(remmina_plugin_ssh_eof), gp);
 	g_signal_connect(G_OBJECT(vte), "child-exited", G_CALLBACK(remmina_plugin_ssh_eof), gp);

@@ -594,7 +594,6 @@ void remmina_message_panel_setup_auth_x509(RemminaMessagePanel *mp, RemminaMessa
 	gtk_widget_set_margin_start (GTK_WIDGET(bbox), 18);
 	gtk_widget_set_margin_end (GTK_WIDGET(bbox), 18);
 	button_ok = gtk_button_new_with_label(_("_OK"));
-	//gtk_widget_set_can_default (button_ok, TRUE); TODO GTK4
 
 	gtk_button_set_use_underline(GTK_BUTTON(button_ok), TRUE);
 	gtk_box_append(GTK_BOX(bbox), button_ok);
