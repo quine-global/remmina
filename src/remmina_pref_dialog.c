@@ -532,7 +532,6 @@ static void remmina_pref_dialog_init(void)
 	gtk_check_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_appearance_hide_searchbar), remmina_pref.hide_searchbar);
 	gtk_check_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_appearance_start_fullscreen), remmina_pref.start_fullscreen);
 	gtk_check_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_appearance_start_dynres), remmina_pref.start_dynres);
-	gtk_switch_set_active(GTK_SWITCH(remmina_pref_dialog->switch_options_deny_screenshot_clipboard), remmina_pref.deny_screenshot_clipboard);
 
 	gtk_switch_set_active(GTK_SWITCH(remmina_pref_dialog->switch_disable_news), remmina_pref.disable_news);
 #ifdef DISABLE_NEWS

@@ -867,6 +867,11 @@ static void remmina_file_editor_save_ssh_tunnel_tab(RemminaFileEditor *gfe, Remm
 	gboolean ssh_tunnel_enabled;
 	RemminaFile* remmina_file;
 	int ssh_tunnel_auth;
+
+	if (priv->plugin->ssh_setting == REMMINA_PROTOCOL_SSH_SETTING_NONE){
+		return;
+	}
+
 	if (ssh_file == NULL){
 		remmina_file = priv->remmina_file;
 	}
@@ -1777,9 +1782,9 @@ static void remmina_file_editor_save_behavior_tab(RemminaFileEditor *gfe)
 
 	gboolean autostart_enabled = (priv->behavior_autostart_check ? gtk_check_button_get_active(GTK_CHECK_BUTTON(priv->behavior_autostart_check)) : FALSE);
 	remmina_file_set_int(priv->remmina_file, "enable-autostart", autostart_enabled);
-	gboolean lock_enabled = (priv->behavior_lock_check ? gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(priv->behavior_lock_check)) : FALSE);
+	gboolean lock_enabled = (priv->behavior_lock_check ? gtk_check_button_get_active(GTK_CHECK_BUTTON(priv->behavior_lock_check)) : FALSE);
 	remmina_file_set_int(priv->remmina_file, "profile-lock", lock_enabled);
-	gboolean disconect_prompt = (priv->behavior_disconnect ? gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(priv->behavior_disconnect)) : FALSE);
+	gboolean disconect_prompt = (priv->behavior_disconnect ? gtk_check_button_get_active(GTK_CHECK_BUTTON(priv->behavior_disconnect)) : FALSE);
 	remmina_file_set_int(priv->remmina_file, "disconnect-prompt", disconect_prompt);
 }
 

@@ -58,8 +58,8 @@ struct mpchanger_params {
 	gchar *gatewaydomain;
 	gchar *gatewaypassword;
 
-	GtkSearchEntry *eGroup, *eUsername, *eDomain, *ePassword1, *ePassword2;
-	GtkEntry *eGatewayUsername, *eGatewayDomain, *eGatewayPassword1, *eGatewayPassword2;
+	GtkSearchEntry *eGroup, *eUsername, *eDomain, *eGatewayUsername, *eGatewayDomain;
+	GtkSearchEntry  *ePassword1, *ePassword2, *eGatewayPassword1, *eGatewayPassword2;
 	GtkListStore* store;
 	GtkDialog* dialog;
 	GtkTreeView* table;
@@ -467,7 +467,7 @@ static gboolean remmina_file_multipasswd_changer_mt(gpointer d)
 	gtk_editable_set_text(GTK_EDITABLE(mpcp->eUsername), mpcp->username);
 	g_signal_connect(G_OBJECT(mpcp->eUsername), "changed", G_CALLBACK(remmina_mpchange_searchfield_changed), (gpointer)mpcp);
 
-	mpcp->eGatewayUsername = GTK_ENTRY(GET_DIALOG_OBJECT("gatewayUsernameEntry"));
+	mpcp->eGatewayUsername = GTK_SEARCH_ENTRY(GET_DIALOG_OBJECT("gatewayUsernameEntry"));
 	if (mpcp->gatewayusername) {
 		gtk_editable_set_text(GTK_EDITABLE(mpcp->eGatewayUsername), mpcp->gatewayusername);
 	}
@@ -477,17 +477,17 @@ static gboolean remmina_file_multipasswd_changer_mt(gpointer d)
 	gtk_editable_set_text(GTK_EDITABLE(mpcp->eDomain), mpcp->domain);
 	g_signal_connect(G_OBJECT(mpcp->eDomain), "changed", G_CALLBACK(remmina_mpchange_searchfield_changed), (gpointer)mpcp);
 
-	mpcp->eGatewayDomain = GTK_ENTRY(GET_DIALOG_OBJECT("gatewayDomainEntry"));
+	mpcp->eGatewayDomain = GTK_SEARCH_ENTRY(GET_DIALOG_OBJECT("gatewayDomainEntry"));
 	gtk_editable_set_text(GTK_EDITABLE(mpcp->eGatewayDomain), mpcp->gatewaydomain);
 	g_signal_connect(G_OBJECT(mpcp->eGatewayDomain), "changed", G_CALLBACK(remmina_mpchange_searchfield_changed), (gpointer)mpcp);
 
-	mpcp->ePassword1 = GTK_SEARCH_ENTRY(GET_DIALOG_OBJECT("password1Entry"));
+	mpcp->ePassword1 = GTK_ENTRY(GET_DIALOG_OBJECT("password1Entry"));
 	gtk_editable_set_text(GTK_EDITABLE(mpcp->ePassword1), mpcp->password);
 
 	mpcp->eGatewayPassword1 = GTK_ENTRY(GET_DIALOG_OBJECT("gatewayPassword1Entry"));
 	gtk_editable_set_text(GTK_EDITABLE(mpcp->eGatewayPassword1), mpcp->gatewaypassword);
 
-	mpcp->ePassword2 = GTK_SEARCH_ENTRY(GET_DIALOG_OBJECT("password2Entry"));
+	mpcp->ePassword2 = GTK_ENTRY(GET_DIALOG_OBJECT("password2Entry"));
 	gtk_editable_set_text(GTK_EDITABLE(mpcp->ePassword2), mpcp->password);
 
 	mpcp->eGatewayPassword2 = GTK_ENTRY(GET_DIALOG_OBJECT("gatewayPassword2Entry"));
