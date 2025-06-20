@@ -3088,6 +3088,7 @@ static void rcw_create_floating_toolbar(RemminaConnectionWindow *cnnwin, gint mo
 	GtkWidget *ftb_widget;
 	GtkWidget *vbox;
 	GtkWidget *hbox;
+	GtkWidget *label;
 	GtkWidget *tb;
 
 
@@ -3471,6 +3472,8 @@ static GtkWidget *rco_create_tab_label(RemminaConnectionObject *cnnobj)
 		label[99] = 0;
 	}
 	widget = gtk_label_new(label);
+	g_free(label);
+
 	gtk_widget_set_valign(widget, GTK_ALIGN_CENTER);
 	gtk_widget_set_halign(widget, GTK_ALIGN_CENTER);
 
@@ -3777,16 +3780,17 @@ static void rcw_create_overlay_ftb_overlay(RemminaConnectionWindow *cnnwin)
 
 	priv = cnnwin->priv;
 
+
+	if (priv->overlay_ftb_fr != NULL) {
+		gtk_window_destroy(GTK_WINDOW(priv->overlay_ftb_fr));
+		gtk_overlay_remove_overlay(GTK_OVERLAY(priv->overlay), priv->overlay_ftb_fr);
+		priv->overlay_ftb_fr = NULL;
+	}
 	if (priv->overlay_ftb_overlay != NULL) {
 		gtk_window_destroy(GTK_WINDOW(priv->overlay_ftb_overlay));
 		gtk_overlay_remove_overlay(GTK_OVERLAY(priv->overlay), priv->overlay_ftb_overlay);
 		priv->overlay_ftb_overlay = NULL;
 		priv->revealer = NULL;
-	}
-	if (priv->overlay_ftb_fr != NULL) {
-		gtk_window_destroy(GTK_WINDOW(priv->overlay_ftb_fr));
-		gtk_overlay_remove_overlay(GTK_OVERLAY(priv->overlay), priv->overlay_ftb_fr);
-		priv->overlay_ftb_fr = NULL;
 	}
 
 	rcw_create_floating_toolbar(cnnwin, priv->fss_view_mode);

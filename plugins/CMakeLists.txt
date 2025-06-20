@@ -91,7 +91,7 @@ if(LIBVNCSERVER_FOUND)
     add_subdirectory(vnc)
 endif()
 
-option(WITH_GVNC "Build GVNC plugin" OFF)
+option(WITH_GVNC "Build GVNC plugin" ON)
 if(WITH_GVNC)
     message(STATUS "Enabling GVNC plugin.")
     add_definitions(-DWITH_GVNC)
@@ -127,7 +127,7 @@ endif()
 
 add_subdirectory(exec)
 
-option(WITH_KF5WALLET "Building KF5WALLET plugin" ON)
+option(WITH_KF5WALLET "Building KF5WALLET plugin" OFF)
 if(WITH_KF5WALLET)
     CheckHasModule(KF5Wallet)
     if(HAS_MODULE_KF5Wallet)

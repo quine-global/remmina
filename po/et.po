@@ -11,7 +11,7 @@ msgstr ""
 "Project-Id-Version: remmina\n"
 "Report-Msgid-Bugs-To: l10n@lists.remmina.org\n"
 "POT-Creation-Date: 2024-02-08 11:49+0000\n"
-"PO-Revision-Date: 2025-04-22 21:01+0000\n"
+"PO-Revision-Date: 2025-06-18 23:04+0000\n"
 "Last-Translator: Priit Jõerüüt <hwlate@joeruut.com>\n"
 "Language-Team: Estonian <https://hosted.weblate.org/projects/remmina/remmina/"
 "et/>\n"
@@ -20,7 +20,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.11.1-dev\n"
+"X-Generator: Weblate 5.12.1\n"
 "X-Launchpad-Export-Date: 2014-09-20 14:24+0000\n"
 
 #: src/remmina_sftp_plugin.c:309 src/remmina_sftp_plugin.c:353
@@ -36,25 +36,21 @@ msgstr "Salasõna"
 #: src/remmina_sftp_plugin.c:310 src/remmina_sftp_plugin.c:355
 #: src/remmina_file_editor.c:1217 src/remmina_ssh_plugin.c:1395
 #: src/remmina_ssh_plugin.c:1506 plugins/x2go/x2go_plugin.c:3420
-#, fuzzy
 msgid "SSH identity file"
 msgstr "SSH identiteedifail"
 
 #: src/remmina_sftp_plugin.c:311 src/remmina_file_editor.c:1218
 #: src/remmina_ssh_plugin.c:1396
-#, fuzzy
 msgid "SSH agent"
 msgstr "SSH agent"
 
 #: src/remmina_sftp_plugin.c:312 src/remmina_file_editor.c:1219
 #: src/remmina_ssh_plugin.c:1397
-#, fuzzy
 msgid "Public key (automatic)"
 msgstr "Avalik võti (automaatne)"
 
 #: src/remmina_sftp_plugin.c:313 src/remmina_file_editor.c:1220
 #: src/remmina_ssh_plugin.c:1398
-#, fuzzy
 msgid "Kerberos (GSSAPI)"
 msgstr "Kerberos (GSSAPI)"
 
@@ -64,7 +60,7 @@ msgstr "Näita peidetud faile"
 
 #: src/remmina_sftp_plugin.c:324
 msgid "Overwrite all files"
-msgstr "Kirjuta üle"
+msgstr "Kirjuta kõik failid üle"
 
 #: src/remmina_sftp_plugin.c:326
 msgid "Resume all file transfers"
@@ -94,26 +90,20 @@ msgid "Password to unlock private key"
 msgstr "Salasõna privaatvõtme avamiseks"
 
 #: src/remmina_sftp_plugin.c:357 src/remmina_ssh_plugin.c:1541
-#, fuzzy
 msgid "SSH Proxy Command"
 msgstr "SSH Proxy käsk"
 
 #: src/remmina_sftp_plugin.c:366
-#, fuzzy
 msgid "SFTP - Secure File Transfer"
-msgstr "SFTP - Turvaline failiedastamine"
+msgstr "SFTP - Turvaline failiedastus"
 
 #: src/remmina_log.c:131
-#, fuzzy
-#| msgid "Remmina main menu"
 msgid "Remmina debugging window"
-msgstr "Avage Remmina põhiaken"
+msgstr "Remmina veaotsingu vaade"
 
 #: src/remmina_log.c:135
-#, fuzzy
-#| msgid "Remmina main menu"
 msgid "Paste system info in the Remmina debugging window"
-msgstr "Avage Remmina põhiaken"
+msgstr "Aseta süsteemiteave Remmina veaotsingu aknasse"
 
 #: src/remmina_log.c:156
 msgid ""
@@ -124,19 +114,22 @@ msgid ""
 "There is more info about debugging Remmina on https://gitlab.com/Remmina/"
 "Remmina/-/wikis/Usage/Remmina-debugging\n"
 msgstr ""
+"Siin vaates saad otsida ühendusvigade põhjuseid.\n"
+"Logimist saad sisse/välja lülitada suurest nupust tiitliribal.\n"
+"Üldinfo nupust (Ctrl+T) saad vigadest teatamisel lisada teavet antud "
+"süsteemi kohta.\n"
+"Lisateave veaotsingu kohta Remminas: https://gitlab.com/Remmina/Remmina/-/"
+"wikis/Usage/Remmina-debugging\n"
 
 #: src/remmina_plugin_manager.c:86 src/remmina_file_editor.c:2119
-#, fuzzy
 msgid "Protocol"
 msgstr "Protokoll"
 
 #: src/remmina_plugin_manager.c:86
-#, fuzzy
 msgid "Entry"
 msgstr "Kirje"
 
 #: src/remmina_plugin_manager.c:86
-#, fuzzy
 msgid "File"
 msgstr "Fail"
 
@@ -145,47 +138,40 @@ msgid "Tool"
 msgstr "Tarvik"
 
 #: src/remmina_plugin_manager.c:86
-#, fuzzy
 msgid "Preference"
 msgstr "Eelistus"
 
 #: src/remmina_plugin_manager.c:86
-#, fuzzy
 msgid "Secret"
-msgstr "Salajane"
+msgstr "Saladus"
 
 #: src/remmina_plugin_manager.c:86
 msgid "Language Wrapper"
 msgstr ""
 
 #: src/remmina_plugin_manager.c:773
-#, fuzzy
 msgid "Plugin Download"
 msgstr "Laadi alla"
 
 #: src/remmina_plugin_manager.c:773 src/remmina_message_panel.c:455
 #: src/remmina_message_panel.c:624 src/remmina_ftp_client.c:411
 #: src/remmina_file_editor.c:253
-#, fuzzy
 msgid "_OK"
-msgstr "_Olgu"
+msgstr "S_obib"
 
 #: src/remmina_plugin_manager.c:1369 data/ui/remmina_main.glade:330
-#, fuzzy
 msgid "Plugins"
-msgstr "Pluginad"
+msgstr "Lisamoodulid"
 
 #: src/remmina_plugin_manager.c:1369
-#, fuzzy
 msgid "_Download"
-msgstr "Laadi alla"
+msgstr "Laa_di alla"
 
 #: src/remmina_plugin_manager.c:1369 src/remmina_message_panel.c:199
 #: data/ui/remmina_snap_info_dialog.glade:25
 #: data/ui/remmina_string_list.glade:8 data/ui/remmina_string_list.glade:9
 #: data/ui/remmina_string_list.glade:63 data/ui/remmina_info.glade:49
 #: data/ui/remmina_preferences.glade:2860
-#, fuzzy
 msgid "Close"
 msgstr "Sulge"
 
@@ -196,159 +182,131 @@ msgstr "Paigalda"
 #: src/remmina_plugin_manager.c:1415 src/remmina_plugin_manager.c:1420
 #: src/remmina_file_editor.c:2051 data/ui/remmina_main.glade:466
 #: data/ui/remmina_bug_report.glade:128
-#, fuzzy
 msgid "Name"
 msgstr "Nimi"
 
 #: src/remmina_plugin_manager.c:1426 src/remmina_plugin_manager.c:1431
-#, fuzzy
 msgid "Type"
 msgstr "Tüüp"
 
 #: src/remmina_plugin_manager.c:1437 src/remmina_plugin_manager.c:1442
-#, fuzzy
 msgid "Description"
 msgstr "Kirjeldus"
 
 #: src/remmina_plugin_manager.c:1449 src/remmina_plugin_manager.c:1454
-#, fuzzy
 msgid "Version"
 msgstr "Versioon"
 
 #: src/remmina_chat_window.c:177
-#, fuzzy, c-format
+#, c-format
 msgid "Chat with %s"
-msgstr "Vestlus kasutajaga %s"
+msgstr "Vestle kasutajaga %s"
 
 #: src/remmina_chat_window.c:229
-#, fuzzy
 msgid "_Send"
 msgstr "_Saada"
 
 #: src/remmina_chat_window.c:239
-#, fuzzy
 msgid "_Clear"
 msgstr "_Tühjenda"
 
 #: src/remmina_applet_menu_item.c:125
-#, fuzzy
 msgid "Discovered"
-msgstr "Leitud"
+msgstr "Tuvastatud"
 
 #: src/remmina_applet_menu_item.c:130
-#, fuzzy
 msgid "New Connection"
 msgstr "Uus ühendus"
 
 #: src/remmina_key_chooser.h:40
-#, fuzzy
 msgid "Shift+"
 msgstr "Shift+"
 
 #: src/remmina_key_chooser.h:41
-#, fuzzy
 msgid "Ctrl+"
 msgstr "Ctrl+"
 
 #: src/remmina_key_chooser.h:42
-#, fuzzy
 msgid "Alt+"
 msgstr "Alt+"
 
 #: src/remmina_key_chooser.h:43
-#, fuzzy
 msgid "Super+"
 msgstr "Super+"
 
 #: src/remmina_key_chooser.h:44
-#, fuzzy
 msgid "Hyper+"
 msgstr "Hyper+"
 
 #: src/remmina_key_chooser.h:45
-#, fuzzy
 msgid "Meta+"
 msgstr "Meta+"
 
 #: src/remmina_key_chooser.h:46
-#, fuzzy
 msgid "<None>"
 msgstr "<Kõik>"
 
 #: src/remmina_pref_dialog.c:95 src/remmina_file_editor.c:561
-#, fuzzy
 msgid "Resolutions"
 msgstr "Resolutsioonid"
 
 #: src/remmina_pref_dialog.c:95 src/remmina_file_editor.c:561
-#, fuzzy
 msgid "Configure the available resolutions"
-msgstr "Konfigureerige olemasolevad resolutsioonid"
+msgstr "Konfigureeri olemasolevad resolutsioonid"
 
 #: src/remmina_pref_dialog.c:147
-#, fuzzy
 msgid "Recent lists cleared."
-msgstr "Hiljutised nimekirjad kustutatud."
+msgstr "Hiljutised loendid on kustutatud."
 
 #: src/remmina_pref_dialog.c:159 src/rcw.c:2073
 #: data/ui/remmina_preferences.glade:190 data/ui/remmina_preferences.glade:200
-#, fuzzy
 msgid "Keystrokes"
 msgstr "Klahvivajutused"
 
 #: src/remmina_pref_dialog.c:159
-#, fuzzy
 msgid "Configure the keystrokes"
-msgstr "Konfigureerige klahvivajutused"
+msgstr "Konfigureeri klahvivajutusi"
 
 #. TRANSLATORS: Do not translate libsodium, is the name of a library
 #: src/remmina_pref_dialog.c:483
-#, fuzzy
 msgid "libsodium >= 1.9.0 is required to use Primary Password"
-msgstr "Libsodium >= 1.9.0 on vajalik, et kasutada master parooli."
+msgstr "Üldsalasõna kasutamisel on nõutav Libsodium >= 1.9.0"
 
 #: src/remmina_pref_dialog.c:845
-#, fuzzy
 msgid "Picking a terminal colouring file replaces the file: "
-msgstr "Terminaalse värvifaili valimine asendab faili: "
+msgstr "Terminaali värvifaili valimine asendab faili: "
 
 #: src/remmina_pref_dialog.c:849
-#, fuzzy
 msgid ""
 "This file contains the “Custom” terminal colour scheme selectable from the "
 "“Advanced” tab of terminal connections and editable in the “Terminal” tab in "
 "the settings."
 msgstr ""
 "See fail sisaldab terminali värviskeemi \"Custom\", mida saab valida "
-"terminaliühenduste vahekaardil \"Advanced\" ja muuta seadete vahekaardil "
+"terminaliühenduste vahekaardil \"Advanced\" ja muuta seadistuste vahekaardil "
 "\"Terminal\"."
 
 #: src/remmina_message_panel.c:163 data/ui/remmina_mpc.glade:33
 #: data/ui/remmina_passwd.glade:21 data/ui/remmina_unlock.glade:44
-#, fuzzy
 msgid "Cancel"
 msgstr "Katkesta"
 
 #: src/remmina_message_panel.c:260
-#, fuzzy
 msgid "Yes"
 msgstr "Jah"
 
 #: src/remmina_message_panel.c:267 plugins/rdp/rdp_plugin.c:2993
-#, fuzzy
 msgid "No"
 msgstr "Ei"
 
 #: src/remmina_message_panel.c:394 plugins/rdp/rdp_plugin.c:3111
 #: data/ui/remmina_mpc.glade:151
-#, fuzzy
 msgid "Domain"
 msgstr "Domeen"
 
 #: src/remmina_message_panel.c:423
-#, fuzzy
 msgid "Save password"
-msgstr "Salvesta parool"
+msgstr "Salvesta salasõna"
 
 #: src/remmina_message_panel.c:460 src/remmina_message_panel.c:632
 #: src/remmina_ftp_client.c:411 src/remmina_ftp_client.c:607
@@ -357,32 +315,26 @@ msgstr "Salvesta parool"
 #: src/remmina_file_editor.c:1925 plugins/spice/spice_plugin_file_transfer.c:84
 #: data/ui/remmina_key_chooser.glade:8 data/ui/remmina_key_chooser.glade:9
 #: data/ui/remmina_spinner.glade:8 data/ui/remmina_spinner.glade:9
-#, fuzzy
 msgid "_Cancel"
-msgstr "_Loobu"
+msgstr "_Katkesta"
 
 #: src/remmina_message_panel.c:516
-#, fuzzy
 msgid "Enter certificate authentication files"
-msgstr "Sisestage sertifikaadi autentimisfailid"
+msgstr "Sisesta sertifikaadi autentimisfailid"
 
 #: src/remmina_message_panel.c:528
-#, fuzzy
 msgid "CA Certificate File"
-msgstr "CA sertifikaadi fail"
+msgstr "Sertifitseerimiskeskuse sertifikaadi fail"
 
 #: src/remmina_message_panel.c:550
-#, fuzzy
 msgid "CA CRL File"
-msgstr "CA CRLi fail"
+msgstr "Sertifitseerimiskeskuse CRLi fail"
 
 #: src/remmina_message_panel.c:572
-#, fuzzy
 msgid "Client Certificate File"
 msgstr "Kliendi sertifikaadi fail"
 
 #: src/remmina_message_panel.c:594
-#, fuzzy
 msgid "Client Certificate Key"
 msgstr "Kliendi sertifikaadi võti"
 
@@ -395,39 +347,28 @@ msgstr ""
 "sulgeda?"
 
 #: src/rcw.c:683
-#, fuzzy
-#| msgid ""
-#| "Are you sure you want to close %i active connections in the current "
-#| "window?"
 msgid "Are you sure you want to close this last active connection?"
-msgstr ""
-"Seal on %i aktiivset ühendust samas aknas. Kas sa oled kindel, et on vaja "
-"sulgeda?"
+msgstr "Kas sa oled kindel, et soovid sulgeda viimase aktiivse ühenduse?"
 
 #: src/rcw.c:1443
-#, fuzzy
 msgid "Viewport fullscreen mode"
-msgstr "Viewport täisekraani režiim"
+msgstr "Viewporti täisekraani režiim"
 
 #: src/rcw.c:1451 data/ui/remmina_preferences.glade:696
-#, fuzzy
 msgid "Scrolled fullscreen"
-msgstr "Täisekraani kerimine"
+msgstr "Keritud täisekraanivaade"
 
 #: src/rcw.c:1537
-#, fuzzy
 msgid "Keep aspect ratio when scaled"
-msgstr "Säilitab mõõtkava mõõtmisel küljesuhte"
+msgstr "Säilita mõõtkava mõõtmisel küljesuhe"
 
 #: src/rcw.c:1545
-#, fuzzy
 msgid "Fill client window when scaled"
-msgstr "Kliendi akna täitmine skaleerimisel"
+msgstr "Skaleerimisel täida kliendi aken"
 
 #: src/rcw.c:2094
-#, fuzzy
 msgid "Send clipboard content as keystrokes"
-msgstr "Lõikeplaadi sisu saatmine klahvivajutusena"
+msgstr "Saada lõikelaua sisu klahvivajutustena"
 
 #: src/rcw.c:2096
 msgid ""
@@ -446,107 +387,87 @@ msgid ""
 msgstr ""
 
 #: src/rcw.c:2212
-#, fuzzy
 msgid "Turn off scaling to avoid screenshot distortion."
-msgstr "Lülitage skaleerimine välja, et vältida ekraanipildi moonutamist."
+msgstr "Lülita skaleerimine välja, et vältida ekraanitõmmise moonutamist."
 
 #: src/rcw.c:2272 plugins/www/www_plugin.c:868
-#, fuzzy
 msgid "Screenshot taken"
-msgstr "Screenshot tehtud"
+msgstr "Ekraanitõmmis on tehtud"
 
 #: src/rcw.c:2362
-#, fuzzy
 msgid "_Menu"
 msgstr "_Menüü"
 
 #: src/rcw.c:2363
-#, fuzzy
 msgid "Menu"
 msgstr "Menüü"
 
 #: src/rcw.c:2372
-#, fuzzy
-#| msgid "Remmina main menu"
 msgid "Open the Remmina main window"
-msgstr "Avage Remmina põhiaken"
+msgstr "Ava Remmina põhiaken"
 
 #: src/rcw.c:2382
-#, fuzzy
 msgid "Duplicate current connection"
-msgstr "Praeguse ühenduse dubleerimine"
+msgstr "Tee praegusest ühendusest koopia"
 
 #: src/rcw.c:2399
-#, fuzzy
 msgid "Resize the window to fit in remote resolution"
-msgstr "Akna suuruse muutmine, et see sobiks kauge resolutsiooniga"
+msgstr "Muuda akna suuruset, et see sobiks kaugseadme resolutsiooniga"
 
 #: src/rcw.c:2410
-#, fuzzy
 msgid "Toggle fullscreen mode"
-msgstr "Täisekraanvaate sisse- ja väljalülitamine"
+msgstr "Lülita täisekraanvaade sisse/välja"
 
 #: src/rcw.c:2456 data/ui/remmina_preferences.glade:1443
 #: data/ui/remmina_preferences.glade:1453
-#, fuzzy
 msgid "Multi monitor"
-msgstr "Multi monitor"
+msgstr "Mitu monitori"
 
 #: src/rcw.c:2472
-#, fuzzy
 msgid "Toggle dynamic resolution update"
-msgstr "Dünaamilise eraldusvõime uuendamise lülitamine"
+msgstr "Lülita dünaamiline eraldusvõime uuendamise sisse/välja"
 
 #: src/rcw.c:2482
-#, fuzzy
 msgid "Toggle scaled mode"
-msgstr "Vahetage skaleeritud režiimi"
+msgstr "Vaheta skaleeritud režiimi"
 
 #: src/rcw.c:2522 data/ui/remmina_preferences.glade:1177
-#, fuzzy
 msgid "Switch tab pages"
-msgstr "Vahetage vahekaardilehti"
+msgstr "Vaheta vahekaartide lehti"
 
 #: src/rcw.c:2532
-#, fuzzy
 msgid "Grab all keyboard events"
 msgstr "Haara kõik klaviatuurisündmused"
 
 #: src/rcw.c:2549
-#, fuzzy
 msgid "Preferences"
 msgstr "Eelistused"
 
 #: src/rcw.c:2558
-#, fuzzy
 msgid "_Tools"
 msgstr "_Tööriistad"
 
 #: src/rcw.c:2559 data/ui/remmina_main.glade:208
-#, fuzzy
 msgid "Tools"
 msgstr "Tööriistad"
 
 #: src/rcw.c:2572 data/ui/remmina_preferences.glade:1378
 #: data/ui/remmina_preferences.glade:1388
-#, fuzzy
 msgid "Screenshot"
-msgstr "Ekraanipilt"
+msgstr "Ekraanitõmmis"
 
 #: src/rcw.c:2586 data/ui/remmina_preferences.glade:1285
-#, fuzzy
 msgid "Minimize window"
 msgstr "Minimeeri aken"
 
 #: src/rcw.c:2596 data/ui/remmina_preferences.glade:1316
-#, fuzzy
 msgid "Disconnect"
 msgstr "Ühenda lahti"
 
 #: src/rcw.c:4437
-#, fuzzy, c-format
+#, c-format
 msgid "The file “%s” is corrupted, unreadable, or could not be found."
-msgstr "Faili \"%s\" on rikutud, ei saa lugeda või seda ei leitud."
+msgstr "Fail „%s“ on katkine, seda ei saa lugeda või seda ei leidu."
 
 #. TRANSLATORS: This should be a link to the Remmina wiki page:
 #. TRANSLATORS: 'GtkSocket feature is not available'.
@@ -555,13 +476,16 @@ msgid ""
 "https://gitlab.com/Remmina/Remmina/-/wikis/GtkSocket-feature-is-not-"
 "available-in-a-Wayland-session"
 msgstr ""
+"https://gitlab.com/Remmina/Remmina/-/wikis/GtkSocket-feature-is-not-"
+"available-in-a-Wayland-session"
 
 #: src/rcw.c:4655
-#, fuzzy
 msgid ""
 "Warning: This plugin requires GtkSocket, but this feature is unavailable in "
 "a Wayland session."
-msgstr "Hoiatus: See plugin nõuab GtkSocket'i, kuid see ei ole saadaval."
+msgstr ""
+"Hoiatus: See lisamoodul eeldab GtkSocket'i kasutamist, kuid see ei ole "
+"Waylandi sessioonis saadaval."
 
 #. TRANSLATORS: This should be a link to the Remmina wiki page:
 #. 'GtkSocket feature is not available'.
@@ -575,100 +499,88 @@ msgid ""
 msgstr ""
 
 #: src/rcw.c:4675
-#, fuzzy
 msgid "Open in web browser"
-msgstr "Ava veebilehitsejas"
+msgstr "Ava veebibrauseris"
 
 #: src/remmina_mpchange.c:263
-#, fuzzy
 msgid "The passwords do not match"
-msgstr "Paroolid ei sobi kokku"
+msgstr "Salasõnad ei klapi"
 
 #: src/remmina_mpchange.c:276
-#, fuzzy
 msgid "The Gateway passwords do not match"
-msgstr "Paroolid ei sobi kokku"
+msgstr "Lüüsi salasõnad ei klapi"
 
 #: src/remmina_mpchange.c:290
-#, fuzzy
 msgid "Resetting passwords, please wait…"
-msgstr "Paroolide lähtestamine, palun oodake…"
+msgstr "Lähtestan salasõnu, palun oota…"
 
 #: src/remmina_mpchange.c:381
-#, fuzzy
 msgid "The multi password changer requires a secrecy plugin.\n"
-msgstr "Mitme parooli muutja nõuab salastatuse pluginat.\n"
+msgstr "Mitme salasõna muutja nõuab salastatuse lisamoodulit.\n"
 
 #: src/remmina_mpchange.c:384
-#, fuzzy
 msgid "The multi password changer requires a secrecy service.\n"
-msgstr "Multiparoolivahetaja nõuab salastusteenust.\n"
+msgstr "Mitme salasõna muutja nõuab salastusteenust.\n"
 
 #: src/remmina_mpchange.c:479
-#, fuzzy, c-format
+#, c-format
 msgid "%d password changed."
 msgid_plural "%d passwords changed."
-msgstr[0] "%d parool muudetud."
-msgstr[1] ""
+msgstr[0] "%d salasõna on muudetud."
+msgstr[1] "%d salasõna on muudetud."
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:102
-#, fuzzy
 msgid "Show 'About'"
-msgstr "Näita 'About'"
+msgstr "Näita rakenduse teavet"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:104
-#, fuzzy
 msgid ""
 "Connect either to a desktop described in a file (.remmina or a filetype "
 "supported by a plugin) or a supported URI (RDP, VNC, SSH or SPICE)"
 msgstr ""
 "Ühendus kas failis (.remmina või pluginaga toetatud failitüübiga) või "
-"toetatud URI-ga (RDP, VNC, SSH või SPICE) kirjeldatud töölauaga."
+"toetatud URI-ga (RDP, VNC, SSH või SPICE) kirjeldatud töölauaga"
 
 #: src/remmina.c:104 src/remmina.c:106 src/remmina.c:108
-#, fuzzy
 msgid "FILE"
-msgstr "FILE"
+msgstr "FAIL"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:106
-#, fuzzy
 msgid ""
 "Connect to a desktop described in a file (.remmina or a filetype supported "
 "by a plugin)"
 msgstr ""
-"Ühendus failis kirjeldatud töölauaga (.remmina või pluginaga toetatud tüüp)"
+"Ühenda failis kirjeldatud töölauaga (.remmina või lisamooduliga toetatud "
+"tüüp)"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:108
-#, fuzzy
 msgid ""
 "Edit desktop connection described in file (.remmina or a filetype supported "
 "by plugin)"
 msgstr ""
-"Kirjeldatud töölauaühenduse muutmine failis (.remmina või pluginaga toetatud "
-"tüüp)"
+"Muuda failis kirjeldatud töölauaühendust (.remmina või lisamooduliga "
+"toetatud tüüp)"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:111
-#, fuzzy
 msgid "Start in kiosk mode"
-msgstr "Käivitage kioskirežiim"
+msgstr "Käivita kioskirežiimis"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:113
 msgid "Create new connection profile"
-msgstr "Uus ühendus"
+msgstr "Loo uus ühendusprofiil"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:115
 msgid "Show preferences"
-msgstr "Eelistused"
+msgstr "Näita eelistusi"
 
 #: src/remmina.c:115
-#, fuzzy
 msgid "TABINDEX"
 msgstr "TABINDEX"
 
@@ -679,81 +591,68 @@ msgstr "Välju"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:124
-#, fuzzy
 msgid "Use default server name (for --new)"
 msgstr "Kasuta vaikimisi serveri nime (kui --new)"
 
 #: src/remmina.c:124
-#, fuzzy
 msgid "SERVER"
 msgstr "SERVER"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:126
-#, fuzzy
 msgid "Use default protocol (for --new)"
 msgstr "Kasuta vaikeprotokolli (--new puhul)"
 
 #: src/remmina.c:126
-#, fuzzy
 msgid "PROTOCOL"
 msgstr "PROTOKOLL"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:128
-#, fuzzy
 msgid "Start in tray"
-msgstr "Alusta salve"
+msgstr "Alusta süsteemissalves"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:130
-#, fuzzy
 msgid "Show the application version"
 msgstr "Näita rakenduse versiooni"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:132
-#, fuzzy
 msgid "Show version of the application and its plugins"
-msgstr "Näita rakenduse ja selle lisaseadmete versiooni"
+msgstr "Näita rakenduse ja selle lisamoodulite versiooni"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:134
-#, fuzzy
 msgid "Modify connection profile (requires --set-option)"
-msgstr "Ühendusprofiili muutmine (nõuab --set-optsiooni)"
+msgstr "Muuda ühendusprofiili (nõuab --set-option parameetrit)"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:136
-#, fuzzy
 msgid "Set one or more profile settings, to be used with --update-profile"
 msgstr ""
-"Määrake üks või mitu profiili seadistust, mida saab kasutada koos --update-"
-"profile'iga."
+"Määra üks või mitu profiili seadistust, mida saab kasutada koos --update-"
+"profile parameetriga"
 
 #: src/remmina.c:137
 msgid "Encrypt a password"
-msgstr "Salvesta parool"
+msgstr "Krüpti salasõna"
 
 #: src/remmina.c:138
-#, fuzzy
 msgid "Disable news"
-msgstr "Puudub salve ikoon"
+msgstr "Ära näita uudiseid"
 
 #: src/remmina.c:139
-#, fuzzy
 msgid "Disable stats"
-msgstr "Tööriistariba kuvamine/keelamine"
+msgstr "Keela staistika"
 
 #: src/remmina.c:140
-#, fuzzy
 msgid "Disable toolbar"
-msgstr "Tööriistariba kuvamine/keelamine"
+msgstr "Keela tööriistariba"
 
 #: src/remmina.c:141
-#, fuzzy
 msgid "Enable fullscreen"
-msgstr "Täisekraani kerimine"
+msgstr "Lülita täisekraanivaade sisse"
 
 #: src/remmina.c:142
 msgid ""
@@ -762,33 +661,31 @@ msgid ""
 msgstr ""
 
 #: src/remmina.c:143
-#, fuzzy
 msgid "Disable tray icon"
-msgstr "Puudub salve ikoon"
+msgstr "Lülita süsteemisalve ikoon välja"
 
 #. TRANSLATORS:
 #. * This link should point to a resource explaining how to get Remmina
 #. * to log more verbose statements.
 #.
 #: src/remmina.c:393
-#, fuzzy
 msgid ""
 "Remmina does not log all output statements. Turn on more verbose output by "
 "using \"G_MESSAGES_DEBUG=remmina\" as an environment variable.\n"
 "More info available on the Remmina wiki at:\n"
 "https://gitlab.com/Remmina/Remmina/-/wikis/Usage/Remmina-debugging"
 msgstr ""
-"Remmina ei logi kõiki väljundavaldusi. Kui soovite lubada üksikasjalikumat "
-"väljundit, kasutage keskkonnamuutujana G_MESSAGES_DEBUG=all. "
+"Remmina ei logi kõiki väljundavaldusi. Kui soovid lubada üksikasjalikumat "
+"väljundit, kasuta keskkonnamuutujat G_MESSAGES_DEBUG=all. \n"
+"Lisateavet leiad Remmina vikist:\n"
+"https://gitlab.com/Remmina/Remmina/-/wikis/Usage/Remmina-debugging"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:447
-#, fuzzy
 msgid "- or protocol://username:encryptedpassword@host:port"
-msgstr "- või protocol://username:encryptedpassword@host:port"
+msgstr "- või protokoll://kasutajanimi:krüptitudsalasõna@host:port"
 
 #: src/remmina.c:450
-#, fuzzy
 msgid ""
 "Examples:\n"
 "To connect using an existing connection profile, use:\n"
@@ -823,13 +720,14 @@ msgid ""
 "password\n"
 msgstr ""
 "Näited:\n"
-"Olemasoleva ühendusprofiili abil ühendamiseks kasutage:\n"
+"Olemasoleva ühendusprofiili abil ühendamiseks kasuta:\n"
 "\n"
 "\tremmina -c FILE.remmina\n"
 "\n"
 "Kiirühenduse loomiseks URI abil:\n"
 "\n"
-"\tremmina -c rdp://username@server: remmina -c rdp://username@server\n"
+"\tremmina -c rdp://kasutajanimi@server: remmina -c rdp://kasutajanimi@"
+"server\n"
 "\tremmina -c rdp://domeen\\\\ kasutajanimi@server\n"
 "\tremmina -c vnc://kasutaja@server\n"
 "\tremmina -c vnc://server?VncUsername=username\n"
@@ -838,182 +736,156 @@ msgstr ""
 "\n"
 "Kiireks ühendumiseks, kasutades URI-d koos krüpteeritud parooliga:\n"
 "\n"
-"\tremmina -c rdp://username:encrypted-password@server\n"
-"\tremmina -c vnc://username:encrypted-password@server\n"
-"\tremmina -c vnc://server?VncUsername=username\\&VncPassword=krüpteeritud-"
-"password\n"
+"\tremmina -c rdp://kasutajanimi:krüptitud-salasõna@server\n"
+"\tremmina -c vnc://kasutajanimi:krüptitud-salasõna@server\n"
+"\tremmina -c vnc://server?VncUsername=kasutajanimi\\&VncPassword=krüptitud-"
+"salasõna\n"
 "\n"
-"Parooli krüpteerimiseks URIga kasutamiseks:\n"
+"Salasõna krüptimine kasutamisel URI-s:\n"
 "\n"
 "\tremmina --encrypt-password\n"
 "\n"
-"Kasutajanime ja parooli uuendamiseks ning Remmina ühendusprofiili erineva "
-"eraldusrežiimi seadmiseks kasutage:\n"
+"Kasutajanime ja salasõna uuendamiseks ning Remmina ühendusprofiili erineva "
+"eraldusrežiimi seadmiseks kasuta:\n"
 "\n"
-"\tremmina --update-profile /PATH/TO/FOO.remmina --set-option username --set-"
-"option resolution_mode=2 --set-option password\n"
+"\tremmina --update-profile /ASUKOHT/ONSIIN/FOO.remmina --set-option username "
+"--set-option resolution_mode=2 --set-option password\n"
 
 #: src/remmina_public.c:347
-#, fuzzy, c-format
+#, c-format
 msgid "Address is too long for UNIX socket_path: %s"
 msgstr "Aadress on UNIX socket_pathi jaoks liiga pikk: %s"
 
 #: src/remmina_public.c:357
-#, fuzzy, c-format
+#, c-format
 msgid "Creating UNIX socket failed: %s"
-msgstr "UNIX-soketi loomine ebaõnnestus: %s"
+msgstr "UNIX-sokli loomine ei õnnestunud: %s"
 
 #: src/remmina_public.c:363
-#, fuzzy, c-format
+#, c-format
 msgid "Connecting to UNIX socket failed: %s"
-msgstr "Ühendamine UNIX-soketiga ebaõnnestus: %s"
+msgstr "UNIX-i sokliga ühendamine ei õnnestunud: %s"
 
 #: src/remmina_public.c:634
-#, fuzzy
 msgid "Please enter format 'widthxheight'."
-msgstr "Palun sisestage formaat 'widthxheight'."
+msgstr "Palun sisesta vorming 'widthxheight'."
 
 #: src/remmina_public.c:656
-#, fuzzy
 msgid "Change security settings"
-msgstr "Turvasätete muutmine"
+msgstr "Muuda turvaseadistusi"
 
 #. TRANSLATORS: translator-credits should be replaced with a formatted list of translators in your own language
 #: src/remmina_about.c:53
-#, fuzzy
 msgid "translator-credits"
-msgstr "Siim Sellis, 2020"
+msgstr ""
+"Siim Sellis, 2020\n"
+"Priit Jõerüüt 2025"
 
 #: src/remmina_ftp_client.c:409
-#, fuzzy
 msgid "Choose download location"
-msgstr "Allalaadimise asukoha valimine"
+msgstr "Vali allalaadimise asukoht"
 
 #: src/remmina_ftp_client.c:549
-#, fuzzy
 msgid "Are you sure to delete the selected files on server?"
-msgstr "Kas soovid valitud serverifailid kustutada?"
+msgstr "Kas kindlasti soovid need valitud failid serverist kustutada?"
 
 #: src/remmina_ftp_client.c:606
-#, fuzzy
 msgid "Choose a file to upload"
-msgstr "Valige fail üleslaadimiseks"
+msgstr "Vali üleslaaditav fail"
 
 #: src/remmina_ftp_client.c:608 src/remmina_ftp_client.c:676
 #: src/remmina_ftp_client.c:793
-#, fuzzy
 msgid "Upload"
 msgstr "Üleslaadimine"
 
 #: src/remmina_ftp_client.c:613
-#, fuzzy
 msgid "Upload folder"
-msgstr "Sihtkaust"
+msgstr "Üleslaadimise kaust"
 
 #: src/remmina_ftp_client.c:669 src/remmina_ftp_client.c:786
-#, fuzzy
 msgid "Download"
 msgstr "Laadi alla"
 
 #: src/remmina_ftp_client.c:683
-#, fuzzy
 msgid "_Delete"
 msgstr "Ku_stuta"
 
 #: src/remmina_ftp_client.c:771
-#, fuzzy
 msgid "Home"
-msgstr "Kodune"
+msgstr "Kodu"
 
 #: src/remmina_ftp_client.c:772
-#, fuzzy
 msgid "Go to home folder"
-msgstr "Liikumine kodukataloogi"
+msgstr "Ava kodukaust"
 
 #: src/remmina_ftp_client.c:776
-#, fuzzy
 msgid "Up"
 msgstr "Üles"
 
 #: src/remmina_ftp_client.c:777
-#, fuzzy
 msgid "Go to parent folder"
 msgstr "Mine ülemkausta"
 
 #: src/remmina_ftp_client.c:781 plugins/rdp/rdp_plugin.c:3207
 #: plugins/vnc/vnc_plugin.c:2154
-#, fuzzy
 msgid "Refresh"
 msgstr "Uuenda"
 
 #: src/remmina_ftp_client.c:782
-#, fuzzy
 msgid "Refresh current folder"
 msgstr "Värskenda praegust kausta"
 
 #: src/remmina_ftp_client.c:787
-#, fuzzy
 msgid "Download from server"
-msgstr "Lae serverist"
+msgstr "Laadi serverist"
 
 #: src/remmina_ftp_client.c:794
-#, fuzzy
 msgid "Upload to server"
-msgstr "Lae serverisse"
+msgstr "Laadi serverisse"
 
 #: src/remmina_ftp_client.c:798 data/ui/remmina_main.glade:198
 #: data/ui/remmina_main.glade:252
-#, fuzzy
 msgid "Delete"
 msgstr "Kustuta"
 
 #: src/remmina_ftp_client.c:799
-#, fuzzy
 msgid "Delete files on server"
-msgstr "Failide kustutamine serveris"
+msgstr "Kustuta failid serverist"
 
 #: src/remmina_ftp_client.c:928 src/remmina_ftp_client.c:1005
-#, fuzzy
 msgid "Filename"
 msgstr "Failinimi"
 
 #: src/remmina_ftp_client.c:941 src/remmina_ftp_client.c:1034
-#, fuzzy
 msgid "Size"
 msgstr "Suurus"
 
 #: src/remmina_ftp_client.c:949
-#, fuzzy
 msgid "User"
 msgstr "Kasutaja"
 
 #: src/remmina_ftp_client.c:955 src/remmina_file_editor.c:2076
 #: data/ui/remmina_mpc.glade:93 data/ui/remmina_main.glade:488
-#, fuzzy
 msgid "Group"
-msgstr "Vestlusrühm"
+msgstr "Grupp"
 
 #: src/remmina_ftp_client.c:961
-#, fuzzy
 msgid "Permission"
-msgstr "Kasutusõigus"
+msgstr "Õigused"
 
 #: src/remmina_ftp_client.c:969
 msgid "Modified"
 msgstr "Muudetud"
 
 #: src/remmina_ftp_client.c:1021 plugins/rdp/rdp_plugin.c:2975
-#, fuzzy
 msgid "Remote"
-msgstr "Kaug"
+msgstr "Kaugseade"
 
 #: src/remmina_ftp_client.c:1028 plugins/rdp/rdp_plugin.c:2974
-#, fuzzy
 msgid "Local"
 msgstr "Kohalik"
 
 #: src/remmina_ftp_client.c:1042
-#, fuzzy
 msgid "Progress"
 msgstr "Edenemine"
 
@@ -1023,9 +895,8 @@ msgid "Open SFTP transfer…"
 msgstr "Avatud turvaline failiedastus…"
 
 #: src/remmina_protocol_widget.c:327
-#, fuzzy
 msgid "Executing external commands…"
-msgstr "Väliste käskude täitmine…"
+msgstr "Käivitan välisi käske…"
 
 #. TRANSLATORS: “%s” is a placeholder for the connection profile name
 #: src/remmina_protocol_widget.c:335
@@ -1041,25 +912,25 @@ msgstr "Ühendumine seadmega '%s'…"
 
 #. TRANSLATORS: “%i” is a placeholder for a TCP port number.
 #: src/remmina_protocol_widget.c:1206
-#, fuzzy, c-format
+#, c-format
 msgid "Awaiting incoming SSH connection on port %i…"
-msgstr "Ootab sissetulevat SSH ühendust portil %i…"
+msgstr "Ootad sissetulevat SSH ühendust porti %i…"
 
 #: src/remmina_protocol_widget.c:1259
-#, fuzzy, c-format
+#, c-format
 msgid "The “%s” command is not available on the SSH server."
-msgstr "Käsk \"%s\" ei ole SSH-serveris saadaval."
+msgstr "„%s“ käsk ei ole SSH-serveris saadaval."
 
 #: src/remmina_protocol_widget.c:1264
-#, fuzzy, c-format
+#, c-format
 msgid "Could not run the “%s” command on the SSH server (status = %i)."
-msgstr "SSH-serveril ei õnnestunud käivitada käsku \"%s\" (staatus = %i)."
+msgstr "SSH-serveris ei õnnestunud käivitada käsku „%s“ (olek = %i)."
 
 #. TRANSLATORS: %s is a placeholder for an error message
 #: src/remmina_protocol_widget.c:1272
-#, fuzzy, c-format
+#, c-format
 msgid "Could not run command. %s"
-msgstr "Ei saanud käsku käivitada. %s"
+msgstr "Käsu käivitamine ei õnnestunud. %s"
 
 #. TRANSLATORS: “%s” is a placeholder for a hostname or IP address.
 #: src/remmina_protocol_widget.c:1342
@@ -1068,402 +939,361 @@ msgid "Connecting to %s via SSH…"
 msgstr "Ühendumine seadmega '%s'…"
 
 #: src/remmina_protocol_widget.c:1747
-#, fuzzy
 msgid "Type in SSH username and password."
-msgstr "Sisestage SSH kasutajanimi ja parool."
+msgstr "Sisesta SSH kasutajanimi ja salasõna."
 
 #: src/remmina_protocol_widget.c:1802 src/remmina_protocol_widget.c:1834
-#, fuzzy
 msgid "Fingerprint automatically accepted"
 msgstr "Sõrmejälg automaatselt aktsepteeritud"
 
 #. TRANSLATORS: The user is asked to verify a new SSL certificate.
 #: src/remmina_protocol_widget.c:1810
-#, fuzzy
 msgid "Certificate details:"
 msgstr "Sertifikaadi üksikasjad:"
 
 #. TRANSLATORS: An SSL certificate subject is usually the remote server the user connect to.
 #: src/remmina_protocol_widget.c:1812 src/remmina_protocol_widget.c:1844
-#, fuzzy
 msgid "Subject:"
 msgstr "Teema:"
 
 #. TRANSLATORS: The name or email of the entity that have issued the SSL certificate
 #: src/remmina_protocol_widget.c:1814 src/remmina_protocol_widget.c:1846
-#, fuzzy
 msgid "Issuer:"
 msgstr "Väljaandja:"
 
 #. TRANSLATORS: An SSL certificate fingerprint, is a hash of a certificate calculated on all certificate's data and its signature.
 #: src/remmina_protocol_widget.c:1816
-#, fuzzy
 msgid "Fingerprint:"
 msgstr "Sõrmejälg:"
 
 #. TRANSLATORS: The user is asked to accept or refuse a new SSL certificate.
 #: src/remmina_protocol_widget.c:1818
-#, fuzzy
 msgid "Accept certificate?"
-msgstr "Tunnistus vastu võtta?"
+msgstr "Kas nõustud sertifikaadiga?"
 
 #. TRANSLATORS: The user is asked to verify a new SSL certificate.
 #: src/remmina_protocol_widget.c:1842
-#, fuzzy
 msgid "The certificate changed! Details:"
-msgstr "Sertifikaat muutus! Üksikasjad:"
+msgstr "See sertifikaat on muutunud! Üksikasjad:"
 
 #. TRANSLATORS: An SSL certificate fingerprint, is a hash of a certificate calculated on all certificate's data and its signature.
 #: src/remmina_protocol_widget.c:1848
 msgid "Old fingerprint:"
-msgstr "Sõrmejälg:"
+msgstr "Vana sõrmejälg:"
 
 #. TRANSLATORS: An SSL certificate fingerprint, is a hash of a certificate calculated on all certificate's data and its signature.
 #: src/remmina_protocol_widget.c:1850
 msgid "New fingerprint:"
-msgstr "Sõrmejälg:"
+msgstr "Uus sõrmejälg:"
 
 #. TRANSLATORS: The user is asked to accept or refuse a new SSL certificate.
 #: src/remmina_protocol_widget.c:1852
-#, fuzzy
 msgid "Accept changed certificate?"
-msgstr "Aktsepteerida muudetud sertifikaati?"
+msgstr "Kas nõustud muudetud sertifikaadiga?"
 
 #. TRANSLATORS: “%i” is a placeholder for a port number. “%s”  is a placeholder for a protocol name (VNC).
 #: src/remmina_protocol_widget.c:1995
-#, fuzzy, c-format
+#, c-format
 msgid "Listening on port %i for an incoming %s connection…"
 msgstr "Kuulab portis %i sissetulevat %s ühendust…"
 
 #: src/remmina_protocol_widget.c:2020
 msgid "Could not authenticate, attempting reconnection…"
-msgstr "Autentimine nurjus. Proovime taasühendada…"
+msgstr "Autentimine ei õnnestunud. Proovin taasühendada…"
 
 #: src/remmina_protocol_widget.c:2083 src/remmina_file_editor.c:465
 #: src/remmina_file_editor.c:1289 data/ui/remmina_main.glade:518
-#, fuzzy
 msgid "Server"
 msgstr "Server"
 
 #. TRANSLATORS: “%s” is a placeholder for a protocol name, like “RDP”.
 #: src/remmina_protocol_widget.c:2101
-#, fuzzy, c-format
+#, c-format
 msgid "Install the %s protocol plugin first."
-msgstr "Installige kõigepealt %s protokolli plugin."
+msgstr "Esmalt paigalda %s protokolli lisamoodul."
 
 #: src/remmina_ssh.c:745
-#, fuzzy, c-format
+#, c-format
 msgid "Could not authenticate with TOTP/OTP/2FA. %s"
-msgstr "TOTP/OTP/2FA abil ei õnnestunud autentimine. %s"
+msgstr "Ei õnnestunud autentida TOTP/OTP/2FA abil. %s"
 
 #: src/remmina_ssh.c:804 src/remmina_ssh.c:1191
-#, fuzzy, c-format
+#, c-format
 msgid "Could not authenticate with SSH password. %s"
-msgstr "SSH parooliga ei õnnestunud autentimine. %s"
+msgstr "Ei õnnestunud autentida SSH salasõnaga. %s"
 
 #: src/remmina_ssh.c:831 src/remmina_ssh.c:904
-#, fuzzy
 msgid "No saved SSH password supplied. Asking user to enter it."
-msgstr ""
-"Ei ole salvestatud SSH paroolifraasi. Palutakse kasutajal see sisestada."
+msgstr "Sa ei sisestanud salvestatud SSH salasõna. Palun sisesta see."
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:836 src/remmina_ssh.c:877 src/remmina_ssh.c:909
 #: src/remmina_ssh.c:948 src/remmina_ssh.c:1261
-#, fuzzy, c-format
+#, c-format
 msgid "Could not authenticate with public SSH key. %s"
-msgstr "Ei saanud autentida avaliku SSH-võtmega. %s"
+msgstr "Ei õnnestunud autentida avaliku SSH-võtmega. %s"
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:845
-#, fuzzy, c-format
+#, c-format
 msgid "SSH certificate cannot be imported. %s"
 msgstr "SSH-sertifikaati ei saa importida. %s"
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:854
-#, fuzzy, c-format
+#, c-format
 msgid "SSH certificate cannot be copied into the private SSH key. %s"
-msgstr "SSH-sertifikaati ei saa kopeerida privaatsesse SSH-võtmesse. %s"
+msgstr "SSH-sertifikaati ei saa kopeerida SSH privaatvõtmesse. %s"
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:864
-#, fuzzy, c-format
-#| msgid "Could not authenticate with SSH GSSAPI/Kerberos. %s"
+#, c-format
 msgid "Could not authenticate using SSH certificate. %s"
-msgstr "SSH-sertifikaadi abil ei õnnestunud autentimine. %s"
+msgstr "Ei õnnestunud autentida SSH-sertifikaadi abil. %s"
 
 #: src/remmina_ssh.c:878
-#, fuzzy
 msgid "SSH identity file not selected."
 msgstr "SSH identiteedifail ei ole valitud."
 
 #: src/remmina_ssh.c:884
-#, fuzzy
 msgid "No username found. Asking user to enter it."
-msgstr ""
-"Ei ole salvestatud SSH paroolifraasi. Palutakse kasutajal see sisestada."
+msgstr "Kasutajanime ei leidu. Palun sisesta see."
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:895
-#, fuzzy, c-format
+#, c-format
 msgid "Public SSH key cannot be imported. %s"
 msgstr "Avalikku SSH-võtit ei saa importida. %s"
 
 #: src/remmina_ssh.c:993
-#, fuzzy, c-format
+#, c-format
 msgid "Could not authenticate automatically with public SSH key. %s"
-msgstr "Ei õnnestunud automaatset autentimist avaliku SSH-võtmega. %s"
+msgstr "Ei õnnestunud automaatselt autentida avaliku SSH-võtmega. %s"
 
 #: src/remmina_ssh.c:1038
-#, fuzzy, c-format
+#, c-format
 msgid "Could not authenticate automatically with SSH agent. %s"
-msgstr "Autentimine nurjus. Proovime taasühendada…"
+msgstr "Ei õnnestunud automaatselt autentida SSH agendiga. %s"
 
 #: src/remmina_ssh.c:1084 src/remmina_ssh.c:1371
-#, fuzzy, c-format
+#, c-format
 msgid "Could not authenticate with SSH GSSAPI/Kerberos. %s"
-msgstr "Autentimine nurjus. Proovime taasühendada…"
+msgstr "Autentimine SSH GSSAPI/Kerberose liidestuse abil ei õnnestunud. %s"
 
 #: src/remmina_ssh.c:1113
-#, fuzzy
 msgid "The public SSH key changed!"
-msgstr "Avalik SSH-võti muutus!"
+msgstr "Avalik SSH-võti on muutunud!"
 
 #: src/remmina_ssh.c:1226
-#, fuzzy, c-format
+#, c-format
 msgid "Could not authenticate with keyboard-interactive. %s"
-msgstr "Autentimine nurjus. Proovime taasühendada…"
+msgstr "Ei õnnestunud autentida klahvistikult sisestatu abil. %s"
 
 #: src/remmina_ssh.c:1328
-#, fuzzy, c-format
+#, c-format
 msgid "Could not authenticate with automatic public SSH key. %s"
-msgstr "Autentimine nurjus. Proovime taasühendada…"
+msgstr "Ei õnnestunud automaatselt autentida SSH avaliku võtme abil. %s"
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:1436
-#, fuzzy, c-format
+#, c-format
 msgid "Could not fetch the server's public SSH key. %s"
-msgstr "Ei õnnestunud hankida serveri avalikku SSH-võtit. %s"
+msgstr "Ei õnnestunud laadida serveri avalikku SSH võtit. %s"
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:1443
-#, fuzzy, c-format
+#, c-format
 msgid "Could not fetch public SSH key. %s"
-msgstr "Ei suutnud saada avalikku SSH-võtit. %s"
+msgstr "Ei suutnud laadida avalikku SSH-võtit. %s"
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:1451
-#, fuzzy, c-format
+#, c-format
 msgid "Could not fetch checksum of the public SSH key. %s"
-msgstr "Ei õnnestunud saada avaliku SSH-võtme kontrollsummat. %s"
+msgstr "Ei õnnestunud laadida avaliku SSH võtme kontrollsummat. %s"
 
 #: src/remmina_ssh.c:1464
-#, fuzzy
 msgid "The server is unknown. The public key fingerprint is:"
-msgstr "Server on tundmatu. Avaliku võtme sõrmejälg on:"
+msgstr "See server on tundmatu. Avaliku võtme sõrmejälg on:"
 
 #: src/remmina_ssh.c:1466 src/remmina_ssh.c:1472
-#, fuzzy
 msgid "Do you trust the new public key?"
-msgstr "Kas te usaldate uut avalikku võtit?"
+msgstr "Kas sa usaldad uut avalikku võtit?"
 
 #: src/remmina_ssh.c:1469
-#, fuzzy
 msgid ""
 "Warning: The server has changed its public key. This means you are either "
 "under attack,\n"
 "or the administrator has changed the key. The new public key fingerprint is:"
 msgstr ""
-"Hoiatus: Server on muutnud oma avalikku võtit. See tähendab, et teid kas "
+"Hoiatus: Server on muutnud oma avalikku võtit. See tähendab, et sind kas "
 "rünnatakse,\n"
 "või administraator on võtit muutnud. Uus avaliku võtme sõrmejälg on:"
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:1494
-#, fuzzy, c-format
+#, c-format
 msgid "Could not check list of known SSH hosts. %s"
-msgstr "Ei suutnud kontrollida tuntud SSH-hostide nimekirja. %s"
+msgstr "Ei suutnud kontrollida tuntud teadaolevate SSH hostide nimekirja. %s"
 
 #: src/remmina_ssh.c:1503
-#, fuzzy
 msgid "SSH password"
-msgstr "SSH parool"
+msgstr "SSH salasõna"
 
 #: src/remmina_ssh.c:1510 src/remmina_ssh.c:1556 src/remmina_ssh.c:1590
-#, fuzzy
 msgid "Password for private SSH key"
-msgstr "Salasõna isikliku võtme avamiseks"
+msgstr "Salasõna privaatvõtme avamiseks"
 
 #: src/remmina_ssh.c:1515
-#, fuzzy
 msgid "SSH Kerberos/GSSAPI"
 msgstr "SSH Kerberos/GSSAPI"
 
 #: src/remmina_ssh.c:1520
-#, fuzzy
 msgid "Enter TOTP/OTP/2FA code"
-msgstr "Sisestage TOTP/OTP/2FA-kood"
+msgstr "Sisesta TOTP/OTP/2FA-kood"
 
 #: src/remmina_ssh.c:1552
-#, fuzzy
 msgid "SSH tunnel private key credentials"
-msgstr "SSH-tunneli volitused"
+msgstr "SSH-tunneli privaatvõtme autentimine"
 
 #: src/remmina_ssh.c:1552
-#, fuzzy
 msgid "SSH private key credentials"
-msgstr "SSH privaatne võtmefail"
+msgstr "SSH privaatvõtme salasõna"
 
 #: src/remmina_ssh.c:1586 src/remmina_ssh.c:1612
-#, fuzzy
 msgid "SSH tunnel credentials"
-msgstr "SSH-tunneli volitused"
+msgstr "SSH tunneli salasõna"
 
 #: src/remmina_ssh.c:1586 src/remmina_ssh.c:1612
-#, fuzzy
 msgid "SSH credentials"
-msgstr "SSH volitused"
+msgstr "SSH salasõna ja kasutajanimi"
 
 #: src/remmina_ssh.c:1663
-#, fuzzy
 msgid "Keyboard interactive login, TOTP/OTP/2FA"
 msgstr "Interaktiivne sisselogimine klaviatuuriga, TOTP/OTP/2FA"
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:2363
-#, fuzzy, c-format
+#, c-format
 msgid "Could not create channel. %s"
-msgstr "Ei saanud kanalit luua. %s"
+msgstr "Kanali loomine ei õnnestunud. %s"
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:2374
-#, fuzzy, c-format
+#, c-format
 msgid "Could not connect to SSH tunnel. %s"
-msgstr "SSH-tunneliga ei õnnestunud ühendust luua. %s"
+msgstr "Ei õnnestunud luua ühendust SSH tunneliga. %s"
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:2445 src/remmina_ssh.c:2466 src/remmina_ssh.c:2475
-#, fuzzy, c-format
+#, c-format
 msgid "Could not request port forwarding. %s"
 msgstr "Ei saanud taotleda portide suunamist. %s"
 
 #: src/remmina_ssh.c:2505
-#, fuzzy
 msgid "The server did not respond."
 msgstr "Server ei vastanud."
 
 #: src/remmina_ssh.c:2543
-#, fuzzy, c-format
+#, c-format
 msgid "Cannot connect to local port %i."
 msgstr "Ei saa ühendust kohaliku pordiga %i."
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:2592
-#, fuzzy, c-format
+#, c-format
 msgid "Could not write to SSH channel. %s"
 msgstr "SSH-kanalisse ei saanud kirjutada. %s"
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:2599
-#, fuzzy, c-format
+#, c-format
 msgid "Could not read from tunnel listening socket. %s"
-msgstr "Ei saanud lugeda tunneli kuulavatest pesadest. %s"
+msgstr "Ei saanud lugeda tunneli kuulavatest soklitest. %s"
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:2619
-#, fuzzy, c-format
+#, c-format
 msgid "Could not poll SSH channel. %s"
 msgstr "SSH-kanalit ei saanud küsitleda. %s"
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:2626
-#, fuzzy, c-format
+#, c-format
 msgid "Could not read SSH channel in a non-blocking way. %s"
 msgstr "Ei saanud lugeda SSH-kanalit mitteblokeerivalt. %s"
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:2645
-#, fuzzy, c-format
+#, c-format
 msgid "Could not send data to tunnel listening socket. %s"
-msgstr "Ei saanud saata andmeid tunneli kuulavasse socket'i. %s"
+msgstr "Ei saanud saata andmeid tunneli kuulavasse soklisse. %s"
 
 #: src/remmina_ssh.c:2747
-#, fuzzy
 msgid "Assign a destination port."
-msgstr "Määrake sihtport."
+msgstr "Määra sihtport."
 
 #: src/remmina_ssh.c:2754
-#, fuzzy
 msgid "Could not create socket."
-msgstr "Ei saanud luua pistikupesa."
+msgstr "Ei saanud luua sokli pesa."
 
 #: src/remmina_ssh.c:2764
-#, fuzzy
 msgid "Could not bind server socket to local port."
-msgstr "Ei õnnestunud siduda serveri socket'i kohalikku porti."
+msgstr "Ei õnnestunud siduda serveri soklit kohalikku porti."
 
 #: src/remmina_ssh.c:2770
-#, fuzzy
 msgid "Could not listen to local port."
 msgstr "Ei saanud kohalikku porti kuulata."
 
 #. TRANSLATORS: Do not translate pthread
 #: src/remmina_ssh.c:2780 src/remmina_ssh.c:2797 src/remmina_ssh.c:2815
-#, fuzzy
 msgid "Could not start pthread."
 msgstr "Ei saanud käivitada pthreadi."
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:2907
-#, fuzzy, c-format
+#, c-format
 msgid "Could not create SFTP session. %s"
 msgstr "SFTP-sessiooni ei õnnestunud luua. %s"
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:2912
-#, fuzzy, c-format
+#, c-format
 msgid "Could not start SFTP session. %s"
 msgstr "SFTP-sessiooni ei õnnestunud käivitada. %s"
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:3004
-#, fuzzy, c-format
+#, c-format
 msgid "Could not open channel. %s"
 msgstr "Ei saanud kanalit avada. %s"
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:3047
-#, fuzzy, c-format
+#, c-format
 msgid "Could not request shell. %s"
-msgstr "Ei saanud taotleda kesta. %s"
+msgstr "Ei saanud käivitada kesta. %s"
 
 #: src/remmina_ssh.c:3177
-#, fuzzy
 msgid "Could not create PTY device."
 msgstr "PTY seadet ei õnnestunud luua."
 
 #: src/remmina_exec.c:128
-#, fuzzy
-#| msgid ""
-#| "Are you sure you want to close %i active connections in the current "
-#| "window?"
 msgid ""
 "Are you sure you want to fully quit Remmina?\n"
 " This will close any active connections."
 msgstr ""
-"Seal on %i aktiivset ühendust samas aknas. Kas sa oled kindel, et on vaja "
-"sulgeda?"
+"Kas oled kindel, et soovid Remminast väljuda?\n"
+"Sellega sulged kõik aktiivsed ühendused."
 
 #: src/remmina_exec.c:505
-#, fuzzy, c-format
+#, c-format
 msgid "Plugin %s is not registered."
-msgstr "Plugin %s pole registreeritud."
+msgstr "„%s“ lisamoodul pole registreeritud."
 
 #: src/remmina_main.c:736
-#, fuzzy
 msgid "The latest successful connection attempt, or a pre-computed date"
-msgstr "Viimane edukas ühenduskatse või eelnevalt arvutatud kuupäev."
+msgstr "Viimane edukas ühenduskatse või eelnevalt arvutatud kuupäev"
 
 #: src/remmina_main.c:738
 #, c-format
@@ -1474,167 +1304,151 @@ msgstr[1] "Kokku %i kirjet."
 
 #: src/remmina_main.c:746
 msgid "Network status: fully online"
-msgstr ""
+msgstr "Võrgu olek: täismahuline ühendus"
 
 #: src/remmina_main.c:749
 msgid "Network status: offline"
-msgstr ""
+msgstr "Võrgu oleks: ühendus puudub"
 
 #: src/remmina_main.c:1003
 #, c-format
 msgid "Are you sure you want to delete “%s”?"
-msgstr "Kas sa oled kindel, et kustutad '%s'"
+msgstr "Kas sa oled kindel, et soovid „%s“ kustutada?"
 
 #: src/remmina_main.c:1025
-#, fuzzy
 msgid "Are you sure you want to delete the selected files?"
-msgstr "Kas soovid valitud serverifailid kustutada?"
+msgstr "Kas oled kindel, et soovid valitud failid kustutada?"
 
 #: src/remmina_main.c:1036
 msgid "Failed to delete files!"
 msgstr "Failide kustutamine ei õnnestunud!"
 
 #: src/remmina_main.c:1219
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "Unable to import:\n"
 "%s"
 msgstr ""
-"Importimine nurjus:\n"
+"Importimine ei õnnestunud:\n"
 "%s"
 
 #: src/remmina_main.c:1247
-#, fuzzy
 msgid "RDP Files"
-msgstr "Fail"
+msgstr "RDP-failid"
 
 #: src/remmina_main.c:1256
-#, fuzzy
 msgid "All Files"
-msgstr "Fail"
+msgstr "Kõik failid"
 
 #: src/remmina_main.c:1266 src/remmina_main.c:1267
 #: data/ui/remmina_main.glade:310
-#, fuzzy
 msgid "Import"
-msgstr "Impordi"
+msgstr "Importimine"
 
 #: src/remmina_main.c:1300
-#, fuzzy
-#| msgid "Create new connection profile"
 msgid "Select the connection profile."
-msgstr "Uus ühendus"
+msgstr "Vali ühenduse profiil."
 
 #: src/remmina_main.c:1309
-#, fuzzy
 msgid "Remmina couldn't export."
-msgstr "Remmina andmete kaust"
+msgstr "Remmina ei suutnud eksportida."
 
 #: src/remmina_main.c:1318 src/remmina_file_editor.c:1933
-#, fuzzy
 msgid "_Save"
 msgstr "_Salvesta"
 
 #: src/remmina_main.c:1331
-#, fuzzy
 msgid "This protocol does not support exporting."
 msgstr "See protokoll ei toeta eksportimist."
 
 #: src/remmina_main.c:1658
-#, fuzzy
 msgid "Remmina Remote Desktop Client"
 msgstr "Remmina kaugtöölaua klient"
 
 #: src/remmina_main.c:1660
-#, fuzzy
 msgid "Remmina Kiosk"
 msgstr "Remmina kiosk"
 
 #. TRANSLATORS: The placeholder %s is a directory path
 #: src/remmina_sftp_client.c:176
-#, fuzzy, c-format
+#, c-format
 msgid "Could not create the folder “%s”."
-msgstr "Ei saanud luua kausta \"%s\"."
+msgstr "Ei saanud luua kausta „%s“."
 
 #. TRANSLATORS: The placeholder %s is a file path
 #: src/remmina_sftp_client.c:184 src/remmina_sftp_client.c:205
-#, fuzzy, c-format
+#, c-format
 msgid "Could not create the file “%s”."
-msgstr "Faili \"%s\" ei saanud luua."
+msgstr "Ei saanud luua faili „%s“."
 
 #. TRANSLATORS: The placeholders %s are a file path, and an error message.
 #: src/remmina_sftp_client.c:223
-#, fuzzy, c-format
+#, c-format
 msgid "Could not open the file “%s” on the server. %s"
-msgstr "Faili \"%s\" ei saanud serveris avada. %s"
+msgstr "„%s“ faili ei saanud serveris avada. %s"
 
 #: src/remmina_sftp_client.c:245
-#, fuzzy, c-format
+#, c-format
 msgid "Could not save the file “%s”."
-msgstr "Faili \"%s\" ei saanud salvestada."
+msgstr "„%s“ faili ei saanud salvestada."
 
 #: src/remmina_sftp_client.c:294 src/remmina_sftp_client.c:710
 #: src/remmina_sftp_client.c:785
-#, fuzzy, c-format
+#, c-format
 msgid "Could not open the folder “%s”. %s"
-msgstr "Ei saanud avada kausta \"%s\". %s"
+msgstr "„%s“ kausta ei saanud avada. %s"
 
 #: src/remmina_sftp_client.c:398
-#, fuzzy, c-format
+#, c-format
 msgid "Could not create the folder “%s” on the server. %s"
-msgstr "Ei õnnestunud luua serveris kausta \"%s\". %s"
+msgstr "Ei õnnestunud serveris luua „%s“ kausta. %s"
 
 #: src/remmina_sftp_client.c:426 src/remmina_sftp_client.c:448
-#, fuzzy, c-format
+#, c-format
 msgid "Could not create the file “%s” on the server. %s"
-msgstr "Faili \"%s\" ei õnnestunud serveris luua. %s"
+msgstr "Ei õnnestunud serveris luua „%s“ faili. %s"
 
 #: src/remmina_sftp_client.c:469
-#, fuzzy, c-format
+#, c-format
 msgid "Could not open the file “%s”."
-msgstr "Faili \"%s\" ei saanud avada."
+msgstr "„%s“ faili ei saanud avada."
 
 #: src/remmina_sftp_client.c:489
-#, fuzzy, c-format
+#, c-format
 msgid "Could not write to the file “%s” on the server. %s"
-msgstr "Ei saanud kirjutada faili \"%s\" serveris. %s"
+msgstr "„%s“ faili ei saanud serveris kirjutada. %s"
 
 #: src/remmina_sftp_client.c:727
-#, fuzzy, c-format
+#, c-format
 msgid "Could not read from the folder. %s"
 msgstr "Ei saanud kaustast lugeda. %s"
 
 #: src/remmina_sftp_client.c:848
 msgid "Are you sure you want to cancel the file transfer in progress?"
-msgstr "Kas sa oled kindel, et kustutad '%s'"
+msgstr "Kas sa oled kindel, et soovid katkestada poolelioleva teisaldamise?"
 
 #: src/remmina_sftp_client.c:882
-#, fuzzy, c-format
+#, c-format
 msgid "Could not delete “%s”. %s"
-msgstr "Ei õnnestunud kustutada \"%s\". %s"
+msgstr "„%s“ kustutamine ei õnnestunud. %s"
 
 #: src/remmina_sftp_client.c:967
-#, fuzzy
 msgid "The file exists already"
 msgstr "Fail on juba olemas"
 
 #: src/remmina_sftp_client.c:970
-#, fuzzy
 msgid "Resume"
 msgstr "Jätka"
 
 #: src/remmina_sftp_client.c:971
-#, fuzzy
 msgid "Overwrite"
 msgstr "Kirjuta üle"
 
 #: src/remmina_sftp_client.c:989
-#, fuzzy
 msgid "The following file already exists in the target folder:"
 msgstr "Järgmine fail on sihtkaustas juba olemas:"
 
 #: src/remmina_file_editor.c:61
-#, fuzzy
 msgid ""
 "<big>Supported formats\n"
 "• server\n"
@@ -1646,12 +1460,11 @@ msgstr ""
 "<big>Toetatud vormingud\n"
 "- server\n"
 "- server[:port]\n"
-"VNC lisaformaadid\n"
+"VNC lisavormingud\n"
 "- ID:kordaja ID-number\n"
 "- unix:///path/socket.sock</big>"
 
 #: src/remmina_file_editor.c:70
-#, fuzzy
 msgid ""
 "<big>• command in PATH args %h\n"
 "• /path/to/foo -options %h %u\n"
@@ -1680,7 +1493,6 @@ msgstr ""
 "</big>"
 
 #: src/remmina_file_editor.c:84
-#, fuzzy
 msgid ""
 "<big>Supported formats\n"
 "• server\n"
@@ -1693,225 +1505,195 @@ msgstr ""
 "- kasutajanimi@server[:port] (ainult SSH protokoll)</big>"
 
 #: src/remmina_file_editor.c:172
-#, fuzzy
 msgid "Input is invalid."
 msgstr "Sisend on kehtetu."
 
 #: src/remmina_file_editor.c:250
-#, fuzzy
 msgid "Choose a Remote Desktop Server"
-msgstr "Kaugtöölaua serveri valimine"
+msgstr "Vali kaugtöölaua serveri"
 
 #: src/remmina_file_editor.c:489
-#, fuzzy, c-format
+#, c-format
 msgid "Browse the network to find a %s server"
-msgstr "Sirvige võrku, et leida %s server"
+msgstr "Sirvi võrku, et leida %s server"
 
 #: src/remmina_file_editor.c:597
-#, fuzzy
 msgid "Resolution"
 msgstr "Eraldusvõime"
 
 #: src/remmina_file_editor.c:604
-#, fuzzy
 msgid "Use initial window size"
-msgstr "Kasutage algset akna suurust"
+msgstr "Kasuta algset akna suurust"
 
 #: src/remmina_file_editor.c:608
-#, fuzzy
 msgid "Use client resolution"
 msgstr "Kasutata kliendi kuvari resulutsiooni"
 
 #: src/remmina_file_editor.c:619 src/remmina_file_editor.c:1269
-#, fuzzy
 msgid "Custom"
 msgstr "Kohandatud"
 
 #: src/remmina_file_editor.c:658
 msgid "Assistance Mode"
-msgstr ""
+msgstr "Abirežiim"
 
 #: src/remmina_file_editor.c:1045
-#, fuzzy
 msgid "Keyboard mapping"
 msgstr "Klaviatuuri kaardistamine"
 
 #: src/remmina_file_editor.c:1172
-#, fuzzy
 msgid "Behavior"
 msgstr "Käitumine"
 
 #: src/remmina_file_editor.c:1175
-#, fuzzy
 msgid "Execute a Command"
-msgstr "Käsu täitmine"
+msgstr "Käivita käsk"
 
 #: src/remmina_file_editor.c:1179
 msgid "Before connecting"
-msgstr "Uus ühendus"
+msgstr "Enne ühendamist"
 
 #: src/remmina_file_editor.c:1181
-#, fuzzy
 msgid "command %h %u %t %U %p %g --option"
 msgstr "käsk %h %u %t %U %p %g --option"
 
 #: src/remmina_file_editor.c:1186
 msgid "After connecting"
-msgstr "Uus ühendus"
+msgstr "Peale ühendamist"
 
 #: src/remmina_file_editor.c:1188
-#, fuzzy
 msgid "/path/to/command -opt1 arg %h %u %t -opt2 %U %p %g"
 msgstr "/path/to/command -opt1 arg %h %u %t -opt2 %U %p %g"
 
 #: src/remmina_file_editor.c:1192
 msgid "Start-up"
-msgstr "Käivita"
+msgstr "Tegevus rakenduse käivitamisel"
 
 #: src/remmina_file_editor.c:1195
-#, fuzzy
 msgid "Auto-start this profile"
-msgstr "Selle profiili automaatne käivitamine"
+msgstr "Käivita see profiil automaatselt"
 
 #: src/remmina_file_editor.c:1199
-#, fuzzy
-#| msgid "New connection profile"
 msgid "Connection profile security"
-msgstr "Uus ühendus"
+msgstr "Ühendusprofiili turvalisus"
 
 #: src/remmina_file_editor.c:1202
 msgid "Require password to connect or edit the profile"
-msgstr ""
+msgstr "Nõua profiili kasutamisel või muutmisel salasõna"
 
 #: src/remmina_file_editor.c:1206
 msgid "Unexpected disconnect"
-msgstr ""
+msgstr "Ühenduse ootamatu katkemine"
 
 #: src/remmina_file_editor.c:1209
 msgid "Keep window from closing if not disconnected by Remmina"
-msgstr ""
+msgstr "Kui Remmina pole ühendust katkestatud, siis väldi akna sulgemist"
 
 #: src/remmina_file_editor.c:1242
-#, fuzzy
 msgid "SSH Tunnel"
-msgstr "SSH-tunnel"
+msgstr "SSH tunnel"
 
 #: src/remmina_file_editor.c:1243
-#, fuzzy
 msgid "Enable SSH tunnel"
-msgstr "SSH tunneli lubamine"
+msgstr "Kasuta SSH tunnelit"
 
 #: src/remmina_file_editor.c:1250
-#, fuzzy
 msgid "Tunnel via loopback address"
 msgstr "Tunnel tagasiside aadressi kaudu"
 
 #: src/remmina_file_editor.c:1260
-#, fuzzy, c-format
+#, c-format
 msgid "Same server at port %i"
-msgstr "Sama server sadamas %i"
+msgstr "Sama server pordis %i"
 
 #: src/remmina_file_editor.c:1310 plugins/rdp/rdp_plugin.c:3155
 msgid "Start-up path"
-msgstr "Baasrada"
+msgstr "Kaust käivitamisel"
 
 #: src/remmina_file_editor.c:1319
-#, fuzzy
 msgid "SSH Authentication"
-msgstr "SSH Autentimine"
+msgstr "SSH autentimine"
 
 #: src/remmina_file_editor.c:1346
-#, fuzzy
 msgid "SSH private key file"
-msgstr "SSH privaatne võtmefail"
+msgstr "SSH privaatvõtme fail"
 
 #: src/remmina_file_editor.c:1352 src/remmina_ssh_plugin.c:1508
-#, fuzzy
 msgid "SSH certificate file"
 msgstr "SSH sertifikaadi fail"
 
 #: src/remmina_file_editor.c:1409
-#, fuzzy
 msgid "Basic"
-msgstr "Tavaline"
+msgstr "Põhiseadistused"
 
 #: src/remmina_file_editor.c:1415
-#, fuzzy
 msgid "Advanced"
-msgstr "Lisaseaded"
+msgstr "Lisaseadistused"
 
 #: src/remmina_file_editor.c:1426 data/ui/remmina_main.glade:532
-#, fuzzy
 msgid "Notes"
 msgstr "Märkmed"
 
 #: src/remmina_file_editor.c:1558
-#, fuzzy, c-format
+#, c-format
 msgid "(%s: %i): Can't validate setting '%s' since 'value' or 'gfe' are NULL!"
 msgstr ""
 "(%s: %i): Ei saa valideerida seadistust '%s', kuna 'value' või 'gfe' on NULL!"
 
 #: src/remmina_file_editor.c:1562
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "(%s: %i): Can't validate user input since 'setting_name_to_validate', "
 "'value' or 'gfe' are NULL!"
 msgstr ""
 "(%s: %i): Ei saa valideerida kasutaja sisendit, kuna "
-"'setting_name_to_validate', 'value' või 'gfe' on NULL!"
+"„setting_name_to_validate“, „value“ või „gfe“ väärtuseks on NULL!"
 
 #. TRANSLATORS: Meta-error. Shouldn't be visible.
 #: src/remmina_file_editor.c:1566 plugins/x2go/x2go_plugin.c:2574
 #: plugins/x2go/x2go_plugin.c:3224
-#, fuzzy
 msgid "Internal error."
-msgstr "Sisemine viga"
+msgstr "Sisemine viga."
 
 #: src/remmina_file_editor.c:1809 src/remmina_file_editor.c:1845
 #: src/remmina_file_editor.c:1866 src/remmina_file_editor.c:1889
-#, fuzzy, c-format
+#, c-format
 msgid "Couldn't validate user input. %s"
 msgstr "Ei suutnud kasutaja sisestust valideerida. %s"
 
 #: src/remmina_file_editor.c:1833
-#, fuzzy
 msgid "Default settings saved."
-msgstr "Vaikeseaded salvestatud."
+msgstr "Vaikimisi seadistused on salvestatud."
 
 #: src/remmina_file_editor.c:1923
 msgid "Remote Connection Profile"
-msgstr "Uus ühendus"
+msgstr "Kaugühenduse profiil"
 
 #: src/remmina_file_editor.c:1929
-#, fuzzy
 msgid "Save as Default"
-msgstr "Salvesta vaikimisi"
+msgstr "Salvesta vaikeväärtuseks"
 
 #: src/remmina_file_editor.c:1930
-#, fuzzy
 msgid "Use the current settings as the default for all new connection profiles"
 msgstr ""
-"Kasutage praeguseid seadistusi vaikimisi kõigi uute ühendusprofiilide puhul."
+"Kasuta praeguseid seadistusi vaikimisi kõigi uute ühendusprofiilide puhul"
 
 #: src/remmina_file_editor.c:1938 data/ui/remmina_main.glade:161
-#, fuzzy
 msgid "Connect"
-msgstr "Ühendu"
+msgstr "Ühenda"
 
 #: src/remmina_file_editor.c:1941
-#, fuzzy
 msgid "_Save and Connect"
-msgstr "_Säästke ja ühendage"
+msgstr "_Salvesta ja ühenda"
 
 #: src/remmina_file_editor.c:2065
-#, fuzzy
 msgid "Quick Connect"
 msgstr "Kiirühendus"
 
 #: src/remmina_file_editor.c:2089
-#, fuzzy, c-format
+#, c-format
 msgid "Use '%s' as subgroup delimiter"
-msgstr "Kasutage alarühma eraldusmärkena \"%s\"."
+msgstr "Kasuta alarühma eraldusmärkena „%s“"
 
 #: src/remmina_file_editor.c:2094 data/ui/remmina_main.glade:502
 msgid "Labels"
@@ -1922,187 +1704,164 @@ msgid "Label1,Label2"
 msgstr "Silt1,Silt2"
 
 #: src/remmina_file_editor.c:2180 src/remmina_file_editor.c:2199
-#, fuzzy, c-format
+#, c-format
 msgid "Could not find the file “%s”."
-msgstr "Ei leitud faili \"%s\"."
+msgstr "„%s“ faili ei leidunud."
 
 #. TRANSLATORS: This is a message that pops up when an external Remmina plugin tries to set the window resolution using a legacy parameter.
 #. TRANSLATORS: This is a message that pop-up when an external Remmina plugin tries to set the windows resolution using a legacy parameter.
 #: src/remmina_file.c:495 src/remmina_file.c:541
-#, fuzzy
 msgid ""
 "Using the «resolution» parameter in the Remmina preferences file is "
 "deprecated.\n"
 msgstr ""
-"Remmina eelistuste faili parameetri \"resolutsioon\" kasutamine on aegunud.\n"
+"Remmina eelistuste failis on „resolution“ parameetri kasutamine aegunud.\n"
 
 #: src/remmina_icon.c:143
-#, fuzzy
 msgid "Enable Service Discovery"
-msgstr "Teenuse avastamise lubamine"
+msgstr "Luba teenuste tuvastamise protokollide kasutamine"
 
 #: src/remmina_icon.c:157 data/ui/remmina_main.glade:428
-#, fuzzy
 msgid "_Quit"
-msgstr "_Quit"
+msgstr "_Välju"
 
 #: src/remmina_icon.c:162
-#, fuzzy
 msgid "_About"
-msgstr "_About"
+msgstr "R_akenduse teave"
 
 #: src/remmina_icon.c:167 data/ui/remmina_main.glade:279
-#, fuzzy
 msgid "_Preferences"
 msgstr "_Eelistused"
 
 #: src/remmina_icon.c:172
-#, fuzzy
 msgid "Open Main Window"
-msgstr "Avatud põhiaken"
+msgstr "Ava põhiaken"
 
 #. TRANSLATORS: Applet name as per the Freedesktop Desktop entry specification https://specifications.freedesktop.org/desktop-entry-spec/latest/
 #. TRANSLATORS: Applet Name as per the Freedesktop Desktop entry specification https://specifications.freedesktop.org/desktop-entry-spec/latest/
 #: src/remmina_icon.c:306 src/remmina_icon.c:472
-#, fuzzy
 msgid "Remmina Applet"
 msgstr "Remmina rakend"
 
 #. TRANSLATORS: Applet comment/description as per the Freedesktop Desktop entry specification https://specifications.freedesktop.org/desktop-entry-spec/latest/
 #: src/remmina_icon.c:308 src/remmina_icon.c:474
-#, fuzzy
 msgid "Connect to remote desktops through the applet menu"
-msgstr "Ühendamine kaugtöölaudadega rakenduse menüü kaudu"
+msgstr "Ühenda kaugtöölaudadega rakendi menüüst"
 
 #: src/remmina_icon.c:377
-#, fuzzy
 msgid "StatusNotifier/Appindicator support in “"
 msgstr "StatusNotifier/Appindicator tugi \""
 
 #. TRANSLATORS: %s is a placeholder for "StatusNotifier/Appindicator suppor in “DESKTOP NAME”: "
 #: src/remmina_icon.c:384
-#, fuzzy, c-format
+#, c-format
 msgid "%s your desktop does support it"
-msgstr "%s teie töölaud toetab seda."
+msgstr "%s - sinu töölaud toetab seda"
 
 #. TRANSLATORS: %s is a placeholder for "StatusNotifier/Appindicator suppor in “DESKTOP NAME”: "
 #: src/remmina_icon.c:386
-#, fuzzy, c-format
+#, c-format
 msgid "%s and Remmina has built-in (compiled) support for libappindicator."
 msgstr ""
-"%s ja Remmina on sisseehitatud (kompileeritud) tugi libappindicatorile."
+"%s ja Remminas on sisseehitatud (kompileeritud) tugi libappindicatorile."
 
 #. TRANSLATORS: %s is a placeholder for "StatusNotifier/Appindicator suppor in “DESKTOP NAME”: "
 #: src/remmina_icon.c:389
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "%s not supported natively by your Desktop Environment. libappindicator will "
 "try to fallback to GtkStatusIcon/xembed"
 msgstr ""
-"%s ei toeta originaalselt teie töölauakeskkond. libappindicator üritab "
-"kasutada GtkStatusIcon/xembed'i."
+"%s - seda ei toeta sinu töölauakeskkond omalahendusena. libappindicator "
+"üritab kasutada GtkStatusIcon/xembed'i"
 
 #. TRANSLATORS: %s is a placeholder for "StatusNotifier/Appindicator suppor in “DESKTOP NAME”: "
 #: src/remmina_icon.c:393
-#, fuzzy, c-format
+#, c-format
 msgid "%s You may need to install, and use XApp Status Applet"
-msgstr "%s Võimalik, et peate installima ja kasutama XApp Status Applet'i."
+msgstr "%s - võimalik, et pead paigaldama ja kasutama XApp Status Applet'it"
 
 #. TRANSLATORS: %s is a placeholder for "StatusNotifier/Appindicator suppor in “DESKTOP NAME”: "
 #: src/remmina_icon.c:396
-#, fuzzy, c-format
+#, c-format
 msgid "%s You may need to install, and use KStatusNotifierItem"
-msgstr "%s Teil võib olla vaja paigaldada ja kasutada KStatusNotifierItem"
+msgstr "%s - võimalik, et pead paigaldama ja kasutama KStatusNotifierItem'it"
 
 #. TRANSLATORS: %s is a placeholder for "StatusNotifier/Appindicator suppor in “DESKTOP NAME”: "
 #: src/remmina_icon.c:399
-#, fuzzy, c-format
+#, c-format
 msgid "%s You may need to install, and use XEmbed SNI Proxy"
-msgstr "%s Teil võib olla vaja paigaldada ja kasutada XEmbed SNI Proxy't"
+msgstr "%s - võimalik, et pead paigaldama ja kasutama XEmbed SNI Proxy"
 
 #. TRANSLATORS: %s is a placeholder for "StatusNotifier/Appindicator suppor in “DESKTOP NAME”: "
 #: src/remmina_icon.c:402
-#, fuzzy, c-format
+#, c-format
 msgid "%s You may need to install, and use Gnome Shell Extension Appindicator"
 msgstr ""
-"%s Teil võib olla vaja installeerida ja kasutada Gnome Shell laiendus "
+"%s - võimalik, et pead paigaldama ja kasutama Gnome Shelli laiendust "
 "Appindicator"
 
 #: src/remmina_ssh_plugin.c:343
-#, fuzzy, c-format
-#| msgid "Connecting to %s via SSH…"
+#, c-format
 msgid "Connected to %s:%d via SSH"
-msgstr "Ühendumine seadmega '%s'…"
+msgstr "Ühendatud %s:%d aadressiga SSH abil"
 
 #. TRANSLATORS: %s is a placeholder for an error message
 #: src/remmina_ssh_plugin.c:551
-#, fuzzy, c-format
+#, c-format
 msgid "Error: %s"
 msgstr "Viga: %s"
 
 #: src/remmina_ssh_plugin.c:568
-#, fuzzy
 msgid "Terminal content saved in"
-msgstr "Terminali sisu salvestatud"
+msgstr "Terminali sisu on salvestatud faili"
 
 #: src/remmina_ssh_plugin.c:834
-#, fuzzy
 msgid "Select All (host+A)"
-msgstr "Valige kõik (host+A)"
+msgstr "Vali kõik (host+A)"
 
 #: src/remmina_ssh_plugin.c:835
-#, fuzzy
 msgid "Copy (host+C)"
-msgstr "Koopia (host+C)"
+msgstr "Kopeeri (host+C)"
 
 #: src/remmina_ssh_plugin.c:836
-#, fuzzy
 msgid "Paste (host+V)"
-msgstr "Paste (host+V)"
+msgstr "Aseta (host+V)"
 
 #: src/remmina_ssh_plugin.c:837
-#, fuzzy
 msgid "Save session to file"
-msgstr "Salvesta seanss faili"
+msgstr "Salvesta sessioon faili"
 
 #: src/remmina_ssh_plugin.c:838
-#, fuzzy
 msgid "Increase font size (host+Page Up)"
 msgstr "Suurendada kirjasuurust (host+Page Up)"
 
 #: src/remmina_ssh_plugin.c:839
-#, fuzzy
 msgid "Decrease font size (host+Page Down)"
 msgstr "Vähendada kirjasuurust (host+Page Down)"
 
 #: src/remmina_ssh_plugin.c:840
-#, fuzzy
 msgid "Find text (host+G)"
-msgstr "Teksti leidmine (host+G)"
+msgstr "Otsi teksti (host+G)"
 
 #: src/remmina_ssh_plugin.c:896
-#, fuzzy, c-format
-#| msgid "Connecting to %s via SSH…"
+#, c-format
 msgid "Disconnected from %s:%d via SSH"
-msgstr "Ühendumine seadmega '%s'…"
+msgstr "SSH-ga loodud ühendus %s:%d aadressiga on katkestatud"
 
 #: src/remmina_ssh_plugin.c:1473 data/ui/remmina_main.glade:178
-#, fuzzy
 msgid "Copy"
 msgstr "Kopeeri"
 
 #: src/remmina_ssh_plugin.c:1473
-#, fuzzy
 msgid "_Copy"
 msgstr "_Kopeeri"
 
 #: src/remmina_ssh_plugin.c:1474
-#, fuzzy
 msgid "Paste"
-msgstr "Asetamine"
+msgstr "Aseta"
 
 #: src/remmina_ssh_plugin.c:1474
-#, fuzzy
 msgid "_Paste"
 msgstr "_Aseta"
 
@@ -2111,58 +1870,47 @@ msgid "Select all"
 msgstr "Vali kõik"
 
 #: src/remmina_ssh_plugin.c:1475
-#, fuzzy
 msgid "_Select all"
-msgstr "_Valige kõik"
+msgstr "_Vali kõik"
 
 #: src/remmina_ssh_plugin.c:1476
-#, fuzzy
 msgid "Increase font size"
 msgstr "Suurendada kirjasuurust"
 
 #: src/remmina_ssh_plugin.c:1476
-#, fuzzy
 msgid "_Increase font size"
-msgstr "_Kirjasuuruse suurendamine"
+msgstr "Suurendada _kirjasuurust"
 
 #: src/remmina_ssh_plugin.c:1477
-#, fuzzy
 msgid "Decrease font size"
 msgstr "Vähendada kirjasuurust"
 
 #: src/remmina_ssh_plugin.c:1477
-#, fuzzy
 msgid "_Decrease font size"
 msgstr "_Vähenda kirjasuurust"
 
 #: src/remmina_ssh_plugin.c:1478
-#, fuzzy
 msgid "Find text"
-msgstr "Leia tekst"
+msgstr "Otsi teksti"
 
 #: src/remmina_ssh_plugin.c:1478
-#, fuzzy
 msgid "_Find text"
-msgstr "_Find text"
+msgstr "_Otsi teksti"
 
 #: src/remmina_ssh_plugin.c:1505 plugins/spice/spice_plugin.c:680
 #: plugins/vnc/vnc_plugin.c:2099 plugins/vnc/vnc_plugin.c:2111
-#, fuzzy
 msgid "User password"
-msgstr "kasutaja parool"
+msgstr "Kasutaja salasõna"
 
 #: src/remmina_ssh_plugin.c:1511
 msgid "Opening command"
-msgstr ""
+msgstr "Avan käsku"
 
 #: src/remmina_ssh_plugin.c:1512
-#, fuzzy
-#| msgid "Start-up program"
 msgid "Start-up background program"
-msgstr "Käivituse programm"
+msgstr "Taustarakendus käivitamisel"
 
 #: src/remmina_ssh_plugin.c:1517
-#, fuzzy
 msgid ""
 "The filename can use the following placeholders:\n"
 "\n"
@@ -2174,7 +1922,7 @@ msgid ""
 "  • %g is substituted with Remmina profile group name\n"
 "  • %d is substituted with local date and time in ISO 8601 format\n"
 msgstr ""
-"Failinimes võib kasutada järgmisi paigutussätteid:\n"
+"Failinimes võid kasutada järgmisi kohatäitjaid:\n"
 "\n"
 "  - %h asendatakse serveri nimega\n"
 "  - %t asendatakse SSH-serveri nimega.\n"
@@ -2182,271 +1930,222 @@ msgstr ""
 "  - %U asendatakse SSH kasutajanimega\n"
 "  - %p asendatakse Remmina profiili nimega.\n"
 "  - %g asendatakse Remmina profiili grupi nimega.\n"
-"  - %d asendatakse kohaliku kuupäeva ja kellaajaga ISO 8601 formaadis.\n"
+"  - %d asendatakse kohaliku kuupäeva ja kellaajaga ISO 8601 vormingus.\n"
 
 #: src/remmina_ssh_plugin.c:1539
-#, fuzzy
 msgid "Terminal colour scheme"
-msgstr "Terminali värviskeem"
+msgstr "Terminali kujundus"
 
 #: src/remmina_ssh_plugin.c:1540
-#, fuzzy
 msgid "Character set"
 msgstr "Kooditabel"
 
 #: src/remmina_ssh_plugin.c:1542
-#, fuzzy
 msgid "KEX (Key Exchange) algorithms"
 msgstr "KEX (Key Exchange) algoritmid"
 
 #: src/remmina_ssh_plugin.c:1543
-#, fuzzy
 msgid "Symmetric cipher client to server"
 msgstr "Sümmeetriline salastus kliendi ja serveri vahel"
 
 #: src/remmina_ssh_plugin.c:1544
-#, fuzzy
 msgid "Preferred server host key types"
-msgstr "Eelistatud serveri võtmetüübid"
+msgstr "Serveri eelistatud võtmetüübid"
 
 #: src/remmina_ssh_plugin.c:1545
-#, fuzzy
 msgid "Folder for SSH session log"
-msgstr "Kaust SSH seansi logi jaoks"
+msgstr "Kaust SSH sessiooni logi jaoks"
 
 #: src/remmina_ssh_plugin.c:1545
 msgid "Full path of an existing folder"
-msgstr ""
+msgstr "Olemasoleva kausta täisasukoht"
 
 #: src/remmina_ssh_plugin.c:1546
-#, fuzzy
 msgid "Filename for SSH session log"
-msgstr "SSH-seansi logi failinimi"
+msgstr "SSH-sessiooni logifaili nimi"
 
 #: src/remmina_ssh_plugin.c:1547
-#, fuzzy
 msgid "Log SSH session when exiting Remmina"
-msgstr "SSH seansi logimine Remminast väljumisel"
+msgstr "Logi SSH-sessioon Remminast väljumisel"
 
 #: src/remmina_ssh_plugin.c:1548
-#, fuzzy
 msgid "Log SSH session asynchronously"
-msgstr "SSH seansi logimine asünkroonselt"
+msgstr "Logi SSH seanss asünkroonselt"
 
 #: src/remmina_ssh_plugin.c:1548
-#, fuzzy
 msgid "Saving the session asynchronously may have a notable performance impact"
-msgstr ""
-"Seansi asünkroonne salvestamine võib mõjutada märkimisväärselt jõudlust."
+msgstr "Seansi asünkroonne salvestamine võib märkimisväärselt mõjutada jõudlust"
 
 #: src/remmina_ssh_plugin.c:1549
-#, fuzzy
 msgid "Audible terminal bell"
 msgstr "Helisev terminalikell"
 
 #: src/remmina_ssh_plugin.c:1550
 msgid "SSH X11 Forwarding"
-msgstr ""
+msgstr "SSH X11 edastamine"
 
 #: src/remmina_ssh_plugin.c:1551
-#, fuzzy
 msgid "SSH compression"
-msgstr "SSH kompressioon"
+msgstr "SSH pakkimine"
 
 #: src/remmina_ssh_plugin.c:1552
 msgid "Don't remember passwords"
-msgstr "Salvesta parool"
+msgstr "Ära jäta salasõnu meelde"
 
 #: src/remmina_ssh_plugin.c:1553
-#, fuzzy
 msgid "Strict host key checking"
 msgstr "Range vastuvõtva võtme kontrollimine"
 
 #: src/remmina_ssh_plugin.c:1567
-#, fuzzy
 msgid "SSH - Secure Shell"
 msgstr "SSH - Turvaline kest"
 
 #: plugins/kwallet/src/kwallet_plugin_main.c:118
 msgid "Secured password storage in KWallet"
-msgstr "%s parool"
+msgstr "Salasõna turvaline salvestamine KWalletis"
 
 #: plugins/rdp/rdp_settings.c:214
-#, fuzzy
 msgid "<Auto-detect>"
-msgstr "<Automaatne tuvastamine>"
+msgstr "<Tuvasta automaatselt>"
 
 #: plugins/rdp/rdp_settings.c:267
-#, fuzzy
 msgid "<Not set>"
 msgstr "<Ei ole määratud>"
 
 #: plugins/rdp/rdp_settings.c:298
-#, fuzzy
 msgid "<Choose a quality level to edit…>"
-msgstr "<Valige kvaliteeditase, mida soovite muuta...>"
+msgstr "<Vali kvaliteeditase, mida soovid muuta...>"
 
 #: plugins/rdp/rdp_settings.c:300 plugins/rdp/rdp_plugin.c:2949
 #: plugins/vnc/vnc_plugin.c:2041
-#, fuzzy
 msgid "Poor (fastest)"
 msgstr "Kehv (kiireim)"
 
 #: plugins/rdp/rdp_settings.c:302 plugins/rdp/rdp_plugin.c:2950
 #: plugins/vnc/vnc_plugin.c:2040
-#, fuzzy
 msgid "Medium"
-msgstr "Medium"
+msgstr "Keskmine"
 
 #: plugins/rdp/rdp_settings.c:304 plugins/rdp/rdp_plugin.c:2951
 #: plugins/vnc/vnc_plugin.c:2038
-#, fuzzy
 msgid "Good"
 msgstr "Hea"
 
 #: plugins/rdp/rdp_settings.c:306 plugins/rdp/rdp_plugin.c:2952
 #: plugins/vnc/vnc_plugin.c:2039
-#, fuzzy
 msgid "Best (slowest)"
 msgstr "Parim (aeglaseim)"
 
 #: plugins/rdp/rdp_settings.c:445
-#, fuzzy
 msgid "Keyboard layout"
 msgstr "Klahvistiku paigutus"
 
 #: plugins/rdp/rdp_settings.c:475
-#, fuzzy
 msgid "Use client keyboard mapping"
-msgstr "Kasutage kliendi klaviatuuri kaardistamist"
+msgstr "Kasuta kliendi klaviatuuri kaardistamist"
 
 #: plugins/rdp/rdp_settings.c:486
-#, fuzzy
 msgid "Keyboard scancode remapping"
 msgstr "Klaviatuuri skaneerimiskoodide ümberkaardistamine"
 
 #: plugins/rdp/rdp_settings.c:501
-#, fuzzy
 msgid "List of key=value,… pairs to remap scancodes. E.g. 0x56=0x29,0x29=0x56"
 msgstr ""
 "Loetelu võtme=väärtus,... paaridest, mille abil saab skaneerimiskoodid ümber "
-"määrata. Näiteks 0x56=0x29,0x29=0x56."
+"määrata. Näiteks 0x56=0x29,0x29=0x56"
 
 #: plugins/rdp/rdp_settings.c:504
-#, fuzzy
 msgid "FreeRDP > 2.3.0 is required to map scancodes"
-msgstr "FreeRDP > 2.3.0 on vajalik skaneerimiskoodide kaardistamiseks."
+msgstr "FreeRDP > 2.3.0 on vajalik skaneerimiskoodide kaardistamiseks"
 
 #: plugins/rdp/rdp_settings.c:512
-#, fuzzy
 msgid "Quality settings"
-msgstr "Kvaliteedi seaded"
+msgstr "Kvaliteedi seadistused"
 
 #: plugins/rdp/rdp_settings.c:535
-#, fuzzy
 msgid "Wallpaper"
 msgstr "Taustapilt"
 
 #: plugins/rdp/rdp_settings.c:543
-#, fuzzy
 msgid "Window drag"
 msgstr "Akna lohistamine"
 
 #: plugins/rdp/rdp_settings.c:550
-#, fuzzy
 msgid "Menu animation"
 msgstr "Menüü animatsioon"
 
 #: plugins/rdp/rdp_settings.c:558
-#, fuzzy
 msgid "Theme"
-msgstr "Teema"
+msgstr "Kujundus"
 
 #: plugins/rdp/rdp_settings.c:565
-#, fuzzy
 msgid "Cursor shadow"
 msgstr "Kursori vari"
 
 #: plugins/rdp/rdp_settings.c:573
-#, fuzzy
 msgid "Cursor blinking"
 msgstr "Kursori vilkumine"
 
 #: plugins/rdp/rdp_settings.c:580
-#, fuzzy
 msgid "Font smoothing"
 msgstr "Kirjatüübi silumine"
 
 #: plugins/rdp/rdp_settings.c:588
-#, fuzzy
 msgid "Composition"
 msgstr "Kompositsioon"
 
 #: plugins/rdp/rdp_settings.c:598
-#, fuzzy
 msgid "Remote scale factor"
 msgstr "Kauguskaalutegur"
 
 #: plugins/rdp/rdp_settings.c:613
-#, fuzzy
 msgid "Desktop scale factor %"
-msgstr "Töölaua skaalategur %"
+msgstr "Töölaua skaleerimistegur %"
 
 #: plugins/rdp/rdp_settings.c:625
-#, fuzzy
 msgid "Device scale factor %"
-msgstr "Seadme skaalategur %"
+msgstr "Seadme skaleerimistegur %"
 
 #: plugins/rdp/rdp_settings.c:648
-#, fuzzy
 msgid "Desktop orientation"
-msgstr "Orienteerumine töölaual"
+msgstr "Töölaua suund"
 
 #: plugins/rdp/rdp_settings.c:668
-#, fuzzy
 msgid "Input device settings"
-msgstr "Sisestusseadme seaded"
+msgstr "Sisestusseadme seadistused"
 
 #: plugins/rdp/rdp_settings.c:676 plugins/rdp/rdp_plugin.c:3116
 #: plugins/vnc/vnc_plugin.c:2132
-#, fuzzy
 msgid "Disable smooth scrolling"
-msgstr "Sujuv kerimine välja lülitada"
+msgstr "Lülita sujuv kerimine välja"
 
 #: plugins/rdp/rdp_settings.c:687
-#, fuzzy
-#| msgid "Default settings saved."
 msgid "General settings"
-msgstr "Üldised seaded"
+msgstr "Üldised seadistused"
 
 #: plugins/rdp/rdp_settings.c:694 plugins/rdp/rdp_plugin.c:3169
-#, fuzzy
-#| msgid "Reconnection attempt %d of %d…"
 msgid "Reconnect attempts number"
-msgstr "Uuesti ühendamise katsete arv"
+msgstr "Taasühendamise katsete arv"
 
 #: plugins/rdp/rdp_settings.c:707 plugins/rdp/rdp_plugin.c:3169
-#, fuzzy
 msgid ""
 "The maximum number of reconnect attempts upon an RDP disconnect (default: 20)"
 msgstr ""
 "RDP-ühenduse katkestamisel tehtavate uuesti ühendamise katsete maksimaalne "
-"arv (vaikimisi: 20)."
+"arv (vaikimisi: 20)"
 
 #: plugins/rdp/rdp_plugin.c:837 plugins/rdp/rdp_plugin.c:902
 #: plugins/rdp/rdp_plugin.c:987
-#, fuzzy
 msgid "Enter RDP authentication credentials"
-msgstr "Sisestage RDP autentimisandmed"
+msgstr "Sisesta RDP autentimisandmed"
 
 #: plugins/rdp/rdp_plugin.c:910 plugins/rdp/rdp_plugin.c:998
-#, fuzzy
 msgid "Enter RDP gateway authentication credentials"
-msgstr "Sisestage RDP-värava autentimisandmed"
+msgstr "Sisesta RDP-lüüsi autentimisandmed"
 
 #: plugins/rdp/rdp_plugin.c:1007
 msgid "Enter RDP SmartCard PIN"
-msgstr ""
+msgstr "Sisest RDP kiipkaardi PIN-kood"
 
 #. TRANSLATORS: the placeholder may be either an IP/FQDN or a server hostname
 #: plugins/rdp/rdp_plugin.c:1269
@@ -2455,162 +2154,154 @@ msgid "Disconnected from %s via RDP"
 msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:2463
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "Could not access the RDP server “%s”.\n"
 "Account locked out."
 msgstr ""
-"Ei saanud juurdepääsu RDP-serverile \"%s\".\n"
-"Konto on lukustatud."
+"Ei saanud juurdepääsu RDP-serverile „%s“.\n"
+"Kasutajakonto on lukustatud."
 
 #: plugins/rdp/rdp_plugin.c:2470
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "Could not access the RDP server “%s”.\n"
 "Account expired."
 msgstr ""
-"Ei saanud juurdepääsu RDP-serverile \"%s\".\n"
-"Konto aegunud."
+"Ei saanud juurdepääsu RDP-serverile „%s“.\n"
+"Kasutajakonto on aegunud."
 
 #: plugins/rdp/rdp_plugin.c:2477
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "Could not access the RDP server “%s”.\n"
 "Password expired."
 msgstr ""
-"Ei saanud juurdepääsu RDP-serverile \"%s\".\n"
-"Parool on aegunud."
+"Ei saanud juurdepääsu RDP-serverile „%s“.\n"
+"Salasõna on aegunud."
 
 #: plugins/rdp/rdp_plugin.c:2484
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "Could not access the RDP server “%s”.\n"
 "Account disabled."
 msgstr ""
-"Ei saanud juurdepääsu RDP-serverile \"%s\".\n"
-"Konto keelatud."
+"Ei saanud juurdepääsu RDP-serverile „%s“.\n"
+"Kasutajakonto on keelatud."
 
 #: plugins/rdp/rdp_plugin.c:2490
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "Could not access the RDP server “%s”.\n"
 "Insufficient user privileges."
 msgstr ""
-"Ei saanud juurdepääsu RDP-serverile \"%s\".\n"
+"Ei saanud juurdepääsu RDP-serverile „%s“.\n"
 "Ebapiisavad kasutajaõigused."
 
 #: plugins/rdp/rdp_plugin.c:2498
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "Could not access the RDP server “%s”.\n"
 "Account restricted."
 msgstr ""
-"Ei saanud juurdepääsu RDP-serverile \"%s\".\n"
-"Konto on piiratud."
+"Ei saanud juurdepääsu RDP-serverile „%s“.\n"
+"Kasutajakonto on piiratud."
 
 #: plugins/rdp/rdp_plugin.c:2506
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "Could not access the RDP server “%s”.\n"
 "Change user password before connecting."
 msgstr ""
-"Ei saanud juurdepääsu RDP-serverile \"%s\".\n"
-"Muutke kasutaja parooli enne ühendamist."
+"Ei saanud juurdepääsu RDP-serverile „%s“.\n"
+"Enne ühendamist muuda kasutaja salasõna."
 
 #: plugins/rdp/rdp_plugin.c:2511
-#, fuzzy, c-format
+#, c-format
 msgid "Lost connection to the RDP server “%s”."
-msgstr "Ühendus RDP-serveriga \"%s\" katkes."
+msgstr "Ühendus RDP-serveriga „%s“ katkes."
 
 #: plugins/rdp/rdp_plugin.c:2514
-#, fuzzy, c-format
+#, c-format
 msgid "Could not find the address for the RDP server “%s”."
-msgstr "Ei leitud RDP-serveri aadressi \"%s\"."
+msgstr "RDP-serveri „%s“ aadressi ei leidu."
 
 #: plugins/rdp/rdp_plugin.c:2518
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "Could not connect to the RDP server “%s” via TLS. See the DEBUG traces from "
 "a terminal for more information."
 msgstr ""
-"TLS-i kaudu ei õnnestunud luua ühendust RDP-serveriga \"%s\". Kontrollige, "
-"kas klient ja server toetavad ühist TLS-versiooni."
+"TLS-i kaudu ei õnnestunud luua ühendust RDP-serveriga „%s“. Kontrolli, kas "
+"klient ja server toetavad ühist TLS-versiooni."
 
 #. TRANSLATORS: the placeholder may be either an IP/FQDN or a server hostname
 #: plugins/rdp/rdp_plugin.c:2522
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "Unable to establish a connection to the RDP server “%s”. Check “Security "
 "protocol negotiation”."
 msgstr ""
-"RDP-serveriga \"%s\" ei ole võimalik ühendust luua. Kontrollige "
-"\"Turvalisusprotokolli läbirääkimised\"."
+"RDP-serveriga „%s“ ei ole võimalik ühendust luua. Kontrolli „Turvaprotokolli "
+"kooskõlastamist“."
 
 #: plugins/rdp/rdp_plugin.c:2530
-#, fuzzy, c-format
+#, c-format
 msgid "Cannot connect to the RDP server “%s”."
-msgstr "Ei saa ühendust RDP-serveriga \"%s\"."
+msgstr "Ei saa ühendust RDP-serveriga „%s“."
 
 #: plugins/rdp/rdp_plugin.c:2533
-#, fuzzy
 msgid "Could not start libfreerdp-gdi."
 msgstr "Ei saanud käivitada libfreerdp-gdi."
 
 #: plugins/rdp/rdp_plugin.c:2536
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "You requested a H.264 GFX mode for the server “%s”, but your libfreerdp does "
 "not support H.264. Please use a non-AVC colour depth setting."
 msgstr ""
-"Sa soovisid H.264 GFX-režiimi serverile \"%s\", kuid sinu libfreerdp ei "
-"toeta H.264-i. Palun kasutage muud kui AVC-värvisügavuse seadistust."
+"Sa soovisid H.264 GFX-režiimi serverile „%s“, kuid sinu libfreerdp ei toeta "
+"H.264 koodekit. Palun kasuta muud kui AVC-värvisügavuse seadistust."
 
 #: plugins/rdp/rdp_plugin.c:2543
-#, fuzzy, c-format
+#, c-format
 msgid "The “%s” server refused the connection."
-msgstr "Server \"%s\" keeldus ühendusest."
+msgstr "„%s“ server keeldus ühendusest."
 
 #: plugins/rdp/rdp_plugin.c:2548
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "The Remote Desktop Gateway “%s” denied the user “%s\\%s” access due to "
 "policy."
 msgstr ""
-"Remote Desktop Gateway \"%s\" keelas kasutajale \"%s\\%s\" juurdepääsu "
-"poliitika tõttu."
+"RDP lüüs „%s“ keelas „%s\\%s“ kasutajale juurdepääsu teenuse reeglite alusel."
 
 #: plugins/rdp/rdp_plugin.c:2558
-#, fuzzy, c-format
+#, c-format
 msgid "Cannot connect to the “%s” RDP server."
-msgstr "Ei saa ühendust \"%s\" RDP-serveriga."
+msgstr "Ei saa ühendust „%s“ RDP-serveriga."
 
 #: plugins/rdp/rdp_plugin.c:2918
-#, fuzzy
 msgid "Automatic (32 bpp) (Server chooses its best format)"
-msgstr "Automaatne (32 bpp) (server valib oma parima formaadi)"
+msgstr "Automaatne (32 bpp) (server valib oma parima vormingu)"
 
 #: plugins/rdp/rdp_plugin.c:2919
-#, fuzzy
 msgid "GFX AVC444 (32 bpp)"
 msgstr "GFX AVC444 (32 bpp)"
 
 #: plugins/rdp/rdp_plugin.c:2920
-#, fuzzy
 msgid "GFX AVC420 (32 bpp)"
 msgstr "GFX AVC420 (32 bpp)"
 
 #: plugins/rdp/rdp_plugin.c:2921
-#, fuzzy
 msgid "GFX RFX (32 bpp)"
 msgstr "GFX RFX (32 bpp)"
 
 #: plugins/rdp/rdp_plugin.c:2922
-#, fuzzy
 msgid "GFX RFX Progressive (32 bpp)"
 msgstr "GFX RFX Progressive (32 bpp)"
 
 #: plugins/rdp/rdp_plugin.c:2923
-#, fuzzy
 msgid "RemoteFX (32 bpp)"
 msgstr "RemoteFX (32 bpp)"
 
@@ -2635,92 +2326,80 @@ msgid "256 colours (8 bpp)"
 msgstr "256 värvi (8 bpp)"
 
 #: plugins/rdp/rdp_plugin.c:2959 data/ui/remmina_preferences.glade:728
-#, fuzzy
 msgid "None"
 msgstr "Puudub"
 
 #: plugins/rdp/rdp_plugin.c:2960
-#, fuzzy
 msgid "Auto-detect"
-msgstr "Automaatne tuvastamine"
+msgstr "Tuvasta automaatselt"
 
 #: plugins/rdp/rdp_plugin.c:2961
-#, fuzzy
 msgid "Modem"
 msgstr "Modem"
 
 #: plugins/rdp/rdp_plugin.c:2962
-#, fuzzy
 msgid "Low performance broadband"
 msgstr "Madala jõudlusega lairibaühendus"
 
 #: plugins/rdp/rdp_plugin.c:2963
-#, fuzzy
 msgid "Satellite"
 msgstr "Satelliit"
 
 #: plugins/rdp/rdp_plugin.c:2964
-#, fuzzy
 msgid "High performance broadband"
 msgstr "Suure jõudlusega lairibaühendus"
 
 #: plugins/rdp/rdp_plugin.c:2965
-#, fuzzy
 msgid "WAN"
-msgstr "WAN"
+msgstr "WAN ehk laivõrk"
 
 #: plugins/rdp/rdp_plugin.c:2966
-#, fuzzy
 msgid "LAN"
-msgstr "LAN"
+msgstr "LAN ehk kohtvõrk"
 
 #: plugins/rdp/rdp_plugin.c:2973 plugins/spice/spice_plugin.c:641
 #: data/ui/remmina_preferences.glade:764
-#, fuzzy
 msgid "Off"
 msgstr "Väljas"
 
 #: plugins/rdp/rdp_plugin.c:2982
-#, fuzzy
 msgid "Automatic negotiation"
-msgstr "Automaatne läbirääkimine"
+msgstr "Kooskõlasta automaatselt"
 
 #: plugins/rdp/rdp_plugin.c:2983
 msgid "NLA protocol security"
-msgstr "Protokoll"
+msgstr "NLA-protokolli turvalisus"
 
 #: plugins/rdp/rdp_plugin.c:2984
 msgid "TLS protocol security"
-msgstr "Protokoll"
+msgstr "TLS-protokolli turvalisus"
 
 #: plugins/rdp/rdp_plugin.c:2985
 msgid "RDP protocol security"
-msgstr "Protokoll"
+msgstr "RDP-protokolli turvalisus"
 
 #: plugins/rdp/rdp_plugin.c:2986
-#, fuzzy
 msgid "NLA extended protocol security"
-msgstr "NLA laiendatud protokolli turvalisus"
+msgstr "NLA-protokolli laiendatud turvalisus"
 
 #: plugins/rdp/rdp_plugin.c:2994
 msgid "Every 1 min"
-msgstr ""
+msgstr "Iga minut"
 
 #: plugins/rdp/rdp_plugin.c:2995
 msgid "Every 3 min"
-msgstr ""
+msgstr "Iga 3 minuti järel"
 
 #: plugins/rdp/rdp_plugin.c:2996
 msgid "Every 5 min"
-msgstr ""
+msgstr "Iga 5 minuti järel"
 
 #: plugins/rdp/rdp_plugin.c:2997
 msgid "Every 10 min"
-msgstr ""
+msgstr "Iga 10 minuti järel"
 
 #: plugins/rdp/rdp_plugin.c:3011 plugins/spice/spice_plugin.c:622
 #: plugins/spice/spice_plugin.c:640
-#, fuzzy
 msgid "Default"
 msgstr "Vaikimisi"
 
@@ -2749,12 +2428,10 @@ msgid "5"
 msgstr "5"
 
 #: plugins/rdp/rdp_plugin.c:3022
-#, fuzzy
 msgid "2600 (Windows XP), 7601 (Windows Vista/7), 9600 (Windows 8 and newer)"
 msgstr "2600 (Windows XP), 7601 (Windows Vista/7), 9600 (Windows 8 ja uuemad)"
 
 #: plugins/rdp/rdp_plugin.c:3025
-#, fuzzy
 msgid ""
 "Used i.a. by terminal services in a smart card channel to distinguish client "
 "capabilities:\n"
@@ -2773,7 +2450,6 @@ msgstr ""
 "    SCardGetDeviceTypeId()"
 
 #: plugins/rdp/rdp_plugin.c:3033
-#, fuzzy
 msgid ""
 "Options for redirection of audio input:\n"
 "  • [sys:<sys>,][dev:<dev>,][format:<format>,][rate:<rate>,]\n"
@@ -2784,7 +2460,7 @@ msgid ""
 "  • sys:alsa"
 msgstr ""
 "Helisisendi ümbersuunamise võimalused:\n"
-"  - [sys:<sys>,][dev:<dev>,][format:<format>,][rate:<rate>,][rate:<rate>,]\n"
+"  - [sys:<sys>,][dev:<dev>,][format:<format>,][rate:<rate>,]\n"
 "    [channel:<channel>] Helisisend (mikrofon)\n"
 "  - sys:pulss\n"
 "  - format:1\n"
@@ -2792,7 +2468,6 @@ msgstr ""
 "  - sys:alsa"
 
 #: plugins/rdp/rdp_plugin.c:3042
-#, fuzzy
 msgid ""
 "Options for redirection of audio output:\n"
 "  • [sys:<sys>,][dev:<dev>,][format:<format>,][rate:<rate>,]\n"
@@ -2803,7 +2478,7 @@ msgid ""
 "  • sys:alsa"
 msgstr ""
 "Heliväljundi ümbersuunamise võimalused:\n"
-"  - [sys:<sys>,][dev:<dev>,][format:<format>,][rate:<rate>,][rate:<rate>,]\n"
+"  - [sys:<sys>,][dev:<dev>,][format:<format>,][rate:<rate>,]\n"
 "    [channel:<channel>] Audio väljund\n"
 "  - sys:pulss\n"
 "  - format:1\n"
@@ -2811,7 +2486,6 @@ msgstr ""
 "  - sys:alsa"
 
 #: plugins/rdp/rdp_plugin.c:3052
-#, fuzzy
 msgid ""
 "Options for redirection of USB device:\n"
 "  • [dbg,][id:<vid>:<pid>#…,][addr:<bus>:<addr>#…,][auto]\n"
@@ -2824,30 +2498,26 @@ msgstr ""
 "  • id:054c:0268#4669:6e6b,addr:04:0c"
 
 #: plugins/rdp/rdp_plugin.c:3058
-#, fuzzy
 msgid ""
 "Advanced setting for high latency links:\n"
 "Adjusts the connection timeout. Use if your connection times out.\n"
 "The highest possible value is 600000 ms (10 minutes).\n"
 msgstr ""
 "Täiustatud seadistus suure latentsusega ühenduste jaoks:\n"
-"Reguleerib ühenduse aegumistähtaega. Kasutage, kui ühendus aegub.\n"
+"Reguleerib ühenduse aegumistähtaega. Kasuta, kui ühendus aegub.\n"
 "Suurim võimalik väärtus on 600000 ms (10 minutit).\n"
 
 #: plugins/rdp/rdp_plugin.c:3063
-#, fuzzy
 msgid ""
 "Performance optimisations based on the network connection type:\n"
 "Using auto-detection is advised.\n"
 "If “Auto-detect” fails, choose the most appropriate option in the list.\n"
 msgstr ""
-"Võrkühenduse tüübist sõltuvad jõudluse optimeerimised:\n"
-"Soovitatav on kasutada automaatset tuvastamist.\n"
-"Kui \"Automaatne tuvastamine\" ei õnnestu, valige loetelust kõige sobivam "
-"valik.\n"
+"Võrguühenduse tüübist sõltuvad jõudluse optimeerimised:\n"
+"Soovitame kasutada automaatset tuvastamist.\n"
+"Kui „Automaatne tuvastamine“ ei toimi, vali loetelust kõige sobivam valik.\n"
 
 #: plugins/rdp/rdp_plugin.c:3068
-#, fuzzy
 msgid ""
 "Comma-separated list of monitor IDs and desktop orientations:\n"
 "  • [<id>:<orientation-in-degrees>,]\n"
@@ -2860,20 +2530,18 @@ msgid ""
 "  • 270 (portrait flipped)\n"
 "\n"
 msgstr ""
-"Komadega eraldatud loetelu monitoride ID-dest ja töölaua "
-"orientatsioonidest:\n"
-"  - [<id>:<orientatsioon kraadides>,]\n"
+"Komadega eraldatud loetelu monitoride ID-dest ja töölaua paigutustest:\n"
+"  - [<id>:<paigutus kraadides>,]\n"
 "  - 0,1,2,3\n"
 "  - 0:270,1:90\n"
-"Orienteeringud on määratud kraadides, kehtivad väärtused on:\n"
+"Paigutused on määratud kraadides, kehtivad väärtused on:\n"
 "  - 0 (maastik)\n"
 "  - 90 (portree)\n"
-"  - 180 (maastikuva ümberpööratud)\n"
-"  - 270 (pööratud portree)\n"
+"  - 180 (maastik ümberpööratuna)\n"
+"  - 270 (portree ümberpööratuna)\n"
 "\n"
 
 #: plugins/rdp/rdp_plugin.c:3080
-#, fuzzy
 msgid ""
 "Redirect directory <path> as named share <name>.\n"
 "  • <name>,<fullpath>[;<name>,<fullpath>[;…]]\n"
@@ -2884,8 +2552,8 @@ msgid ""
 "  • hotplug,*\n"
 "\n"
 msgstr ""
-"Ümbersuunamine kataloogi <path> kui nimeline ühisosa <name>.\n"
-"  - <nimi>,<täielikpath>[;<nimi>,<täielikpath>[;...]]\n"
+"Ümbersuunamine kausta <path> kui nimeline ühisosa on <name>.\n"
+"  - <nimi>,<täielikasukoht>[;<nimi>,<täielikpath>[;...]]\n"
 "  - MyHome,/home/remminer\n"
 "  - /home/remminer\n"
 "  - MyHome,/home/remminer;SomePath,/path/to/somepath\n"
@@ -2894,51 +2562,40 @@ msgstr ""
 "\n"
 
 #: plugins/rdp/rdp_plugin.c:3112 plugins/spice/spice_plugin.c:683
-#, fuzzy
 msgid "Share folder"
-msgstr "Kataloogi jagamine"
+msgstr "Jaga kausta"
 
 #: plugins/rdp/rdp_plugin.c:3113
-#, fuzzy
 msgid "Restricted admin mode"
 msgstr "Piiratud haldusrežiim"
 
 #: plugins/rdp/rdp_plugin.c:3114
-#, fuzzy
-#| msgid "Password"
 msgid "Password hash"
-msgstr "Salasõna hash"
+msgstr "Salasõna räsi"
 
 #: plugins/rdp/rdp_plugin.c:3114
-#, fuzzy
 msgid "Restricted admin mode password hash"
-msgstr "Piiratud admin-režiimi salasõna hash"
+msgstr "Piiratud admin-režiimi salasõna räsi"
 
 #: plugins/rdp/rdp_plugin.c:3115
-#, fuzzy
 msgid "Left-handed mouse support"
 msgstr "Vasakukäelise hiire tugi"
 
 #: plugins/rdp/rdp_plugin.c:3115
-#, fuzzy
 msgid "Swap left and right mouse buttons for left-handed mouse support"
-msgstr ""
-"Vasaku ja parema hiire nuppude vahetamine vasakukäeliste hiirte toetamiseks"
+msgstr "Vaheta hiire vasak ja parem nupp vasakukäeliste hiirte toetamiseks"
 
 #: plugins/rdp/rdp_plugin.c:3117
-#, fuzzy
 msgid "Enable multi monitor"
-msgstr "Mitme monitori lubamine"
+msgstr "Luba mitme monitori kasutamist"
 
 #: plugins/rdp/rdp_plugin.c:3118
-#, fuzzy
 msgid "Span screen over multiple monitors"
-msgstr "Ekraani laiendamine üle mitme monitori"
+msgstr "Laienda ekraani üle mitme monitori"
 
 #: plugins/rdp/rdp_plugin.c:3119
-#, fuzzy
 msgid "List monitor IDs"
-msgstr "Loetelu monitori ID-dest"
+msgstr "Loend monitori ID-dest"
 
 #: plugins/rdp/rdp_plugin.c:3121 plugins/vnc/vnc_plugin.c:2100
 #: plugins/vnc/vnc_plugin.c:2112 plugins/gvnc/gvnc_plugin.c:848
@@ -2947,62 +2604,52 @@ msgstr "Värvisügavus"
 
 #: plugins/rdp/rdp_plugin.c:3122
 msgid "Network connection type"
-msgstr "Uus ühendus"
+msgstr "Uus ühenduse tüüp"
 
 #: plugins/rdp/rdp_plugin.c:3138 plugins/vnc/vnc_plugin.c:2101
 #: plugins/vnc/vnc_plugin.c:2113
-#, fuzzy
 msgid "Quality"
 msgstr "Kvaliteet"
 
 #: plugins/rdp/rdp_plugin.c:3139
-#, fuzzy
 msgid "Security protocol negotiation"
-msgstr "Turvaprotokolli läbirääkimised"
+msgstr "Turvaprotokolli kooskõlastus"
 
 #: plugins/rdp/rdp_plugin.c:3140
-#, fuzzy
 msgid "Gateway transport type"
-msgstr "Värava transpordi tüüp"
+msgstr "Lüüsi transpordi tüüp"
 
 #: plugins/rdp/rdp_plugin.c:3141
-#, fuzzy
 msgid "TLS Security Level"
-msgstr "Turvalisus"
+msgstr "TLS-i turvalisus"
 
 #: plugins/rdp/rdp_plugin.c:3142
-#, fuzzy
 msgid "FreeRDP log level"
-msgstr "FreeRDP logi tase"
+msgstr "FreeRDP logimise tase"
 
 #: plugins/rdp/rdp_plugin.c:3143
-#, fuzzy
 msgid "FreeRDP log filters"
 msgstr "FreeRDP logifiltrid"
 
 #: plugins/rdp/rdp_plugin.c:3143
-#, fuzzy
 msgid "tag:level[,tag:level[,…]]"
 msgstr "tag:level[,tag:level[,...]]"
 
 #: plugins/rdp/rdp_plugin.c:3144
-#, fuzzy
 msgid "Audio output mode"
 msgstr "Heliväljundi režiim"
 
 #: plugins/rdp/rdp_plugin.c:3145
-#, fuzzy
 msgid "Redirect local audio output"
-msgstr "Kohaliku heliväljundi ümbersuunamine"
+msgstr "Suuna kohalik heliväljund ümber"
 
 #: plugins/rdp/rdp_plugin.c:3146
-#, fuzzy
 msgid "Redirect local microphone"
-msgstr "Kohaliku mikrofoni ümbersuunamine"
+msgstr "Suuna kohalik mikrofon ümber"
 
 #: plugins/rdp/rdp_plugin.c:3147
 msgid "Connection timeout in ms"
-msgstr "Ühendumine seadmega '%s'…"
+msgstr "Ühenduse aegumine millisekundeis"
 
 #: plugins/rdp/rdp_plugin.c:3148
 msgid "Remote Desktop Gateway server"
@@ -3014,191 +2661,158 @@ msgstr "Kaugtöölaua eelistus"
 
 #: plugins/rdp/rdp_plugin.c:3150
 msgid "Remote Desktop Gateway password"
-msgstr "Kaugtöölaua eelistus"
+msgstr "Kaugtöölaua lüüsi salasõna"
 
 #: plugins/rdp/rdp_plugin.c:3151
 msgid "Remote Desktop Gateway domain"
 msgstr "Kaugtöölaua eelistus"
 
 #: plugins/rdp/rdp_plugin.c:3152
-#, fuzzy
 msgid "Client name"
 msgstr "Kliendi nimi"
 
 #: plugins/rdp/rdp_plugin.c:3153
 msgid "Client build"
-msgstr "Kliendi nimi"
+msgstr "Kliendi kompileerimisjärk"
 
 #: plugins/rdp/rdp_plugin.c:3154
 msgid "Start-up program"
 msgstr "Käivituse programm"
 
 #: plugins/rdp/rdp_plugin.c:3156
-#, fuzzy
 msgid "Load balance info"
-msgstr "Info koormuse tasakaalu kohta"
+msgstr "Koormusjaotuse teave"
 
 #. TRANSLATORS: Do not use typographic quotation marks, these must stay as "double quote", also know as “Typewriter ("programmer's") quote, ambidextrous.”
 #: plugins/rdp/rdp_plugin.c:3158
-#, fuzzy
 msgid "Override printer drivers"
-msgstr "Printeri draiverite ületamine"
+msgstr "Asenda printeri draiverid"
 
 #: plugins/rdp/rdp_plugin.c:3158
-#, fuzzy
 msgid ""
 "\"Samsung_CLX-3300_Series\":\"Samsung CLX-3300 Series PS\";\"Canon MF410\":"
 "\"Canon MF410 Series UFR II\""
 msgstr ""
-"\"Samsung_CLX-3300_Series\": \"Samsung CLX-3300 Series PS\"; \"Canon "
-"MF410\": \"Canon MF410 Series UFR II\""
+"\"Samsung_CLX-3300_Series\": \"Samsung CLX-3300 Series PS\"; \"Canon MF410\":"
+" \"Canon MF410 Series UFR II\""
 
 #: plugins/rdp/rdp_plugin.c:3159
-#, fuzzy
 msgid "USB device redirection"
-msgstr "USB-seadme ümbersuunamine"
+msgstr "Suuna USB-seade ümber"
 
 #: plugins/rdp/rdp_plugin.c:3160
-#, fuzzy
 msgid "Local serial name"
-msgstr "Kohalik seerianimi"
+msgstr "Jadapordi kohalik nimi"
 
 #: plugins/rdp/rdp_plugin.c:3160
-#, fuzzy
 msgid "COM1, COM2, etc."
 msgstr "COM1, COM2 jne."
 
 #: plugins/rdp/rdp_plugin.c:3161
-#, fuzzy
 msgid "Local serial driver"
-msgstr "Kohalik jadaajam"
+msgstr "Jadapordi kohalik draiver"
 
 #: plugins/rdp/rdp_plugin.c:3161
-#, fuzzy
 msgid "Serial"
-msgstr "Seeriaviisiline"
+msgstr "Jadaport"
 
 #: plugins/rdp/rdp_plugin.c:3162
-#, fuzzy
 msgid "Local serial path"
-msgstr "Kohalik jadapikkus"
+msgstr "Jadapordi kohalik asukoht"
 
 #: plugins/rdp/rdp_plugin.c:3162
-#, fuzzy
 msgid "/dev/ttyS0, /dev/ttyS1, etc."
 msgstr "/dev/ttyS0, /dev/ttyS1 jne."
 
 #: plugins/rdp/rdp_plugin.c:3163
-#, fuzzy
 msgid "Local parallel name"
-msgstr "Kohaliku paralleeli nimi"
+msgstr "Paralleelpordi kohalik nimi"
 
 #: plugins/rdp/rdp_plugin.c:3164
-#, fuzzy
 msgid "Local parallel device"
-msgstr "Kohalik paralleelne seade"
+msgstr "Paralleelpordi kohalik seade"
 
 #: plugins/rdp/rdp_plugin.c:3165
-#, fuzzy
 msgid "Name of smart card"
-msgstr "Nutikaardi nimi"
+msgstr "Kiipkaardi nimi"
 
 #: plugins/rdp/rdp_plugin.c:3166
-#, fuzzy
 msgid "Dynamic virtual channel"
 msgstr "Dünaamiline virtuaalne kanal"
 
 #: plugins/rdp/rdp_plugin.c:3166 plugins/rdp/rdp_plugin.c:3167
-#, fuzzy
 msgid "<channel>[,<options>]"
-msgstr "<kanal>[,<options>]"
+msgstr "<kanal>[,<valikud>]"
 
 #: plugins/rdp/rdp_plugin.c:3167
-#, fuzzy
 msgid "Static virtual channel"
 msgstr "Staatiline virtuaalne kanal"
 
 #: plugins/rdp/rdp_plugin.c:3168
-#, fuzzy
-#| msgid "Per connection"
 msgid "TCP redirection"
 msgstr "TCP ümbersuunamine"
 
 #: plugins/rdp/rdp_plugin.c:3168
-#, fuzzy
 msgid "/PATH/TO/rdp2tcp"
-msgstr "/PATH/TO/rdp2tcp"
+msgstr "/ASUKOHT/SIIA/rdp2tcp"
 
 #: plugins/rdp/rdp_plugin.c:3170
-#, fuzzy
-#| msgid "Remote Connection Profile"
 msgid "Move mouse when connection is idle"
-msgstr "Uus ühendus"
+msgstr "Kui ühendus on jõude, siis liiguta hiirt"
 
 #: plugins/rdp/rdp_plugin.c:3172
 msgid "Attempt to connect in assistance mode"
-msgstr ""
+msgstr "Proovi ühendust abistusrežiimis"
 
 #: plugins/rdp/rdp_plugin.c:3173
-#, fuzzy
 msgid "Prefer IPv6 AAAA record over IPv4 A record"
-msgstr "IPv6 AAAA kirje eelistamine IPv4 A-kirjele"
+msgstr "Eelista IPv6 AAAA kirjet IPv4 A-kirjele"
 
 #: plugins/rdp/rdp_plugin.c:3174
-#, fuzzy
 msgid "Share printers"
-msgstr "Jaga printerid"
+msgstr "Jaga printereid"
 
 #: plugins/rdp/rdp_plugin.c:3175
-#, fuzzy
 msgid "Share serial ports"
-msgstr "Jaga jadaportid"
+msgstr "Jaga jadaporte"
 
 #: plugins/rdp/rdp_plugin.c:3176
-#, fuzzy
 msgid "(SELinux) permissive mode for serial ports"
 msgstr "(SELinux) lubav režiim jadaportide jaoks"
 
 #: plugins/rdp/rdp_plugin.c:3177
-#, fuzzy
 msgid "Share parallel ports"
-msgstr "Jaga paralleelporti"
+msgstr "Jaga paralleelporte"
 
 #: plugins/rdp/rdp_plugin.c:3178
-#, fuzzy
 msgid "Share a smart card"
-msgstr "Jagage kiipkaarti"
+msgstr "Jaga kiipkaarti"
 
 #: plugins/rdp/rdp_plugin.c:3179 plugins/vnc/vnc_plugin.c:2137
-#, fuzzy
 msgid "Turn off clipboard sync"
-msgstr "Väljalülituskasti sünkroonimise väljalülitamine"
+msgstr "Lülita lõikelaua sünkroonimine välja"
 
 #: plugins/rdp/rdp_plugin.c:3180
-#, fuzzy
 msgid "Ignore certificate"
-msgstr "Ignoreeri sertifikaat"
+msgstr "Eira sertifikaati"
 
 #: plugins/rdp/rdp_plugin.c:3181
-#, fuzzy
 msgid "Use the old license workflow"
-msgstr "Kasutage vana litsentsi töökorraldust"
+msgstr "Kasuta vana litsentsi töökorraldust"
 
 #: plugins/rdp/rdp_plugin.c:3181
-#, fuzzy
 msgid "It disables CAL and hwId is set to 0"
-msgstr "See lülitab CAL-i välja ja hwId on seatud 0-ks."
+msgstr "See lülitab CAL-i välja ja hwId on seatud 0-ks"
 
 #: plugins/rdp/rdp_plugin.c:3182 plugins/spice/spice_plugin.c:708
 #: plugins/vnc/vnc_plugin.c:2133 plugins/www/www_plugin.c:936
 #: plugins/gvnc/gvnc_plugin.c:866
 msgid "Forget passwords after use"
-msgstr "%s parool"
+msgstr "Unusta salasõnad peale kasutamist"
 
 #: plugins/rdp/rdp_plugin.c:3183
-#, fuzzy
 msgid "Attach to console (2003/2003 R2)"
-msgstr "Konsoolile kinnitamine (2003/2003 R2)"
+msgstr "Kinnita konsoolile (2003/2003 R2)"
 
 #: plugins/rdp/rdp_plugin.c:3184
 #, fuzzy
@@ -3206,19 +2820,16 @@ msgid "Turn off fast-path"
 msgstr "Lülita kiire tee välja"
 
 #: plugins/rdp/rdp_plugin.c:3185
-#, fuzzy
 msgid "Server detection using Remote Desktop Gateway"
-msgstr "Serveri tuvastamine Remote Desktop Gateway abil"
+msgstr "Tuvasta server RDP lüüsi abil"
 
 #: plugins/rdp/rdp_plugin.c:3187
-#, fuzzy
 msgid "Use system proxy settings"
-msgstr "Kasutage süsteemi proxy seadeid"
+msgstr "Kasuta süsteemi proxy seadeid"
 
 #: plugins/rdp/rdp_plugin.c:3189
-#, fuzzy
 msgid "Turn off automatic reconnection"
-msgstr "Lülitage automaatne taasühendus välja"
+msgstr "Lülita automaatne taasühendamine välja"
 
 #: plugins/rdp/rdp_plugin.c:3190
 #, fuzzy
@@ -3226,29 +2837,24 @@ msgid "Relax order checks"
 msgstr "Lõdvestage tellimuse kontrollimist"
 
 #: plugins/rdp/rdp_plugin.c:3191
-#, fuzzy
 msgid "Glyph cache"
 msgstr "Glüüfide vahemälu"
 
 #: plugins/rdp/rdp_plugin.c:3192
-#, fuzzy
 msgid "Enable multitransport protocol (UDP)"
-msgstr "Multitranspordiprotokolli (UDP) lubamine"
+msgstr "Luba multitranspordiprotokoll (UDP)"
 
 #: plugins/rdp/rdp_plugin.c:3192
-#, fuzzy
 msgid "Using the UDP protocol may improve performance"
 msgstr "UDP-protokolli kasutamine võib parandada jõudlust"
 
 #: plugins/rdp/rdp_plugin.c:3193
-#, fuzzy
 msgid "Use base credentials for gateway too"
-msgstr "Kasutage ka värava jaoks baasvolitusi"
+msgstr "Kasuta ka lüüsi jaoks tavalist salasõna/kasutajanime"
 
 #: plugins/rdp/rdp_plugin.c:3195
-#, fuzzy
 msgid "Enable Gateway websockets support"
-msgstr "Värava veebisokkide toe lubamine"
+msgstr "Kasuta lüüsi veebisoklit"
 
 #: plugins/rdp/rdp_plugin.c:3197
 msgid "Update framebuffer even when not visible"
@@ -3258,232 +2864,196 @@ msgstr ""
 #: plugins/spice/spice_plugin.c:719 plugins/vnc/vnc_plugin.c:2139
 #: plugins/vnc/vnc_plugin.c:2152 plugins/gvnc/gvnc_plugin.c:869
 #: plugins/gvnc/gvnc_plugin.c:878
-#, fuzzy
 msgid "View only"
-msgstr "Vaadake ainult"
+msgstr "Ainult vaatamiseks"
 
 #: plugins/rdp/rdp_plugin.c:3211 plugins/spice/spice_plugin.c:721
 #: plugins/vnc/vnc_plugin.c:2156
-#, fuzzy
 msgid "Send Ctrl+Alt+Delete"
-msgstr "Saada Ctrl+Alt+Kustuta"
+msgstr "Saada Ctrl+Alt+Delete klahvivajutus"
 
 #: plugins/rdp/rdp_plugin.c:3224
-#, fuzzy
 msgid "RDP - Remote Desktop Protocol"
 msgstr "RDP - kaugtöölaua protokoll"
 
 #: plugins/rdp/rdp_plugin.c:3249
-#, fuzzy
 msgid "RDP - RDP File Handler"
 msgstr "RDP - RDP failikäsitleja"
 
 #: plugins/rdp/rdp_plugin.c:3264
-#, fuzzy
 msgid "RDP - Preferences"
-msgstr "RDP - Eelistused"
+msgstr "RDP - eelistused"
 
 #: plugins/rdp/rdp_plugin.c:3317
-#, fuzzy
 msgid "Export connection in Windows .rdp file format"
-msgstr "Ekspordi ühendus Windowsi .rdp failiformaadis"
+msgstr "Ekspordi ühendus Windowsi .rdp failivormingus"
 
 #: plugins/rdp/rdp_event.c:363
-#, fuzzy, c-format
+#, c-format
 msgid "Reconnection attempt %d of %d…"
-msgstr "Ühendumine seadmega '%s'…"
+msgstr "Ühenduse loomise katse %d/%d…"
 
 #. TRANSLATORS: the placeholder may be either an IP/FQDN or a server hostname
 #: plugins/rdp/rdp_event.c:1191
-#, fuzzy, c-format
-#| msgid "Connecting to %s via SSH…"
+#, c-format
 msgid "Connected to %s via RDP"
-msgstr "Ühendumine seadmega '%s'…"
+msgstr "Ühendatud %s aadressiga RDP abil"
 
 #: plugins/spice/spice_plugin_file_transfer.c:82
-#, fuzzy
 msgid "File Transfers"
-msgstr "Failiülekanded"
+msgstr "Failiedastamised"
 
 #: plugins/spice/spice_plugin_file_transfer.c:219
-#, fuzzy
 msgid "Transfer error"
-msgstr "Ülekandeviga"
+msgstr "Failiedastamise viga"
 
 #: plugins/spice/spice_plugin_file_transfer.c:220
-#, fuzzy, c-format
+#, c-format
 msgid "%s: %s"
 msgstr "%s: %s"
 
 #: plugins/spice/spice_plugin_file_transfer.c:223
-#, fuzzy
 msgid "Transfer completed"
-msgstr "Ülekanne lõpetatud"
+msgstr "Failiedastamine on lõpetatud"
 
 #: plugins/spice/spice_plugin_file_transfer.c:224
-#, fuzzy, c-format
+#, c-format
 msgid "The %s file has been transferred"
-msgstr "Faili %s on üle kantud."
+msgstr "„%s“ fail on edastatud"
 
 #: plugins/spice/spice_plugin.c:341
 msgid "Enter SPICE password"
-msgstr "SSH parool"
+msgstr "Sisesta SPICE-i salasõna"
 
 #: plugins/spice/spice_plugin.c:388
-#, fuzzy, c-format
+#, c-format
 msgid "Disconnected from the SPICE %s."
-msgstr "SPICE-serveriga \"%s\" katkestati ühendus."
+msgstr "Ühendus SPICE-serveriga „%s“ on katkestatud."
 
 #: plugins/spice/spice_plugin.c:390
-#, fuzzy, c-format
+#, c-format
 msgid "Disconnected from %s via SPICE"
-msgstr "SPICE-serveriga \"%s\" katkestati ühendus."
+msgstr "Ühendus SPICE-serveriga „%s“ on katkestatud"
 
 #: plugins/spice/spice_plugin.c:393
-#, fuzzy, c-format
-#| msgid "Connecting to %s via SSH…"
+#, c-format
 msgid "Connected to %s via SPICE"
-msgstr "Ühendumine seadmega '%s'…"
+msgstr "Ühendatud %s aadressiga SPICE'i abil"
 
 #: plugins/spice/spice_plugin.c:405
-#, fuzzy
 msgid "TLS connection error."
 msgstr "TLS-ühenduse viga."
 
 #: plugins/spice/spice_plugin.c:411
-#, fuzzy
 msgid "Connection to the SPICE server dropped."
 msgstr "Ühendus SPICE serveriga katkes."
 
 #: plugins/spice/spice_plugin.c:642
-#, fuzzy
 msgid "Auto GLZ"
 msgstr "Auto GLZ"
 
 #: plugins/spice/spice_plugin.c:643
-#, fuzzy
 msgid "Auto LZ"
 msgstr "Automaatne LZ"
 
 #: plugins/spice/spice_plugin.c:656
-#, fuzzy
 msgid "Disable video overlay if videos are not displayed properly.\n"
-msgstr ""
-"Lülitage video pealekandmine välja, kui videod ei ole korralikult kuvatud.\n"
+msgstr "Kui videoid ei kuvata korrektselt, lülita video ülekate välja.\n"
 
 #: plugins/spice/spice_plugin.c:681
-#, fuzzy
 msgid "Use TLS encryption"
-msgstr "Kasutage TLS krüpteerimist"
+msgstr "Kasuta TLS krüpteerimist"
 
 #: plugins/spice/spice_plugin.c:682
-#, fuzzy
 msgid "Server CA certificate"
-msgstr "Serveri CA sertifikaat"
+msgstr "Serveri sertifitseerimiskeskuse sertifikaat"
 
 #: plugins/spice/spice_plugin.c:700
-#, fuzzy
-#| msgid "Prefered video codec"
 msgid "Preferred video codec"
-msgstr "Eelistus"
+msgstr "Eelistatud videokoodek"
 
 #: plugins/spice/spice_plugin.c:701
-#, fuzzy
 msgid "Turn off GStreamer overlay"
-msgstr "Lülita GStreamer overlay välja"
+msgstr "Lülita GStreameri ülekate välja"
 
 #: plugins/spice/spice_plugin.c:704
-#, fuzzy
 msgid "Preferred image compression"
 msgstr "Eelistatud pildikompressioon"
 
 #: plugins/spice/spice_plugin.c:707 plugins/spice/spice_plugin.c:720
 #: plugins/gvnc/gvnc_plugin.c:865 plugins/gvnc/gvnc_plugin.c:879
-#, fuzzy
 msgid "No clipboard sync"
-msgstr "Lõikeplaadi sünkroonimine puudub"
+msgstr "Lõikelaua sünkroonimine puudub"
 
 #: plugins/spice/spice_plugin.c:709 plugins/gvnc/gvnc_plugin.c:868
-#, fuzzy
 msgid "Enable audio channel"
-msgstr "Helikanali sisselülitamine"
+msgstr "Lülita helikanal sisse"
 
 #: plugins/spice/spice_plugin.c:710
-#, fuzzy
 msgid "Share smart card"
 msgstr "Jaga kiipkaarti"
 
 #: plugins/spice/spice_plugin.c:722 plugins/spice/spice_plugin_usb.c:51
-#, fuzzy
 msgid "Select USB devices for redirection"
-msgstr "USB-seadmete valimine ümbersuunamiseks"
+msgstr "Vali USB-seadmed ümbersuunamiseks"
 
 #: plugins/spice/spice_plugin.c:733
-#, fuzzy
 msgid "SPICE - Simple Protocol for Independent Computing Environments"
 msgstr "SPICE - Sõltumatute arvutuskeskkondade lihtne protokoll"
 
 #: plugins/spice/spice_plugin_usb.c:54
-#, fuzzy
 msgid "_Close"
 msgstr "_Sulge"
 
 #: plugins/spice/spice_plugin_usb.c:94
-#, fuzzy
 msgid "USB redirection error"
-msgstr "USB ümbersuunamisviga"
+msgstr "USB ümbersuunamise viga"
 
 #: plugins/vnc/vnc_plugin.c:792
 msgid "Enter VNC password"
-msgstr "Salvesta parool"
+msgstr "Sisesta VNC salasõna"
 
 #: plugins/vnc/vnc_plugin.c:845 plugins/gvnc/gvnc_plugin.c:538
-#, fuzzy
 msgid "Enter VNC authentication credentials"
-msgstr "Sisestage VNC autentimisandmed"
+msgstr "Sisesta VNC autentimisandmed"
 
 #: plugins/vnc/vnc_plugin.c:953
-#, fuzzy
 msgid "Unable to connect to VNC server"
 msgstr "VNC serveriga ei saa ühendust luua"
 
 #: plugins/vnc/vnc_plugin.c:954
-#, fuzzy, c-format
+#, c-format
 msgid "Couldn’t convert '%s' to host address"
-msgstr "Ei saanud teisendada '%s' hostiaadressiks."
+msgstr "Ei saanud teisendada „%s“ hostiaadressiks"
 
 #: plugins/vnc/vnc_plugin.c:955
-#, fuzzy, c-format
+#, c-format
 msgid "VNC connection failed: %s"
-msgstr "VNC-ühendus ebaõnnestus: %s"
+msgstr "VNC-ühendus ei õnnestunud: %s"
 
 #: plugins/vnc/vnc_plugin.c:956
-#, fuzzy
 msgid "Your connection has been rejected."
-msgstr "Teie ühendus on tagasi lükatud."
+msgstr "Server või lüüs keeldus ühenduse loomisest."
 
 #: plugins/vnc/vnc_plugin.c:983
-#, fuzzy, c-format
+#, c-format
 msgid "The VNC server requested an unknown authentication method. %s"
 msgstr "VNC server nõudis tundmatut autentimismeetodit. %s"
 
 #: plugins/vnc/vnc_plugin.c:985
-#, fuzzy
 msgid "Please retry after turning on encryption for this profile."
 msgstr ""
-"Palun proovige uuesti pärast selle profiili krüpteerimise sisselülitamist."
+"Palun proovi uuesti pärast krüpteerimise sisselülitamist selles profiilis."
 
 #: plugins/vnc/vnc_plugin.c:1719
-#, fuzzy, c-format
-#| msgid "Connecting to %s via SSH…"
+#, c-format
 msgid "Connected to %s via VNC"
-msgstr "Ühendumine seadmega '%s'…"
+msgstr "Ühendatud %s aadressiga VNC abil"
 
 #: plugins/vnc/vnc_plugin.c:1726
-#, fuzzy, c-format
-#| msgid "Connecting to %s via SSH…"
+#, c-format
 msgid "Connected to %s:%d via VNC"
-msgstr "Ühendumine seadmega '%s'…"
+msgstr "Ühendatud %s:%d aadressiga VNC abil"
 
 #: plugins/vnc/vnc_plugin.c:1749
 #, c-format
@@ -3491,7 +3061,6 @@ msgid "Disconnected from %s:%d via VNC"
 msgstr ""
 
 #: plugins/vnc/vnc_plugin.c:2046
-#, fuzzy
 msgid ""
 "Connect to VNC using a repeater:\n"
 "  • The server field must contain the repeater ID, e.g. ID:123456789\n"
@@ -3501,11 +3070,11 @@ msgid ""
 "    the repeater, e.g. with x11vnc:\n"
 "    x11vnc -connect repeater=ID:123456789+10.10.10.12:5500"
 msgstr ""
-"Ühendage VNC-ga, kasutades repiiterit:\n"
+"Ühenda VNC-ga, kasutades repiiterit:\n"
 "  - ID:123456789.\n"
-"  - Repeateri väljale tuleb määrata repeateri IP ja port, nt:\n"
+"  - Repiiteri väljale sisesta repiiteri IP-aadress ja port, nt:\n"
 "    10.10.10.12:5901\n"
-"  - Kaug-VNC serverist ühendute te järgmisega\n"
+"  - Kaug-VNC serverist lood ühenduse\n"
 "    repiiteriga, nt x11vnc abil:\n"
 "    x11vnc -connect repeater=ID:123456789+10.10.10.10.12:5500: x11vnc -"
 "connect repeater=ID:123456789+10.10.10.12:5500"
@@ -3550,12 +3119,10 @@ msgid ""
 msgstr ""
 
 #: plugins/vnc/vnc_plugin.c:2097
-#, fuzzy
 msgid "Repeater"
-msgstr "Kordaja"
+msgstr "Repiiter"
 
 #: plugins/vnc/vnc_plugin.c:2109
-#, fuzzy
 msgid "Listen on port"
 msgstr "Kuula porti"
 
@@ -3576,170 +3143,141 @@ msgid "Enabling this may help when the remote desktop looks scrambled"
 msgstr ""
 
 #: plugins/vnc/vnc_plugin.c:2134 plugins/gvnc/gvnc_plugin.c:867
-#, fuzzy
 msgid "Ignore remote bell messages"
-msgstr "Ignoreeri kaugkella sõnumeid"
+msgstr "Eira kaugkella sõnumeid"
 
 #: plugins/vnc/vnc_plugin.c:2135 plugins/vnc/vnc_plugin.c:2153
-#, fuzzy
 msgid "Prevent local interaction on the server"
-msgstr "Vältida lokaalset suhtlemist serveris"
+msgstr "Väldi kohalike interaktsioone serveris"
 
 #: plugins/vnc/vnc_plugin.c:2136
-#, fuzzy
 msgid "Show remote cursor"
 msgstr "Näita kaugkursorit"
 
 #: plugins/vnc/vnc_plugin.c:2138
-#, fuzzy
 msgid "Turn off encryption"
-msgstr "Krüpteerimise väljalülitamine"
+msgstr "Lülita krüpteerimine välja"
 
 #: plugins/vnc/vnc_plugin.c:2155
-#, fuzzy
 msgid "Open Chat…"
-msgstr "Avatud vestlus…"
+msgstr "Ava vestlus…"
 
 #: plugins/vnc/vnc_plugin.h:42
-#, fuzzy
 msgid "Remmina VNC Plugin"
 msgstr "Remmina VNC plugin"
 
 #: plugins/vnc/vnc_plugin.h:47
-#, fuzzy
 msgid "Remmina VNC listener Plugin"
 msgstr "Remmina VNC kuulaja plugin"
 
 #: plugins/www/www_config.h:43
-#, fuzzy
 msgid "Remmina web-browser plugin"
 msgstr "Remmina veebibrauseri plugin"
 
 #: plugins/www/www_plugin.c:99
-#, fuzzy
 msgid "File downloaded"
-msgstr "Allalaaditud fail"
+msgstr "Fail on alla laaditud"
 
 #: plugins/www/www_plugin.c:592
-#, fuzzy
 msgid "Enter WWW authentication credentials"
-msgstr "Sisestage WWW autentimisandmed"
+msgstr "Sisesta WWW autentimisandmed"
 
 #: plugins/www/www_plugin.c:907
-#, fuzzy
 msgid "URL"
-msgstr "URL"
+msgstr "Võrguaadress"
 
 #: plugins/www/www_plugin.c:907
-#, fuzzy
 msgid "http://address or https://address"
 msgstr "http://address või https://address"
 
 #: plugins/www/www_plugin.c:924
-#, fuzzy
 msgid "User agent"
-msgstr "Kasutajaprogramm"
+msgstr "Brauseri tunnus"
 
 #: plugins/www/www_plugin.c:925
-#, fuzzy
 msgid "Proxy URL"
-msgstr "Proxy URL"
+msgstr "Proksi võrguaadress"
 
 #: plugins/www/www_plugin.c:925
-#, fuzzy
 msgid "E.g. https://example.org, socks://mysocks:1080"
 msgstr "Nt https://example.org, socks://mysocks:1080"
 
 #: plugins/www/www_plugin.c:926
-#, fuzzy
 msgid "Turn on Java support"
-msgstr "Lülitage Java-tugi sisse"
+msgstr "Lülita Java tugi sisse"
 
 #: plugins/www/www_plugin.c:927
-#, fuzzy
 msgid "Turn on smooth scrolling"
-msgstr "Lülita sisse sujuv kerimine"
+msgstr "Lülita sujuv kerimine sisse"
 
 #: plugins/www/www_plugin.c:928
-#, fuzzy
 msgid "Turn on spatial navigation"
-msgstr "Lülitage sisse ruumiline navigeerimine"
+msgstr "Lülita ruumiline navigeerimine sisse"
 
 #: plugins/www/www_plugin.c:931
-#, fuzzy
 msgid "Turn on plugin support"
-msgstr "Lülitage pluginate tugi sisse"
+msgstr "Lülita lisamoodulite tugi sisse"
 
 #: plugins/www/www_plugin.c:932
-#, fuzzy
 msgid "Turn on WebGL support"
-msgstr "Lülita WebGL-tugi sisse"
+msgstr "Lülita WebGL-i tugi sisse"
 
 #: plugins/www/www_plugin.c:934
-#, fuzzy
 msgid "Turn on HTML5 audio support"
-msgstr "Lülita sisse HTML5 audio tugi"
+msgstr "Lülita HTML5 heliriba tugi sisse"
 
 #: plugins/www/www_plugin.c:935
-#, fuzzy
 msgid "Ignore TLS errors"
-msgstr "Ignoreeri TLS-i vigu"
+msgstr "Eira TLS-i vigu"
 
 #: plugins/www/www_plugin.c:938
-#, fuzzy
 msgid "Turn on Web Inspector"
-msgstr "Web Inspectori sisselülitamine"
+msgstr "Lülita sisse Web Inspector"
 
 #: plugins/exec/exec_plugin.c:167
-#, fuzzy
 msgid "You did not set any command to be executed"
-msgstr "Te ei seadnud ühtegi käsku, mida tuleb täita"
+msgstr "Sa ei näidanud ühtegi käsku, mida tuleb täita"
 
 #: plugins/exec/exec_plugin.c:214
-#, fuzzy
 msgid ""
 "Warning: Running a command synchronously may cause Remmina not to respond.\n"
 "Do you really want to continue?"
 msgstr ""
-"Hoiatus: Käsu sünkroonne käivitamine võib põhjustada, et Remmina ei "
-"reageeri.\n"
-"Kas te tõesti soovite jätkata?"
+"Hoiatus: Käsu sünkroonne käivitamine võib põhjustada, et Remmina ei reageeri."
+"\n"
+"Kas tõesti soovid jätkata?"
 
 #: plugins/exec/exec_plugin.c:297
-#, fuzzy
 msgid "Command"
 msgstr "Käsk"
 
 #: plugins/exec/exec_plugin.c:298
-#, fuzzy
 msgid "Asynchronous execution"
 msgstr "Asünkroonne täitmine"
 
 #: plugins/exec/exec_plugin.c:299
 msgid "Kill process on disconnect"
-msgstr ""
+msgstr "Ühenduse katkestamisel sulge protsessid jõuga"
 
 #: plugins/exec/exec_plugin_config.h:41
-#, fuzzy
 msgid "Execute a command"
-msgstr "Käsu täitmine"
+msgstr "Käivita käsk"
 
 #: plugins/tool_hello_world/plugin_config.h:40
-#, fuzzy
 msgid "Hello, World!"
 msgstr "Tere, maailm!"
 
 #: plugins/secret/src/glibsecret_plugin.c:188
 msgid "Secured password storage in the GNOME keyring"
-msgstr "%s parool"
+msgstr "Salasõna turvaline salvestamine GNOME-i võtmerõngas"
 
 #: plugins/x2go/x2go_plugin.c:71
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "The command-line feature '%s' is not available! Attempting to start PyHoca-"
 "CLI without using this feature…"
 msgstr ""
-"Käsurea funktsioon '%s' ei ole saadaval! PyHoca-CLI käivitamise katse ilma "
+"Käsurea funktsioon „%s“ ei ole saadaval! Proovin PyHoca-CLI käivitamist ilma "
 "seda funktsiooni kasutamata…"
 
 #: plugins/x2go/x2go_plugin.c:296 plugins/x2go/x2go_plugin.c:428
@@ -3758,25 +3296,22 @@ msgstr ""
 #: plugins/x2go/x2go_plugin.c:3304 plugins/x2go/x2go_plugin.c:3319
 #: plugins/x2go/x2go_plugin.c:3324 plugins/x2go/x2go_plugin.c:3329
 #: plugins/x2go/x2go_plugin.c:3334
-#, fuzzy, c-format
+#, c-format
 msgid "Internal error: %s"
 msgstr "Sisemine viga: %s"
 
 #: plugins/x2go/x2go_plugin.c:297 plugins/x2go/x2go_plugin.c:429
 #: plugins/x2go/x2go_plugin.c:518 plugins/x2go/x2go_plugin.c:1349
-#, fuzzy
 msgid "Parameter 'custom_data' is not initialized!"
-msgstr "Parameeter 'default_username' ei ole initsialiseeritud."
+msgstr "Parameeter „custom_data“ ei ole initsialiseeritud!"
 
 #: plugins/x2go/x2go_plugin.c:310
-#, fuzzy
 msgid "Broken `DialogData`! Aborting…"
-msgstr "Broken `DialogData`! Katkestus…"
+msgstr "Katkine „DialogData“! Katkestan…"
 
 #: plugins/x2go/x2go_plugin.c:314
-#, fuzzy
 msgid "Can't retrieve `DialogData`! Aborting…"
-msgstr "Ei saa kätte `DialogData`! Katkestab…"
+msgstr "Ei saa kätte „DialogData“! Katkestan…"
 
 #: plugins/x2go/x2go_plugin.c:476
 #, fuzzy
@@ -3784,38 +3319,30 @@ msgid "X Display"
 msgstr "Ekraan"
 
 #: plugins/x2go/x2go_plugin.c:477
-#, fuzzy
 msgid "Status"
 msgstr "Olek"
 
 #: plugins/x2go/x2go_plugin.c:478
-#, fuzzy
-#| msgid "Permission"
 msgid "Session ID"
-msgstr "Seansi ID"
+msgstr "Sessiooni ID"
 
 #: plugins/x2go/x2go_plugin.c:479
-#, fuzzy
 msgid "Create date"
-msgstr "Loo kuupäev"
+msgstr "Loomise kuupäev"
 
 #: plugins/x2go/x2go_plugin.c:480
-#, fuzzy
 msgid "Suspended since"
 msgstr "Peatatud alates"
 
 #: plugins/x2go/x2go_plugin.c:481
-#, fuzzy
 msgid "Agent PID"
-msgstr "Agent PID"
+msgstr "Agendi PID"
 
 #: plugins/x2go/x2go_plugin.c:483
-#, fuzzy
 msgid "Hostname"
 msgstr "Hostinimi"
 
 #: plugins/x2go/x2go_plugin.c:484
-#, fuzzy
 msgid "Cookie"
 msgstr "Küpsis"
 
@@ -3825,54 +3352,46 @@ msgid "Graphic port"
 msgstr "Graafiline port"
 
 #: plugins/x2go/x2go_plugin.c:486
-#, fuzzy
 msgid "SND port"
 msgstr "SND port"
 
 #: plugins/x2go/x2go_plugin.c:487
-#, fuzzy
 msgid "SSHFS port"
-msgstr "SSHFS port"
+msgstr "SSHFS-i port"
 
 #: plugins/x2go/x2go_plugin.c:488
-#, fuzzy
 msgid "Visible"
 msgstr "Nähtav"
 
 #: plugins/x2go/x2go_plugin.c:527
-#, fuzzy
 msgid "Could not retrieve valid `DialogData` or `sessions_list`! Aborting…"
 msgstr ""
-"Ei õnnestunud saada kehtivat `DialogData` või `sessions_list`! Katkestus…"
+"Ei õnnestunud laadida kehtivat „DialogData“ või „sessions_list“! Katkestan…"
 
 #. TRANSLATORS: Stick to x2goclient's translation for terminate.
 #: plugins/x2go/x2go_plugin.c:536
-#, fuzzy
-#| msgid "Terminate"
 msgid "_Terminate"
-msgstr "Tapa"
+msgstr "_Tapa"
 
 #. TRANSLATORS: Stick to x2goclient's translation for resume.
 #: plugins/x2go/x2go_plugin.c:539
-#, fuzzy
 msgid "_Resume"
-msgstr "Jätka"
+msgstr "_Jätka"
 
 #: plugins/x2go/x2go_plugin.c:541
-#, fuzzy
 msgid "_New"
-msgstr "_New"
+msgstr "_Uus"
 
 #. TRANSLATORS: Tooltip for terminating button inside Session-Chooser-Dialog.
 #. TRANSLATORS: Please stick to X2GoClient's way of translating.
 #: plugins/x2go/x2go_plugin.c:550
 msgid "Terminating X2Go sessions can take a moment."
-msgstr ""
+msgstr "X2Go sessiooni lõpetamiseks võib kuluda mõni hetk."
 
 #: plugins/x2go/x2go_plugin.c:625 plugins/x2go/x2go_plugin.c:627
-#, fuzzy, c-format
+#, c-format
 msgid "Unknown property '%i'"
-msgstr "Tundmatu vara"
+msgstr "Tundmatu omadus: %i"
 
 #: plugins/x2go/x2go_plugin.c:715 plugins/x2go/x2go_plugin.c:762
 #, fuzzy
@@ -3893,16 +3412,16 @@ msgid ""
 msgstr "Ei leitud sessiooni valiku dialoogi GtkTreeView last."
 
 #: plugins/x2go/x2go_plugin.c:771
-#, fuzzy
 msgid "Could not get currently selected row (session)!"
-msgstr "Ei saanud valitud reast seansi ID-d välja."
+msgstr "Ei saanud valitud reast seansi ID-d kätte!"
 
 #: plugins/x2go/x2go_plugin.c:790
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "Exactly one session should be selectable but '%i' rows (sessions) are "
 "selected."
-msgstr "ainult üks seanss peaks olema võimalik valida."
+msgstr ""
+"Vaid üks sessioon peaks olema valitav, aga %i rida (sessiooni) on valitud."
 
 #: plugins/x2go/x2go_plugin.c:840
 #, fuzzy
@@ -3937,11 +3456,13 @@ msgid ""
 msgstr "Vajalik PyHoca-CLI protsess on sattunud internetiühenduse probleemi."
 
 #: plugins/x2go/x2go_plugin.c:982
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "Could not start PyHoca-CLI:\n"
 "%s"
-msgstr "PyHoca-CLI (%i) ei õnnestunud käivitada: '%s'"
+msgstr ""
+"PyHoca-CLI käivitamine ei õnnestunud: \n"
+"%s"
 
 #: plugins/x2go/x2go_plugin.c:993
 #, fuzzy, c-format
@@ -3969,25 +3490,23 @@ msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:1112 plugins/x2go/x2go_plugin.c:1122
 #: plugins/x2go/x2go_plugin.c:2211
-#, fuzzy
-#| msgid "Per connection"
 msgid "'Invalid connection data.'"
-msgstr "\"Väärad ühendusandmed."
+msgstr "„Valed ühenduse andmed.“"
 
 #: plugins/x2go/x2go_plugin.c:1154
-#, fuzzy
 msgid "Parameter 'custom_data' is not fully initialized!"
-msgstr "Parameeter 'default_username' ei ole initsialiseeritud."
+msgstr "Parameeter „custom_data“ ei ole täielikult initsialiseeritud!"
 
 #: plugins/x2go/x2go_plugin.c:1276
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "Could not terminate X2Go session '%s':\n"
 "%s"
-msgstr "X2Go seanssi ei õnnestunud käivitada."
+msgstr ""
+"X2Go seanssi „%s“ ei õnnestunud lõpetada:\n"
+"%s"
 
 #: plugins/x2go/x2go_plugin.c:1288 plugins/x2go/x2go_plugin.c:1665
-#, fuzzy
 msgid "An error occured."
 msgstr "Tekkis viga."
 
@@ -3997,14 +3516,14 @@ msgid "Could not get session ID from session chooser dialog."
 msgstr "Seansi ID ei õnnestunud seansi valiku dialoogist saada."
 
 #: plugins/x2go/x2go_plugin.c:1396
-#, fuzzy, c-format
+#, c-format
 msgid "Resuming session: '%s'"
-msgstr "Seansi jätkamine: '%s'"
+msgstr "Jätkan sessiooni: „%s“"
 
 #: plugins/x2go/x2go_plugin.c:1411
-#, fuzzy, c-format
+#, c-format
 msgid "Terminating session: '%s'"
-msgstr "Seansi jätkamine: '%s'"
+msgstr "Lõpetan sessiooni: „%s“"
 
 #: plugins/x2go/x2go_plugin.c:1585
 #, c-format
@@ -4029,34 +3548,28 @@ msgstr ""
 "vigade suhtes. Veenduge ka, et kaugserver on kättesaadav."
 
 #: plugins/x2go/x2go_plugin.c:1709
-#, fuzzy
 msgid "Can't save empty username!"
 msgstr "Tühja kasutajanime ei saa salvestada!"
 
 #: plugins/x2go/x2go_plugin.c:1723
-#, fuzzy
 msgid "Could not save new credentials."
-msgstr "Ei saanud salvestada uusi volitusi."
+msgstr "Ei saanud salvestada uusi autentimisandmeid."
 
 #: plugins/x2go/x2go_plugin.c:1726
-#, fuzzy
 msgid ""
 "Could not save new credentials: 's_password' or 's_username' strings were "
 "not set."
 msgstr ""
-"Uute volituste salvestamisel tekkis viga: 's_password' või 's_username' "
-"stringid ei olnud määratud."
+"Uue kasutajanime/salasõna salvestamisel tekkis viga: „s_password“ või "
+"„s_username“ väärtused olid puudu."
 
 #: plugins/x2go/x2go_plugin.c:1758
-#, fuzzy
 msgid "Enter password to unlock the SSH key:"
-msgstr "Salasõna isikliku võtme avamiseks"
+msgstr "Sisesta salasõna SSH-võtme võtme avamiseks:"
 
 #: plugins/x2go/x2go_plugin.c:1769
-#, fuzzy
-#| msgid "SSH Authentication"
 msgid "Password input cancelled. Aborting…"
-msgstr "Autentimise ebaõnnestumine: %s"
+msgstr "Salasõna sisestamine on tühistatud. Katkestan…"
 
 #: plugins/x2go/x2go_plugin.c:1800
 msgid ""
@@ -4065,15 +3578,12 @@ msgid ""
 msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:1831
-#, fuzzy
 msgid "Enter X2Go credentials"
-msgstr "Sisestage X2Go volitused"
+msgstr "Sisesta X2Go autentimisandmed"
 
 #: plugins/x2go/x2go_plugin.c:1860
-#, fuzzy
-#| msgid "SSH Authentication"
 msgid "Authentication cancelled. Aborting…"
-msgstr "Autentimise ebaõnnestumine: %s"
+msgstr "Autentimine on tühistatud. Katkestan…"
 
 #: plugins/x2go/x2go_plugin.c:2047
 #, fuzzy
@@ -4090,9 +3600,9 @@ msgid "Could not allocate enough memory!"
 msgstr "Ei suutnud eraldada piisavalt mälu!"
 
 #: plugins/x2go/x2go_plugin.c:2096
-#, fuzzy, c-format
+#, c-format
 msgid "Found already existing X2Go session with ID: '%s'"
-msgstr "Leiti juba olemasolev X2Go sessioon ID-ga: \"%s\"."
+msgstr "Leidsin juba olemasoleva X2Go sessiooni tunnusega „%s“"
 
 #. TRANSLATORS: Please stick to X2GoClient's translation.
 #: plugins/x2go/x2go_plugin.c:2139
@@ -4120,56 +3630,50 @@ msgid ""
 msgstr "Ei leidnud ühtegi seanssi kaugemas masinas. Luuakse nüüd uus seanss."
 
 #: plugins/x2go/x2go_plugin.c:2233
-#, fuzzy
 msgid "Choose a session to resume:"
-msgstr "Valige jätkamiseks seanss:"
+msgstr "Vali jätkatav sessioon:"
 
 #: plugins/x2go/x2go_plugin.c:2276
-#, fuzzy
 msgid "Waiting for user to select a session…"
-msgstr "Ootab, et kasutaja valiks seansi…"
+msgstr "Ootan, et kasutaja valiks seansi…"
 
 #: plugins/x2go/x2go_plugin.c:2284
-#, fuzzy
 msgid "No session was selected. Creating a new one."
-msgstr "Ühtegi seanssi ei valitud. Luuakse uus."
+msgstr "Ühtegi sessiooni pole valitud. Loon uue sessiooni."
 
 #: plugins/x2go/x2go_plugin.c:2356
-#, fuzzy, c-format
+#, c-format
 msgid "A non-critical error happened: %s"
 msgstr "Juhtus mittekriitiline viga: %s"
 
 #: plugins/x2go/x2go_plugin.c:2361
-#, fuzzy, c-format
+#, c-format
 msgid "User chose to resume session with ID: '%s'"
-msgstr "Kasutaja otsustas jätkata sessiooni ID-ga: \"%s\"."
+msgstr "Kasutaja otsustas jätkata sessiooni tunnusega „%s“"
 
 #. TRANSLATORS: Please stick to X2GoClient's way of translating.
 #: plugins/x2go/x2go_plugin.c:2382
-#, fuzzy, c-format
+#, c-format
 msgid "Resuming session '%s'…"
-msgstr "Seansi '%s' jätkamine…"
+msgstr "Jätkan „%s“ sessiooni…"
 
 #: plugins/x2go/x2go_plugin.c:2513
-#, fuzzy
 msgid "DPI setting is out of bounds. Please adjust it in profile settings."
 msgstr ""
-"DPI seade on väljaspool piire. Palun reguleerige seda profiili seadetes."
+"DPI seade on väljaspool piire. Palun reguleeri seda profiili seadistustes."
 
 #: plugins/x2go/x2go_plugin.c:2576
-#, fuzzy
 msgid "Could not start X2Go session…"
-msgstr "X2Go seanssi ei õnnestunud käivitada."
+msgstr "X2Go sessiooni ei õnnestunud käivitada…"
 
 #: plugins/x2go/x2go_plugin.c:2583
-#, fuzzy
 msgid "Could not start X2Go session."
-msgstr "X2Go seanssi ei õnnestunud käivitada."
+msgstr "X2Go sessiooni ei õnnestunud käivitada."
 
 #: plugins/x2go/x2go_plugin.c:2584
-#, fuzzy, c-format
+#, c-format
 msgid "Could not start PyHoca-CLI (%i): '%s'"
-msgstr "PyHoca-CLI (%i) ei õnnestunud käivitada: '%s'"
+msgstr "PyHoca-CLI (%i) käivitamine ei õnnestunud: '%s'"
 
 #: plugins/x2go/x2go_plugin.c:2699
 #, fuzzy
@@ -4196,54 +3700,47 @@ msgid "Retrieved the following PyHoca-CLI command-line features:"
 msgstr "Võtab kasutusele järgmised PyHoca-CLI käsurea funktsioonid:"
 
 #: plugins/x2go/x2go_plugin.c:2722
-#, fuzzy, c-format
+#, c-format
 msgid "Available feature[%i]: '%s'"
-msgstr "Saadaval funktsioon[%i]: '%s''"
+msgstr "Saadaval funktsionaalsus[%i]: %s''"
 
 #: plugins/x2go/x2go_plugin.c:2747
-#, fuzzy, c-format
-#| msgid "Connecting to %s via SSH…"
+#, c-format
 msgid "Connected to %s:%d via X2Go"
-msgstr "Ühendumine seadmega '%s'…"
+msgstr "Ühendatud %s:%d aadressiga X2Go abil"
 
 #: plugins/x2go/x2go_plugin.c:2841
-#, fuzzy
 msgid "Could not open X11 DISPLAY."
-msgstr "Ei saanud avada X11 DISPLAY."
+msgstr "X11 DISPLAY avamine polnud võimalik."
 
 #: plugins/x2go/x2go_plugin.c:2881
-#, fuzzy
 msgid "Waiting for window of X2Go Agent to appear…"
-msgstr "Ootan X2Go Agenti akna ilmumist…"
+msgstr "Ootan X2Go agendi akna ilmumist…"
 
 #: plugins/x2go/x2go_plugin.c:2907
-#, fuzzy
 msgid "Waiting for PyHoca-CLI to show the session's window…"
-msgstr "Ootame, et PyHoca-CLI näitaks sessiooni akent…"
+msgstr "Ootan, et PyHoca-CLI näitaks sessiooni akent…"
 
 #: plugins/x2go/x2go_plugin.c:2958
-#, fuzzy
 msgid "No X2Go session window appeared. Something went wrong…"
 msgstr "X2Go sessiooni akent ei ilmunud. Midagi läks valesti…"
 
 #: plugins/x2go/x2go_plugin.c:3077
-#, fuzzy
 msgid "RemminaProtocolWidget* gp is 'NULL'!"
-msgstr "RemminaProtocolWidget* gp on 'NULL'!"
+msgstr "RemminaProtocolWidget* gp on „NULL“!"
 
 #: plugins/x2go/x2go_plugin.c:3098
-#, fuzzy, c-format
+#, c-format
 msgid "The %s protocol is unavailable because GtkSocket only works under X.org"
 msgstr ""
-"Protokolli %s ei ole võimalik kasutada, sest GtkSocket töötab ainult X.org-i "
-"all."
+"%s protokolli ei ole võimalik kasutada, sest GtkSocket töötab ainult X.org-i "
+"all"
 
 #: plugins/x2go/x2go_plugin.c:3107
-#, fuzzy
 msgid "Could not initialize pthread. Falling back to non-threaded mode…"
 msgstr ""
-"Ei suutnud initsialiseerida pthreadi. Tagasipöördumine mitte-niidipõhisesse "
-"režiimi…"
+"Ei suutnud initsialiseerida pthreadi. Pöördun tagasi mittelõimepõhise "
+"režiimi juurde…"
 
 #. TRANSLATORS: Presumably you just want to translate 'and' into
 #. your language.
@@ -4254,9 +3751,9 @@ msgstr ""
 #. (Except your listing-grammar differs from english.)
 #. 'value1' and 'value2'
 #: plugins/x2go/x2go_plugin.c:3150 plugins/x2go/x2go_plugin.c:3168
-#, fuzzy, c-format
+#, c-format
 msgid "%sand '%s'"
-msgstr "%s ja \"%s\"."
+msgstr "%s ja „%s“"
 
 #. TRANSLATORS: Presumably you just want to leave it english.
 #. (Except your listing-grammar differs from english.)
@@ -4265,7 +3762,7 @@ msgstr "%s ja \"%s\"."
 #. (Except your listing-grammar differs from english.)
 #. 'value1' and 'value2'
 #: plugins/x2go/x2go_plugin.c:3155 plugins/x2go/x2go_plugin.c:3173
-#, fuzzy, c-format
+#, c-format
 msgid "%s'%s' "
 msgstr "%s'%s'' "
 
@@ -4273,343 +3770,275 @@ msgstr "%s'%s'' "
 #. (Except your listing-grammar differs from english.)
 #. 'value1', 'value2', 'valueN-1' and 'valueN'
 #: plugins/x2go/x2go_plugin.c:3160
-#, fuzzy, c-format
+#, c-format
 msgid "%s'%s', "
 msgstr "%s'%s', "
 
 #: plugins/x2go/x2go_plugin.c:3199
-#, fuzzy
 msgid "Invalid validation data in ProtocolSettings array!"
-msgstr "Väärad valideerimisandmed ProtocolSettings massiivis!"
+msgstr "Väärad valideerimisandmed massiivis „ProtocolSettings“!"
 
 #: plugins/x2go/x2go_plugin.c:3214 plugins/x2go/x2go_plugin.c:3279
-#, fuzzy
 msgid "Validation data in ProtocolSettings array is invalid!"
-msgstr "Valideerimisandmed ProtocolSettings massiivis on kehtetud!"
+msgstr "Valideerimisandmed massiivis „ProtocolSettings“ on kehtetud!"
 
 #: plugins/x2go/x2go_plugin.c:3223
-#, fuzzy
 msgid "Parameters 'key' or 'value' are 'NULL'!"
-msgstr "Parameetrid 'key' või 'value' on 'NULL'!"
+msgstr "Parameetrid „key“ või „value“ on „NULL“!"
 
 #: plugins/x2go/x2go_plugin.c:3241
-#, fuzzy, c-format
+#, c-format
 msgid "Allowed values are %s."
 msgstr "Lubatud väärtused on %s."
 
 #: plugins/x2go/x2go_plugin.c:3243
-#, fuzzy, c-format
+#, c-format
 msgid "The only allowed value is '%s'."
-msgstr "Ainus lubatud väärtus on \"%s\"."
+msgstr "Ainus lubatud väärtus on „%s“."
 
 #: plugins/x2go/x2go_plugin.c:3290
-#, fuzzy
 msgid "The lower limit is not a valid integer!"
 msgstr "Alumine piir ei ole kehtiv täisarv!"
 
 #: plugins/x2go/x2go_plugin.c:3295
-#, fuzzy
 msgid "The lower limit is too high!"
 msgstr "Alumine piir on liiga kõrge!"
 
 #: plugins/x2go/x2go_plugin.c:3300
-#, fuzzy
 msgid "The lower limit is too low!"
 msgstr "Alumine piir on liiga madal!"
 
 #: plugins/x2go/x2go_plugin.c:3305 plugins/x2go/x2go_plugin.c:3335
 #: plugins/x2go/x2go_plugin.c:3355
-#, fuzzy
 msgid "Something unknown went wrong."
 msgstr "Midagi tundmatut läks valesti."
 
 #: plugins/x2go/x2go_plugin.c:3310 plugins/x2go/x2go_plugin.c:3340
-#, fuzzy
 msgid "Please check the RemminaProtocolSetting array for possible errors."
-msgstr ""
-"Palun kontrollige võimalike vigade osas massiivi RemminaProtocolSetting."
+msgstr "Palun kontrolli võimalike vigade osas massiivi RemminaProtocolSetting."
 
 #: plugins/x2go/x2go_plugin.c:3320
-#, fuzzy
 msgid "The upper limit is not a valid integer!"
 msgstr "Ülempiir ei ole kehtiv täisarv!"
 
 #: plugins/x2go/x2go_plugin.c:3325
-#, fuzzy
 msgid "The upper limit is too high!"
 msgstr "Ülempiir on liiga kõrge!"
 
 #: plugins/x2go/x2go_plugin.c:3330
-#, fuzzy
 msgid "The upper limit is too low!"
 msgstr "Ülempiir on liiga madal!"
 
 #: plugins/x2go/x2go_plugin.c:3350
-#, fuzzy
 msgid "The input is not a valid integer!"
 msgstr "Sisend ei ole kehtiv täisarv!"
 
 #: plugins/x2go/x2go_plugin.c:3352 plugins/x2go/x2go_plugin.c:3369
-#, fuzzy, c-format
+#, c-format
 msgid "Input must be a number between %i and %i."
 msgstr "Sisend peab olema number vahemikus %i kuni %i."
 
 #: plugins/x2go/x2go_plugin.c:3398
-#, fuzzy
-#| msgid "Start-up program"
 msgid "Startup program"
-msgstr "Käivituse programm"
+msgstr "Käivitusprogramm"
 
 #: plugins/x2go/x2go_plugin.c:3400
-#, fuzzy
 msgid "Which command should be executed after creating the X2Go session?"
-msgstr "Milline käsk tuleks käivitada pärast X2Go seansi loomist?"
+msgstr "Missugune käsk tuleks käivitada pärast X2Go seansi loomist?"
 
 #: plugins/x2go/x2go_plugin.c:3402
-#, fuzzy
-#| msgid "Keyboard layout"
 msgid "Keyboard Layout (auto)"
 msgstr "Klaviatuuri paigutus (automaatne)"
 
 #: plugins/x2go/x2go_plugin.c:3403
-#, fuzzy
-#| msgid "Keyboard layout"
 msgid "Keyboard type (auto)"
 msgstr "Klaviatuuri tüüp (automaatne)"
 
 #: plugins/x2go/x2go_plugin.c:3404
-#, fuzzy
 msgid "Audio support"
-msgstr "Audio tugi"
+msgstr "Helitugi"
 
 #: plugins/x2go/x2go_plugin.c:3406
-#, fuzzy
 msgid "The sound system of the X2Go server (default: 'pulse')."
-msgstr "X2Go serveri helisüsteem (vaikimisi: \"pulse\")."
+msgstr "X2Go serveri helisüsteem (vaikimisi: „pulse“)."
 
 #: plugins/x2go/x2go_plugin.c:3409
-#, fuzzy
-#| msgid "Per connection"
 msgid "Clipboard direction"
-msgstr "Lõikeplaadi suund"
+msgstr "Lõikelaua suund"
 
 #: plugins/x2go/x2go_plugin.c:3411
-#, fuzzy
 msgid "Which direction should clipboard content be copied? (default: 'both')."
 msgstr ""
-"Millises suunas tuleks lõikelaua sisu kopeerida? (vaikimisi: \"mõlemad\")."
+"Millises suunas peaksime lõikelaua sisu kopeerima? (vaikimisi: „mõlemad“)."
 
 #: plugins/x2go/x2go_plugin.c:3415
-#, fuzzy
-#| msgid "Resolution"
 msgid "DPI resolution"
 msgstr "DPI eraldusvõime"
 
 #: plugins/x2go/x2go_plugin.c:3416
-#, fuzzy
 msgid ""
 "Launch session with a specific resolution (in dots per inch). Must be "
 "between 20 and 400."
 msgstr ""
-"Käivitage seanss kindla resolutsiooniga (punktide arvu tolli kohta). Peab "
-"olema vahemikus 20 ja 400."
+"Käivita sessioon kindla resolutsiooniga (punktides tolli kohta). Peab olema "
+"vahemikus 20 ja 400."
 
 #: plugins/x2go/x2go_plugin.c:3420
-#, fuzzy
 msgid "Your private key"
-msgstr "SSH privaatne võtmefail"
+msgstr "Sinu SSH privaatvõti"
 
 #: plugins/x2go/x2go_plugin.c:3460
-#, fuzzy
 msgid "X2Go plugin loaded."
-msgstr "X2Go plugin laaditud."
+msgstr "X2Go lisamoodul on laaditud."
 
 #: plugins/x2go/x2go_plugin.h:43
-#, fuzzy
 msgid "X2Go - Launch an X2Go session"
-msgstr "X2Go - X2Go seansi käivitamine"
+msgstr "X2Go - käivita X2Go sessioon"
 
 #: plugins/gvnc/gvnc_plugin_config.h:40
-#, fuzzy
 msgid "Remmina VNC plugin for GNOME and KVM"
-msgstr "Remmina VNC plugin GNOME ja KVM jaoks"
+msgstr "Remmina VNC lisamoodul GNOME'i ja KVM-i jaoks"
 
 #: plugins/gvnc/gvnc_plugin.c:476
-#, fuzzy, c-format
+#, c-format
 msgid "Unsupported authentication type %u"
 msgstr "Toetamata autentimistüüp %u"
 
 #: plugins/gvnc/gvnc_plugin.c:488
-#, fuzzy, c-format
-#| msgid "SSH Authentication"
+#, c-format
 msgid "Authentication failure: %s"
 msgstr "Autentimise ebaõnnestumine: %s"
 
 #: plugins/gvnc/gvnc_plugin.c:819
-#, fuzzy
 msgid "Use server settings"
-msgstr "Kasutage serveri seadeid"
+msgstr "Kasuta serveri seadistusi"
 
 #: plugins/gvnc/gvnc_plugin.c:820
-#, fuzzy
-#| msgid "True colour (24 bpp)"
 msgid "True colour (24 bits)"
 msgstr "True color (24 bitti)"
 
 #: plugins/gvnc/gvnc_plugin.c:821
-#, fuzzy
-#| msgid "High colour (16 bpp)"
 msgid "High colour (16 bits)"
 msgstr "Kõrge värvsus (16 bitti)"
 
 #: plugins/gvnc/gvnc_plugin.c:822
-#, fuzzy
-#| msgid "256 colours (8 bpp)"
 msgid "Low colour (8 bits)"
 msgstr "Madal värvus (8 bitti)"
 
 #: plugins/gvnc/gvnc_plugin.c:823
-#, fuzzy
-#| msgid "True colour (32 bpp)"
 msgid "Ultra low colour (3 bits)"
 msgstr "Ülimadalad värvid (3 bitti)"
 
 #: plugins/gvnc/gvnc_plugin.c:847
-#, fuzzy
-#| msgid "Enter VNC password"
 msgid "VNC password"
-msgstr "VNC parool"
+msgstr "VNC salasõna"
 
 #: plugins/gvnc/gvnc_plugin.c:849
-#, fuzzy
 msgid "Use JPEG Compression"
-msgstr "Kasutage JPEG pakkimist"
+msgstr "Kasuta JPEG pakkimist"
 
 #: plugins/gvnc/gvnc_plugin.c:849
-#, fuzzy
 msgid "This might not work on all VNC servers"
-msgstr "See ei pruugi toimida kõigis VNC-serverites."
+msgstr "See ei pruugi toimida kõigis VNC-serverites"
 
 #: plugins/gvnc/gvnc_plugin.c:850
-#, fuzzy
 msgid "Enable GTK-VNC debug"
-msgstr "GTK-VNC silumise lubamine"
+msgstr "Kasuta GTK-VNC silumist"
 
 #: plugins/gvnc/gvnc_plugin.c:870
-#, fuzzy
-#| msgid "Per connection"
 msgid "Shared connection"
-msgstr "Ühine ühendus"
+msgstr "Jagatud ühendus"
 
 #: plugins/gvnc/gvnc_plugin.c:870
-#, fuzzy
 msgid ""
 "If the server should try to share the desktop by leaving other clients "
 "connected"
 msgstr ""
-"Kui server peaks püüdma jagada töölauda, jättes teised kliendid ühendatud"
+"Kas server peaks püüdma jagada töölauda, jättes teised kasutajad ka "
+"ühendatuks"
 
 #: plugins/gvnc/gvnc_plugin.c:880
-#, fuzzy
 msgid "Send Ctrl+Alt+_Del"
 msgstr "Saada Ctrl+Alt+_Del"
 
 #: plugins/gvnc/gvnc_plugin.c:881
-#, fuzzy
 msgid "Send Ctrl+Alt+_Backspace"
 msgstr "Saada Ctrl+Alt+_Backspace"
 
 #: plugins/gvnc/gvnc_plugin.c:882
-#, fuzzy
 msgid "Send Ctrl+Alt+_F1"
 msgstr "Saada Ctrl+Alt+_F1"
 
 #: plugins/gvnc/gvnc_plugin.c:883
-#, fuzzy
 msgid "Send Ctrl+Alt+_F2"
 msgstr "Saada Ctrl+Alt+_F2"
 
 #: plugins/gvnc/gvnc_plugin.c:884
-#, fuzzy
 msgid "Send Ctrl+Alt+_F3"
 msgstr "Saada Ctrl+Alt+_F3"
 
 #: plugins/gvnc/gvnc_plugin.c:885
-#, fuzzy
 msgid "Send Ctrl+Alt+_F4"
 msgstr "Saada Ctrl+Alt+_F4"
 
 #: plugins/gvnc/gvnc_plugin.c:886
-#, fuzzy
 msgid "Send Ctrl+Alt+_F5"
 msgstr "Saada Ctrl+Alt+_F5"
 
 #: plugins/gvnc/gvnc_plugin.c:887
-#, fuzzy
 msgid "Send Ctrl+Alt+_F6"
 msgstr "Saada Ctrl+Alt+_F6"
 
 #: plugins/gvnc/gvnc_plugin.c:888
-#, fuzzy
 msgid "Send Ctrl+Alt+_F7"
 msgstr "Saada Ctrl+Alt+_F7"
 
 #: plugins/gvnc/gvnc_plugin.c:889
-#, fuzzy
 msgid "Send Ctrl+Alt+_F8"
 msgstr "Saada Ctrl+Alt+_F8"
 
 #: plugins/gvnc/gvnc_plugin.c:890
-#, fuzzy
 msgid "Send Ctrl+Alt+_F9"
 msgstr "Saada Ctrl+Alt+_F9"
 
 #: plugins/gvnc/gvnc_plugin.c:891
-#, fuzzy
 msgid "Send Ctrl+Alt+_F10"
 msgstr "Saada Ctrl+Alt+_F10"
 
 #: plugins/gvnc/gvnc_plugin.c:892
-#, fuzzy
 msgid "Send Ctrl+Alt+_F11"
 msgstr "Saada Ctrl+Alt+_F11"
 
 #: plugins/gvnc/gvnc_plugin.c:893
-#, fuzzy
 msgid "Send Ctrl+Alt+_F12"
 msgstr "Saada Ctrl+Alt+_F12"
 
 #: plugins/gvnc/gvnc_plugin.c:895
-#, fuzzy
 msgid "Reboot remote host"
-msgstr "Remote host'i taaskäivitamine"
+msgstr "Taaskäivita kaugseade"
 
 #: plugins/gvnc/gvnc_plugin.c:896
-#, fuzzy
 msgid "Reset remote host (hard reboot)"
-msgstr "Remote host'i lähtestamine (kõva taaskäivitamine)"
+msgstr "Käivita kaugseade uuesti (täisrestart)"
 
 #: plugins/gvnc/gvnc_plugin.c:897
-#, fuzzy
 msgid "Shutdown remote host"
-msgstr "Kaugjuhtimisplatvormi väljalülitamine"
+msgstr "Lülita kaugseade välja"
 
 #: plugins/telepathy/telepathy_channel_handler.c:237
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "%s wants to share their desktop.\n"
 "Do you accept?"
 msgstr ""
 "%s soovib jagada oma töölauda.\n"
-"Kas te nõustute?"
+"Kas sa nõustud?"
 
 #: plugins/telepathy/telepathy_channel_handler.c:240
-#, fuzzy
 msgid "Desktop sharing invitation"
 msgstr "Töölaua jagamise kutse"
 
 #: plugins/telepathy/telepathy_plugin.c:57
-#, fuzzy
 msgid "Telepathy - Desktop Sharing"
 msgstr "Telepaatia - töölaua jagamine"
 
@@ -4631,7 +4060,6 @@ msgstr ""
 "</span>\n"
 
 #: data/ui/remmina_snap_info_dialog.glade:112
-#, fuzzy
 msgid ""
 "To enable access to some important features, like password saving in your "
 "keyring and RDP printer sharing, please open your software center and give "
@@ -4639,101 +4067,83 @@ msgid ""
 "following commands in a terminal window:"
 msgstr ""
 "Selleks, et võimaldada juurdepääsu mõnele olulisele funktsioonile, nagu "
-"parooli salvestamine võtmehoidikusse ja RDP-printeri jagamine, avage oma "
-"tarkvarakeskus ja andke Remminale vastavad õigused. Alternatiivina võite "
+"salasõna salvestamine võtmehoidlasse ja RDP-printeri jagamine, ava oma "
+"tarkvarakeskus ja anna Remminale vastavad õigused. Alternatiivina võid "
 "sisestada terminaliaknas järgmised käsud:"
 
 #: data/ui/remmina_snap_info_dialog.glade:157
-#, fuzzy
 msgid "<big>Permissions</big>"
-msgstr "<big>Õigus</big>"
+msgstr "<big>Õigused</big>"
 
 #: data/ui/remmina_snap_info_dialog.glade:193
-#, fuzzy
 msgid ""
 "Since Snap packages run confined from the rest of the system, Remmina "
 "profiles are saved inside the Snap file system by default. You can change "
 "the location in the Remmina preferences."
 msgstr ""
 "Kuna Snap-paketid töötavad ülejäänud süsteemist eraldi, salvestatakse "
-"Remmina profiilid vaikimisi Snap-failisüsteemi sees. Asukohta saab muuta "
+"Remmina profiilid vaikimisi Snap-failisüsteemi sees. Asukohta saad muuta "
 "Remmina eelistustes."
 
 #: data/ui/remmina_snap_info_dialog.glade:213
-#, fuzzy
 msgid "Change where Remmina profiles are stored"
-msgstr "Muuda, kus Remmina profiilid salvestatakse"
+msgstr "Muuda Remmina profiilide salvestuskohta"
 
 #: data/ui/remmina_snap_info_dialog.glade:252
-#, fuzzy
 msgid "<big>Snap settings</big>"
-msgstr "<big>Snap seaded</big>"
+msgstr "<big>Snapi seadistused</big>"
 
 #: data/ui/remmina_snap_info_dialog.glade:265
-#, fuzzy
 msgid "Do not show this message again"
-msgstr "Ärge näidake seda sõnumit uuesti"
+msgstr "Ära näita seda sõnumit uuesti"
 
 #: data/ui/remmina_search_popover.glade:56 data/ui/remmina_search.glade:61
-#, fuzzy
 msgid "Search"
 msgstr "Otsi"
 
 #: data/ui/remmina_search_popover.glade:70 data/ui/remmina_search.glade:75
-#, fuzzy
 msgid "Search for previous occurrence"
 msgstr "Otsi eelmist esinemist"
 
 #: data/ui/remmina_search_popover.glade:93 data/ui/remmina_search.glade:98
-#, fuzzy
 msgid "Search for next occurrence"
 msgstr "Otsi järgmist juhtumit"
 
 #: data/ui/remmina_search_popover.glade:125 data/ui/remmina_search.glade:130
-#, fuzzy
 msgid "Toggle search options"
-msgstr "Otsinguvõimaluste vahetamine"
+msgstr "Vaheta otsinguvõimalused"
 
 #: data/ui/remmina_search_popover.glade:186 data/ui/remmina_search.glade:191
-#, fuzzy
 msgid "_Match case"
-msgstr "_Match case"
+msgstr "Kasuta sa_mu suur- ja väiketähti"
 
 #: data/ui/remmina_search_popover.glade:203 data/ui/remmina_search.glade:208
-#, fuzzy
 msgid "Match _entire word only"
 msgstr "Vastab ainult _täielik sõna"
 
 #: data/ui/remmina_search_popover.glade:220 data/ui/remmina_search.glade:225
-#, fuzzy
 msgid "Match as _regular expression"
-msgstr "Vastus kui _reeglipärane väljendus"
+msgstr "Vastus kui _regulaaravaldis"
 
 #: data/ui/remmina_search_popover.glade:237 data/ui/remmina_search.glade:242
-#, fuzzy
 msgid "_Wrap around"
-msgstr "_Wrap around"
+msgstr "_Alusta algusest"
 
 #: data/ui/remmina_about.glade:32 data/ui/remmina_main.glade:419
-#, fuzzy
 msgid "About"
-msgstr "kohta"
+msgstr "Rakenduse teave"
 
 #: data/ui/remmina_about.glade:36
-#, fuzzy
-#| msgid ""
-#| "Copyright © 2014–2023 Antenore Gatta, Giovanni Panozzo.\n"
-#| "Copyright © 2009–2014 Vic Lee\n"
-#| "More details in COPYING"
 msgid ""
 "Copyright © 2023–2024 Hiroyuki Tanaka, Sunil Bhat\n"
 "Copyright © 2014–2023 Antenore Gatta, Giovanni Panozzo\n"
 "Copyright © 2009–2014 Vic Lee\n"
 "More details in COPYING"
 msgstr ""
-"Copyright © 2014–2023 Antenore Gatta, Giovanni Panozzo.\n"
-"Copyright © 2009–2014 Vic Lee\n"
-"Rohkem üksikasju COPYING"
+"Autoriõigused © 2023–2024 Hiroyuki Tanaka, Sunil Bhat\n"
+"Autoriõigused © 2014–2023 Antenore Gatta, Giovanni Panozzo\n"
+"Autoriõigused © 2009–2014 Vic Lee\n"
+"Täiendavaid üksikasju leiad failist COPYING"
 
 #: data/ui/remmina_about.glade:41
 #, fuzzy
@@ -4741,114 +4151,93 @@ msgid "https://www.remmina.org/"
 msgstr "https://www.remmina.org/"
 
 #: data/ui/remmina_string_list.glade:14 data/ui/remmina_string_list.glade:158
-#, fuzzy
 msgid "Add"
 msgstr "Lisa"
 
 #: data/ui/remmina_string_list.glade:20 data/ui/remmina_string_list.glade:137
 #: data/ui/remmina_key_chooser.glade:14 data/ui/remmina_key_chooser.glade:15
-#, fuzzy
 msgid "_Remove"
 msgstr "_Eemalda"
 
 #: data/ui/remmina_string_list.glade:26 data/ui/remmina_string_list.glade:116
-#, fuzzy
 msgid "Move up"
 msgstr "Liigu ülespoole"
 
 #: data/ui/remmina_string_list.glade:32 data/ui/remmina_string_list.glade:95
-#, fuzzy
 msgid "Move down"
 msgstr "Liigu alla"
 
 #: data/ui/remmina_mpc.glade:19
-#, fuzzy
 msgid "Change"
 msgstr "Muuda"
 
 #: data/ui/remmina_mpc.glade:180
-#, fuzzy
 msgid "Selection criteria"
 msgstr "Valikukriteeriumid"
 
 #: data/ui/remmina_mpc.glade:244
-#, fuzzy
 msgid "Confirm password"
-msgstr "Parooli kinnitus"
+msgstr "Korda salasõna"
 
 #: data/ui/remmina_mpc.glade:271 data/ui/remmina_passwd.glade:6
 msgid "Set new password"
-msgstr "Salvesta parool"
+msgstr "Sisesta uus salasõna"
 
 #: data/ui/remmina_mpc.glade:320
-#, fuzzy
 msgid "Gateway Username"
-msgstr "Kasutajanimi"
+msgstr "Lüüsi kasutajanimi"
 
 #: data/ui/remmina_mpc.glade:349
-#, fuzzy
-#| msgid "Remote Desktop Gateway domain"
 msgid "Gateway Domain"
-msgstr "Kaugtöölaua eelistus"
+msgstr "Lüüsi domeen"
 
 #: data/ui/remmina_mpc.glade:415
-#, fuzzy
 msgid "Gateway Password"
-msgstr "Peaparool"
+msgstr "Lüüsi salasõna"
 
 #: data/ui/remmina_mpc.glade:440
-#, fuzzy
 msgid "Confirm Gateway Password"
-msgstr "Parooli kinnitus"
+msgstr "Korda lüüsi salasõna"
 
 #. A column table with multiple check-boxes
 #: data/ui/remmina_mpc.glade:503
-#, fuzzy
 msgctxt "Multi password changer"
 msgid "Select"
 msgstr "Vali"
 
 #: data/ui/remmina_mpc.glade:515
-#, fuzzy
 msgctxt "Multi password changer table"
 msgid "Name"
 msgstr "Nimi"
 
 #: data/ui/remmina_mpc.glade:526
-#, fuzzy
 msgctxt "Multi password changer table"
 msgid "Group"
-msgstr "Vestlusrühm"
+msgstr "Grupp"
 
 #: data/ui/remmina_mpc.glade:537
-#, fuzzy
 msgctxt "Multi password changer table"
 msgid "Domain\\Username"
-msgstr "Domeen\\Username"
+msgstr "Domeen\\Kasutajanimi"
 
 #: data/ui/remmina_mpc.glade:548
-#, fuzzy
 msgctxt "Multi password changer table"
 msgid "Gateway Domain\\Username"
-msgstr "Domeen\\Username"
+msgstr "LüüsiDomeen\\Kasutajanimi"
 
 #: data/ui/remmina_mpc.glade:588
-#, fuzzy
 msgid "<span weight='bold' size='larger'>Multi Password Changer</span>"
-msgstr "<span weight='bold' size='larger'>Multi Password Changer</span>"
+msgstr "<span weight='bold' size='larger'>Mitme salasõna vahetaja</span>"
 
 #: data/ui/remmina_passwd.glade:35
-#, fuzzy
 msgid "OK"
-msgstr "_Olgu"
+msgstr "Sobib"
 
 #: data/ui/remmina_passwd.glade:85
-#, fuzzy
 msgid "Verify password"
-msgstr "kasutaja parool"
+msgstr "Kinnita salasõna"
 
 #: data/ui/remmina_info.glade:90
-#, fuzzy
 msgid ""
 "<big><b>The news failed to load</b></big>\n"
 "\n"
@@ -4857,50 +4246,37 @@ msgid ""
 "release notes\"><i>Visit the website to read the release notes</i></a>.\n"
 "</span>"
 msgstr ""
-"<big><b>Uudised on välja lülitatud</b></big></big>\n"
+"<big><b>Uudised on välja lülitatud</b></big>\n"
 "\n"
 "<span>\n"
-"Uudiste sisselülitamine tähendab, et programm ühendub Remmina serveriga, et "
-"laadida alla väljalaskeinfot.\n"
-"</span>\n"
-"\n"
-"<span>\n"
-"Versioonikontrolli saab aktiveerida ainult kompileerimise ajal.\n"
-"</span>\n"
-"\n"
-"<span>\n"
-"<a href=\"https://gitlab.com/Remmina/Remmina/-/tags/\" title=\"Remmina "
-"release notes\"><i>Külastage veebisaiti, et lugeda versioonimärkusi</i></"
-"a>.\n"
+"<a href=\"https://gitlab.com/Remmina/Remmina/-/tags/\" title="
+"\"Remmina release notes\"><i>Teavet uute versioonide kohta leiad meie "
+"lähtekoodihoidlast</i></a>.\n"
 "</span>"
 
 #: data/ui/remmina_key_chooser.glade:23
-#, fuzzy
 msgid "Choose a new key"
-msgstr "Valige uus võti"
+msgstr "Sisesta uus võti"
 
 #: data/ui/remmina_key_chooser.glade:84 data/ui/remmina_key_chooser.glade:88
 msgid "Allow key modifiers"
 msgstr ""
 
 #: data/ui/remmina_key_chooser.glade:121
-#, fuzzy
 msgid "Please press the new key…"
-msgstr "Palun vajutage uut klahvi…"
+msgstr "Palun vajuta uut klahvi…"
 
 #: data/ui/remmina_main.glade:36
-#, fuzzy
 msgid "Hide or show the search bar"
-msgstr "Otsinguriba peitmine või kuvamine"
+msgstr "Peida või näita otsinguriba"
 
 #: data/ui/remmina_main.glade:42
 msgid "Add a new connection profile"
-msgstr "Uus ühendus"
+msgstr "Lisa uus ühendusprofiil"
 
 #: data/ui/remmina_main.glade:48
-#, fuzzy
 msgid "Switch from grouped to list view"
-msgstr "Üleminek rühmitatud vaatest nimekirjavaatele"
+msgstr "Vaheta rühmitatud vaatest loendivaatele"
 
 #: data/ui/remmina_main.glade:80
 #, fuzzy
@@ -4913,45 +4289,37 @@ msgid "Search string or server name/IP address for “Quick Connect”"
 msgstr "\"Quick Connect\" otsingustring või serveri nimi/IP-aadress"
 
 #: data/ui/remmina_main.glade:102 data/ui/remmina_main.glade:104
-#, fuzzy
 msgid "Server name or IP address"
 msgstr "Serveri nimi või IP-aadress"
 
 #: data/ui/remmina_main.glade:103 data/ui/remmina_main.glade:105
 #: data/ui/remmina_preferences.glade:447
-#, fuzzy
 msgid "Clear"
 msgstr "Tühjenda"
 
 #: data/ui/remmina_main.glade:188
-#, fuzzy
 msgid "Edit"
 msgstr "Muuda"
 
 #: data/ui/remmina_main.glade:218
-#, fuzzy
 msgid "Collapse all"
-msgstr "Kokkupõrge kõik"
+msgstr "Ahenda kõik"
 
 #: data/ui/remmina_main.glade:228
-#, fuzzy
 msgid "Expand all"
 msgstr "Laienda kõiki"
 
 #: data/ui/remmina_main.glade:290
-#, fuzzy
 msgid "Multi password changer"
-msgstr "Multi paroolivahetaja"
+msgstr "Mitme salasõna vahetaja"
 
 #: data/ui/remmina_main.glade:300
-#, fuzzy
 msgid "Debugging"
-msgstr "Vigade kõrvaldamine"
+msgstr "Veaotsing"
 
 #: data/ui/remmina_main.glade:320
-#, fuzzy
 msgid "Export"
-msgstr "Ekspordi"
+msgstr "Eksportimine"
 
 #: data/ui/remmina_main.glade:339
 msgid "Report Bug"
@@ -4959,22 +4327,19 @@ msgstr "Teata veast"
 
 #: data/ui/remmina_main.glade:356
 msgid "Make Remmina your default remote desktop client"
-msgstr "Remmina kaugtöölaua klient"
+msgstr "Muuda Remmina oma vaikimisi kaugtöölaua kliendiks"
 
 #: data/ui/remmina_main.glade:372
-#, fuzzy
 msgid "Homepage"
-msgstr "Kodulehekülg"
+msgstr "Remmina koduleht"
 
 #: data/ui/remmina_main.glade:382
-#, fuzzy
 msgid "Donations"
-msgstr "Annetused"
+msgstr "Toeta arendajaid"
 
 #: data/ui/remmina_main.glade:392
-#, fuzzy
 msgid "Wiki"
-msgstr "Wiki"
+msgstr "Viki"
 
 #. Remmina community website
 #: data/ui/remmina_main.glade:402
@@ -4987,32 +4352,28 @@ msgid "Plugin"
 msgstr "Plugin"
 
 #: data/ui/remmina_main.glade:560
-#, fuzzy
 msgid "Last used"
 msgstr "Viimati kasutatud"
 
 #: data/ui/remmina_main.glade:609
 msgid "New connection profile"
-msgstr "Uus ühendus"
+msgstr "Uus ühenduse profiil"
 
 #: data/ui/remmina_main.glade:621
-#, fuzzy
 msgid "Show search bar"
 msgstr "Näita otsinguriba"
 
 #: data/ui/remmina_main.glade:641
 msgid "Remmina main menu"
-msgstr "Remmina rakend"
+msgstr "Remmina põhimenüü"
 
 #: data/ui/remmina_main.glade:648
-#, fuzzy
 msgid "Actions"
 msgstr "Toimingud"
 
 #: data/ui/remmina_main.glade:663
-#, fuzzy
 msgid "Toggle view"
-msgstr "Vaate muutmine"
+msgstr "Vaheta vaadet"
 
 #: data/ui/remmina_bug_report.glade:43
 msgid "Include System Info"
@@ -5027,9 +4388,8 @@ msgid "Submit"
 msgstr "Saada"
 
 #: data/ui/remmina_bug_report.glade:114
-#, fuzzy
 msgid "Name/Username:"
-msgstr "Kasutajanimi"
+msgstr "Nimi/kasutajanimi:"
 
 #: data/ui/remmina_bug_report.glade:141
 msgid "E-mail:"
@@ -5044,9 +4404,8 @@ msgid "Bug Title"
 msgstr "Vea nimi"
 
 #: data/ui/remmina_bug_report.glade:200
-#, fuzzy
 msgid "Bug Description"
-msgstr "Kirjeldus"
+msgstr "Vea kirjeldus"
 
 #: data/ui/remmina_bug_report.glade:245
 msgid ""
@@ -5055,47 +4414,38 @@ msgid ""
 msgstr ""
 
 #: data/ui/remmina_bug_report.glade:296
-#, fuzzy
 msgid "Remmina Report Bug"
-msgstr "kasutaja parool"
+msgstr "Remmina veateade"
 
 #: data/ui/remmina_spinner.glade:54
-#, fuzzy
 msgid "Please wait…"
 msgstr "Palun oota…"
 
 #: data/ui/remmina_preferences.glade:63
-#, fuzzy
 msgid "Double-click action"
-msgstr "Topeltklõpsu tegevus"
+msgstr "Tegevus topeltklõpsamisel"
 
 #: data/ui/remmina_preferences.glade:79
-#, fuzzy
 msgid "Open connection"
-msgstr "Avatud ühendus"
+msgstr "Käivita ühendus"
 
 #: data/ui/remmina_preferences.glade:80
-#, fuzzy
 msgid "Edit settings"
-msgstr "Seadete muutmine"
+msgstr "Muuda seadistusi"
 
 #: data/ui/remmina_preferences.glade:96
-#, fuzzy
 msgid "Scaling quality"
-msgstr "Kvaliteedi skaleerimine"
+msgstr "Skaleerimise kvaliteet"
 
 #: data/ui/remmina_preferences.glade:112
-#, fuzzy
 msgid "Nearest"
 msgstr "Lähim"
 
 #: data/ui/remmina_preferences.glade:113
-#, fuzzy
 msgid "Tiles"
-msgstr "Plaadid"
+msgstr "Paanid"
 
 #: data/ui/remmina_preferences.glade:114
-#, fuzzy
 msgid "Bilinear"
 msgstr "Bilineaarne"
 
@@ -5105,29 +4455,24 @@ msgid "Hyper"
 msgstr "Hyper"
 
 #: data/ui/remmina_preferences.glade:131
-#, fuzzy
 msgid "Step size for auto-scroll"
 msgstr "Automaatse kerimise sammu suurus"
 
 #: data/ui/remmina_preferences.glade:160
-#, fuzzy
 msgid "Maximal amount of recent items"
-msgstr "Maksimaalne kogus hiljutisi objekte"
+msgstr "Hiljutiste objektide ülempiir"
 
 #: data/ui/remmina_preferences.glade:175
-#, fuzzy
 msgid "Screen resolutions"
 msgstr "Ekraani resolutsioonid"
 
 #: data/ui/remmina_preferences.glade:221
-#, fuzzy
 msgid "Folder for screenshots"
 msgstr "Kaust ekraanipiltide jaoks"
 
 #: data/ui/remmina_preferences.glade:233
-#, fuzzy
 msgid "Choose a folder to save screenshots from Remmina in."
-msgstr "Valige kaust, kuhu Remmina ekraanipilte salvestada."
+msgstr "Vali kaust, kuhu Remmina ekraanipilte salvestada."
 
 #: data/ui/remmina_preferences.glade:237 data/ui/remmina_preferences.glade:323
 msgid "Select a folder"
@@ -5143,7 +4488,6 @@ msgid "Screenshot filenames"
 msgstr "Kataloogi jagamine"
 
 #: data/ui/remmina_preferences.glade:282
-#, fuzzy
 msgid ""
 "%p Profile name\n"
 "%h Server name/IP\n"
@@ -5154,49 +4498,42 @@ msgstr ""
 "%Y Aasta, %m Kuu, %d Päev, %H Tund, %M Minut, %S Sekundid (UTC-aeg)\n"
 
 #: data/ui/remmina_preferences.glade:301
-#, fuzzy
 msgid ""
 "The folder connection profiles are saved in, it defaults to the XDG_USER_DATA"
-msgstr "Kaust, kuhu salvestatakse ühendusprofiilid, on vaikimisi XDG_USER_DATA"
+msgstr ""
+"Kaust, kuhu salvestatakse ühendusprofiilid, mis vaikimisi on XDG_USER_DATA"
 
 #. The folder where profiles are saved
 #: data/ui/remmina_preferences.glade:306
-#, fuzzy
 msgid "Remmina data folder"
 msgstr "Remmina andmete kaust"
 
 #: data/ui/remmina_preferences.glade:318
-#, fuzzy
 msgid "Choose a folder to save connection profiles from Remmina in."
-msgstr "Valige kaust, kuhu salvestada Remmina ühendusprofiilid."
+msgstr "Vali kaust, Remmina ühendusprofiilide salvestamiseks."
 
 #: data/ui/remmina_preferences.glade:336
-#, fuzzy
 msgid "Remember last view for each connection"
 msgstr "Pea meeles iga ühenduse viimane vaade"
 
 #: data/ui/remmina_preferences.glade:340
-#, fuzzy
 msgid "Remember last view mode"
-msgstr "Pea meeles viimase vaate režiimi"
+msgstr "Pea meeles viimane vaaterežiimi"
 
 #: data/ui/remmina_preferences.glade:366
-#, fuzzy
 msgid ""
 "Set a custom filename for your Remmina connection profiles, using a "
 "formatting string."
 msgstr ""
-"Määrake oma Remmina ühendusprofiilidele kohandatud failinimi, kasutades "
+"Määra oma Remmina ühendusprofiilidele kohandatud failinimi, kasutades "
 "selleks vormingusõnu."
 
 #: data/ui/remmina_preferences.glade:370
-#, fuzzy
 msgid "Template for profile filenames"
 msgstr "Profiili failinimede mall"
 
 #. Placeholders used to name a Remmina connection profile
 #: data/ui/remmina_preferences.glade:382
-#, fuzzy
 msgid ""
 "%G Name of group (slashes \\/ are converted to dashes -)\n"
 "%P Protocol name\n"
@@ -5205,7 +4542,7 @@ msgid ""
 "\n"
 "\n"
 msgstr ""
-"%G Grupi nimi (kaldkriips teisendatakse automaatselt -ks)\n"
+"%G Grupi nimi (kaldkriipsud teisendatakse automaatselt sidekriipsuks)\n"
 "%P Protokolli nimi\n"
 "%N Ühenduse nimi\n"
 "%h Hostnimi/IP\n"
@@ -5213,68 +4550,56 @@ msgstr ""
 "\n"
 
 #: data/ui/remmina_preferences.glade:404
-#, fuzzy
 msgid "Only save generated screenshots, don't copy them to clipboard."
-msgstr ""
-"Salvestage ainult genereeritud ekraanipildid, ärge kopeerige neid "
-"lõikelauale."
+msgstr "Ainult salvesta loodud ekraanipildid, ära kopeeri neid lõikelauale."
 
 #: data/ui/remmina_preferences.glade:408
-#, fuzzy
 msgid "Prevent screenshots from entering clipboard"
-msgstr "Takistada ekraanipiltide sisestamist lõikelauale"
+msgstr "Keela ekraanipiltide lisamistlõikelauale"
 
 #: data/ui/remmina_preferences.glade:469
 msgid "Confirm before closing multiple tabs"
 msgstr "Küsi kinnitust enne mitme kaardi sulgemist"
 
 #: data/ui/remmina_preferences.glade:501
-#, fuzzy
 msgid "Disable anonymous statistics"
-msgstr "Anonüümse statistika saatmine"
+msgstr "Keela anonüümne statistika"
 
 #: data/ui/remmina_preferences.glade:533
-#, fuzzy
 msgid ""
 "Disable news from <a href=\"https://remmina.org\" title=\"Remmina news "
 "site\">remmina.org</a>"
 msgstr ""
-"Tooge uudised <a href=\"https://remmina.org\" title=\"Remmina news "
-"site\">remmina.org</a> (*)"
+"Ära laadi uudiseid <a href=\"https://remmina.org\" title="
+"\"Remmina news site\">remmina.org</a> saidist"
 
 #: data/ui/remmina_preferences.glade:566
 msgid "Disable tip of the day"
-msgstr ""
+msgstr "Ära näita päeva soovitust"
 
 #: data/ui/remmina_preferences.glade:618
-#, fuzzy
-#| msgid "Default settings saved."
 msgid "General"
-msgstr "Üldised seaded"
+msgstr "Üldised seadistused"
 
 #: data/ui/remmina_preferences.glade:643
-#, fuzzy
 msgid "Always show tabs"
 msgstr "Näita alati vahekaarte"
 
 #: data/ui/remmina_preferences.glade:659
-#, fuzzy
 msgid "Hide the toolbar shown in the tabbed interface"
-msgstr "Peida tööriistariba, mis kuvatakse vahekaardiga kasutajaliideses, ära"
+msgstr "Peida tööriistariba, mis kuvatakse vahekaartidega kasutajaliideses"
 
 #: data/ui/remmina_preferences.glade:680
 msgid "Default view"
-msgstr "Vaikimisi"
+msgstr "Vaikimisi vaade"
 
 #: data/ui/remmina_preferences.glade:694
-#, fuzzy
 msgid "Automatic"
 msgstr "Automaatne"
 
 #: data/ui/remmina_preferences.glade:695
-#, fuzzy
 msgid "Scrolled window"
-msgstr "Veeretatud aken"
+msgstr "Keritud aken"
 
 #: data/ui/remmina_preferences.glade:697
 #, fuzzy
@@ -5283,14 +4608,13 @@ msgstr "Vaateakna täisekraan"
 
 #. How tabs are grouped in the Remmina connection window
 #: data/ui/remmina_preferences.glade:713
-#, fuzzy
 msgctxt "Appearance preferences"
 msgid "Tabs grouping"
-msgstr "Registrite rühmitamine"
+msgstr "Vahekaartide rühmitamine"
 
 #: data/ui/remmina_preferences.glade:725
 msgid "By group"
-msgstr "Grupp"
+msgstr "Grupi alusel"
 
 #: data/ui/remmina_preferences.glade:726
 msgid "By protocol"
@@ -5298,7 +4622,7 @@ msgstr "Protokoll"
 
 #: data/ui/remmina_preferences.glade:727
 msgid "Per connection"
-msgstr "Uus ühendus"
+msgstr "Ühenduse alusel"
 
 #: data/ui/remmina_preferences.glade:739
 #, fuzzy
@@ -5306,14 +4630,12 @@ msgid "Fullscreen on the same screen as the connection window"
 msgstr "Täisekraan samal ekraanil kui ühendusaken"
 
 #: data/ui/remmina_preferences.glade:762
-#, fuzzy
 msgid "Peeking"
-msgstr "Peeking"
+msgstr "Kiika"
 
 #: data/ui/remmina_preferences.glade:763
-#, fuzzy
 msgid "Hidden"
-msgstr "Nähtamatu"
+msgstr "Peidetud"
 
 #: data/ui/remmina_preferences.glade:780
 #, fuzzy
@@ -5321,32 +4643,28 @@ msgid "Fullscreen toolbar visibility"
 msgstr "Täisekraani tööriistariba nähtavus"
 
 #: data/ui/remmina_preferences.glade:790
-#, fuzzy
 msgid "Hide the search bar shown in the main window"
-msgstr "Peab otsinguriba, mis on kuvatud põhiaknas, välja peidetud"
+msgstr "Peida põhiaknas kuvatud otsinguriba"
 
 #: data/ui/remmina_preferences.glade:806
-#, fuzzy
 msgid "Prefer dark theme"
-msgstr "Eelista tumedat teemat"
+msgstr "Eelista tumedat kujundust"
 
 #: data/ui/remmina_preferences.glade:810
-#, fuzzy
 msgid ""
 "If a GTK theme includes a dark variant, it will be used instead of the "
 "configured theme."
 msgstr ""
-"Kui GTK teema sisaldab tumedat varianti, kasutatakse seda seadistatud teema "
-"asemel."
+"Kui GTK kujundus sisaldab tumedat varianti, kasutatakse seda seadistatud "
+"kujunduse asemel."
 
 #: data/ui/remmina_preferences.glade:823
-#, fuzzy
 msgid "Always show notes"
-msgstr "Näita alati vahekaarte"
+msgstr "Näita alati märkmeid"
 
 #: data/ui/remmina_preferences.glade:827
 msgid "Add a column displaying any notes associated with a connection."
-msgstr ""
+msgstr "Lisa veerg, kus kuvatakse ühendusega seotud kõiki märkusi."
 
 #: data/ui/remmina_preferences.glade:847
 #, fuzzy
@@ -5371,37 +4689,30 @@ msgstr ""
 "\"Kõik klaviatuurisündmused haarata\" olekuvärvi sisse/välja lülitamine"
 
 #: data/ui/remmina_preferences.glade:938
-#, fuzzy
 msgid "Appearance"
 msgstr "Välimus"
 
 #: data/ui/remmina_preferences.glade:964
-#, fuzzy
 msgid "Show new connection on top of the menu"
-msgstr "Uue ühenduse kuvamine menüü ülaosas"
+msgstr "Näita uut ühendust menüü ülaosas"
 
 #: data/ui/remmina_preferences.glade:983
-#, fuzzy
 msgid "Hide total count shown in the group menu"
 msgstr "Peida grupimenüüs kuvatav koguarv"
 
 #: data/ui/remmina_preferences.glade:1001
-#, fuzzy
 msgid "No tray icon"
-msgstr "Puudub salve ikoon"
+msgstr "Ära kasuta süsteemisalve ikooni"
 
 #: data/ui/remmina_preferences.glade:1020
-#, fuzzy
 msgid "Start in tray upon user login"
-msgstr "Kasutaja sisselogimisel käivitub salve"
+msgstr "Kasutaja sisselogimisel käivitub süsteemisalve"
 
 #: data/ui/remmina_preferences.glade:1051
-#, fuzzy
 msgid "Applet"
-msgstr "Applet"
+msgstr "Rakend"
 
 #: data/ui/remmina_preferences.glade:1083
-#, fuzzy
 msgid "Host key"
 msgstr "Hosti võti"
 
@@ -5410,9 +4721,8 @@ msgid "Show/hide fullscreen"
 msgstr "Täisekraanvaate sisse- ja väljalülitamine"
 
 #: data/ui/remmina_preferences.glade:1146
-#, fuzzy
 msgid "Auto-fit window"
-msgstr "Automaatne aken"
+msgstr "Mahuta aknasse automaatselt"
 
 #: data/ui/remmina_preferences.glade:1223
 #, fuzzy
@@ -5425,42 +4735,35 @@ msgid "Grab keyboard"
 msgstr "Haara klaviatuur"
 
 #: data/ui/remmina_preferences.glade:1347
-#, fuzzy
 msgid "Show/hide toolbar"
-msgstr "Tööriistariba kuvamine/keelamine"
+msgstr "Tööriistariba näitamine/keelamine"
 
 #: data/ui/remmina_preferences.glade:1410
 #: data/ui/remmina_preferences.glade:1420
-#, fuzzy
 msgid "View-only mode"
 msgstr "Ainult vaatamise režiim"
 
 #: data/ui/remmina_preferences.glade:1477
-#, fuzzy
 msgid "Send clipboard as keystrokes"
-msgstr "Lõikeplaadi sisu saatmine klahvivajutusena"
+msgstr "Lõikelaua sisu saatmine klahvivajutusena"
 
 #: data/ui/remmina_preferences.glade:1487
 msgid "Send-clipboard"
 msgstr "Saada lõikelaua sisu"
 
 #: data/ui/remmina_preferences.glade:1517
-#, fuzzy
 msgid "Keyboard"
 msgstr "Klaviatuur"
 
 #: data/ui/remmina_preferences.glade:1548
-#, fuzzy
 msgid "Local SSH port"
 msgstr "Kohalik SSH port"
 
 #: data/ui/remmina_preferences.glade:1572
-#, fuzzy
 msgid "Parse ~/.ssh/config"
-msgstr "Parseeri ~/.ssh/config"
+msgstr "Kasuta ~/.ssh/config faili"
 
 #: data/ui/remmina_preferences.glade:1596
-#, fuzzy
 msgid "No logging at all"
 msgstr "Ei mingit logimist"
 
@@ -5485,9 +4788,8 @@ msgid "Function entering and leaving"
 msgstr "Funktsioon sisenemine ja lahkumine"
 
 #: data/ui/remmina_preferences.glade:1617
-#, fuzzy
 msgid "SSH log level"
-msgstr "SSH logi tase"
+msgstr "SSH logimistase"
 
 #. http://man7.org/linux/man-pages/man7/tcp.7.html
 #: data/ui/remmina_preferences.glade:1688
@@ -5521,7 +4823,6 @@ msgstr ""
 "TCP-ühenduse sunniviisilist sulgemist."
 
 #: data/ui/remmina_preferences.glade:1762
-#, fuzzy
 msgid "SSH options"
 msgstr "SSH valikud"
 
@@ -5530,72 +4831,65 @@ msgid ""
 "Time in seconds before Remmina will lock the session and asks for a password "
 "again. Default: 300 Seconds."
 msgstr ""
+"Aeg sekundites, mille möödumisel Remmina lukustab sessiooni ja küsib uuesti "
+"salasõna. Vaikimisi 300 sekundit."
 
 #: data/ui/remmina_preferences.glade:1791
 msgid "Set and use a secret key to protect Remmina from unauthorized use."
 msgstr ""
 
 #: data/ui/remmina_preferences.glade:1796
-#, fuzzy
 msgid "Remmina password"
-msgstr "kasutaja parool"
+msgstr "Remmina salasõna"
 
 #: data/ui/remmina_preferences.glade:1807
-#, fuzzy
 msgid "Use secret key authentication for some widgets"
-msgstr "Kasutage mõne vidina puhul salajase võtme autentimist"
+msgstr "Kasuta mõne vidina puhul autentimist salajase võtmega"
 
 #: data/ui/remmina_preferences.glade:1827
 msgid "Valid for"
-msgstr ""
+msgstr "Kehtiv kuni"
 
 #: data/ui/remmina_preferences.glade:1838
 msgid "Number of seconds to keep password valid for"
-msgstr ""
+msgstr "Sekundite arve, mil saalsõna peetakse jõus"
 
 #: data/ui/remmina_preferences.glade:1843
 msgid "timeout in seconds (default 300)"
 msgstr ""
 
 #: data/ui/remmina_preferences.glade:1855
-#, fuzzy
-#| msgid "Secured password storage in KWallet"
 msgid "Enter your Remmina password to connect"
-msgstr "%s parool"
+msgstr "Ühendamiseks sisesta oma Remmina salasõna"
 
 #. “Require to connect” is “Require the Remmina password before to connect”, the Remmina password is the Master/Principal Password, that is used to protect Remmina from unauthorized use.
 #: data/ui/remmina_preferences.glade:1859
-#, fuzzy
-#| msgid "Secured password storage in KWallet"
 msgid "Require to connect"
-msgstr "%s parool"
+msgstr "Ühendamisel eelda salasõna"
 
 #: data/ui/remmina_preferences.glade:1870
 msgid "Creation, editing, copying, and deletions require the Remmina password"
 msgstr ""
+"Loomisel, muutmisel, kopeerimisel jakustutamisel pead sisestama Remmina "
+"salasõna"
 
 #. Creation, editing, copying, and deletions require the primary password
 #: data/ui/remmina_preferences.glade:1874
 msgid "Require to modify"
-msgstr ""
+msgstr "Eelda muutmisel"
 
 #: data/ui/remmina_preferences.glade:1885
-#, fuzzy
-#| msgid "Secured password storage in KWallet"
 msgid "Enter your Remmina password to view passwords"
-msgstr "%s parool"
+msgstr "Salasõnade vaatamiseks sisesta Remmina üldsalasõna"
 
 #. “Require to view passwords” is “Require the Remmina password before to connect”, the Remmina password is the Master/Principal Password, that is used to protect Remmina from unauthorized use.
 #: data/ui/remmina_preferences.glade:1889
-#, fuzzy
-#| msgid "Set new password"
 msgid "Require to view passwords"
-msgstr "Salvesta parool"
+msgstr "Enne ühendamist küsi üldsalasõna"
 
 #: data/ui/remmina_preferences.glade:1945
-#, fuzzy
 msgid "Encryption"
-msgstr "Kirjeldus"
+msgstr "Krüptimine"
 
 #: data/ui/remmina_preferences.glade:1956
 msgid ""
@@ -5621,44 +4915,36 @@ msgid "Sensitive (+1 GiB, ~2014 CPU)"
 msgstr "Tundlik (+1 GiB, ~2014 CPU)"
 
 #: data/ui/remmina_preferences.glade:1983
-#, fuzzy
 msgid "Auditing log"
-msgstr "Seadete muutmine"
+msgstr "Auditeerimislogi"
 
 #: data/ui/remmina_preferences.glade:2008
-#, fuzzy
 msgid "Automatically accept all fingerprints and certificates"
-msgstr "Võtta automaatselt vastu kõik sõrmejäljed ja sertifikaadid"
+msgstr "Nõustu automaatselt kõikide sõrmejäljede ja sertifikaatidega"
 
 #: data/ui/remmina_preferences.glade:2013
-#, fuzzy
 msgid "Trust all certificates"
-msgstr "Usalda kõiki sõrmejälgi ja sertifikaate"
+msgstr "Usalda kõiki sertifikaate"
 
 #: data/ui/remmina_preferences.glade:2048
-#, fuzzy
 msgid "Security"
 msgstr "Turvalisus"
 
 #: data/ui/remmina_preferences.glade:2079
-#, fuzzy
 msgid "Terminal font"
-msgstr "Terminal font"
+msgstr "Terminali kirjatüüp"
 
 #: data/ui/remmina_preferences.glade:2092
-#, fuzzy
 msgid "Scrollback lines"
-msgstr "Scrollback read"
+msgstr "Tagasikeritavaid ridu"
 
 #: data/ui/remmina_preferences.glade:2140
-#, fuzzy
 msgid "Shortcuts for copying and pasting"
-msgstr "Kopeerimise ja kleepimise otseteed"
+msgstr "Kopeerimise ja asetamise kiirklahvid"
 
 #: data/ui/remmina_preferences.glade:2153
-#, fuzzy
 msgid "Select all shortcuts"
-msgstr "Valige kõik otseteed"
+msgstr "Vali kõik kiirklahvid"
 
 #: data/ui/remmina_preferences.glade:2166
 #: data/ui/remmina_preferences.glade:2183
@@ -5666,14 +4952,12 @@ msgstr "Valige kõik otseteed"
 #: data/ui/remmina_preferences.glade:2666
 #: data/ui/remmina_preferences.glade:2800
 #: data/ui/remmina_preferences.glade:2817
-#, fuzzy
 msgid "(Host key+)"
 msgstr "(Host klahv+)"
 
 #: data/ui/remmina_preferences.glade:2201
-#, fuzzy
 msgid "Use default system font"
-msgstr "Kasutage süsteemi vaikimisi kirjastiili"
+msgstr "Kasutage süsteemi vaikimisi kirjatüüpi"
 
 #: data/ui/remmina_preferences.glade:2226
 #, fuzzy
@@ -5693,137 +4977,111 @@ msgid "Colour theme"
 msgstr "Värvisügavus"
 
 #: data/ui/remmina_preferences.glade:2267
-#, fuzzy
 msgid ""
 "Choose a colour scheme file. Usually available in /usr/share/remmina/theme. "
 "https://github.com/mbadolato/iTerm2-Color-Schemes has more details."
 msgstr ""
-"Valige värviskeemi fail. Tavaliselt on see saadaval failis /usr/share/"
-"remmina/theme. https://github.com/mbadolato/iTerm2-Color-Schemes on rohkem "
-"üksikasju."
+"Vali kujundusfail. Tavaliselt leidub see kaustas /usr/share/remmina/theme. "
+"Lisateavet leiad: https://github.com/mbadolato/iTerm2-Color-Schemes ."
 
 #: data/ui/remmina_preferences.glade:2271
-#, fuzzy
 msgid "Pick a terminal colouring file"
-msgstr "Valige terminali värvimisfail"
+msgstr "Vali terminali värvilahenduse fail"
 
 #: data/ui/remmina_preferences.glade:2286
-#, fuzzy
 msgid "Bright colours"
-msgstr "Heledad värvid"
+msgstr "Eredad värvid"
 
 #: data/ui/remmina_preferences.glade:2300
-#, fuzzy
 msgid "Pick a light black colour"
-msgstr "Valige heledat musta värvi"
+msgstr "Vali hele must värv"
 
 #: data/ui/remmina_preferences.glade:2314
-#, fuzzy
 msgid "Pick a light red colour"
-msgstr "Valige helepunane värvus"
+msgstr "Vali helepunane värv"
 
 #: data/ui/remmina_preferences.glade:2328
-#, fuzzy
 msgid "Pick a bright green colour"
-msgstr "Valige erksavärviline roheline"
+msgstr "Vali erksavärviline roheline värv"
 
 #: data/ui/remmina_preferences.glade:2342
-#, fuzzy
 msgid "Pick a bright yellow colour"
-msgstr "Valige helekollane värv"
+msgstr "Vali helekollane värv"
 
 #: data/ui/remmina_preferences.glade:2356
-#, fuzzy
 msgid "Pick a bright blue colour"
-msgstr "Valige helesinine värv"
+msgstr "Vali helesinine värv"
 
 #: data/ui/remmina_preferences.glade:2370
-#, fuzzy
 msgid "Pick a light magenta colour"
-msgstr "Valige hele magenta värv"
+msgstr "Vali hele fuksiapunane värv"
 
 #: data/ui/remmina_preferences.glade:2384
-#, fuzzy
 msgid "Pick a light cyan colour"
-msgstr "Valige heledat tsüaani värvi"
+msgstr "Valige hele rohekassinine värv"
 
 #: data/ui/remmina_preferences.glade:2398
-#, fuzzy
 msgid "Pick a light white colour"
-msgstr "Valige helevalge värvus"
+msgstr "Vali helevalge värv"
 
 #: data/ui/remmina_preferences.glade:2412
-#, fuzzy
 msgid "Pick a black colour"
-msgstr "Valige must värv"
+msgstr "Vali must värv"
 
 #: data/ui/remmina_preferences.glade:2426
-#, fuzzy
 msgid "Pick a red colour"
-msgstr "Valige punane värv"
+msgstr "Vali punane värv"
 
 #: data/ui/remmina_preferences.glade:2440
-#, fuzzy
 msgid "Pick a green colour"
-msgstr "Valige roheline värv"
+msgstr "Vali roheline värv"
 
 #: data/ui/remmina_preferences.glade:2454
-#, fuzzy
 msgid "Pick a yellow colour"
-msgstr "Valige kollane värv"
+msgstr "Vali kollane värv"
 
 #: data/ui/remmina_preferences.glade:2468
-#, fuzzy
 msgid "Pick a blue colour"
-msgstr "Valige sinine värv"
+msgstr "Vali sinine värv"
 
 #: data/ui/remmina_preferences.glade:2482
-#, fuzzy
 msgid "Pick a magenta colour"
-msgstr "Valige magenta värv"
+msgstr "Vali fuksiapunane värv"
 
 #: data/ui/remmina_preferences.glade:2496
-#, fuzzy
 msgid "Pick a cyan colour"
-msgstr "Valige tsüaanne värv"
+msgstr "Vali rohekassinine värv"
 
 #: data/ui/remmina_preferences.glade:2510
-#, fuzzy
 msgid "Pick a white colour"
-msgstr "Valige valge värv"
+msgstr "Vali valge värv"
 
 #: data/ui/remmina_preferences.glade:2523
-#, fuzzy
 msgid "Normal colours"
 msgstr "Tavalised värvid"
 
 #: data/ui/remmina_preferences.glade:2536
 #: data/ui/remmina_preferences.glade:2551
-#, fuzzy
 msgid "Cursor colour"
 msgstr "Kursori värvus"
 
 #: data/ui/remmina_preferences.glade:2565
 #: data/ui/remmina_preferences.glade:2580
-#, fuzzy
 msgid "Background colour"
 msgstr "Taustavärv"
 
 #: data/ui/remmina_preferences.glade:2596
 #: data/ui/remmina_preferences.glade:2610
-#, fuzzy
 msgid "Foreground colour"
-msgstr "Esiplaanil olev värv"
+msgstr "Esiplaani värv"
 
 #: data/ui/remmina_preferences.glade:2623
-#, fuzzy
 msgid "Increase and decrease font size"
 msgstr "Suurendada ja vähendada kirjasuurust"
 
 #: data/ui/remmina_preferences.glade:2653
-#, fuzzy
 msgid "Search text shortcut"
-msgstr "Otsi teksti otsingukombinatsioon"
+msgstr "Otsingusõna kiirklahv"
 
 #: data/ui/remmina_preferences.glade:2684
 #: data/ui/remmina_preferences.glade:2699
@@ -5832,47 +5090,38 @@ msgstr "256 värvi"
 
 #: data/ui/remmina_preferences.glade:2713
 #: data/ui/remmina_preferences.glade:2754
-#, fuzzy
-#| msgid "High colour (16 bpp)"
 msgid "Highlight colour"
-msgstr "Värvi esiletõstmine"
+msgstr "Esiletõstmise värv"
 
 #: data/ui/remmina_preferences.glade:2726
 #: data/ui/remmina_preferences.glade:2770
-#, fuzzy
 msgid "Highlight foreground colour"
-msgstr "Esiplaanil oleva värvi esiletõstmine"
+msgstr "Esiplaanil oleva esiletõstmise värv"
 
 #: data/ui/remmina_preferences.glade:2739
 #: data/ui/remmina_preferences.glade:2786
-#, fuzzy
 msgid "Cursor foreground colour"
-msgstr "Kursori esiplaanivärv"
+msgstr "Kursori esiplaani värv"
 
 #: data/ui/remmina_preferences.glade:2842
-#, fuzzy
 msgid "Terminal"
 msgstr "Terminal"
 
 #: data/ui/remmina_preferences.glade:2856
-#, fuzzy
 msgid "Remmina Preferences"
 msgstr "Remmina eelistused"
 
 #: data/ui/remmina_unlock.glade:30
-#, fuzzy
 msgid "Unlock Remmina"
 msgstr "Ava Remmina"
 
 #: data/ui/remmina_unlock.glade:57
-#, fuzzy
 msgid "Unlock"
-msgstr "Lukustuse eemaldamine"
+msgstr "Eemalda lukustus"
 
 #: data/ui/remmina_unlock.glade:109
-#, fuzzy
 msgid "Master password"
-msgstr "Peaparool"
+msgstr "Üldsalasõna"
 
 #~ msgid "Use as default remote desktop client"
 #~ msgstr "Remmina kaugtöölaua klient"

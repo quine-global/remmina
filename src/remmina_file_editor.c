@@ -1003,13 +1003,11 @@ static void remmina_file_editor_handle_import_export_response(GtkDialog* self, g
 		if (cs != NULL){
 			gtk_editable_set_text(GTK_EDITABLE(priv->ssh_tunnel_username_entry), cs);
 		}
-		g_free(cs);
 		//get password
 		cs = remmina_file_get_string(import_rf, "ssh_tunnel_password");
 		if (cs != NULL){
 			gtk_editable_set_text(GTK_EDITABLE(priv->ssh_tunnel_auth_password), cs);
 		}
-		g_free(cs);
 		//get private key
 		cs = remmina_file_get_string(import_rf, "ssh_tunnel_privatekey");
 		if (cs != NULL){
@@ -1017,7 +1015,6 @@ static void remmina_file_editor_handle_import_export_response(GtkDialog* self, g
 			gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(check), TRUE);
 			gtk_file_chooser_set_current_name(GTK_FILE_CHOOSER(priv->ssh_tunnel_privatekey_chooser), cs);
 		}
-		g_free(cs);
 		//get certificate
 		cs = remmina_file_get_string(import_rf, "ssh_tunnel_certfile");
 		if (cs != NULL){
@@ -1025,7 +1022,6 @@ static void remmina_file_editor_handle_import_export_response(GtkDialog* self, g
 			gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(check), TRUE);
 			gtk_file_chooser_set_current_name(GTK_FILE_CHOOSER(priv->ssh_tunnel_certfile_chooser), cs);
 		}
-		g_free(cs);
 		//get key passoword
 		cs = remmina_file_get_string(import_rf, "ssh_tunnel_passphrase");
 		if (cs != NULL){

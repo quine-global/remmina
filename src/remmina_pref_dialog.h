@@ -154,7 +154,8 @@ typedef struct _RemminaPrefDialog {
 	GtkColorButton *	colorbutton_color13;
 	GtkColorButton *	colorbutton_color14;
 	GtkColorButton *	colorbutton_color15;
-	GtkButton*			button_term_cs;
+	GtkFileChooser *	button_term_cs;
+	GtkButton *			button_term_cs_remover;
 
 	RemminaPrefDialogPriv * priv;
 } RemminaPrefDialog;

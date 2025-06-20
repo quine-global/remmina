@@ -874,7 +874,9 @@ void read_image_callback(GdkClipboard *clipboard, GAsyncResult *res, gpointer us
 			{
 				gchar *data;
 				gsize buffersize;
-				gdk_pixbuf_save_to_buffer(image, &data, &buffersize, "png", NULL, NULL);
+				if (gdk_pixbuf_save_to_buffer(image, &data, &buffersize, "png", NULL, NULL) == FALSE){
+					break;
+				}
 				outbuf = (UINT8 *)malloc(buffersize);
 				memcpy(outbuf, data, buffersize);
 				size = buffersize;
@@ -885,7 +887,9 @@ void read_image_callback(GdkClipboard *clipboard, GAsyncResult *res, gpointer us
 			{
 				gchar *data;
 				gsize buffersize;
-				gdk_pixbuf_save_to_buffer(image, &data, &buffersize, "jpeg", NULL, NULL);
+				if (gdk_pixbuf_save_to_buffer(image, &data, &buffersize, "jpeg", NULL, NULL) == FALSE){
+					break;
+				}
 				outbuf = (UINT8 *)malloc(buffersize);
 				memcpy(outbuf, data, buffersize);
 				size = buffersize;
@@ -897,7 +901,9 @@ void read_image_callback(GdkClipboard *clipboard, GAsyncResult *res, gpointer us
 			{
 				gchar *data;
 				gsize buffersize;
-				gdk_pixbuf_save_to_buffer(image, &data, &buffersize, "bmp", NULL, NULL);
+				if (gdk_pixbuf_save_to_buffer(image, &data, &buffersize, "bmp", NULL, NULL) == FALSE){
+					break;
+				}
 				size = buffersize - 14;
 				outbuf = (UINT8 *)malloc(size);
 				memcpy(outbuf, data + 14, size);
