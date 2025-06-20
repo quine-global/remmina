@@ -859,12 +859,12 @@ void read_text_callback(GdkClipboard *clipboard, GAsyncResult *res, gpointer use
 
 void read_image_callback(GdkClipboard *clipboard, GAsyncResult *res, gpointer user_data)
 {
-	UINT8 *inbuf = (UINT8*)gdk_clipboard_read_texture_finish(clipboard, res, NULL);
+	GdkTexture *inbuf = gdk_clipboard_read_texture_finish(clipboard, res, NULL);
 	RemminaProtocolWidget *gp= (RemminaProtocolWidget*)user_data;
 	RemminaPluginRdpUiObject *ui = (RemminaPluginRdpUiObject *)g_object_get_data(G_OBJECT(gp), "ui");
 	UINT8 *outbuf = NULL;
 	WCHAR *outbuf_wchar = NULL;
-	GdkPixbuf *image = NULL;
+	GdkPixbuf *image = gdk_pixbuf_get_from_texture(inbuf);
 	int size = 0;
 	RemminaPluginRdpEvent rdp_event = { 0 };
 

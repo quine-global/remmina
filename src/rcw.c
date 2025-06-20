@@ -3221,7 +3221,7 @@ static gboolean rcw_unmap_event(GdkSurface *surface, gpointer data)
 	return FALSE;
 }
 
-static gboolean rcw_map_event_fullscreen(GtkWidget *widget,  gpointer data)
+static gboolean rcw_map_event_fullscreen(gpointer data)
 {
 	TRACE_CALL(__func__);
 	RemminaConnectionObject *cnnobj;
@@ -3287,7 +3287,7 @@ void rcw_property_notification_check(GObject* self, GParamSpec* pspec, gpointer 
 		GdkSurface* surface = GDK_SURFACE(self);
 		if (gdk_surface_get_mapped(surface)){
 			if (user_data != NULL){
-				rcw_map_event_fullscreen(GTK_WIDGET(surface), user_data);
+				rcw_map_event_fullscreen(user_data);
 			}
 			else{
 				rcw_map_event(surface, user_data);
