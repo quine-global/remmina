@@ -116,6 +116,7 @@ static GActionEntry main_actions[] = {
 	{ "copy",     remmina_main_on_action_connection_copy,		NULL, NULL, NULL },
 	{ "delete",   remmina_main_on_action_connection_delete,		NULL, NULL, NULL },
 	{ "delete_multiple", remmina_main_on_action_connection_delete_multiple, NULL, NULL, NULL },
+	{ "connect_multiple", remmina_main_on_action_connection_connect_multiple, NULL, NULL, NULL },
 	{ "edit",     remmina_main_on_action_connection_edit,		NULL, NULL, NULL },
 	{ "exttools", remmina_main_on_action_connection_external_tools, NULL, NULL, NULL },
 	{ "new",      remmina_main_on_action_connection_new,		NULL, NULL, NULL },
@@ -799,14 +800,38 @@ void remmina_main_load_files_cb(GtkEntry *entry, char *string, gpointer user_dat
 	remmina_main_load_files();
 }
 
+
+static void remmina_main_load_by_group_callback(RemminaFile *remminafile, gpointer user_data)
+{
+	
+	const gchar* group = remmina_file_get_string(remminafile, "group");
+
+	if (g_strcmp0(remminamain->priv->selected_name, group) == 0 ){
+		if (remmina_pref_get_boolean("use_primary_password")
+			&& remmina_pref_get_boolean("lock_connect")
+			&& remmina_unlock_new(remminamain->window) == 0)
+			return;
+		if (remmina_file_get_int (remminafile, "profile-lock", FALSE) == 1
+				&& remmina_unlock_new(remminamain->window) == 0)
+			return;
+
+		remmina_file_touch(remminafile);
+		rcw_open_from_filename(remminafile->filename);
+	}
+}
+
 void remmina_main_on_action_connection_connect(GSimpleAction *action, GVariant *param, gpointer data)
 {
 	TRACE_CALL(__func__);
 
 	RemminaFile *remminafile;
 
-	if (!remminamain->priv->selected_filename)
+	if (!remminamain->priv->selected_filename){
+		if (remminamain->priv->selected_name){
+			remmina_file_manager_iterate((GFunc)remmina_main_load_by_group_callback, NULL);
+		}
 		return;
+	}
 
 	remminafile = remmina_file_load(remminamain->priv->selected_filename);
 
@@ -1060,6 +1085,62 @@ void remmina_main_on_action_connection_delete(GSimpleAction *action, GVariant *p
 	gtk_alert_dialog_set_default_button (dialog, 1); 
 	gtk_alert_dialog_choose(dialog, remminamain->window, NULL, remmina_main_handle_delete_single, NULL);
 }
+
+
+void remmina_main_on_action_connection_connect_multiple(GSimpleAction *action, GVariant *param, gpointer data)
+{
+	TRACE_CALL(__func__);
+	GtkTreeSelection *sel = gtk_tree_view_get_selection(remminamain->tree_files_list);
+	GtkTreeModel *model = gtk_tree_view_get_model(remminamain->tree_files_list);
+	GList *list = gtk_tree_selection_get_selected_rows(sel, &model);
+	gchar *file_to_load;
+
+
+	while (list) {
+		GtkTreePath *path = list->data;
+		GtkTreeIter iter;
+		
+		if (!gtk_tree_model_get_iter(model, &iter, path)) {
+			return;
+		}
+
+		gtk_tree_model_get(model, &iter, 
+				FILENAME_COLUMN, &file_to_load, -1);
+
+		RemminaFile *remminafile = remmina_file_load(file_to_load);
+
+		if (remminafile == NULL)
+			return;
+
+		if (((remmina_pref_get_boolean("lock_edit")
+				&& remmina_pref_get_boolean("use_primary_password"))
+				|| remmina_file_get_int (remminafile, "profile-lock", FALSE))
+			&& remmina_unlock_new(remminamain->window) == 0)
+			return;
+
+
+
+		if (remmina_file_get_int (remminafile, "profile-lock", FALSE) == 1
+			&& remmina_unlock_new(remminamain->window) == 0)
+				return;
+
+		remmina_file_touch(remminafile);
+		rcw_open_from_filename(file_to_load);
+
+		
+
+		if (remminafile) {
+			remmina_file_free(remminafile);
+			remminafile = NULL;
+		}
+
+		list = g_list_next(list);
+	}
+	
+	remmina_main_clear_selection_data();
+}
+
+
 
 void remmina_main_handle_delete_multiple(GObject *gobject, GAsyncResult *result, gpointer user_data)
 {
@@ -1626,8 +1707,8 @@ void remmina_main_file_list_on_button_press(GtkGestureClick* self, gint n_press,
 			GdkRectangle coords = {.x = x, .y = y, .width = 0, .height = 0};		
 			// For now, if more than one selected row, display only a delete menu option
 			if (gtk_tree_selection_count_selected_rows(gtk_tree_view_get_selection(remminamain->tree_files_list)) > 1) {
-				gtk_popover_set_pointing_to(remminamain->menu_popup_delete_rc, &coords);
-				gtk_popover_popup(remminamain->menu_popup_delete_rc);
+				gtk_popover_set_pointing_to(remminamain->menu_popup_multi, &coords);
+				gtk_popover_popup(remminamain->menu_popup_multi);
 
 			}
 			else {
@@ -1836,7 +1917,7 @@ GtkWidget *remmina_main_new(void)
 	menu = G_MENU(RM_GET_OBJECT("menu_bar_connection_click"));
 	remminamain->menu_popup = (GtkPopover*)gtk_popover_menu_new_from_model(G_MENU_MODEL(menu));
 	menu = G_MENU(RM_GET_OBJECT("menu_bar_rc"));
-	remminamain->menu_popup_delete_rc = (GtkPopover*)gtk_popover_menu_new_from_model(G_MENU_MODEL(menu));
+	remminamain->menu_popup_multi = (GtkPopover*)gtk_popover_menu_new_from_model(G_MENU_MODEL(menu));
 
 	if (kioskmode && kioskmode == TRUE) {
 		gtk_widget_set_sensitive(GTK_WIDGET(remminamain->menu_popup_full), FALSE);
@@ -1854,7 +1935,7 @@ GtkWidget *remmina_main_new(void)
 	/* Other widgets */
 	remminamain->tree_files_list = GTK_TREE_VIEW(RM_GET_OBJECT("tree_files_list"));
 	gtk_widget_set_parent(GTK_WIDGET(remminamain->menu_popup), GTK_WIDGET(remminamain->tree_files_list));
-	gtk_widget_set_parent(GTK_WIDGET(remminamain->menu_popup_delete_rc), GTK_WIDGET(remminamain->tree_files_list));
+	gtk_widget_set_parent(GTK_WIDGET(remminamain->menu_popup_multi), GTK_WIDGET(remminamain->tree_files_list));
 	//listen for right click
 	GtkGesture *gesture = gtk_gesture_click_new();
   	gtk_gesture_single_set_button(GTK_GESTURE_SINGLE(gesture), MOUSE_BUTTON_RIGHT);

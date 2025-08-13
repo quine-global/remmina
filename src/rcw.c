@@ -3472,7 +3472,6 @@ static GtkWidget *rco_create_tab_label(RemminaConnectionObject *cnnobj)
 		label[99] = 0;
 	}
 	widget = gtk_label_new(label);
-	g_free(label);
 
 	gtk_widget_set_valign(widget, GTK_ALIGN_CENTER);
 	gtk_widget_set_halign(widget, GTK_ALIGN_CENTER);

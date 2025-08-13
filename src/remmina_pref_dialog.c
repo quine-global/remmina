@@ -601,7 +601,7 @@ static void remmina_pref_dialog_init(gboolean load_plugins)
 		gchar* destpath = g_strdup_printf("%s/remmina.colors", remmina_dir);
 		GFile* color_file = g_file_new_for_path(destpath);
 		if (g_file_query_exists(color_file, NULL)){
-			// gtk_file_chooser_set_filename(remmina_pref_dialog->button_term_cs, remmina_pref.color_file);todo gtk4
+			gtk_button_set_label(remmina_pref_dialog->button_term_cs, remmina_pref.color_file);
 		}
 		g_free(color_file);
 		g_free(remmina_dir);

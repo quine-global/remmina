@@ -6,21 +6,22 @@
 # Allan Nordhøy <epost@anotheragency.no>, 2020, 2022, 2023.
 # Antenore Gatta <antenore@simbiosi.org>, 2020, 2021.
 # VRSasha <pongpeera054@protonmail.com>, 2022.
+# Anucha Lhaononkor <achn.syps@gmail.com>, 2025.
 msgid ""
 msgstr ""
 "Project-Id-Version: remmina\n"
 "Report-Msgid-Bugs-To: l10n@lists.remmina.org\n"
 "POT-Creation-Date: 2024-02-08 11:49+0000\n"
-"PO-Revision-Date: 2023-02-04 06:38+0000\n"
-"Last-Translator: Allan Nordhøy <epost@anotheragency.no>\n"
-"Language-Team: Thai <https://hosted.weblate.org/projects/remmina/remmina/th/"
-">\n"
+"PO-Revision-Date: 2025-06-24 17:01+0000\n"
+"Last-Translator: Anucha Lhaononkor <achn.syps@gmail.com>\n"
+"Language-Team: Thai <https://hosted.weblate.org/projects/remmina/remmina/th/>"
+"\n"
 "Language: th\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 4.16-dev\n"
+"X-Generator: Weblate 5.13-dev\n"
 "X-Launchpad-Export-Date: 2014-04-10 15:03+0000\n"
 
 #: src/remmina_sftp_plugin.c:309 src/remmina_sftp_plugin.c:353
@@ -36,15 +37,13 @@ msgstr "รหัสผ่าน"
 #: src/remmina_sftp_plugin.c:310 src/remmina_sftp_plugin.c:355
 #: src/remmina_file_editor.c:1217 src/remmina_ssh_plugin.c:1395
 #: src/remmina_ssh_plugin.c:1506 plugins/x2go/x2go_plugin.c:3420
-#, fuzzy
 msgid "SSH identity file"
-msgstr "ไฟล์เอกลักษณ์ SSH"
+msgstr "ไฟล์ระบุตัวตน SSH"
 
 #: src/remmina_sftp_plugin.c:311 src/remmina_file_editor.c:1218
 #: src/remmina_ssh_plugin.c:1396
-#, fuzzy
 msgid "SSH agent"
-msgstr "ตัวแทน SSH"
+msgstr "ตัวช่วย SSH"
 
 #: src/remmina_sftp_plugin.c:312 src/remmina_file_editor.c:1219
 #: src/remmina_ssh_plugin.c:1397
@@ -53,27 +52,22 @@ msgstr "กุญแจสาธารณะ (อัตโนมัติ)"
 
 #: src/remmina_sftp_plugin.c:313 src/remmina_file_editor.c:1220
 #: src/remmina_ssh_plugin.c:1398
-#, fuzzy
 msgid "Kerberos (GSSAPI)"
-msgstr "Kerberos (GSSAPI) (GSSAPI)"
+msgstr "Kerberos (GSSAPI)"
 
 #: src/remmina_sftp_plugin.c:322
-#, fuzzy
 msgid "Show Hidden Files"
-msgstr "แสดงแฟ้มที่ซ่อนไว้"
+msgstr "แสดงไฟล์ที่ซ่อนไว้"
 
 #: src/remmina_sftp_plugin.c:324
-#, fuzzy
 msgid "Overwrite all files"
-msgstr "เขียนทับแฟ้มทั้งหมด"
+msgstr "เขียนทับไฟล์ทั้งหมด"
 
 #: src/remmina_sftp_plugin.c:326
-#, fuzzy
 msgid "Resume all file transfers"
-msgstr "ดําเนินการถ่ายโอนแฟ้มทั้งหมดต่อ"
+msgstr "ถ่ายโอนไฟล์ทั้งหมดต่อ"
 
 #: src/remmina_sftp_plugin.c:327 src/remmina_protocol_widget.c:285
-#, fuzzy
 msgid "Connect via SSH from a new terminal"
 msgstr "เชื่อมต่อผ่าน SSH จากเทอร์มินัลใหม่"
 
@@ -83,24 +77,20 @@ msgstr "เชื่อมต่อผ่าน SSH จากเทอร์ม�
 #: plugins/vnc/vnc_plugin.c:2110 plugins/www/www_plugin.c:908
 #: plugins/x2go/x2go_plugin.c:482 plugins/x2go/x2go_plugin.c:3396
 #: data/ui/remmina_mpc.glade:122
-#, fuzzy
 msgid "Username"
 msgstr "ชื่อผู้ใช้"
 
 #: src/remmina_sftp_plugin.c:354 src/remmina_file_editor.c:1324
 #: src/remmina_ssh_plugin.c:1503
-#, fuzzy
 msgid "Authentication type"
-msgstr "ประเภทของการรับรองความถูกต้อง"
+msgstr "ประเภทการรับรองความถูกต้อง"
 
 #: src/remmina_sftp_plugin.c:356 src/remmina_file_editor.c:1357
 #: src/remmina_ssh_plugin.c:1510
-#, fuzzy
 msgid "Password to unlock private key"
-msgstr "รหัสผ่านเพื่อปลดล็อกคีย์ส่วนตัว"
+msgstr "รหัสผ่านปลดล็อกคีย์ส่วนตัว"
 
 #: src/remmina_sftp_plugin.c:357 src/remmina_ssh_plugin.c:1541
-#, fuzzy
 msgid "SSH Proxy Command"
 msgstr "คําสั่งพร็อกซี SSH"
 
@@ -109,16 +99,12 @@ msgid "SFTP - Secure File Transfer"
 msgstr "SFTP - โปรโตคอลส่งไฟล์อย่างปลอดภัย"
 
 #: src/remmina_log.c:131
-#, fuzzy
-#| msgid "Open Main Window"
 msgid "Remmina debugging window"
-msgstr "เปิดหน้าต่างหลัก Remmina"
+msgstr "หน้าต่างแก้ไขข้อบกพร่องของ Remmina"
 
 #: src/remmina_log.c:135
-#, fuzzy
-#| msgid "Open Main Window"
 msgid "Paste system info in the Remmina debugging window"
-msgstr "เปิดหน้าต่างหลัก Remmina"
+msgstr "วางข้อมูลระบบลงในหน้าต่างแก้ไขข้อบกพร่องของ Remmina"
 
 #: src/remmina_log.c:156
 msgid ""
@@ -129,6 +115,11 @@ msgid ""
 "There is more info about debugging Remmina on https://gitlab.com/Remmina/"
 "Remmina/-/wikis/Usage/Remmina-debugging\n"
 msgstr ""
+"หน้าต่างนี้จะช่วยให้คุณค้นหาปัญหาการเชื่อมต่อ "
+"คุณสามารถหยุดและเริ่มการบันทึกได้ทุกเมื่อโดยใช้สวิตช์เปิด/ปิด ปุ่มสถิติ (Ctrl+T) "
+"อาจมีประโยชน์ในการรวบรวมข้อมูลระบบที่คุณอาจแบ่งปันเมื่อรายงานจุดบกพร่อง "
+"ข้อมูลเพิ่มเติมเกี่ยวกับการแก้ไขจุดบกพร่องของ Remmina https://gitlab.com/Remmina/"
+"Remmina/-/wikis/Usage/Remmina-debugging\n"
 
 #: src/remmina_plugin_manager.c:86 src/remmina_file_editor.c:2119
 msgid "Protocol"
@@ -151,19 +142,16 @@ msgid "Preference"
 msgstr "การตั้งค่า"
 
 #: src/remmina_plugin_manager.c:86
-#, fuzzy
 msgid "Secret"
-msgstr "ลับ"
+msgstr "ความลับ"
 
 #: src/remmina_plugin_manager.c:86
 msgid "Language Wrapper"
-msgstr ""
+msgstr "“Language Wrapper” เป็นปลั๊กอินที่เขียนด้วยภาษาอื่นๆ (Python)"
 
 #: src/remmina_plugin_manager.c:773
-#, fuzzy
-#| msgid "Download"
 msgid "Plugin Download"
-msgstr "ดาวน์โหลด"
+msgstr "ดาวน์โหลดปลั๊กอิน"
 
 #: src/remmina_plugin_manager.c:773 src/remmina_message_panel.c:455
 #: src/remmina_message_panel.c:624 src/remmina_ftp_client.c:411
@@ -177,10 +165,8 @@ msgid "Plugins"
 msgstr "ปลั๊กอิน"
 
 #: src/remmina_plugin_manager.c:1369
-#, fuzzy
-#| msgid "Download"
 msgid "_Download"
-msgstr "ดาวน์โหลด"
+msgstr "_ดาวน์โหลด"
 
 #: src/remmina_plugin_manager.c:1369 src/remmina_message_panel.c:199
 #: data/ui/remmina_snap_info_dialog.glade:25
@@ -192,7 +178,7 @@ msgstr "ปิด"
 
 #: src/remmina_plugin_manager.c:1408
 msgid "Install"
-msgstr ""
+msgstr "ติดตั้ง"
 
 #: src/remmina_plugin_manager.c:1415 src/remmina_plugin_manager.c:1420
 #: src/remmina_file_editor.c:2051 data/ui/remmina_main.glade:466
@@ -209,7 +195,6 @@ msgid "Description"
 msgstr "คำบรรยาย"
 
 #: src/remmina_plugin_manager.c:1449 src/remmina_plugin_manager.c:1454
-#, fuzzy
 msgid "Version"
 msgstr "เวอร์ชัน"
 
@@ -235,37 +220,32 @@ msgid "New Connection"
 msgstr "การเชื่อมต่อใหม่"
 
 #: src/remmina_key_chooser.h:40
-#, fuzzy
 msgid "Shift+"
-msgstr "กะ+"
+msgstr "Shift+"
 
 #: src/remmina_key_chooser.h:41
-#, fuzzy
 msgid "Ctrl+"
-msgstr "Ctrl+ (เครื่องหมายอัฒน"
+msgstr "Ctrl+"
 
 #: src/remmina_key_chooser.h:42
-#, fuzzy
 msgid "Alt+"
-msgstr "Alt+ (Alt+ (Alt+"
+msgstr "Alt+"
 
 #: src/remmina_key_chooser.h:43
-#, fuzzy
 msgid "Super+"
-msgstr "ซูเปอร์+"
+msgstr ""
+"ปรับเปลี่ยนปุ่ม https://en.wikipedia.org/wiki/Super_key_(keyboard_button) กดด้วย + "
+"ถือเป็นปุ่มลัด"
 
 #: src/remmina_key_chooser.h:44
-#, fuzzy
 msgid "Hyper+"
-msgstr "ไฮเปอร์+"
+msgstr "Hyper+"
 
 #: src/remmina_key_chooser.h:45
-#, fuzzy
 msgid "Meta+"
-msgstr "เมตา+"
+msgstr "Meta+"
 
 #: src/remmina_key_chooser.h:46
-#, fuzzy
 msgid "<None>"
 msgstr "<None>"
 
@@ -274,9 +254,8 @@ msgid "Resolutions"
 msgstr "ความละเอียด"
 
 #: src/remmina_pref_dialog.c:95 src/remmina_file_editor.c:561
-#, fuzzy
 msgid "Configure the available resolutions"
-msgstr "กําหนดค่าความละเอียดที่มีอยู่"
+msgstr "กำหนดความละเอียดที่สามารถใช้ได้"
 
 #: src/remmina_pref_dialog.c:147
 msgid "Recent lists cleared."
@@ -284,35 +263,31 @@ msgstr "ล้างรายการล่าสุดแล้ว"
 
 #: src/remmina_pref_dialog.c:159 src/rcw.c:2073
 #: data/ui/remmina_preferences.glade:190 data/ui/remmina_preferences.glade:200
-#, fuzzy
 msgid "Keystrokes"
-msgstr "กด แป้น พิมพ์"
+msgstr "การกดแป้นพิมพ์"
 
 #: src/remmina_pref_dialog.c:159
-#, fuzzy
 msgid "Configure the keystrokes"
-msgstr "กําหนดค่าการกดแป้นพิมพ์"
+msgstr "กำหนดค่าการกดแป้นพิมพ์"
 
 #. TRANSLATORS: Do not translate libsodium, is the name of a library
 #: src/remmina_pref_dialog.c:483
-#, fuzzy
 msgid "libsodium >= 1.9.0 is required to use Primary Password"
-msgstr "จําเป็นต้องมี libsodium >= 1.9.0 เพื่อใช้รหัสผ่านหลัก"
+msgstr ""
+"จําเป็นต้องมี libsodiumg เวอร์ชั่นหรือสูงกว่า 1.9.0 เพื่อใช้รหัสผ่านหลัก"
 
 #: src/remmina_pref_dialog.c:845
-#, fuzzy
 msgid "Picking a terminal colouring file replaces the file: "
-msgstr "การเลือกแฟ้มระบายสีเทอร์มินัลจะแทนที่แฟ้ม: "
+msgstr "เลือกแฟ้มสีเทอร์มินัลจะแทนที่แฟ้ม: "
 
 #: src/remmina_pref_dialog.c:849
-#, fuzzy
 msgid ""
 "This file contains the “Custom” terminal colour scheme selectable from the "
 "“Advanced” tab of terminal connections and editable in the “Terminal” tab in "
 "the settings."
 msgstr ""
-"ไฟล์นี้มีโทนสีเทอร์มินัล \"กําหนดเอง\" ที่เลือกได้จากแท็บ \"ขั้นสูง\" "
-"ของการเชื่อมต่อเทอร์มินัลและสามารถแก้ไขได้ในแท็บ \"เทอร์มินัล\" ในการตั้งค่า"
+"ไฟล์นี้ประกอบด้วยรูปแบบสีกำหนดเอง ที่สามารถเลือกได้จากแท็บ \"ขั้นสูง\" ของการเชื่อมต่อเทอร์มินัล "
+"และแก้ไขได้ในแท็บ \"เทอร์มินัล\" ในตั้งค่า"
 
 #: src/remmina_message_panel.c:163 data/ui/remmina_mpc.glade:33
 #: data/ui/remmina_passwd.glade:21 data/ui/remmina_unlock.glade:44
@@ -320,20 +295,17 @@ msgid "Cancel"
 msgstr "ยกเลิก"
 
 #: src/remmina_message_panel.c:260
-#, fuzzy
 msgid "Yes"
 msgstr "ใช่"
 
 #: src/remmina_message_panel.c:267 plugins/rdp/rdp_plugin.c:2993
-#, fuzzy
 msgid "No"
-msgstr "ไม่ใช่"
+msgstr "ไม่"
 
 #: src/remmina_message_panel.c:394 plugins/rdp/rdp_plugin.c:3111
 #: data/ui/remmina_mpc.glade:151
-#, fuzzy
 msgid "Domain"
-msgstr "อาณาจักร"
+msgstr "โดเมน"
 
 #: src/remmina_message_panel.c:423
 msgid "Save password"
@@ -350,29 +322,24 @@ msgid "_Cancel"
 msgstr "_ยกเลิก"
 
 #: src/remmina_message_panel.c:516
-#, fuzzy
 msgid "Enter certificate authentication files"
-msgstr "ป้อนไฟล์การรับรองความถูกต้องของใบรับรอง"
+msgstr "ระบุไฟล์รับรองความถูกต้อง"
 
 #: src/remmina_message_panel.c:528
-#, fuzzy
 msgid "CA Certificate File"
-msgstr "แฟ้มใบรับรอง CA"
+msgstr "ไฟล์ใบรับรอง CA"
 
 #: src/remmina_message_panel.c:550
-#, fuzzy
 msgid "CA CRL File"
-msgstr "ไฟล์ CRL CA"
+msgstr "ไฟล์ CA CRL"
 
 #: src/remmina_message_panel.c:572
-#, fuzzy
 msgid "Client Certificate File"
-msgstr "แฟ้มใบรับรองไคลเอ็นต์"
+msgstr "ไฟล์ใบรับรองไคลเอ็นต์"
 
 #: src/remmina_message_panel.c:594
-#, fuzzy
 msgid "Client Certificate Key"
-msgstr "คีย์ใบรับรองไคลเอ็นต์"
+msgstr "รหัสใบรับรองไคลเอ็นต์"
 
 #: src/rcw.c:673
 #, c-format
@@ -381,37 +348,28 @@ msgid ""
 msgstr "คุณแน่ใจหรือไม่ที่จะปิด %i การเชื่อมต่อในหน้าต่างปัจจุบัน ?"
 
 #: src/rcw.c:683
-#, fuzzy
-#| msgid ""
-#| "Are you sure you want to close %i active connections in the current "
-#| "window?"
 msgid "Are you sure you want to close this last active connection?"
-msgstr "มี %i การเชื่อมต่อในหน้าต่างปัจจุบัน คุณแน่ใจหรือไม่ที่จะปิด?"
+msgstr "คุณแน่ใจหรือไม่ว่าต้องการปิดการเชื่อมต่อที่ใช้งานอยู่ล่าสุดนี้?"
 
 #: src/rcw.c:1443
-#, fuzzy
 msgid "Viewport fullscreen mode"
 msgstr "โหมดเต็มหน้าจอของวิวพอร์ต"
 
 #: src/rcw.c:1451 data/ui/remmina_preferences.glade:696
-#, fuzzy
 msgid "Scrolled fullscreen"
-msgstr "เลื่อนเต็มหน้าจอ"
+msgstr "ตัวเลือกการมองเห็นแถบเครื่องมือแบบเต็มหน้าจอ"
 
 #: src/rcw.c:1537
-#, fuzzy
 msgid "Keep aspect ratio when scaled"
-msgstr "รักษาอัตราส่วนกว้างยาวเมื่อปรับสัดส่วน"
+msgstr "รักษาอัตราส่วนภาพเมื่อปรับขนาด"
 
 #: src/rcw.c:1545
-#, fuzzy
 msgid "Fill client window when scaled"
-msgstr "เติมหน้าต่างไคลเอ็นต์เมื่อปรับสัดส่วน"
+msgstr "เติมหน้าต่างไคลเอนต์เมื่อปรับขนาด"
 
 #: src/rcw.c:2094
-#, fuzzy
 msgid "Send clipboard content as keystrokes"
-msgstr "ส่งเนื้อหาของคลิปบอร์ดเป็นการกดแป้นพิมพ์"
+msgstr "ส่งเนื้อหาคลิปบอร์ดเป็นแป้นพิมพ์"
 
 #: src/rcw.c:2096
 msgid ""
@@ -428,37 +386,37 @@ msgid ""
 "to local key-codes won’t be sent to the server.\n"
 "\n"
 msgstr ""
+"คำเตือน: ข้อความที่วางจะถูกส่งเป็นลำดับของคีย์เหมือนกับพิมพ์บนแป้นพิมพ์ในเครื่องของคุณ\n"
+"• เพื่อผลลัพธ์ที่ดีที่สุด ให้ใช้การตั้งค่าแป้นพิมพ์เดียวกันสำหรับทั้งไคลเอนต์และเซิร์ฟเวอร์\n"
+"• หากแป้นพิมพ์ไคลเอนต์แตกต่างจากแป้นพิมพ์เซิร์ฟเวอร์ ข้อความที่ได้รับอาจมีอักขระที่ไม่ถูกต้องหรือผิ"
+"ดพลาด\n"
+"• อักขระ Unicode และอักขระพิเศษอื่นๆ "
+"ที่ไม่สามารถแปลเป็นรหัสคีย์ในเครื่องได้จะไม่ถูกส่งไปยังเซิร์ฟเวอร์\n"
+"\n"
 
 #: src/rcw.c:2212
-#, fuzzy
 msgid "Turn off scaling to avoid screenshot distortion."
-msgstr "ปิดการปรับขนาดเพื่อหลีกเลี่ยงการบิดเบือนภาพหน้าจอ"
+msgstr "ปิดการปรับขนาดเพื่อหลีกเลี่ยงการบิดเบือนของภาพหน้าจอ"
 
 #: src/rcw.c:2272 plugins/www/www_plugin.c:868
-#, fuzzy
 msgid "Screenshot taken"
-msgstr "ภาพหน้าจอที่ถ่าย"
+msgstr "ภาพหน้าจอถูกถ่าย"
 
 #: src/rcw.c:2362
-#, fuzzy
 msgid "_Menu"
-msgstr "_Menu"
+msgstr "_เมนู"
 
 #: src/rcw.c:2363
-#, fuzzy
 msgid "Menu"
 msgstr "เมนู"
 
 #: src/rcw.c:2372
-#, fuzzy
-#| msgid "Open Main Window"
 msgid "Open the Remmina main window"
 msgstr "เปิดหน้าต่างหลัก Remmina"
 
 #: src/rcw.c:2382
-#, fuzzy
 msgid "Duplicate current connection"
-msgstr "ทําซ้ําการเชื่อมต่อปัจจุบัน"
+msgstr "การเชื่อมต่อปัจจุบันซ้ำกัน"
 
 #: src/rcw.c:2399
 msgid "Resize the window to fit in remote resolution"
@@ -470,14 +428,12 @@ msgstr "เปิดหรือปิดโหมดเต็มจอ"
 
 #: src/rcw.c:2456 data/ui/remmina_preferences.glade:1443
 #: data/ui/remmina_preferences.glade:1453
-#, fuzzy
 msgid "Multi monitor"
 msgstr "จอภาพหลายจอ"
 
 #: src/rcw.c:2472
-#, fuzzy
 msgid "Toggle dynamic resolution update"
-msgstr "สลับการปรับปรุงความละเอียดแบบไดนามิก"
+msgstr "สลับการอัปเดตความละเอียดแบบไดนามิก"
 
 #: src/rcw.c:2482
 msgid "Toggle scaled mode"
@@ -505,7 +461,6 @@ msgstr "เครื่องมือ"
 
 #: src/rcw.c:2572 data/ui/remmina_preferences.glade:1378
 #: data/ui/remmina_preferences.glade:1388
-#, fuzzy
 msgid "Screenshot"
 msgstr "ภาพหน้าจอ"
 
@@ -518,9 +473,9 @@ msgid "Disconnect"
 msgstr "ตัดการเชื่อมต่อ"
 
 #: src/rcw.c:4437
-#, fuzzy, c-format
+#, c-format
 msgid "The file “%s” is corrupted, unreadable, or could not be found."
-msgstr "แฟ้ม \"%s\" เสียหาย ไม่สามารถอ่านได้ หรือหาไม่พบ"
+msgstr "แฟ้ม \"%s\" เสียหาย ไม่สามารถอ่านได้ หรือไม่พบ"
 
 #. TRANSLATORS: This should be a link to the Remmina wiki page:
 #. TRANSLATORS: 'GtkSocket feature is not available'.
@@ -529,13 +484,15 @@ msgid ""
 "https://gitlab.com/Remmina/Remmina/-/wikis/GtkSocket-feature-is-not-"
 "available-in-a-Wayland-session"
 msgstr ""
+"https://gitlab.com/Remmina/Remmina/-/wikis/GtkSocket-feature-is-not-"
+"available-in-a-Wayland-session"
 
 #: src/rcw.c:4655
-#, fuzzy
 msgid ""
 "Warning: This plugin requires GtkSocket, but this feature is unavailable in "
 "a Wayland session."
-msgstr "คําเตือน: ปลั๊กอินนี้ต้องใช้ GtkSocket แต่ไม่พร้อมใช้งาน"
+msgstr ""
+"คำเตือน: ปลั๊กอินนี้จำเป็นต้องใช้ GtkSocket แต่ลักษณะนี้ไม่พร้อมใช้งานในเซสชัน Wayland"
 
 #. TRANSLATORS: This should be a link to the Remmina wiki page:
 #. 'GtkSocket feature is not available'.
@@ -547,84 +504,80 @@ msgid ""
 "https://gitlab.com/Remmina/Remmina/-/wikis/GtkSocket-feature-is-not-"
 "available-in-a-Wayland-session"
 msgstr ""
+"ปลั๊กอินที่ต้องใช้ GtkSocket ไม่สามารถทำงานในเซสชัน Wayland ได้ ข้อมูลเพิ่มเติมและแนวทางแก้"
+"ไข โปรดไปที่วิกิ Remmina ที่: https://gitlab.com/Remmina/Remmina/-/wikis/GtkSocket-"
+"feature-is-not-available-in-a-Wayland-session"
 
 #: src/rcw.c:4675
-#, fuzzy
-#| msgid "Open Main Window"
 msgid "Open in web browser"
-msgstr "เปิดหน้าต่างหลัก"
+msgstr "เปิดในเว็บเบราว์เซอร์"
 
 #: src/remmina_mpchange.c:263
-#, fuzzy
 msgid "The passwords do not match"
 msgstr "รหัสผ่านไม่ตรงกัน"
 
 #: src/remmina_mpchange.c:276
-#, fuzzy
 msgid "The Gateway passwords do not match"
-msgstr "รหัสผ่านไม่ตรงกัน"
+msgstr "รหัสผ่านเกตเวย์ไม่ตรงกัน"
 
 #: src/remmina_mpchange.c:290
-#, fuzzy
 msgid "Resetting passwords, please wait…"
-msgstr "กําลังตั้งค่ารหัสผ่านใหม่"
+msgstr "กำลังรีเซ็ตรหัสผ่าน กรุณารอสักครู่…"
 
 #: src/remmina_mpchange.c:381
-#, fuzzy
 msgid "The multi password changer requires a secrecy plugin.\n"
-msgstr "ตัวเปลี่ยนรหัสผ่านหลายชุดต้องใช้ปลั๊กอินที่เป็นความลับ\n"
+msgstr ""
+"หากไม่ได้ติดตั้งไว้ตามค่าเริ่มต้น ระบบจะแจ้งให้ผู้ใช้ทราบว่าสามารถติดตั้งปลั๊กอินได้ ปลั๊กอิน remminna "
+"secret ใช้บริการ Plasma หรือ GNOME\n"
 
 #: src/remmina_mpchange.c:384
-#, fuzzy
 msgid "The multi password changer requires a secrecy service.\n"
-msgstr "ตัวเปลี่ยนรหัสผ่านแบบหลายรหัสผ่านต้องการบริการที่เป็นความลับ\n"
+msgstr ""
+"หากไม่ได้ติดตั้งไว้ตามค่าเริ่มต้น ระบบจะแจ้งให้ผู้ใช้ทราบว่าสามารถติดตั้งปลั๊กอินได้ ปลั๊กอิน remminna "
+"secret ใช้บริการความลับที่จัดเตรียมไว้โดยสภาพแวดล้อมเดสก์ท็อปใน Plasma หรือ GNOME\n"
 
 #: src/remmina_mpchange.c:479
-#, fuzzy, c-format
+#, c-format
 msgid "%d password changed."
 msgid_plural "%d passwords changed."
-msgstr[0] "%d เปลี่ยนรหัสผ่าน"
+msgstr[0] "%d รหัสผ่านถูกเปลี่ยนแปลง"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:102
-#, fuzzy
 msgid "Show 'About'"
 msgstr "แสดง 'เกี่ยวกับ'"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:104
-#, fuzzy
 msgid ""
 "Connect either to a desktop described in a file (.remmina or a filetype "
 "supported by a plugin) or a supported URI (RDP, VNC, SSH or SPICE)"
 msgstr ""
-"เชื่อมต่อกับเดสก์ท็อปที่อธิบายไว้ในไฟล์ (.remmina หรือประเภทไฟล์ที่สนับสนุนโดยปลั๊กอิน) หรือ URI "
-"ที่สนับสนุน (RDP, VNC, SSH หรือ SPICE)"
+"เชื่อมต่อกับเดสก์ท็อปอธิบายไว้ในไฟล์ (.remmina หรือประเภทไฟล์ที่รองรับโดยปลั๊กอิน) หรือ URI "
+"ที่รองรับ (RDP, VNC, SSH หรือ SPICE)"
 
 #: src/remmina.c:104 src/remmina.c:106 src/remmina.c:108
-#, fuzzy
 msgid "FILE"
 msgstr "แฟ้ม"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:106
-#, fuzzy
 msgid ""
 "Connect to a desktop described in a file (.remmina or a filetype supported "
 "by a plugin)"
-msgstr "เชื่อมต่อกับเดสก์ท็อปที่อธิบายไว้ในไฟล์ (.remmina หรือชนิดที่ปลั๊กอินสนับสนุน)"
+msgstr ""
+"เชื่อมต่อกับเดสก์ท็อปที่อธิบายไว้ในไฟล์ (.remmina หรือประเภทไฟล์ที่รองรับโดยปลั๊กอิน)"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:108
-#, fuzzy
 msgid ""
 "Edit desktop connection described in file (.remmina or a filetype supported "
 "by plugin)"
-msgstr "แก้ไขการเชื่อมต่อเดสก์ท็อปที่อธิบายไว้ในไฟล์ (.remmina หรือชนิดที่สนับสนุนโดยปลั๊กอิน)"
+msgstr ""
+"แก้ไขการเชื่อมต่อเดสก์ท็อปที่อธิบายไว้ในไฟล์ (.remmina หรือประเภทไฟล์ที่ปลั๊กอินรองรับ)"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:111
-#, fuzzy
 msgid "Start in kiosk mode"
 msgstr "เริ่มต้นในโหมดคีออสก์"
 
@@ -639,102 +592,88 @@ msgid "Show preferences"
 msgstr "แสดงการตั้งค่า"
 
 #: src/remmina.c:115
-#, fuzzy
 msgid "TABINDEX"
-msgstr "TABINDEX ประมาณส่วนข้อมูลดัชนีทั้งหมด"
+msgstr "TABINDEX"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:122
-#, fuzzy
 msgid "Quit"
 msgstr "ออก"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:124
-#, fuzzy
 msgid "Use default server name (for --new)"
 msgstr "ใช้ชื่อเซิร์ฟเวอร์เริ่มต้น (สําหรับ --new)"
 
 #: src/remmina.c:124
-#, fuzzy
 msgid "SERVER"
 msgstr "เซิร์ฟเวอร์"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:126
-#, fuzzy
 msgid "Use default protocol (for --new)"
-msgstr "ใช้โพรโทคอลเริ่มต้น (สําหรับ --new)"
+msgstr "ใช้โปรโตคอลเริ่มต้น (สําหรับ --new)"
 
 #: src/remmina.c:126
-#, fuzzy
 msgid "PROTOCOL"
-msgstr "พิธีสาร"
+msgstr "โปรโตคอล"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:128
-#, fuzzy
 msgid "Start in tray"
 msgstr "เริ่มต้นในถาด"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:130
-#, fuzzy
 msgid "Show the application version"
-msgstr "แสดงรุ่นของโปรแกรมประยุกต์"
+msgstr "แสดงเวอร์ชันแอพพลิเคชัน"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:132
-#, fuzzy
 msgid "Show version of the application and its plugins"
-msgstr "แสดงรุ่นของโปรแกรมประยุกต์และปลั๊กอินของโปรแกรมประยุกต์นั้น"
+msgstr "แสดงเวอร์ชันของแอปพลิเคชันและปลั๊กอิน"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:134
-#, fuzzy
 msgid "Modify connection profile (requires --set-option)"
-msgstr "ปรับเปลี่ยนโปรไฟล์การเชื่อมต่อ (ต้องการ --set-option)"
+msgstr "ปรับเปลี่ยนโปรไฟล์การเชื่อมต่อ (ต้องใช้ --set-option)"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:136
-#, fuzzy
 msgid "Set one or more profile settings, to be used with --update-profile"
-msgstr "ตั้งค่าโพรไฟล์หนึ่งรายการขึ้นไป ที่จะใช้กับ --update-profile"
+msgstr "ตั้งค่าโปรไฟล์หนึ่งรายการหรือมากกว่าเพื่อใช้กับ --update-profile"
 
 #: src/remmina.c:137
 msgid "Encrypt a password"
 msgstr "เข้ารหัสรหัสผ่าน"
 
 #: src/remmina.c:138
-#, fuzzy
 msgid "Disable news"
-msgstr "ไม่มีไอคอนถาด"
+msgstr "ปิดใช้งานข่าวสาร"
 
 #: src/remmina.c:139
-#, fuzzy
 msgid "Disable stats"
-msgstr "แสดง/ซ่อนแถบเครื่องมือ"
+msgstr "ปิดใช้งานสถิติ"
 
 #: src/remmina.c:140
-#, fuzzy
 msgid "Disable toolbar"
-msgstr "แสดง/ซ่อนแถบเครื่องมือ"
+msgstr "ปิดใช้งานแถบเครื่องมือ"
 
 #: src/remmina.c:141
-#, fuzzy
 msgid "Enable fullscreen"
-msgstr "เลื่อนเต็มหน้าจอ"
+msgstr "เปิดใช้งานเต็มจอ"
 
 #: src/remmina.c:142
 msgid ""
 "Enable extra hardening (disable closing confirmation, disable unsafe "
 "shortcut keys, hide tabs, hide search bar)"
 msgstr ""
+"เปิดใช้งานการเสริมความแข็งแกร่งพิเศษ (ปิดใช้งานยืนยันการปิด ปิดใช้งานปุ่มลัดที่ไม่ปลอดภัย ซ่อนแท็บ "
+"ซ่อนแถบค้นหา)"
 
 #: src/remmina.c:143
-#, fuzzy
 msgid "Disable tray icon"
-msgstr "ไม่มีไอคอนถาด"
+msgstr "ปิดใช้งานไอคอนถาด"
 
 #. TRANSLATORS:
 #. * This link should point to a resource explaining how to get Remmina
@@ -747,15 +686,16 @@ msgid ""
 "More info available on the Remmina wiki at:\n"
 "https://gitlab.com/Remmina/Remmina/-/wikis/Usage/Remmina-debugging"
 msgstr ""
+"Remmina จะไม่บันทึกคำสั่งเอาต์พุตทั้งหมด เปิดใช้งานเอาต์พุตแบบละเอียดมากขึ้นโดยใช้ "
+"\"G_MESSAGES_DEBUG=remmina\" เป็นตัวแปรสภาพแวดล้อม ข้อมูลเพิ่มเติมมีอยู่ในวิกิ Remmina ที่: "
+"https://gitlab.com/Remmina/Remmina/-/wikis/Usage/Remmina-debugging"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:447
-#, fuzzy
 msgid "- or protocol://username:encryptedpassword@host:port"
-msgstr "- หรือโปรโตคอล://ชื่อผู้ใช้:encryptedpassword@host:พอร์ต"
+msgstr "- หรือโปรโตคอล://ชื่อผู้ใช้:รหัสผ่านที่เข้ารหัส@โฮสต์:พอร์ต"
 
 #: src/remmina.c:450
-#, fuzzy
 msgid ""
 "Examples:\n"
 "To connect using an existing connection profile, use:\n"
@@ -789,59 +729,67 @@ msgid ""
 "remmina --set-option username --set-option resolution_mode=2 --set-option "
 "password\n"
 msgstr ""
-"ตัว อย่าง เช่น:\n"
-"เมื่อต้องการเชื่อมต่อโดยใช้โปรไฟล์การเชื่อมต่อที่มีอยู่ ให้ใช้\n"
+"ตัวอย่าง:\n"
 "\n"
-"เรมมินา -c FILE.remmina\n"
+"เชื่อมต่อโดยใช้โปรไฟล์เชื่อมต่อที่มีอยู่ ให้ใช้:\n"
 "\n"
-"วิธีเชื่อมต่ออย่างรวดเร็วโดยใช้ URI\n"
+"remmina -c FILE.remmina\n"
 "\n"
-"เรมมินา -c rdp://username@server\n"
-"\tremmina -c rdp://domain\\\\username@server\n"
-"\tเรมมินา -c vnc://username@server\n"
-"\tเรมมิน่า -c vnc://server? ชื่อ VncUser=ชื่อผู้ใช้\n"
-"\tเรมมินา -c ssh://user@server\n"
-"\tเรมมินา -c spice://server\n"
+"เชื่อมต่อด่วนโดยใช้ URI:\n"
 "\n"
-"วิธีเชื่อมต่ออย่างรวดเร็วโดยใช้ URI พร้อมกับรหัสผ่านที่เข้ารหัส:\n"
+"remmina -c rdp://username@server\n"
 "\n"
-"เรมมินา -c rdp://username:encrypted-password@server\n"
-"\tเรมมินา -c vnc://username:encrypted-password@server\n"
-"\tเรมมิน่า -c vnc://server? VncUsername=ชื่อผู้ใช้\\&VncPassword=รหัสผ่านที่เข้ารหัส\n"
+"remmina -c rdp://domain\\\\username@server\n"
 "\n"
-"เมื่อต้องการเข้ารหัสลับรหัสผ่านสําหรับใช้กับ URI ให้ทําดังนี้\n"
+"remmina -c vnc://username@server\n"
 "\n"
-"remmina --เข้ารหัสลับ-รหัสผ่าน\n"
+"remmina -c vnc://server?VncUsername=username\n"
 "\n"
-"หากต้องการอัปเดตชื่อผู้ใช้และรหัสผ่านและตั้งค่าโหมดความละเอียดอื่นของโปรไฟล์การเชื่อมต่อ "
+"remmina -c ssh://user@server\n"
+"\n"
+"remmina -c spice://server\n"
+"\n"
+"เชื่อมต่อด่วนโดยใช้ URI ร่วมกับรหัสผ่านที่เข้ารหัส:\n"
+"\n"
+"remmina -c rdp://username:encrypted-password@server\n"
+"\n"
+"remmina -c vnc://username:encrypted-password@server\n"
+"\n"
+"remmina -c vnc://server?VncUsername=username\\&VncPassword=encrypted-"
+"password\n"
+"\n"
+"ในการเข้ารหัสรหัสผ่านเพื่อใช้กับ URI:\n"
+"remmina --encrypt-password\n"
+"\n"
+"หากต้องการอัปเดตชื่อผู้ใช้และรหัสผ่านและตั้งค่าความละเอียดที่แตกต่างกันของโปรไฟล์เชื่อมต่อ "
 "Remmina ให้ใช้:\n"
 "\n"
-"echo \"ชื่อผู้ใช้\\napassword\" | remmina --update-profile /PATH/TO/FOO.remmina --"
-"ชื่อผู้ใช้ตัวเลือกชุด --ตั้งค่าตัวเลือก resolution_mode=2 --รหัสผ่านตัวเลือกชุด\n"
+"echo \"username\\n"
+"apassword\" | remmina --update-profile /PATH/TO/FOO.remmina --set-option "
+"username --set-option resolution_mode=2 --set-option password\n"
 
 #: src/remmina_public.c:347
-#, fuzzy, c-format
+#, c-format
 msgid "Address is too long for UNIX socket_path: %s"
-msgstr "ที่อยู่ยาวเกินไปสําหรับ UNIX socket_path: %s"
+msgstr "ที่อยู่ยาวเกินไปสำหรับ UNIX socket_path: %s"
 
 #: src/remmina_public.c:357
-#, fuzzy, c-format
+#, c-format
 msgid "Creating UNIX socket failed: %s"
-msgstr "การสร้างซ็อกเก็ต UNIX ล้มเหลว: %s"
+msgstr "สร้างซ็อกเก็ต UNIX ล้มเหลว: %s"
 
 #: src/remmina_public.c:363
-#, fuzzy, c-format
+#, c-format
 msgid "Connecting to UNIX socket failed: %s"
-msgstr "กําลังเชื่อมต่อไปยังซ็อกเก็ต UNIX ล้มเหลว: %s"
+msgstr "เชื่อมต่อกับซ็อคเก็ต UNIX ล้มเหลว: %s"
 
 #: src/remmina_public.c:634
 msgid "Please enter format 'widthxheight'."
 msgstr "โปรดใช้รูปแบบ 'กว้างxสูง'"
 
 #: src/remmina_public.c:656
-#, fuzzy
 msgid "Change security settings"
-msgstr "เปลี่ยนแปลงการตั้งค่าความปลอดภัย"
+msgstr "เปลี่ยนแปลงตั้งค่าความปลอดภัย"
 
 #. TRANSLATORS: translator-credits should be replaced with a formatted list of translators in your own language
 #: src/remmina_about.c:53
@@ -886,9 +834,8 @@ msgid "_Delete"
 msgstr "_Delete"
 
 #: src/remmina_ftp_client.c:771
-#, fuzzy
 msgid "Home"
-msgstr "โฮม"
+msgstr "หน้าแรก"
 
 #: src/remmina_ftp_client.c:772
 msgid "Go to home folder"
@@ -954,7 +901,7 @@ msgstr "สิทธิ์"
 
 #: src/remmina_ftp_client.c:969
 msgid "Modified"
-msgstr ""
+msgstr "เปลี่ยน"
 
 #: src/remmina_ftp_client.c:1021 plugins/rdp/rdp_plugin.c:2975
 msgid "Remote"
@@ -974,9 +921,8 @@ msgid "Open SFTP transfer…"
 msgstr "เปิด SFTP Transfer…"
 
 #: src/remmina_protocol_widget.c:327
-#, fuzzy
 msgid "Executing external commands…"
-msgstr "กําลังดําเนินการคําสั่งภายนอก…"
+msgstr "กําลังดําเนินการคําสั่งจากภายนอก…"
 
 #. TRANSLATORS: “%s” is a placeholder for the connection profile name
 #: src/remmina_protocol_widget.c:335
@@ -1019,30 +965,25 @@ msgid "Connecting to %s via SSH…"
 msgstr "กำลังเชื่อมต่อไปยัง '%s' ผ่าน SSH…"
 
 #: src/remmina_protocol_widget.c:1747
-#, fuzzy
 msgid "Type in SSH username and password."
 msgstr "พิมพ์ชื่อผู้ใช้และรหัสผ่าน SSH"
 
 #: src/remmina_protocol_widget.c:1802 src/remmina_protocol_widget.c:1834
-#, fuzzy
 msgid "Fingerprint automatically accepted"
 msgstr "ลายนิ้วมือได้รับการยอมรับโดยอัตโนมัติ"
 
 #. TRANSLATORS: The user is asked to verify a new SSL certificate.
 #: src/remmina_protocol_widget.c:1810
-#, fuzzy
 msgid "Certificate details:"
 msgstr "รายละเอียดใบรับรอง:"
 
 #. TRANSLATORS: An SSL certificate subject is usually the remote server the user connect to.
 #: src/remmina_protocol_widget.c:1812 src/remmina_protocol_widget.c:1844
-#, fuzzy
 msgid "Subject:"
 msgstr "ชื่อเรื่อง:"
 
 #. TRANSLATORS: The name or email of the entity that have issued the SSL certificate
 #: src/remmina_protocol_widget.c:1814 src/remmina_protocol_widget.c:1846
-#, fuzzy
 msgid "Issuer:"
 msgstr "ผู้ออก:"
 
@@ -1058,19 +999,16 @@ msgstr "ยอมรับใบรับรองหรือไม่?"
 
 #. TRANSLATORS: The user is asked to verify a new SSL certificate.
 #: src/remmina_protocol_widget.c:1842
-#, fuzzy
 msgid "The certificate changed! Details:"
-msgstr "ใบรับรองเปลี่ยน! ราย ละเอียด:"
+msgstr "ใบรับรองมีการเปลี่ยนแปลง! รายละเอียด:"
 
 #. TRANSLATORS: An SSL certificate fingerprint, is a hash of a certificate calculated on all certificate's data and its signature.
 #: src/remmina_protocol_widget.c:1848
-#, fuzzy
 msgid "Old fingerprint:"
 msgstr "ลายนิ้วมือเก่า:"
 
 #. TRANSLATORS: An SSL certificate fingerprint, is a hash of a certificate calculated on all certificate's data and its signature.
 #: src/remmina_protocol_widget.c:1850
-#, fuzzy
 msgid "New fingerprint:"
 msgstr "ลายนิ้วมือใหม่:"
 
@@ -1096,9 +1034,9 @@ msgstr "เซิร์ฟเวอร์"
 
 #. TRANSLATORS: “%s” is a placeholder for a protocol name, like “RDP”.
 #: src/remmina_protocol_widget.c:2101
-#, fuzzy, c-format
+#, c-format
 msgid "Install the %s protocol plugin first."
-msgstr "ติดตั้งปลั๊กอินโพรโทคอล %s ก่อน"
+msgstr "ติดตั้งปลั๊กอินโปรโตคอล %s ก่อน"
 
 #: src/remmina_ssh.c:745
 #, c-format
@@ -1111,55 +1049,52 @@ msgid "Could not authenticate with SSH password. %s"
 msgstr "ไม่สามารถยืนยันตัวตนด้วยรหัสผ่าน SSH ได้: %s"
 
 #: src/remmina_ssh.c:831 src/remmina_ssh.c:904
-#, fuzzy
 msgid "No saved SSH password supplied. Asking user to enter it."
-msgstr "ไม่มีวลีรหัสผ่าน SSH ที่บันทึกไว้ ขอให้ผู้ใช้ป้อน"
+msgstr "ไม่มีรหัสผ่าน SSH ที่บันทึกไว้ ขอให้กรุณาป้อนรหัสผ่าน"
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:836 src/remmina_ssh.c:877 src/remmina_ssh.c:909
 #: src/remmina_ssh.c:948 src/remmina_ssh.c:1261
-#, fuzzy, c-format
+#, c-format
 msgid "Could not authenticate with public SSH key. %s"
-msgstr "ไม่สามารถรับรองความถูกต้องด้วยคีย์ SSH สาธารณะได้ %s"
+msgstr "ไม่สามารถตรวจสอบความถูกต้องคีย์ SSH สาธารณะ %s"
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:845
-#, fuzzy, c-format
+#, c-format
 msgid "SSH certificate cannot be imported. %s"
-msgstr "ไม่สามารถนําเข้าใบรับรอง SSH ได้ %s"
+msgstr "ไม่สามารถนำเข้าใบรับรอง SSH ได้ %s"
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:854
-#, fuzzy, c-format
+#, c-format
 msgid "SSH certificate cannot be copied into the private SSH key. %s"
-msgstr "ไม่สามารถคัดลอกใบรับรอง SSH ลงในคีย์ SSH ส่วนตัวได้ %s"
+msgstr "ไม่สามารถคัดลอกใบรับรอง SSH ลงในคีย์ SSH ได้ %s"
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:864
-#, fuzzy, c-format
-#| msgid "Could not authenticate with SSH password. %s"
+#, c-format
 msgid "Could not authenticate using SSH certificate. %s"
-msgstr "ไม่สามารถรับรองความถูกต้องโดยใช้ใบรับรอง SSH ได้ %s"
+msgstr "ไม่สามารถตรวจสอบความถูกต้องใบรับรอง SSH %s ได้"
 
 #: src/remmina_ssh.c:878
 msgid "SSH identity file not selected."
 msgstr "ยังไม่ได้ตั้งค่าไฟล์ SSH identity"
 
 #: src/remmina_ssh.c:884
-#, fuzzy
 msgid "No username found. Asking user to enter it."
-msgstr "ไม่มีวลีรหัสผ่าน SSH ที่บันทึกไว้ ขอให้ผู้ใช้ป้อน"
+msgstr "ไม่พบผู้ใช้ กรุณาระบุชื่อผู้ใช้"
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:895
-#, fuzzy, c-format
+#, c-format
 msgid "Public SSH key cannot be imported. %s"
-msgstr "ไม่สามารถนําเข้าคีย์ SSH สาธารณะได้ %s"
+msgstr "ไม่สามารถนำเข้าคีย์ SSH ได้ %s"
 
 #: src/remmina_ssh.c:993
-#, fuzzy, c-format
+#, c-format
 msgid "Could not authenticate automatically with public SSH key. %s"
-msgstr "ไม่สามารถรับรองความถูกต้องโดยอัตโนมัติด้วยคีย์ SSH สาธารณะ %s"
+msgstr "ไม่สามารถตรวจสอบความถูกต้องด้วยคีย์ SSH %s ได้"
 
 #: src/remmina_ssh.c:1038
 #, c-format
@@ -1172,9 +1107,8 @@ msgid "Could not authenticate with SSH GSSAPI/Kerberos. %s"
 msgstr "ไม่สามารถยืนยันตัวตนผ่าน SSH GSSAPI/Kerberos ได้: %s"
 
 #: src/remmina_ssh.c:1113
-#, fuzzy
 msgid "The public SSH key changed!"
-msgstr "คีย์ SSH สาธารณะเปลี่ยนไป!"
+msgstr "คีย์ SSH มีการเปลี่ยนแปลง!"
 
 #: src/remmina_ssh.c:1226
 #, c-format
@@ -1188,9 +1122,9 @@ msgstr "ไม่สามารถยืนยันตัวตนอัตโ
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:1436
-#, fuzzy, c-format
+#, c-format
 msgid "Could not fetch the server's public SSH key. %s"
-msgstr "ไม่สามารถดึงข้อมูลคีย์ SSH สาธารณะของเซิร์ฟเวอร์ %s"
+msgstr "ไม่สามารถดึงคีย์ SSH ของเซิร์ฟเวอร์ %s ได้"
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:1443
@@ -1205,23 +1139,21 @@ msgid "Could not fetch checksum of the public SSH key. %s"
 msgstr "ไม่สามารถเรียกดู Checksum ของกุญแจ SSH สาธารณะได้: %s"
 
 #: src/remmina_ssh.c:1464
-#, fuzzy
 msgid "The server is unknown. The public key fingerprint is:"
-msgstr "ไม่รู้จักเซิร์ฟเวอร์ ลายนิ้วมือของคีย์สาธารณะคือ:"
+msgstr "เซิร์ฟเวอร์ไม่รู้จัก ลายนิ้วมือคีย์สาธารณะคือ:"
 
 #: src/remmina_ssh.c:1466 src/remmina_ssh.c:1472
 msgid "Do you trust the new public key?"
 msgstr "คุณเชื่อถือกุญแจสาธารณะใหม่หรือไม่?"
 
 #: src/remmina_ssh.c:1469
-#, fuzzy
 msgid ""
 "Warning: The server has changed its public key. This means you are either "
 "under attack,\n"
 "or the administrator has changed the key. The new public key fingerprint is:"
 msgstr ""
-"คําเตือน: เซิร์ฟเวอร์ได้เปลี่ยนคีย์สาธารณะ ซึ่งหมายความว่าคุณถูกโจมตี\n"
-"หรือผู้ดูแลระบบได้เปลี่ยนคีย์ ลายนิ้วมือของคีย์สาธารณะใหม่คือ:"
+"คำเตือน: เซิร์ฟเวอร์ได้เปลี่ยนคีย์สาธารณะ ซึ่งหมายความว่าคุณถูกโจมตี\n"
+"หรือผู้ดูแลระบบได้เปลี่ยนคีย์ลายนิ้วมือ คีย์สาธารณะใหม่คือ:"
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:1494
@@ -1234,45 +1166,36 @@ msgid "SSH password"
 msgstr "รหัสผ่าน SSH"
 
 #: src/remmina_ssh.c:1510 src/remmina_ssh.c:1556 src/remmina_ssh.c:1590
-#, fuzzy
 msgid "Password for private SSH key"
-msgstr "รหัสผ่านเพื่อปลดล็อกคีย์ส่วนตัว"
+msgstr "รหัสผ่านสำหรับคีย์ SSH ส่วนตัว"
 
 #: src/remmina_ssh.c:1515
-#, fuzzy
 msgid "SSH Kerberos/GSSAPI"
-msgstr "เอสเอสไอ Kerberos/GSSAPI"
+msgstr "SSH Kerberos/GSSAPI"
 
 #: src/remmina_ssh.c:1520
-#, fuzzy
 msgid "Enter TOTP/OTP/2FA code"
-msgstr "ป้อนรหัส TOTP/OTP/2FA"
+msgstr "ใส่รหัส TOTP/OTP/2FA"
 
 #: src/remmina_ssh.c:1552
-#, fuzzy
 msgid "SSH tunnel private key credentials"
-msgstr "ข้อมูลประจําตัวของอุโมงค์ SSH"
+msgstr "ข้อมูลตัวคีย์ส่วนตัวของ SSH"
 
 #: src/remmina_ssh.c:1552
-#, fuzzy
-#| msgid "SSH private key passphrase"
 msgid "SSH private key credentials"
-msgstr "ไฟล์คีย์ส่วนตัวของ SSH"
+msgstr "ข้อมูล SSH คีย์ส่วนตัว"
 
 #: src/remmina_ssh.c:1586 src/remmina_ssh.c:1612
-#, fuzzy
 msgid "SSH tunnel credentials"
-msgstr "ข้อมูลประจําตัวของอุโมงค์ SSH"
+msgstr "ข้อมูล SSH"
 
 #: src/remmina_ssh.c:1586 src/remmina_ssh.c:1612
-#, fuzzy
 msgid "SSH credentials"
-msgstr "ข้อมูลประจําตัว SSH"
+msgstr "ข้อมูล SSH"
 
 #: src/remmina_ssh.c:1663
-#, fuzzy
 msgid "Keyboard interactive login, TOTP/OTP/2FA"
-msgstr "การเข้าสู่ระบบแบบโต้ตอบแป้นพิมพ์, TOTP / OTP / 2FA"
+msgstr "เข้าสู่ระบบแบบโต้ตอบด้วยแป้นพิมพ์ TOTP/OTP/2FA"
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:2363
@@ -1293,16 +1216,13 @@ msgid "Could not request port forwarding. %s"
 msgstr "ไม่สามารถขอใช้ Port forwarding ได้: %s"
 
 #: src/remmina_ssh.c:2505
-#, fuzzy
 msgid "The server did not respond."
 msgstr "เซิร์ฟเวอร์ไม่ตอบสนอง"
 
 #: src/remmina_ssh.c:2543
-#, fuzzy, c-format
+#, c-format
 msgid "Cannot connect to local port %i."
-msgstr ""
-"ไม่สามารถเชื่อมต่อกับพอร์ตภายในเครื่อง %i ได้ โปรดตรวจสอบว่าพอร์ตนี้มีอยู่ในระบบของคุณ "
-"หรือได้รับการเชื่อมต่อไปยังพอร์ตปัจจุบัน"
+msgstr "ไม่สามารถเชื่อมต่อกับพอร์ต %i ได้"
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:2592
@@ -1335,30 +1255,25 @@ msgid "Could not send data to tunnel listening socket. %s"
 msgstr "ไม่สามารถส่งข้อมูลไปยัง Listening socket ของ Tunnel ได้: %s"
 
 #: src/remmina_ssh.c:2747
-#, fuzzy
 msgid "Assign a destination port."
 msgstr "กําหนดพอร์ตปลายทาง"
 
 #: src/remmina_ssh.c:2754
-#, fuzzy
 msgid "Could not create socket."
 msgstr "ไม่สามารถสร้างซ็อกเก็ตได้"
 
 #: src/remmina_ssh.c:2764
-#, fuzzy
 msgid "Could not bind server socket to local port."
-msgstr "ไม่สามารถผูกซ็อกเก็ตเซิร์ฟเวอร์เข้ากับพอร์ตเฉพาะที่"
+msgstr "ไม่สามารถเชื่อมโยงซ็อคเก็ตเซิร์ฟเวอร์เข้ากับพอร์ตในเครื่องได้"
 
 #: src/remmina_ssh.c:2770
-#, fuzzy
 msgid "Could not listen to local port."
-msgstr "ไม่สามารถพอร์ตภายในเครื่องได้"
+msgstr "ไม่สามารถดักจับพอร์ตในเครื่องได้"
 
 #. TRANSLATORS: Do not translate pthread
 #: src/remmina_ssh.c:2780 src/remmina_ssh.c:2797 src/remmina_ssh.c:2815
-#, fuzzy
 msgid "Could not start pthread."
-msgstr "ไม่สามารถเริ่มโปรแกรมอ่าน"
+msgstr "ไม่สามารถเริ่ม pthread ได้"
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:2907
@@ -1385,19 +1300,15 @@ msgid "Could not request shell. %s"
 msgstr "ไม่สามารถเรียกใช้ Shell ได้: %s"
 
 #: src/remmina_ssh.c:3177
-#, fuzzy
 msgid "Could not create PTY device."
-msgstr "ไม่สามารถสร้างอุปกรณ์ PTY ได้"
+msgstr "ไม่สามารถสร้าง PTY ได้"
 
 #: src/remmina_exec.c:128
-#, fuzzy
-#| msgid ""
-#| "Are you sure you want to close %i active connections in the current "
-#| "window?"
 msgid ""
 "Are you sure you want to fully quit Remmina?\n"
 " This will close any active connections."
-msgstr "มี %i การเชื่อมต่อในหน้าต่างปัจจุบัน คุณแน่ใจหรือไม่ที่จะปิด?"
+msgstr ""
+"คุณแน่ใจหรือไม่ว่าต้องการออกจาก Remmina การดำเนินการนี้จะปิดการเชื่อมต่อที่ใช้งานอยู่ทั้งหมด"
 
 #: src/remmina_exec.c:505
 #, c-format
@@ -1406,7 +1317,7 @@ msgstr "ปลั๊กอิน %s ยังไม่ได้ลงทะเ�
 
 #: src/remmina_main.c:736
 msgid "The latest successful connection attempt, or a pre-computed date"
-msgstr ""
+msgstr "พยายามเชื่อมต่อที่ประสบความสำเร็จ หรือวันที่ที่คำนวณไว้ล่วงหน้า"
 
 #: src/remmina_main.c:738
 #, c-format
@@ -1416,11 +1327,11 @@ msgstr[0] "ทั้งหมด %i รายการ"
 
 #: src/remmina_main.c:746
 msgid "Network status: fully online"
-msgstr ""
+msgstr "สถานะเครือข่าย: ออนไลน์เต็มรูปแบบ"
 
 #: src/remmina_main.c:749
 msgid "Network status: offline"
-msgstr ""
+msgstr "สถานะเครือข่าย: ออฟไลน์"
 
 #: src/remmina_main.c:1003
 #, c-format
@@ -1428,14 +1339,12 @@ msgid "Are you sure you want to delete “%s”?"
 msgstr "คุณแน่ใจหรือไม่ที่จะลบ \"%s\"?"
 
 #: src/remmina_main.c:1025
-#, fuzzy
-#| msgid "Are you sure to delete the selected files on server?"
 msgid "Are you sure you want to delete the selected files?"
-msgstr "คุณแน่ใจหรือไม่ที่จะลบไฟล์ที่เลือกบนเซิร์ฟเวอร์?"
+msgstr "คุณแน่ใจต้องการลบไฟล์ที่เลือกหรือไม่?"
 
 #: src/remmina_main.c:1036
 msgid "Failed to delete files!"
-msgstr ""
+msgstr "การลบไฟล์ล้มเหลว!"
 
 #: src/remmina_main.c:1219
 #, c-format
@@ -1447,16 +1356,12 @@ msgstr ""
 "%s"
 
 #: src/remmina_main.c:1247
-#, fuzzy
-#| msgid "File"
 msgid "RDP Files"
-msgstr "ไฟล์"
+msgstr "ไฟล์ RDP"
 
 #: src/remmina_main.c:1256
-#, fuzzy
-#| msgid "File"
 msgid "All Files"
-msgstr "ไฟล์"
+msgstr "ไฟล์ RDP"
 
 #: src/remmina_main.c:1266 src/remmina_main.c:1267
 #: data/ui/remmina_main.glade:310
@@ -1464,15 +1369,12 @@ msgid "Import"
 msgstr "นำเข้า"
 
 #: src/remmina_main.c:1300
-#, fuzzy
-#| msgid "Create new connection profile"
 msgid "Select the connection profile."
-msgstr "สร้างโปรไฟล์การเชื่อมต่อใหม่"
+msgstr "เลือกโปรไฟล์ที่จะเชื่อมต่อ"
 
 #: src/remmina_main.c:1309
-#, fuzzy
 msgid "Remmina couldn't export."
-msgstr "สร้างโฟลเดอร์ข้อมูลใหม่"
+msgstr "Remmina ไม่สามารถส่งออกได้"
 
 #: src/remmina_main.c:1318 src/remmina_file_editor.c:1933
 msgid "_Save"
@@ -1487,9 +1389,8 @@ msgid "Remmina Remote Desktop Client"
 msgstr "โปรแกรมไคลเอนต์เดสก์ท็อประยะไกล Remmina"
 
 #: src/remmina_main.c:1660
-#, fuzzy
 msgid "Remmina Kiosk"
-msgstr "ตู้เรมมินา"
+msgstr "Remmina  คีออสก์"
 
 #. TRANSLATORS: The placeholder %s is a directory path
 #: src/remmina_sftp_client.c:176
@@ -1555,32 +1456,22 @@ msgid "Could not delete “%s”. %s"
 msgstr "ไม่สามารถลบ '%s' ได้: %s"
 
 #: src/remmina_sftp_client.c:967
-#, fuzzy
 msgid "The file exists already"
-msgstr "มีแฟ้มอยู่แล้ว"
+msgstr "ไฟล์มีอยู่แล้ว"
 
 #: src/remmina_sftp_client.c:970
-#, fuzzy
 msgid "Resume"
-msgstr "เล่นต่อ"
+msgstr "ดำเนินการต่อ"
 
 #: src/remmina_sftp_client.c:971
-#, fuzzy
 msgid "Overwrite"
 msgstr "เขียนทับ"
 
 #: src/remmina_sftp_client.c:989
-#, fuzzy
 msgid "The following file already exists in the target folder:"
-msgstr "แฟ้มต่อไปนี้มีอยู่แล้วในโฟลเดอร์เป้าหมาย:"
+msgstr "ไฟล์ต่อไปนี้มีอยู่แล้วในโฟลเดอร์ปลายทาง:"
 
 #: src/remmina_file_editor.c:61
-#, fuzzy
-#| msgid ""
-#| "<tt><big>Supported formats\n"
-#| "• server\n"
-#| "• server:port\n"
-#| "• [server]:port</big></tt>"
 msgid ""
 "<big>Supported formats\n"
 "• server\n"
@@ -1589,15 +1480,13 @@ msgid ""
 "• ID:repeater ID number\n"
 "• unix:///path/socket.sock</big>"
 msgstr ""
-"<big> รูปแบบที่สนับสนุน\n"
-"• เซิร์ฟเวอร์\n"
-"• เซิร์ฟเวอร์[:p ort]\n"
-"รูปแบบเพิ่มเติมของ VNC\n"
-"• ID:หมายเลข ID ทวน\n"
+"<big>รูปแบบที่รองรับ \n"
+"• เซิร์ฟเวอร์ \n"
+"• server[:port] รูปแบบเพิ่มเติมของ VNC\n"
+"• ID: หมายเลข ID ของรีพีทเตอร์\n"
 "• unix:///path/socket.sock</big>"
 
 #: src/remmina_file_editor.c:70
-#, fuzzy
 msgid ""
 "<big>• command in PATH args %h\n"
 "• /path/to/foo -options %h %u\n"
@@ -1612,41 +1501,32 @@ msgid ""
 "connecting.\n"
 "</big>"
 msgstr ""
-"คําสั่ง <big>• ใน PATH args %h\n"
+"<big>• คำสั่งใน PATH args %h\n"
 "• /path/to/foo -options %h %u\n"
 "• %h ถูกแทนที่ด้วยชื่อเซิร์ฟเวอร์\n"
-"• %t ใช้แทนชื่อเซิร์ฟเวอร์ SSH\n"
+"• %t ถูกแทนที่ด้วยชื่อเซิร์ฟเวอร์ SSH\n"
 "• %u ถูกแทนที่ด้วยชื่อผู้ใช้\n"
 "• %U ถูกแทนที่ด้วยชื่อผู้ใช้ SSH\n"
-"• %p ถูกแทนที่ด้วยชื่อส่วนกําหนดค่า Remmina\n"
+"• %p ถูกแทนที่ด้วยชื่อโปรไฟล์ Remmina\n"
 "• %g ถูกแทนที่ด้วยชื่อกลุ่มโปรไฟล์ Remmina\n"
-"• %d ถูกแทนที่ด้วยวันที่และเวลาท้องถิ่นในรูปแบบ ISO 8601\n"
-"ห้ามรันแบบแบ็คกราวนี้\n"
-"</big>"
+"• %d ถูกแทนที่ด้วยวันที่และเวลาท้องถิ่นในรูปแบบ ISO 8601 "
+"อย่ารันในพื้นหลังหากคุณต้องการให้คำสั่งดำเนินการก่อนเชื่อมต่อ </big>"
 
 #: src/remmina_file_editor.c:84
-#, fuzzy
-#| msgid ""
-#| "<tt><big>Supported formats\n"
-#| "• :port\n"
-#| "• server\n"
-#| "• server:port\n"
-#| "• [server]:port\n"
-#| "• username@server:port (SSH protocol only)</big></tt>"
 msgid ""
 "<big>Supported formats\n"
 "• server\n"
 "• server[:port]\n"
 "• username@server[:port] (SSH protocol only)</big>"
 msgstr ""
-"<big> รูปแบบที่สนับสนุน\n"
+"<big>รูปแบบที่รองรับ\n"
 "• เซิร์ฟเวอร์\n"
-"• เซิร์ฟเวอร์[:p ort]\n"
-"• username@server[:p ort] (เฉพาะโปรโตคอล SSH)</big>"
+"• เซิร์ฟเวอร์[:พอร์ต]\n"
+"• ชื่อผู้ใช้@เซิร์ฟเวอร์[:พอร์ต] (เฉพาะโปรโตคอล SSH เท่านั้น)</big>"
 
 #: src/remmina_file_editor.c:172
 msgid "Input is invalid."
-msgstr ""
+msgstr "ข้อมูลอินพุตไม่ถูกต้อง"
 
 #: src/remmina_file_editor.c:250
 msgid "Choose a Remote Desktop Server"
@@ -1662,7 +1542,6 @@ msgid "Resolution"
 msgstr "ความละเอียด"
 
 #: src/remmina_file_editor.c:604
-#, fuzzy
 msgid "Use initial window size"
 msgstr "ใช้ขนาดหน้าต่างเริ่มต้น"
 
@@ -1676,19 +1555,17 @@ msgstr "กำหนดเอง"
 
 #: src/remmina_file_editor.c:658
 msgid "Assistance Mode"
-msgstr ""
+msgstr "โหมดช่วยเหลือ"
 
 #: src/remmina_file_editor.c:1045
 msgid "Keyboard mapping"
 msgstr "การแมปแป้นพิมพ์"
 
 #: src/remmina_file_editor.c:1172
-#, fuzzy
 msgid "Behavior"
 msgstr "พฤติกรรม"
 
 #: src/remmina_file_editor.c:1175
-#, fuzzy
 msgid "Execute a Command"
 msgstr "ดําเนินการคําสั่ง"
 
@@ -1697,7 +1574,6 @@ msgid "Before connecting"
 msgstr "ก่อนการเชื่อมต่อ"
 
 #: src/remmina_file_editor.c:1181
-#, fuzzy
 msgid "command %h %u %t %U %p %g --option"
 msgstr "คําสั่ง %h %u %t %u %p %g --option"
 
@@ -1706,7 +1582,6 @@ msgid "After connecting"
 msgstr "หลังการเชื่อมต่อ"
 
 #: src/remmina_file_editor.c:1188
-#, fuzzy
 msgid "/path/to/command -opt1 arg %h %u %t -opt2 %U %p %g"
 msgstr "/path/to/command -opt1 arg %h %t -opt2 %U %p %g"
 
@@ -1715,32 +1590,28 @@ msgid "Start-up"
 msgstr "เมื่อเปิดโปรแกรม"
 
 #: src/remmina_file_editor.c:1195
-#, fuzzy
 msgid "Auto-start this profile"
-msgstr "เริ่มต้นโปรไฟล์นี้อัตโนมัติ"
+msgstr "เริ่มโปรไฟล์นี้โดยอัตโนมัติ"
 
 #: src/remmina_file_editor.c:1199
-#, fuzzy
-#| msgid "New connection profile"
 msgid "Connection profile security"
-msgstr "การเชื่อมต่อใหม่"
+msgstr "ความปลอดภัยเชื่อมต่อของโปรไฟล์"
 
 #: src/remmina_file_editor.c:1202
 msgid "Require password to connect or edit the profile"
-msgstr ""
+msgstr "ต้องใช้รหัสผ่านเพื่อเชื่อมต่อหรือแก้ไขโปรไฟล์"
 
 #: src/remmina_file_editor.c:1206
 msgid "Unexpected disconnect"
-msgstr ""
+msgstr "การเชื่อมต่อถูกตัดที่ไม่คาดคิด"
 
 #: src/remmina_file_editor.c:1209
 msgid "Keep window from closing if not disconnected by Remmina"
-msgstr ""
+msgstr "ป้องกันไม่ให้หน้าต่างปิดลงหากไม่ได้ตัดการเชื่อมต่อโดย Remmina"
 
 #: src/remmina_file_editor.c:1242
-#, fuzzy
 msgid "SSH Tunnel"
-msgstr "อุโมงค์ SSH"
+msgstr "SSH tunnel"
 
 #: src/remmina_file_editor.c:1243
 msgid "Enable SSH tunnel"
@@ -1764,13 +1635,10 @@ msgid "SSH Authentication"
 msgstr "การยืนยันตัวตนของ SSH"
 
 #: src/remmina_file_editor.c:1346
-#, fuzzy
-#| msgid "SSH private key passphrase"
 msgid "SSH private key file"
 msgstr "ไฟล์คีย์ส่วนตัวของ SSH"
 
 #: src/remmina_file_editor.c:1352 src/remmina_ssh_plugin.c:1508
-#, fuzzy
 msgid "SSH certificate file"
 msgstr "ไฟล์ใบรับรอง SSH"
 
@@ -1783,14 +1651,15 @@ msgid "Advanced"
 msgstr "ขั้นสูง"
 
 #: src/remmina_file_editor.c:1426 data/ui/remmina_main.glade:532
-#, fuzzy
 msgid "Notes"
-msgstr "บันทึก"
+msgstr "บันทึกย่อ"
 
 #: src/remmina_file_editor.c:1558
 #, c-format
 msgid "(%s: %i): Can't validate setting '%s' since 'value' or 'gfe' are NULL!"
 msgstr ""
+"(%s: %i): ไม่สามารถตรวจสอบการตั้งค่า '%s' ได้ เนื่องจาก 'value' หรือ 'gfe' มีค่าเป็น "
+"NULL!"
 
 #: src/remmina_file_editor.c:1562
 #, c-format
@@ -1798,20 +1667,20 @@ msgid ""
 "(%s: %i): Can't validate user input since 'setting_name_to_validate', "
 "'value' or 'gfe' are NULL!"
 msgstr ""
+"(%s: %i): ไม่สามารถตรวจสอบข้อมูลที่ผู้ใช้ป้อนได้เนื่องจาก 'setting_name_to_validate', "
+"'value' หรือ 'gfe' เป็นค่า NULL!"
 
 #. TRANSLATORS: Meta-error. Shouldn't be visible.
 #: src/remmina_file_editor.c:1566 plugins/x2go/x2go_plugin.c:2574
 #: plugins/x2go/x2go_plugin.c:3224
-#, fuzzy
 msgid "Internal error."
-msgstr "ข้อผิดพลาดในการโอนย้าย"
+msgstr "ผิดพลาดภายใน"
 
 #: src/remmina_file_editor.c:1809 src/remmina_file_editor.c:1845
 #: src/remmina_file_editor.c:1866 src/remmina_file_editor.c:1889
-#, fuzzy, c-format
-#| msgid "Could not create SFTP session. %s"
+#, c-format
 msgid "Couldn't validate user input. %s"
-msgstr "การสร้างวาระ SFTP ล้มเหลว: %s"
+msgstr "ไม่สามารถตรวจสอบข้อมูลที่ผู้ใช้ป้อนได้ %s"
 
 #: src/remmina_file_editor.c:1833
 msgid "Default settings saved."
@@ -1827,9 +1696,8 @@ msgid "Save as Default"
 msgstr "บันทึกเป็นค่าเริ่มต้น"
 
 #: src/remmina_file_editor.c:1930
-#, fuzzy
 msgid "Use the current settings as the default for all new connection profiles"
-msgstr "ใช้การตั้งค่าปัจจุบันเป็นค่าเริ่มต้นสําหรับโปรไฟล์การเชื่อมต่อใหม่ทั้งหมด"
+msgstr "ใช้การตั้งค่าปัจจุบันเป็นค่าเริ่มต้นสำหรับโปรไฟล์เชื่อมต่อใหม่ทั้งหมด"
 
 #: src/remmina_file_editor.c:1938 data/ui/remmina_main.glade:161
 #, fuzzy
@@ -1846,17 +1714,17 @@ msgid "Quick Connect"
 msgstr "เชื่อมต่อด่วน"
 
 #: src/remmina_file_editor.c:2089
-#, fuzzy, c-format
+#, c-format
 msgid "Use '%s' as subgroup delimiter"
-msgstr "ใช้ '%s' เป็นตัวคั่นกลุ่มย่อย"
+msgstr "ใช้ '%s' เป็นตัวแบ่งกลุ่มย่อย"
 
 #: src/remmina_file_editor.c:2094 data/ui/remmina_main.glade:502
 msgid "Labels"
-msgstr ""
+msgstr "ป้ายกำกับ"
 
 #: src/remmina_file_editor.c:2108
 msgid "Label1,Label2"
-msgstr ""
+msgstr "ป้ายกำกับ1,ป้ายกำกับ2"
 
 #: src/remmina_file_editor.c:2180 src/remmina_file_editor.c:2199
 #, c-format

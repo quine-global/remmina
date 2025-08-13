@@ -2133,11 +2133,11 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                         <property name="margin-start">18</property>
                         <property name="margin-bottom">18</property>
                         <property name="label" translatable="yes">Remove colour theme</property>
+                        <layout>
+                          <property name="column">0</property>
+                          <property name="row">18</property>
+                        </layout>
                       </object>
-                      <packing>
-                        <property name="left-attach">0</property>
-                        <property name="top-attach">18</property>
-                      </packing>
                     </child>
                     <child>
                       <object class="GtkButton" id="button_term_cs_remover">
@@ -2148,12 +2148,11 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                         <property name="margin-bottom">18</property>
                         <property name="label" translatable="yes">Remove</property>
                         <signal name="clicked" handler="remmina_pref_on_color_scheme_removed" swapped="no"/>
+                        <layout>
+                          <property name="column">1</property>
+                          <property name="row">18</property>
+                        </layout>
                       </object>
-                      <packing>
-                        <property name="left-attach">1</property>
-                        <property name="top-attach">18</property>
-                        <property name="width">2</property>
-                      </packing>
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_terminal_bright_colors">
