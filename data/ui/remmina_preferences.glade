@@ -603,11 +603,10 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                         <property name="margin-end">18</property>
                         <layout>
                           <property name="column">0</property>
-                          <property name="row">6</property>
+                          <property name="row">7</property>
                         </layout>
                         <!-- <property name="draw-indicator">True</property> -->
-                      </object>
-                    </child>
+                      </object>                    </child>
                     <child>
                       <object class="GtkCheckButton" id="checkbutton_appearance_hide_toolbar">
                         <property name="label" translatable="yes">Hide the toolbar shown in the tabbed interface</property>
@@ -619,7 +618,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                         <property name="margin-end">18</property>
                         <layout>
                           <property name="column">0</property>
-                          <property name="row">5</property>
+                          <property name="row">6</property>
                         </layout>
                         <!-- <property name="draw-indicator">True</property> -->
                       </object>
@@ -703,7 +702,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                         <!-- <property name="draw-indicator">True</property> -->
                         <layout>
                           <property name="column">0</property>
-                          <property name="row">7</property>
+                          <property name="row">8</property>
                         </layout>
                       </object>
                     </child>
@@ -743,6 +742,34 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                       </object>
                     </child>
                     <child>
+                      <object class="GtkLabel" id="label_fullscreen_toolbar_delay">
+                        <property name="visible">True</property>
+                        <property name="can-focus">False</property>
+                        <property name="halign">start</property>
+                        <property name="margin-start">18</property>
+                        <property name="margin-end">6</property>
+                        <property name="label" translatable="yes">Fullscreen toolbar delay (in seconds)</property>
+                        <property name="selectable">True</property>
+                         <layout>
+                          <property name="column">0</property>
+                          <property name="row">4</property>
+                        </layout>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkEntry" id="entry_fullscreen_toolbar_delay">
+                        <property name="visible">True</property>
+                        <property name="can-focus">True</property>
+                        <property name="margin-end">18</property>
+                        <property name="max-length">3</property>
+                        <property name="width-chars">24</property>
+                         <layout>
+                          <property name="column">1</property>
+                          <property name="row">4</property>
+                        </layout>
+                      </object>
+                    </child>
+                    <child>
                       <object class="GtkCheckButton" id="checkbutton_appearance_hide_searchbar">
                         <property name="label" translatable="yes">Hide the search bar shown in the main window</property>
                         <property name="visible">True</property>
@@ -754,10 +781,9 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                         <!-- <property name="draw-indicator">True</property> -->
                         <layout>
                           <property name="column">0</property>
-                          <property name="row">4</property>
+                          <property name="row">5</property>
                         </layout>
-                      </object>
-                    </child>
+                      </object>                    </child>
                     <child>
                       <object class="GtkCheckButton" id="checkbutton_dark_theme">
                         <property name="label" translatable="yes">Prefer dark theme</property>
@@ -771,10 +797,9 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                         <!-- <property name="draw-indicator">True</property> -->
                         <layout>
                           <property name="column">0</property>
-                          <property name="row">8</property>
+                          <property name="row">11</property>
                         </layout>
-                      </object>
-                    </child>
+                      </object>                    </child>
                     <child>
                       <object class="GtkCheckButton" id="checkbutton_appearance_show_notes">
                         <property name="label" translatable="yes">Always show notes</property>
@@ -810,7 +835,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                           <property name="row">10</property>
                         </layout>
                       </object>
-                      
                     </child>
                     <child>
                       <object class="GtkCheckButton" id="checkbutton_appearance_start_fullscreen">
@@ -822,6 +846,10 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                         <property name="margin-start">18</property>
                         <property name="margin-end">18</property>
                         <property name="active">True</property>
+                        <layout>
+                          <property name="column">0</property>
+                          <property name="row">12</property>
+                        </layout>
                       </object>
                     </child>
                     <child>
@@ -835,6 +863,10 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                         <property name="margin-end">18</property>
                         <property name="margin-bottom">18</property>
                         <property name="active">True</property>
+                        <layout>
+                          <property name="column">0</property>
+                          <property name="row">13</property>
+                        </layout>
                       </object>
                     </child>
                     <child>

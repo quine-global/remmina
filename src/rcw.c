@@ -2754,6 +2754,7 @@ static gboolean rcw_floating_toolbar_on_enter(GtkWidget* self, gdouble x, gdoubl
 {
 	TRACE_CALL(__func__);
 	rcw_floating_toolbar_show(cnnwin, TRUE);
+	sleep(remmina_pref.fullscreen_toolbar_delay);
 	return TRUE;
 }
 
@@ -4486,6 +4487,7 @@ GtkWidget *rcw_open_from_file_full(RemminaFile *remminafile, GCallback disconnec
 	/* Create the scrolled container */
 	scalemode = get_current_allowed_scale_mode(cnnobj, NULL, NULL);
 	cnnobj->scrolled_container = rco_create_scrolled_container(scalemode, view_mode);
+    remmina_protocol_widget_set_current_scale_mode(REMMINA_PROTOCOL_WIDGET(cnnobj->proto), scalemode);
 
 	if (GTK_IS_SCROLLED_WINDOW(cnnobj->scrolled_container)){
 		gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(cnnobj->scrolled_container), cnnobj->viewport);
