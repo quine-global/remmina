@@ -3432,6 +3432,7 @@ void rco_closewin(RemminaProtocolWidget *gp)
 			cnnobj->aspectframe = NULL;
 			cnnobj->viewport = NULL;
 			cnnobj->scrolled_container = NULL;
+			cnnobj->proto = NULL;
 			/* we cannot invalidate cnnobj->proto, because it can be already been
 			 * detached from the widget hierarchy in rco_on_disconnect() */
 		}
@@ -3441,6 +3442,7 @@ void rco_closewin(RemminaProtocolWidget *gp)
 		g_free(cnnobj);
 		gp->cnnobj = NULL;
 	}
+
 
 	remmina_application_condexit(REMMINA_CONDEXIT_ONDISCONNECT);
 }
@@ -4256,7 +4258,7 @@ void rco_on_disconnect(RemminaProtocolWidget *gp, gpointer data)
 	pparent = gtk_widget_get_parent(cnnobj->proto);
 	if (pparent != NULL) {
 		g_object_ref(cnnobj->proto);
-		//gtk_container_remove(GTK_CONTAINER(pparent), cnnobj->proto);
+		//gtk_container_remove(GTK_CONTAINER(pparent), cnnobj->proto); //TODO GTK4
 	}
 
 	cnnobj->connected = FALSE;

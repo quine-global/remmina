@@ -1039,6 +1039,9 @@ gboolean remmina_rdp_event_on_clipboard(GdkClipboard *clipboard, GdkEvent *event
 	/* Signal handler for GTK clipboard owner-change */
 	TRACE_CALL(__func__);
 	RemminaPluginRdpEvent rdp_event = { 0 };
+	if (gp == NULL){
+		return;
+	}
 	/* Usually "owner-change" is fired when a user presses "COPY" on the client
 	 * OR when this plugin calls gtk_clipboard_set_with_owner()
 	 * after receiving a RDP server format list in remmina_rdp_cliprdr_server_format_list()
@@ -1132,8 +1135,9 @@ void remmina_rdp_event_init(RemminaProtocolWidget *gp)
 
 
 	GtkEventControllerMotion* motion_event_controller = (GtkEventControllerMotion*)gtk_event_controller_motion_new();
+	rfi->motion_controller = motion_event_controller;
 	gtk_widget_add_controller(GTK_WIDGET(rfi->drawing_area), GTK_EVENT_CONTROLLER(motion_event_controller));
-	g_signal_connect(motion_event_controller, "motion", G_CALLBACK(remmina_rdp_event_on_motion), gp);
+	rfi->motion_handler = g_signal_connect(motion_event_controller, "motion", G_CALLBACK(remmina_rdp_event_on_motion), gp);
 
 
 
@@ -1233,6 +1237,10 @@ void remmina_rdp_event_uninit(RemminaProtocolWidget *gp)
 	if (rfi->delayed_monitor_layout_handler) {
 		g_source_remove(rfi->delayed_monitor_layout_handler);
 		rfi->delayed_monitor_layout_handler = 0;
+	}
+	if (rfi->motion_handler) {
+		g_signal_handler_disconnect(G_OBJECT(rfi->motion_controller), rfi->motion_handler);
+		rfi->motion_handler = NULL;
 	}
 	if (rfi->ui_handler) {
 		g_source_remove(rfi->ui_handler);

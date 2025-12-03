@@ -984,10 +984,12 @@ JsonNode *remmina_info_stats_get_python()
 		json_builder_end_object(b);
 		r = json_builder_get_root(b);
 		g_object_unref(b);
+		g_free(version);
 		return r;
 	}
 	else
 	{
+		g_free(version);
 		return NULL;
 	}
 }

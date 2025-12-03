@@ -358,6 +358,8 @@ struct rf_context {
 	gdouble 		cur_pos_x;
 	gdouble			cur_pos_y;
 	guint			delayed_monitor_layout_handler;
+	GObject*		motion_controller;
+	guint			motion_handler;
 	gboolean		use_client_keymap;
 
 	gint			srcBpp;

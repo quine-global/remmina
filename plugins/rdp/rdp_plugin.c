@@ -2699,6 +2699,10 @@ static gboolean complete_cleanup_on_main_thread(gpointer data)
 	RemminaProtocolWidget *gp;
 
 	remmina_rdp_clipboard_free(rfi);
+
+	gp = rfi->protocol_widget;
+	if (GET_PLUGIN_DATA(gp) == NULL) orphaned = true; else orphaned = false;
+
 	if (!orphaned) remmina_rdp_event_uninit(gp);
 	gdi_free(rfi->clientContext.context.instance);
 
