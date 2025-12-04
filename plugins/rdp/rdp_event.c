@@ -890,6 +890,13 @@ static gboolean remmina_rdp_event_on_key_real(GtkWidget *widget, guint keyval, g
 	DWORD scancode = 0;
 	int ik;
 
+	// When we send our own event we don't know the hardware keycode
+	// so look it up based on the keyval
+	if (keycode == -1){
+		GdkDisplay *display = gdk_display_get_default();
+		keycode = remmina_public_get_keycode_for_keyval(display, keyval);
+	}
+
 	if (!rfi || !rfi->connected || rfi->is_reconnecting)
 		return FALSE;
 
@@ -1024,12 +1031,12 @@ static gboolean remmina_rdp_event_on_key_real(GtkWidget *widget, guint keyval, g
 }
 
 
-static gboolean remmina_rdp_event_on_key_press(GtkWidget *widget, guint keyval, guint keycode, GdkModifierType state, RemminaProtocolWidget *gp)
+gboolean remmina_rdp_event_on_key_press(GtkWidget *widget, guint keyval, guint keycode, GdkModifierType state, RemminaProtocolWidget *gp)
 {
 	return remmina_rdp_event_on_key_real(widget, keyval, keycode, state, gp, TRUE);
 }
 
-static gboolean remmina_rdp_event_on_key_release(GtkWidget *widget, guint keyval, guint keycode, GdkModifierType state, RemminaProtocolWidget *gp)
+gboolean remmina_rdp_event_on_key_release(GtkWidget *widget, guint keyval, guint keycode, GdkModifierType state, RemminaProtocolWidget *gp)
 {
 	return remmina_rdp_event_on_key_real(widget, keyval, keycode, state, gp, False);
 }

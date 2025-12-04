@@ -1518,11 +1518,12 @@ static int remmina_rdp_set_printers(void *user_data, unsigned flags, cups_dest_t
 static void remmina_rdp_send_ctrlaltdel(RemminaProtocolWidget *gp)
 {
 	TRACE_CALL(__func__);
-	guint keys[] = { GDK_KEY_Control_L, GDK_KEY_Alt_L, GDK_KEY_Delete };
-	rfContext *rfi = GET_PLUGIN_DATA(gp);
-
-	remmina_plugin_service->protocol_plugin_send_keys_signals(rfi->drawing_area,
-								  keys, G_N_ELEMENTS(keys), GDK_KEY_PRESS | GDK_KEY_RELEASE); //TODO gtk4
+	remmina_rdp_event_on_key_press(NULL, GDK_KEY_Control_L, -1, GDK_NO_MODIFIER_MASK, gp);
+	remmina_rdp_event_on_key_press(NULL, GDK_KEY_Alt_L, -1, GDK_NO_MODIFIER_MASK, gp);
+	remmina_rdp_event_on_key_press(NULL, GDK_KEY_Delete, -1, GDK_NO_MODIFIER_MASK, gp);
+	remmina_rdp_event_on_key_release(NULL, GDK_KEY_Control_L, -1, GDK_NO_MODIFIER_MASK, gp);
+	remmina_rdp_event_on_key_release(NULL, GDK_KEY_Alt_L, -1, GDK_NO_MODIFIER_MASK, gp);
+	remmina_rdp_event_on_key_release(NULL, GDK_KEY_Delete, -1, GDK_NO_MODIFIER_MASK, gp);
 }
 
 static gboolean remmina_rdp_set_connection_type(rdpSettings *settings, guint32 type)
