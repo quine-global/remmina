@@ -1022,16 +1022,6 @@ static void remmina_plugin_vnc_chat_on_destroy(RemminaProtocolWidget *gp)
 	remmina_plugin_vnc_event_push(gp, REMMINA_PLUGIN_VNC_EVENT_CHAT_CLOSE, NULL, NULL, NULL);
 }
 
-/* Send CTRL+ALT+DEL keys keystrokes to the plugin drawing_area widget */
-static void remmina_plugin_vnc_send_ctrlaltdel(RemminaProtocolWidget *gp)
-{
-	TRACE_CALL(__func__);
-	guint keys[] = { GDK_KEY_Control_L, GDK_KEY_Alt_L, GDK_KEY_Delete };
-	RemminaPluginVncData *gpdata = GET_PLUGIN_DATA(gp);
-
-	remmina_plugin_service->protocol_plugin_send_keys_signals(gpdata->drawing_area,
-								  keys, G_N_ELEMENTS(keys), GDK_KEY_PRESS | GDK_KEY_RELEASE);
-}
 
 static gboolean remmina_plugin_vnc_close_chat(RemminaProtocolWidget *gp)
 {
@@ -1723,6 +1713,18 @@ static gboolean remmina_plugin_vnc_on_key_release(GtkWidget *widget, guint keyva
 	remmina_plugin_vnc_release_key(gp, keycode);
 
 	return TRUE;
+}
+
+/* Send CTRL+ALT+DEL keys keystrokes to the plugin drawing_area widget */
+static void remmina_plugin_vnc_send_ctrlaltdel(RemminaProtocolWidget *gp)
+{
+	TRACE_CALL(__func__);
+	remmina_plugin_vnc_on_key_press(NULL, GDK_KEY_Control_L, -1, GDK_NO_MODIFIER_MASK, gp);
+	remmina_plugin_vnc_on_key_press(NULL, GDK_KEY_Alt_L, -1, GDK_NO_MODIFIER_MASK, gp);
+	remmina_plugin_vnc_on_key_press(NULL, GDK_KEY_Delete, -1, GDK_NO_MODIFIER_MASK, gp);
+	remmina_plugin_vnc_on_key_release(NULL, GDK_KEY_Control_L, -1, GDK_NO_MODIFIER_MASK, gp);
+	remmina_plugin_vnc_on_key_release(NULL, GDK_KEY_Alt_L, -1, GDK_NO_MODIFIER_MASK, gp);
+	remmina_plugin_vnc_on_key_release(NULL, GDK_KEY_Delete, -1, GDK_NO_MODIFIER_MASK, gp);
 }
 
 static void remmina_plugin_vnc_on_cuttext_request(GdkClipboard *clipboard, GAsyncResult *res, RemminaProtocolWidget *gp)
