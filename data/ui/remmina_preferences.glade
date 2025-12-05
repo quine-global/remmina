@@ -72,16 +72,19 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                       </object>
                     </child>
                     <child>
-                      <object class="GtkComboBoxText" id="comboboxtext_options_double_click">
+                      <object class="GtkDropDown" id="comboboxtext_options_double_click">
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="margin-start">6</property>
                         <property name="margin-end">18</property>
-                        <property name="popup-fixed-width">False</property>
-                        <items>
-                          <item translatable="yes">Open connection</item>
-                          <item translatable="yes">Edit settings</item>
-                        </items>
+                        <property name="model">
+                          <object class="GtkStringList">
+                            <items>
+                              <item translatable="yes">Open connection</item>
+                              <item translatable="yes">Edit settings</item>
+                            </items>
+                          </object>
+                        </property>
                         <layout>
                           <property name="column">1</property>
                           <property name="row">4</property>
@@ -105,18 +108,21 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                       </object>
                     </child>
                     <child>
-                      <object class="GtkComboBoxText" id="comboboxtext_options_scale_quality">
+                      <object class="GtkDropDown" id="comboboxtext_options_scale_quality">
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="margin-start">6</property>
                         <property name="margin-end">18</property>
-                        <property name="popup-fixed-width">False</property>
-                        <items>
-                          <item translatable="yes">Nearest</item>
-                          <item translatable="yes">Tiles</item>
-                          <item translatable="yes">Bilinear</item>
-                          <item translatable="yes">Hyper</item>
-                        </items>
+                        <property name="model">
+                          <object class="GtkStringList">
+                            <items>
+                              <item translatable="yes">Nearest</item>
+                              <item translatable="yes">Tiles</item>
+                              <item translatable="yes">Bilinear</item>
+                              <item translatable="yes">Hyper</item>
+                            </items>
+                          </object>
+                        </property>
                         <layout>
                           <property name="column-span">2</property>
                           <property name="column">1</property>
@@ -606,7 +612,8 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                           <property name="row">7</property>
                         </layout>
                         <!-- <property name="draw-indicator">True</property> -->
-                      </object>                    </child>
+                      </object>
+                    </child>
                     <child>
                       <object class="GtkCheckButton" id="checkbutton_appearance_hide_toolbar">
                         <property name="label" translatable="yes">Hide the toolbar shown in the tabbed interface</property>
@@ -638,17 +645,21 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                       </object>
                     </child>
                     <child>
-                      <object class="GtkComboBoxText" id="comboboxtext_appearance_view_mode">
+                      <object class="GtkDropDown" id="comboboxtext_appearance_view_mode">
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="margin-start">6</property>
                         <property name="margin-end">18</property>
-                        <items>
-                          <item translatable="yes">Automatic</item>
-                          <item translatable="yes">Scrolled window</item>
-                          <item translatable="yes">Scrolled fullscreen</item>
-                          <item translatable="yes">Viewport fullscreen</item>
-                        </items>
+                        <property name="model">
+                          <object class="GtkStringList">
+                            <items>
+                              <item translatable="yes">Automatic</item>
+                              <item translatable="yes">Scrolled window</item>
+                              <item translatable="yes">Scrolled fullscreen</item>
+                              <item translatable="yes">Viewport fullscreen</item>
+                            </items>
+                          </object>
+                        </property>
                         <layout>
                           <property name="column">1</property>
                           <property name="row">2</property>
@@ -671,17 +682,21 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                       </object>
                     </child>
                     <child>
-                      <object class="GtkComboBoxText" id="comboboxtext_appearance_tab_interface">
+                      <object class="GtkDropDown" id="comboboxtext_appearance_tab_interface">
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="margin-start">6</property>
                         <property name="margin-end">18</property>
-                        <items>
-                          <item id="0" translatable="yes">By group</item>
-                          <item id="1" translatable="yes">By protocol</item>
-                          <item id="2" translatable="yes">Per connection</item>
-                          <item id="3" translatable="yes">None</item>
-                        </items>
+                        <property name="model">
+                          <object class="GtkStringList">
+                            <items>
+                              <item translatable="yes">By group</item>
+                              <item translatable="yes">By protocol</item>
+                              <item translatable="yes">Per connection</item>
+                              <item translatable="yes">None</item>
+                            </items>
+                          </object>
+                        </property>
                         <layout>
                           <property name="column">1</property>
                           <property name="column-span">2</property>
@@ -722,18 +737,21 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                       </object>
                     </child>
                     <child>
-                      <object class="GtkComboBoxText" id="comboboxtext_appearance_fullscreen_toolbar_visibility">
+                      <object class="GtkDropDown" id="comboboxtext_appearance_fullscreen_toolbar_visibility">
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="margin-start">6</property>
                         <property name="margin-end">18</property>
-                        <property name="active-id">0</property>
-                        <items>
-                          <item id="0" translatable="yes">Peeking</item>
-                          <item id="1" translatable="yes">Hidden</item>
-                          <item id="2" translatable="yes">Off</item>
-                          <item id="3" translatable="yes">Minimal</item>
-                        </items>
+                        <property name="model">
+                          <object class="GtkStringList">
+                            <items>
+                              <item translatable="yes">Peeking</item>
+                              <item translatable="yes">Hidden</item>
+                              <item translatable="yes">Off</item>
+                              <item translatable="yes">Minimal</item>
+                            </items>
+                          </object>
+                        </property>
                         <layout>
                           <property name="column">1</property>
                           <property name="row">3</property>
@@ -783,7 +801,8 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                           <property name="column">0</property>
                           <property name="row">5</property>
                         </layout>
-                      </object>                    </child>
+                      </object>
+                    </child>
                     <child>
                       <object class="GtkCheckButton" id="checkbutton_dark_theme">
                         <property name="label" translatable="yes">Prefer dark theme</property>
@@ -799,7 +818,8 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                           <property name="column">0</property>
                           <property name="row">11</property>
                         </layout>
-                      </object>                    </child>
+                      </object>
+                    </child>
                     <child>
                       <object class="GtkCheckButton" id="checkbutton_appearance_show_notes">
                         <property name="label" translatable="yes">Always show notes</property>
@@ -1482,19 +1502,23 @@ It changes the background colour of connection names in the Remmina connection t
                       </object>
                     </child>
                     <child>
-                      <object class="GtkComboBoxText" id="comboboxtext_options_ssh_loglevel">
+                      <object class="GtkDropDown" id="comboboxtext_options_ssh_loglevel">
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="margin-start">6</property>
                         <property name="margin-end">18</property>
                         <property name="margin-top">18</property>
-                        <items>
-                          <item id="0" translatable="yes">No logging at all</item>
-                          <item id="1" translatable="yes">Rare conditions or warnings</item>
-                          <item id="2" translatable="yes">API-accessible entrypoints</item>
-                          <item id="3" translatable="yes">Lower level protocol info, packet level</item>
-                          <item id="4" translatable="yes">Function entering and leaving</item>
-                        </items>
+                        <property name="model">
+                          <object class="GtkStringList">
+                            <items>
+                              <item translatable="yes">No logging at all</item>
+                              <item translatable="yes">Rare conditions or warnings</item>
+                              <item translatable="yes">API-accessible entrypoints</item>
+                              <item translatable="yes">Lower level protocol info, packet level</item>
+                              <item translatable="yes">Function entering and leaving</item>
+                            </items>
+                          </object>
+                        </property>
                         <layout>
                           <property name="column">1</property>
                           <property name="row">0</property>
@@ -1836,7 +1860,7 @@ It changes the background colour of connection names in the Remmina connection t
                       </object>
                     </child>
                     <child>
-                      <object class="GtkComboBoxText" id="comboboxtext_security_enc_method">
+                      <object class="GtkDropDown" id="comboboxtext_security_enc_method">
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="tooltip-text" translatable="yes">These are the encryption methods used by Remmina to store passwords.
@@ -1847,11 +1871,15 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                         <property name="valign">center</property>
                         <property name="margin-start">6</property>
                         <property name="margin-end">18</property>
-                        <items>
-                          <item id="1" translatable="yes">Intermediate (+64 MiB RAM)</item>
-                          <item id="2" translatable="yes">Strong (+256 MiB, ~2009 CPU)</item>
-                          <item id="3" translatable="yes">Sensitive (+1 GiB, ~2014 CPU)</item>
-                        </items>
+                        <property name="model">
+                          <object class="GtkStringList">
+                            <items>
+                              <item translatable="yes">Intermediate (+64 MiB RAM)</item>
+                              <item translatable="yes">Strong (+256 MiB, ~2009 CPU)</item>
+                              <item translatable="yes">Sensitive (+1 GiB, ~2014 CPU)</item>
+                            </items>
+                          </object>
+                        </property>
                         <layout>
                           <property name="column">1</property>
                           <property name="row">5</property>

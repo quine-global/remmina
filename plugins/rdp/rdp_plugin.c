@@ -3353,7 +3353,7 @@ static RemminaProtocolPlugin remmina_rdp =
 {
 	REMMINA_PLUGIN_TYPE_PROTOCOL,                   // Type
 	"RDP",                                          // Name
-	N_("RDP - Remote Desktop Protocol"),            // Description
+	N_("Remote Desktop Protocol"),            		// Description
 	GETTEXT_PACKAGE,                                // Translation domain
 	remmina_plugin_rdp_version,                     // Version number
 	"org.remmina.Remmina-rdp-symbolic",             // Icon for normal connection

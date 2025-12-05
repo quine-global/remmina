@@ -1696,7 +1696,7 @@ static RemminaProtocolPlugin remmina_plugin_ssh =
 {
 	REMMINA_PLUGIN_TYPE_PROTOCOL,                   /**< Type */
 	"SSH",                                          /**< Name */
-	N_("SSH - Secure Shell"),                       /**< Description */
+	N_("Secure Shell"),                             /**< Description */
 	GETTEXT_PACKAGE,                                /**< Translation domain */
 	VERSION,                                        /**< Version number */
 	"org.remmina.Remmina-ssh-symbolic",             /**< Icon for normal connection */
