@@ -89,7 +89,7 @@ static void remmina_unlock_unlock_clicked(GtkButton *btn, gpointer user_data)
 	unlock_password = remmina_pref_get_value("unlock_password");
 	entry_passwd = gtk_editable_get_text(GTK_EDITABLE(remmina_unlock_dialog->entry_unlock));
 	rc = remmina_sodium_pwhash_str_verify(unlock_password, entry_passwd);
-
+	g_free(unlock_password);
 	if (rc == 0) {
 		REMMINA_DEBUG("Password verified");
 		remmina_unlock_dialog->retval = TRUE;

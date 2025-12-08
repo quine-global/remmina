@@ -513,13 +513,15 @@ void remmina_pref_init(void)
 		remmina_pref.datadir_path = g_strdup("");
 
 	if (g_key_file_has_key(gkeyfile, "remmina_pref", "remmina_file_name", NULL)) {
-		if (strcmp(g_key_file_get_string(gkeyfile, "remmina_pref", "remmina_file_name", NULL), "") != 0) {
+		gchar* temp_string = g_key_file_get_string(gkeyfile, "remmina_pref", "remmina_file_name", NULL);
+		if (strcmp(temp_string, "") != 0) {
 			remmina_pref.remmina_file_name = g_key_file_get_string(gkeyfile, "remmina_pref", "remmina_file_name", NULL);
 		}
 		else {
 			REMMINA_DEBUG("remmina_file_name in config is empty, setting to %%G_%%P_%%N_%%h");
 			remmina_pref.remmina_file_name = g_strdup("%G_%P_%N_%h");
 		}
+		g_free(temp_string);
 	}
 	else {
 		remmina_pref.remmina_file_name = g_strdup("%G_%P_%N_%h");

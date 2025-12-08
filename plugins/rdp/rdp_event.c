@@ -850,6 +850,7 @@ static void remmina_rdp_event_init_keymap(rfContext *rfi, const gchar *strmap)
 
 	if (strmap == NULL || strmap[0] == 0) {
 		rfi->keymap = NULL;
+		g_free(strmap);
 		return;
 	}
 	s = strmap;
@@ -873,6 +874,7 @@ static void remmina_rdp_event_init_keymap(rfContext *rfi, const gchar *strmap)
 		g_array_unref(rfi->keymap);
 		rfi->keymap = NULL;
 	}
+	g_free(strmap);
 }
 
 

@@ -1684,6 +1684,8 @@ static void rcw_create_toolbar_connection_menu(GSimpleActionGroup* actions, Remm
 				g_signal_connect (action, "activate", G_CALLBACK (rcw_toolbar_menu_on_launch_item), menuitem);
 				g_action_map_add_action (G_ACTION_MAP (actions), G_ACTION (action));
 			}
+			g_free(name);
+			g_free(group);
 		}
 		g_dir_close(dir);
 	}
@@ -1949,9 +1951,6 @@ void rcw_toolbar_preferences_check(RemminaConnectionObject *cnnobj,
 				   const gchar *domain, gboolean enabled)
 {
 	TRACE_CALL(__func__);
-	GtkWidget *menuitem;
-
-	menuitem = gtk_toggle_button_new_with_label(g_dgettext(domain, (const gchar *)feature->opt3));
 
 	if (enabled) {
 		gboolean initial_value = remmina_file_get_int(cnnobj->remmina_file, feature->opt2, 0);
@@ -1975,9 +1974,6 @@ void rcw_toolbar_preferences_check(RemminaConnectionObject *cnnobj,
 		g_menu_append_item(G_MENU(cnnobj->preference_menu), menuitem);
 
 	} 
-	else {
-		gtk_widget_set_sensitive(menuitem, FALSE);
-	}
 }
 
 static void rcw_toolbar_preferences(GtkWidget *toggle, RemminaConnectionWindow *cnnwin)
@@ -3409,6 +3405,20 @@ static GtkWidget *nb_find_page_by_cnnobj(GtkNotebook *notebook, RemminaConnectio
 	return found_page;
 }
 
+void cnnobj_cleanup(RemminaConnectionObject* cnnobj){
+	TRACE_CALL(__func__);
+	cnnobj->remmina_file = NULL;
+	//TODO gtk4 handle freeing more allcoated memory that belongs 
+	//to each of these values
+	g_free(cnnobj->toolbar_menu);
+	g_free(cnnobj->preference_menu);
+	g_free(cnnobj->connections_menu);
+	g_free(cnnobj->aspectframe);
+	g_free(cnnobj->viewport);
+	g_free(cnnobj->scrolled_container);
+	g_free(cnnobj);
+	
+}
 
 void rco_closewin(RemminaProtocolWidget *gp)
 {
@@ -3438,8 +3448,7 @@ void rco_closewin(RemminaProtocolWidget *gp)
 		}
 	}
 	if (cnnobj) {
-		cnnobj->remmina_file = NULL;
-		g_free(cnnobj);
+		cnnobj_cleanup(cnnobj);
 		gp->cnnobj = NULL;
 	}
 
