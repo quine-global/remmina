@@ -1969,6 +1969,7 @@ static GError *remmina_file_editor_update(RemminaFileEditor *	gfe,
 	remmina_file_set_string(priv->remmina_file, "group",
 				(priv->group_widget ? remmina_public_dropdown_entry_get_active_text(priv->group_widget) : NULL));
 
+	protocol = remmina_public_dropdown_get_protocol_from_active_text(GTK_DROP_DOWN(priv->protocol_dropdown));
 	remmina_file_set_string(priv->remmina_file, "protocol", remmina_public_dropdown_get_protocol_from_active_text(GTK_DROP_DOWN(priv->protocol_dropdown)));
 
 	remmina_file_set_string(priv->remmina_file, "server",
