@@ -247,15 +247,10 @@ GtkWidget* remmina_public_create_dropdown_entry(const gchar *text, const gchar *
 	return dropdown_entry;
 }
 
-gchar* remmina_public_dropdown_entry_get_active_text(GtkWidget *dropdown_entry)
-{
-	// Return active text from the entry
-	// The dropdown part of the widget can be ignored here,
-	// since selecting from the dropdown adds the text entry
+GtkWidget* remmina_public_dropdown_entry_get_entry_widget(GtkWidget *dropdown_entry) {
+	// Return entry part of the dropdown_entry widget
 	TRACE_CALL(__func__);
 	GtkWidget *entry;
-	GtkEntryBuffer *buf;
-	gchar* active_text;
 
 	// Entry should always be first child of dropdown_entry but check in case no
 	entry = gtk_widget_get_first_child(dropdown_entry);
@@ -265,6 +260,20 @@ gchar* remmina_public_dropdown_entry_get_active_text(GtkWidget *dropdown_entry)
 			return NULL;
 		}
 	}
+	return entry;
+}
+
+gchar* remmina_public_dropdown_entry_get_active_text(GtkWidget *dropdown_entry)
+{
+	// Return active text from the entry
+	// The dropdown part of the widget can be ignored here
+	// since selecting from the dropdown adds the text entry
+	TRACE_CALL(__func__);
+	GtkWidget *entry;
+	GtkEntryBuffer *buf;
+	gchar* active_text;
+
+	entry = remmina_public_dropdown_entry_get_entry_widget(dropdown_entry);
 
 	if (entry == NULL) {
 		return NULL;
@@ -273,6 +282,32 @@ gchar* remmina_public_dropdown_entry_get_active_text(GtkWidget *dropdown_entry)
 	buf = gtk_entry_get_buffer(entry);
 	active_text = gtk_entry_buffer_get_text(buf);
 	return active_text;
+}
+
+guint remmina_public_dropdown_get_index_from_string(GtkDropDown *dropdown, gchar* menu_str) {
+	// Return index of string in dropdown menu for use in gtk_drop_down_set_selected
+	GListStore *store;
+	guint n_items;
+	gchar *str;
+
+	store = G_LIST_STORE(gtk_drop_down_get_model(dropdown));
+	n_items = g_list_model_get_n_items(G_LIST_MODEL(store));
+
+	for (guint i = 0; i < n_items; i++) {
+		g_autoptr(GObject) item = g_list_model_get_item(G_LIST_MODEL(store), i); 
+		if (GTK_IS_STRING_OBJECT(item)) {
+			str = gtk_string_object_get_string(GTK_STRING_OBJECT(item));
+			if (g_strcmp0(str, menu_str) == 0) {
+				return i;
+			}
+		}
+	}
+
+	if (str != NULL) {
+		g_free(str);
+	}
+
+	return 0;
 }
 
 GtkWidget*
