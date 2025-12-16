@@ -1726,6 +1726,7 @@ static void remmina_file_editor_protocol_dropdown_on_changed(GtkDropDown *dropdo
 	TRACE_CALL(__func__);
 	RemminaFileEditorPriv *priv = gfe->priv;
 	gchar *protocol;
+	gchar *label;
 
 	if (priv->config_container) {
 		priv->config_container = NULL;
@@ -1756,10 +1757,18 @@ static void remmina_file_editor_protocol_dropdown_on_changed(GtkDropDown *dropdo
 
 	g_hash_table_remove_all(priv->setting_widgets);
 
-	protocol = remmina_public_dropdown_get_protocol_from_active_text(dropdown);
-
+	// If editing remmina file, grab protocol from remmina file
+	if (priv->remmina_file && remmina_file_get_string(priv->remmina_file, "protocol") != NULL && g_strcmp0(remmina_file_get_string(priv->remmina_file, "protocol"), "") != 0) {
+		protocol = remmina_file_get_string(priv->remmina_file, "protocol");
+	}
+	else {
+		protocol = remmina_public_dropdown_get_protocol_from_active_text(dropdown);
+	}
+	
 	if (protocol != NULL) {
 		priv->plugin = (RemminaProtocolPlugin *)remmina_plugin_manager_get_plugin(REMMINA_PLUGIN_TYPE_PROTOCOL, protocol);
+		label = g_strconcat(priv->plugin->name, " - ", priv->plugin->description, NULL);
+		gtk_drop_down_set_selected(dropdown, remmina_public_dropdown_get_index_from_string(dropdown, label));
 		remmina_file_editor_create_all_settings(gfe);
 	}
 }
@@ -2366,7 +2375,9 @@ GtkWidget *remmina_file_editor_new_from_file(RemminaFile *remminafile)
 	priv->protocol_dropdown = widget;
 	remmina_plugin_manager_for_each_plugin(REMMINA_PLUGIN_TYPE_PROTOCOL, remmina_file_editor_iterate_protocol_dropdown, gfe);
 
-	g_signal_connect(G_OBJECT(widget), "notify", G_CALLBACK(remmina_file_editor_protocol_dropdown_on_selected), gfe);
+	if (!profile_file_exists) {
+		g_signal_connect(G_OBJECT(widget), "notify", G_CALLBACK(remmina_file_editor_protocol_dropdown_on_selected), gfe);
+	}
 
 	/* Create the "Preference" frame */
 	widget = gtk_box_new(GTK_ORIENTATION_VERTICAL, 20);
