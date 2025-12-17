@@ -101,7 +101,7 @@ struct _RemminaFileEditorPriv {
 	GtkWidget *		config_viewport;
 	GtkWidget *		config_container;
 
-	GtkWidget *		server_combo;
+	GtkWidget *		server_widget;
 	GtkWidget *		resolution_iws_radio;
 	GtkWidget *		resolution_auto_radio;
 	GtkWidget *		resolution_custom_radio;
@@ -235,15 +235,17 @@ static void remmina_file_editor_on_realize(GtkWidget *widget, gpointer user_data
 	TRACE_CALL(__func__);
 	RemminaFileEditor *gfe;
 	GtkWidget *defaultwidget;
+	GtkWidget *entry;
 
 	gfe = REMMINA_FILE_EDITOR(widget);
 
-	defaultwidget = gfe->priv->server_combo;
+	defaultwidget = gfe->priv->server_widget;
+	entry = remmina_public_dropdown_entry_get_entry_widget(defaultwidget);
 
-	if (defaultwidget) {
-		if (GTK_IS_EDITABLE(defaultwidget))
-			gtk_editable_select_region(GTK_EDITABLE(defaultwidget), 0, -1);
-		gtk_widget_grab_focus(defaultwidget);
+	if (entry) {
+		if (GTK_IS_EDITABLE(entry))
+			gtk_editable_select_region(GTK_EDITABLE(entry), 0, -1);
+		gtk_widget_grab_focus(entry);
 	}
 }
 
@@ -449,10 +451,16 @@ static void remmina_file_editor_create_server(RemminaFileEditor *gfe, const Remm
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, row, 1, row + 1);
 
 	s = remmina_pref_get_recent(plugin->name);
-	widget = remmina_public_create_combo_entry(s, remmina_file_get_string(gfe->priv->remmina_file, "server"), TRUE);
+	widget = remmina_public_create_dropdown_entry(s, remmina_file_get_string(gfe->priv->remmina_file, "server"), TRUE, NULL);
+
+	// If editing remmina file, put server info in entry part of widget
+	if (gfe->priv->remmina_file && remmina_file_get_string(gfe->priv->remmina_file, "server") != NULL && remmina_file_get_string(gfe->priv->remmina_file, "server") != "") {
+		remmina_public_dropdown_entry_set_active_text(widget, remmina_file_get_string(gfe->priv->remmina_file, "server"));
+	}
+
 	gtk_widget_set_hexpand(widget, TRUE);
 	gtk_widget_set_tooltip_markup(widget, _(server_tips));
-	gfe->priv->server_combo = widget;
+	gfe->priv->server_widget = widget;
 	g_free(s);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, row, 1, 1);
 }
@@ -1735,7 +1743,7 @@ static void remmina_file_editor_protocol_dropdown_on_changed(GtkDropDown *dropdo
 		priv->config_scrollable = NULL;
 	}
 
-	priv->server_combo = NULL;
+	priv->server_widget = NULL;
 	priv->resolution_iws_radio = NULL;
 	priv->resolution_auto_radio = NULL;
 	priv->resolution_custom_radio = NULL;
@@ -1982,7 +1990,7 @@ static GError *remmina_file_editor_update(RemminaFileEditor *	gfe,
 	remmina_file_set_string(priv->remmina_file, "protocol", remmina_public_dropdown_get_protocol_from_active_text(GTK_DROP_DOWN(priv->protocol_dropdown)));
 
 	remmina_file_set_string(priv->remmina_file, "server",
-				(priv->server_combo ? remmina_public_combo_get_active_text(GTK_COMBO_BOX(priv->server_combo)) : NULL));
+				(priv->server_widget ? remmina_public_dropdown_entry_get_active_text(priv->server_widget) : NULL));
 
 	if (priv->resolution_auto_radio) {
 		if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(priv->resolution_auto_radio))) {
