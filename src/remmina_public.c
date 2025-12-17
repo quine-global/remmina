@@ -284,6 +284,23 @@ gchar* remmina_public_dropdown_entry_get_active_text(GtkWidget *dropdown_entry)
 	return active_text;
 }
 
+void remmina_public_dropdown_entry_set_active_text(GtkWidget *dropdown_entry, gchar* text)
+{
+	// Set text in entry of dropdown_entry widget
+	TRACE_CALL(__func__);
+	GtkWidget *entry;
+	GtkEntryBuffer *buf;
+
+	entry = remmina_public_dropdown_entry_get_entry_widget(dropdown_entry);
+
+	if (entry == NULL) {
+		return;
+	}
+
+	buf = gtk_entry_get_buffer(entry);
+	gtk_entry_buffer_set_text(buf, text, strlen(text));
+}
+
 guint remmina_public_dropdown_get_index_from_string(GtkDropDown *dropdown, gchar* menu_str) {
 	// Return index of string in dropdown menu for use in gtk_drop_down_set_selected
 	GListStore *store;
