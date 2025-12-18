@@ -105,7 +105,7 @@ struct _RemminaFileEditorPriv {
 	GtkWidget *		resolution_iws_radio;
 	GtkWidget *		resolution_auto_radio;
 	GtkWidget *		resolution_custom_radio;
-	GtkWidget *		resolution_custom_combo;
+	GtkWidget *		resolution_custom_dropdown;
 	GtkWidget *		keymap_combo;
 
 	GtkWidget *		assistance_toggle;
@@ -506,7 +506,7 @@ static void remmina_file_editor_update_resolution(GtkWidget *widget, gint respon
 	res_str = g_strdup_printf("%dx%d",
 				  remmina_file_get_int(gfe->priv->remmina_file, "resolution_width", 0),
 				  remmina_file_get_int(gfe->priv->remmina_file, "resolution_height", 0));
-	remmina_public_load_combo_text_d(gfe->priv->resolution_custom_combo, remmina_pref.resolutions,
+	remmina_public_load_combo_text_d(gfe->priv->resolution_custom_dropdown, remmina_pref.resolutions,
 					 res_str, NULL);
 	g_free(res_str);
 }
@@ -573,16 +573,16 @@ static void remmina_file_editor_create_resolution(RemminaFileEditor *gfe, const 
 	gtk_box_append(GTK_BOX(hbox), widget);
 	gfe->priv->resolution_custom_radio = widget;
 
-	widget = remmina_public_create_combo_text_d(remmina_pref.resolutions, res_str, NULL);
+	widget = remmina_public_create_dropdown_text_d(remmina_pref.resolutions, res_str, NULL);
 	gtk_box_append(GTK_BOX(hbox), widget);
-	gfe->priv->resolution_custom_combo = widget;
+	gfe->priv->resolution_custom_dropdown = widget;
 
 	widget = gtk_button_new_with_label("…");
 	gtk_box_append(GTK_BOX(hbox), widget);
 	g_signal_connect(G_OBJECT(widget), "clicked", G_CALLBACK(remmina_file_editor_browse_resolution), gfe);
 
 	g_signal_connect(G_OBJECT(gfe->priv->resolution_custom_radio), "toggled",
-			 G_CALLBACK(remmina_file_editor_button_on_toggled), gfe->priv->resolution_custom_combo);
+			 G_CALLBACK(remmina_file_editor_button_on_toggled), gfe->priv->resolution_custom_dropdown);
 
 	if (res_mode == RES_USE_CUSTOM)
 		gtk_check_button_set_active(GTK_CHECK_BUTTON(gfe->priv->resolution_custom_radio), TRUE);
@@ -591,7 +591,7 @@ static void remmina_file_editor_create_resolution(RemminaFileEditor *gfe, const 
 	else
 		gtk_check_button_set_active(GTK_CHECK_BUTTON(gfe->priv->resolution_iws_radio), TRUE);
 
-	gtk_widget_set_sensitive(gfe->priv->resolution_custom_combo, gtk_check_button_get_active(GTK_CHECK_BUTTON(gfe->priv->resolution_custom_radio)));
+	gtk_widget_set_sensitive(gfe->priv->resolution_custom_dropdown, gtk_check_button_get_active(GTK_CHECK_BUTTON(gfe->priv->resolution_custom_radio)));
 
 	g_free(res_str);
 }
@@ -1747,7 +1747,7 @@ static void remmina_file_editor_protocol_dropdown_on_changed(GtkDropDown *dropdo
 	priv->resolution_iws_radio = NULL;
 	priv->resolution_auto_radio = NULL;
 	priv->resolution_custom_radio = NULL;
-	priv->resolution_custom_combo = NULL;
+	priv->resolution_custom_dropdown = NULL;
 	priv->keymap_combo = NULL;
 
 	priv->ssh_tunnel_enabled_check = NULL;
@@ -2003,7 +2003,7 @@ static GError *remmina_file_editor_update(RemminaFileEditor *	gfe,
 			res_mode = RES_USE_INITIAL_WINDOW_SIZE;
 		} else {
 			/* Resolution is set to a value from the list */
-			custom_resolution = remmina_public_combo_get_active_text(GTK_COMBO_BOX(priv->resolution_custom_combo));
+			custom_resolution = remmina_public_dropdown_get_active_text(GTK_DROP_DOWN(priv->resolution_custom_dropdown));
 			if (remmina_public_split_resolution_string(custom_resolution, &res_w, &res_h))
 				res_mode = RES_USE_CUSTOM;
 			else
@@ -2179,6 +2179,7 @@ static gboolean remmina_file_editor_iterate_protocol_dropdown(gchar *protocol, R
 	GListStore *store;
 	const gchar* icon_name;
 	const gchar* label;
+	GtkStringObject *sobj;
 
 	store = G_LIST_STORE(gtk_drop_down_get_model(GTK_DROP_DOWN(gfe->priv->protocol_dropdown)));
 
@@ -2187,7 +2188,7 @@ static gboolean remmina_file_editor_iterate_protocol_dropdown(gchar *protocol, R
 	label = g_strconcat(plugin->name, " - ", plugin->description, NULL);
 
 	// Append menu_item to GListStore
-	GtkStringObject *sobj = gtk_string_object_new(label);
+	sobj = gtk_string_object_new(label);
 	g_object_set_data_full(G_OBJECT(sobj), "icon-name", g_strdup(icon_name), g_free);
 	g_list_store_append(store, G_OBJECT(sobj));
 	g_object_unref(sobj);
