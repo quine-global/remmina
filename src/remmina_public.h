@@ -84,6 +84,8 @@ gchar* remmina_public_dropdown_entry_get_active_text(GtkWidget *dropdown_entry);
 GtkWidget* remmina_public_dropdown_entry_get_entry_widget(GtkWidget *dropdown_entry);
 guint remmina_public_dropdown_get_index_from_string(GtkDropDown *dropdown, gchar* menu_str);
 void remmina_public_dropdown_entry_set_active_text(GtkWidget *dropdown_entry, gchar* text);
+GtkWidget *remmina_public_create_dropdown_text_d(const gchar *text, const gchar *def, const gchar *empty_choice);
+void remmina_public_load_dropdown_text_d(GtkWidget *dropdown, const gchar *text, const gchar *def, const gchar *empty_choice);
 
 void remmina_public_create_group(GtkGrid *grid, const gchar *group, gint row, gint rows, gint cols);
 
