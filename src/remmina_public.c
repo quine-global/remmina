@@ -590,12 +590,28 @@ remmina_public_create_combo_map(const gpointer *key_value_list, const gchar *def
 }
 
 GtkWidget*
-remmina_public_create_combo_mapint(const gpointer *key_value_list, gint def, gboolean use_icon, const gchar *domain)
+remmina_public_create_dropdown_map(const gpointer *key_value_list, const gchar *def, const gchar *domain)
 {
 	TRACE_CALL(__func__);
-	gchar buf[20];
-	g_snprintf(buf, sizeof(buf), "%i", def);
-	return remmina_public_create_combo_map(key_value_list, buf, use_icon, domain);
+	gint i;
+	GtkWidget *dropdown;
+	GListStore *store;
+	GtkStringObject *sobj;
+
+	dropdown = remmina_public_create_dropdown(FALSE);
+	store = G_LIST_STORE(gtk_drop_down_get_model(GTK_DROP_DOWN(dropdown)));
+
+	for (i = 0; key_value_list[i]; i += 2) {	
+		if (key_value_list[i]) {
+			sobj = gtk_string_object_new(key_value_list[i]);
+			g_list_store_append(store, G_OBJECT(sobj));
+		}
+
+		if (i == 0 || g_strcmp0(key_value_list[i], def) == 0) {
+			gtk_drop_down_set_selected(GTK_DROP_DOWN(dropdown), i / 2);
+		}
+	}
+	return dropdown;
 }
 
 void remmina_public_create_group(GtkGrid *grid, const gchar *group, gint row, gint rows, gint cols)
