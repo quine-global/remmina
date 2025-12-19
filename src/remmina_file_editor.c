@@ -106,7 +106,7 @@ struct _RemminaFileEditorPriv {
 	GtkWidget *		resolution_auto_radio;
 	GtkWidget *		resolution_custom_radio;
 	GtkWidget *		resolution_custom_dropdown;
-	GtkWidget *		keymap_combo;
+	GtkWidget *		keymap_dropdown;
 
 	GtkWidget *		assistance_toggle;
 	GtkWidget *		assistance_file;
@@ -742,6 +742,26 @@ static GtkWidget *remmina_file_editor_create_select(RemminaFileEditor *gfe, GtkW
 	return widget;
 }
 
+static GtkWidget *remmina_file_editor_create_select_dropdown(RemminaFileEditor *gfe, GtkWidget *grid,
+						    gint row, gint col, const gchar *label, const gpointer *list,
+						    const gchar *value, gchar *setting_name)
+{
+	TRACE_CALL(__func__);
+	GtkWidget *widget;
+
+	widget = gtk_label_new(label);
+	gtk_widget_set_valign(widget, GTK_ALIGN_CENTER);
+	gtk_widget_set_halign(widget, GTK_ALIGN_START);
+	if (setting_name)
+		gtk_widget_set_name(widget, setting_name);
+	gtk_grid_attach(GTK_GRID(grid), widget, 0, row, 1, 1);
+
+	widget = remmina_public_create_dropdown_map(list, value, gfe->priv->plugin->domain);
+	gtk_grid_attach(GTK_GRID(grid), widget, 1, row, 1, 1);
+
+	return widget;
+}
+
 static GtkWidget *remmina_file_editor_create_combo(RemminaFileEditor *gfe, GtkWidget *grid,
 						   gint row, gint col, const gchar *label, const gchar *list,
 						   const gchar *value, gchar *setting_name)
@@ -1301,11 +1321,11 @@ static void remmina_file_editor_create_settings(RemminaFileEditor *gfe, GtkWidge
 
 		case REMMINA_PROTOCOL_SETTING_TYPE_KEYMAP:
 			strarr = remmina_pref_keymap_groups();
-			priv->keymap_combo = remmina_file_editor_create_select(gfe, grid,
-									       grid_row + 1, 0,
-									       _("Keyboard mapping"), (const gpointer *)strarr,
-									       remmina_file_get_string(priv->remmina_file, "keymap"),
-									       setting_name);
+			priv->keymap_dropdown = remmina_file_editor_create_select_dropdown(gfe, grid,
+									    grid_row + 1, 0,
+									    _("Keyboard mapping"), (const gpointer *)strarr,
+									    remmina_file_get_string(priv->remmina_file, "keymap"),
+									    setting_name);
 			g_strfreev(strarr);
 			grid_row++;
 			break;
@@ -1748,7 +1768,7 @@ static void remmina_file_editor_protocol_dropdown_on_changed(GtkDropDown *dropdo
 	priv->resolution_auto_radio = NULL;
 	priv->resolution_custom_radio = NULL;
 	priv->resolution_custom_dropdown = NULL;
-	priv->keymap_combo = NULL;
+	priv->keymap_dropdown = NULL;
 
 	priv->ssh_tunnel_enabled_check = NULL;
 	priv->ssh_tunnel_loopback_check = NULL;
@@ -2027,10 +2047,10 @@ static GError *remmina_file_editor_update(RemminaFileEditor *	gfe,
 
 	g_free(protocol);
 
-	if (priv->keymap_combo)
+	if (priv->keymap_dropdown) {
 		remmina_file_set_string(priv->remmina_file, "keymap",
-					remmina_public_combo_get_active_text(GTK_COMBO_BOX(priv->keymap_combo)));
-
+			remmina_public_dropdown_get_active_text(GTK_DROP_DOWN(priv->keymap_dropdown)));
+	}
 	remmina_file_editor_save_behavior_tab(gfe);
 	remmina_file_editor_save_ssh_tunnel_tab(gfe, NULL);
 	return remmina_file_editor_update_settings(gfe, failed_widget);
