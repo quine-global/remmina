@@ -473,8 +473,11 @@ static BOOL rf_auto_reconnect(rfContext *rfi)
 	maxattempts = freerdp_settings_get_uint32(settings, FreeRDP_AutoReconnectMaxRetries);
 	REMMINA_PLUGIN_DEBUG("maxattempts from default: %d", maxattempts);
 	/* Get the value from the global preferences if any */
-	if ((cval = remmina_plugin_service->pref_get_value("rdp_reconnect_attempts")) != NULL)
+	if ((cval = remmina_plugin_service->pref_get_value("rdp_reconnect_attempts")) != NULL){
 		maxattempts = atoi(cval);
+		g_free(cval);
+	}
+		
 	REMMINA_PLUGIN_DEBUG("maxattempts from general preferences: %d", maxattempts);
 	/* Get the value from the profile if any, otherwise uses the value of maxattempts */
 	maxattempts = remmina_plugin_service->file_get_int(remminafile, "rdp_reconnect_attempts", maxattempts);

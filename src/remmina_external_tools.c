@@ -96,7 +96,7 @@ gboolean remmina_external_tools_from_filename(RemminaMain *remminamain, gchar* r
 	g_dir_close(dir);
 
 	GtkPopover* popover_menu = (GtkPopover*)gtk_popover_menu_new_from_model(G_MENU_MODEL(menu));
-	gtk_widget_set_parent(GTK_WIDGET(popover_menu), remminamain->tree_files_list);
+	gtk_widget_set_parent(GTK_WIDGET(popover_menu), GTK_WIDGET(remminamain->tree_files_list));
 	gtk_popover_set_pointing_to(popover_menu, &coords);
 	gtk_popover_popup(popover_menu);
 

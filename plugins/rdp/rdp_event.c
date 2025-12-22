@@ -1144,7 +1144,7 @@ void remmina_rdp_event_init(RemminaProtocolWidget *gp)
 
 
 	GtkEventControllerMotion* motion_event_controller = (GtkEventControllerMotion*)gtk_event_controller_motion_new();
-	rfi->motion_controller = motion_event_controller;
+	rfi->motion_controller = G_OBJECT(motion_event_controller);
 	gtk_widget_add_controller(GTK_WIDGET(rfi->drawing_area), GTK_EVENT_CONTROLLER(motion_event_controller));
 	rfi->motion_handler = g_signal_connect(motion_event_controller, "motion", G_CALLBACK(remmina_rdp_event_on_motion), gp);
 

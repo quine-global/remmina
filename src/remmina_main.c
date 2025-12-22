@@ -1965,8 +1965,8 @@ GtkWidget *remmina_main_new(void)
 	remminamain->column_files_list_date = GTK_TREE_VIEW_COLUMN(RM_GET_OBJECT("column_files_list_date"));
 	remminamain->column_files_list_notes = GTK_TREE_VIEW_COLUMN(RM_GET_OBJECT("column_files_list_notes"));
 	remminamain->statusbar_main = GTK_BOX(RM_GET_OBJECT("statusbar_main"));
-	remminamain->statusbar_label = gtk_label_new(NULL);
-	gtk_box_append(GTK_BOX(remminamain->statusbar_main), remminamain->statusbar_label);
+	remminamain->statusbar_label = GTK_LABEL(gtk_label_new(NULL));
+	gtk_box_append(GTK_BOX(remminamain->statusbar_main), GTK_WIDGET(remminamain->statusbar_label));
 	/* signals */
 	GtkEventControllerKey* key_event_controller = (GtkEventControllerKey*)gtk_event_controller_key_new();
 	gtk_widget_add_controller(GTK_WIDGET(remminamain->entry_quick_connect_server), GTK_EVENT_CONTROLLER(key_event_controller));

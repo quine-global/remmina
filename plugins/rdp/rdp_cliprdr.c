@@ -136,7 +136,7 @@ static UINT remmina_rdp_cliprdr_server_file_contents_request(CliprdrClientContex
 }
 
 /* Never used? */
-static UINT remmina_rdp_cliprdr_server_file_contents_response(CliprdrClientContext *context, CLIPRDR_FILE_CONTENTS_RESPONSE *fileContentsResponse)
+static UINT remmina_rdp_cliprdr_server_file_contents_response(CliprdrClientContext *context, const CLIPRDR_FILE_CONTENTS_RESPONSE *fileContentsResponse)
 {
 	TRACE_CALL(__func__);
 	return 1;

@@ -312,7 +312,7 @@ void remmina_pref_on_dialog_destroy(GtkWidget *widget, gpointer user_data)
 	remmina_pref.default_mode = gtk_combo_box_get_active(remmina_pref_dialog->comboboxtext_appearance_view_mode);
 	remmina_pref.tab_mode = gtk_combo_box_get_active(remmina_pref_dialog->comboboxtext_appearance_tab_interface);
 	remmina_pref.fullscreen_toolbar_visibility = gtk_combo_box_get_active(remmina_pref_dialog->comboboxtext_appearance_fullscreen_toolbar_visibility);
-	remmina_pref.fullscreen_toolbar_delay = atoi(gtk_editable_get_text(remmina_pref_dialog->entry_fullscreen_toolbar_delay));;
+	remmina_pref.fullscreen_toolbar_delay = atoi(gtk_editable_get_text(GTK_EDITABLE(remmina_pref_dialog->entry_fullscreen_toolbar_delay)));
 	if (remmina_pref.fullscreen_toolbar_delay <= 0)
 		remmina_pref.fullscreen_toolbar_delay = 0;
 	remmina_pref.scale_quality = gtk_combo_box_get_active(remmina_pref_dialog->comboboxtext_options_scale_quality);
@@ -786,7 +786,7 @@ void remmina_pref_on_color_scheme_selected(GtkWidget *widget, gpointer user_data
 		/* Here we should reinitialize the widget */
 		remmina_pref_init();
 		remmina_pref_dialog_init(FALSE);
-		gtk_file_chooser_set_file(remmina_pref_dialog->button_term_cs, source, NULL);
+		// gtk_file_chooser_set_file(remmina_pref_dialog->button_term_cs, source, NULL); //todo gtk4
 	}
 	g_free(sourcepath);
 	g_free(remmina_dir);

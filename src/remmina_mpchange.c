@@ -481,16 +481,16 @@ static gboolean remmina_file_multipasswd_changer_mt(gpointer d)
 	gtk_editable_set_text(GTK_EDITABLE(mpcp->eGatewayDomain), mpcp->gatewaydomain);
 	g_signal_connect(G_OBJECT(mpcp->eGatewayDomain), "changed", G_CALLBACK(remmina_mpchange_searchfield_changed), (gpointer)mpcp);
 
-	mpcp->ePassword1 = GTK_ENTRY(GET_DIALOG_OBJECT("password1Entry"));
+	mpcp->ePassword1 = GTK_SEARCH_ENTRY(GET_DIALOG_OBJECT("password1Entry"));
 	gtk_editable_set_text(GTK_EDITABLE(mpcp->ePassword1), mpcp->password);
 
-	mpcp->eGatewayPassword1 = GTK_ENTRY(GET_DIALOG_OBJECT("gatewayPassword1Entry"));
+	mpcp->eGatewayPassword1 = GTK_SEARCH_ENTRY(GET_DIALOG_OBJECT("gatewayPassword1Entry"));
 	gtk_editable_set_text(GTK_EDITABLE(mpcp->eGatewayPassword1), mpcp->gatewaypassword);
 
-	mpcp->ePassword2 = GTK_ENTRY(GET_DIALOG_OBJECT("password2Entry"));
+	mpcp->ePassword2 = GTK_SEARCH_ENTRY(GET_DIALOG_OBJECT("password2Entry"));
 	gtk_editable_set_text(GTK_EDITABLE(mpcp->ePassword2), mpcp->password);
 
-	mpcp->eGatewayPassword2 = GTK_ENTRY(GET_DIALOG_OBJECT("gatewayPassword2Entry"));
+	mpcp->eGatewayPassword2 = GTK_SEARCH_ENTRY(GET_DIALOG_OBJECT("gatewayPassword2Entry"));
 	gtk_editable_set_text(GTK_EDITABLE(mpcp->eGatewayPassword2), mpcp->gatewaypassword);
 
 	mpcp->statusLabel = GTK_LABEL(GET_DIALOG_OBJECT("statusLabel"));

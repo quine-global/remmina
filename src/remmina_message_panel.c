@@ -93,7 +93,7 @@ RemminaMessagePanel *remmina_message_panel_new()
 		"orientation", GTK_ORIENTATION_VERTICAL,
 		"spacing", 0,
 		NULL);
-	gtk_widget_set_size_request(mp, 0, 60);
+	gtk_widget_set_size_request(GTK_WIDGET(mp), 0, 60);
 
 	priv = remmina_message_panel_get_instance_private(mp);
 

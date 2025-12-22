@@ -500,20 +500,6 @@ guint16 remmina_public_get_keycode_for_keyval(GdkDisplay *display, guint keyval)
 	return keycode;
 }
 
-/* Check if the requested keycode is a key modifier */
-gboolean remmina_public_get_modifier_for_keycode(GdkDisplay *display, guint16 keycode)
-{
-	TRACE_CALL(__func__);
-	if (keycode > 0) return FALSE;
-	//TODO Find gtk4 way of handeling this case
-// #ifdef GDK_WINDOWING_X11
-// 	return gdk_x11_keymap_key_is_modifier(keymap, keycode);
-// #else
-// 	return FALSE;
-// #endif
-	return FALSE; //TODO GTK4
-}
-
 /* Load a GtkBuilder object from a filename */
 GtkBuilder* remmina_public_gtk_builder_new_from_file(gchar *filename)
 {

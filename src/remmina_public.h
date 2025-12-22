@@ -100,8 +100,6 @@ gint remmina_public_open_xdisplay(const gchar *disp);
 
 /* Find hardware keycode for the requested keyval */
 guint16 remmina_public_get_keycode_for_keyval(GdkDisplay *display, guint keyval);
-/* Check if the requested keycode is a key modifier */
-gboolean remmina_public_get_modifier_for_keycode(GdkDisplay *display, guint16 keycode);
 /* Load a GtkBuilder object from a filename */
 GtkBuilder *remmina_public_gtk_builder_new_from_file(gchar *filename);
 /* Load a GtkBuilder object from a resource */
