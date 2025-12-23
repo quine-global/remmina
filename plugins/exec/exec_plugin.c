@@ -337,7 +337,7 @@ static gboolean remmina_plugin_exec_close(RemminaProtocolWidget *gp)
  * b) Setting name
  * c) Setting description
  * d) Compact disposition
- * e) Values for REMMINA_PROTOCOL_SETTING_TYPE_SELECT or REMMINA_PROTOCOL_SETTING_TYPE_COMBO
+ * e) Values for REMMINA_PROTOCOL_SETTING_TYPE_SELECT or REMMINA_PROTOCOL_SETTING_TYPE_DROPDOWN
  * f) Setting tooltip
  * g) Validation data pointer, will be passed to the validation callback method.
  * h) Validation callback method (Can be NULL. Every entry will be valid then.)
