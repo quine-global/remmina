@@ -600,10 +600,10 @@ remmina_public_create_dropdown_map(const gpointer *key_value_list, const gchar *
 
 	dropdown = remmina_public_create_dropdown(FALSE);
 	store = G_LIST_STORE(gtk_drop_down_get_model(GTK_DROP_DOWN(dropdown)));
-
+	
 	for (i = 0; key_value_list[i]; i += 2) {	
-		if (key_value_list[i]) {
-			sobj = gtk_string_object_new(key_value_list[i]);
+		if (key_value_list[i+1]) {
+			sobj = gtk_string_object_new(key_value_list[i+1]);
 			g_list_store_append(store, G_OBJECT(sobj));
 		}
 
@@ -1061,3 +1061,34 @@ int remmina_public_split_resolution_string(const char *resolution_string, int *w
 	return 1;
 }
 
+gboolean remmina_public_widget_is_dropdown_entry(GtkWidget *widget)
+{
+	gboolean has_dropdown = FALSE;
+	gboolean has_entry = FALSE;
+	GtkWidget* child;
+	guint i;
+
+	if (!GTK_IS_WIDGET(widget)) {
+		return FALSE;
+	}
+
+	child = gtk_widget_get_first_child(widget);
+
+	// There should only be 2 child widgets in dropdown entry
+	i = 0;
+	while (i < 2) {
+		if (child == NULL) {
+			break;
+		}
+		else if (GTK_IS_ENTRY(child)) {
+			has_entry = TRUE;
+		}
+		else if (GTK_IS_DROP_DOWN(child)) {
+			has_dropdown = TRUE;
+		}
+		child = gtk_widget_get_next_sibling(child);
+		i++;
+	}
+
+	return has_entry && has_dropdown;
+}
