@@ -506,7 +506,7 @@ static void remmina_file_editor_update_resolution(GtkWidget *widget, gint respon
 	res_str = g_strdup_printf("%dx%d",
 				  remmina_file_get_int(gfe->priv->remmina_file, "resolution_width", 0),
 				  remmina_file_get_int(gfe->priv->remmina_file, "resolution_height", 0));
-	remmina_public_load_combo_text_d(gfe->priv->resolution_custom_dropdown, remmina_pref.resolutions,
+	remmina_public_load_dropdown_text_d(gfe->priv->resolution_custom_dropdown, remmina_pref.resolutions,
 					 res_str, NULL);
 	g_free(res_str);
 }
