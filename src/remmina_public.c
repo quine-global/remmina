@@ -62,55 +62,6 @@
 #include "remmina_utils.h"
 #include "remmina/remmina_trace_calls.h"
 
-GtkWidget*
-remmina_public_create_combo_entry(const gchar *text, const gchar *def, gboolean descending)
-{
-	TRACE_CALL(__func__);
-	GtkWidget *combo;
-	gboolean found;
-	gchar *buf, *ptr1, *ptr2;
-	gint i;
-
-	combo = gtk_combo_box_text_new_with_entry();
-	found = FALSE;
-
-	if (text && text[0] != '\0') {
-		buf = g_strdup(text);
-		ptr1 = buf;
-		i = 0;
-		while (ptr1 && *ptr1 != '\0') {
-			ptr2 = strchr(ptr1, CHAR_DELIMITOR);
-			if (ptr2)
-				*ptr2++ = '\0';
-
-			if (descending) {
-				gtk_combo_box_text_prepend_text(GTK_COMBO_BOX_TEXT(combo), ptr1);
-				if (!found && g_strcmp0(ptr1, def) == 0) {
-					gtk_combo_box_set_active(GTK_COMBO_BOX(combo), 0);
-					found = TRUE;
-				}
-			}else  {
-				gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(combo), ptr1);
-				if (!found && g_strcmp0(ptr1, def) == 0) {
-					gtk_combo_box_set_active(GTK_COMBO_BOX(combo), i);
-					found = TRUE;
-				}
-			}
-
-			ptr1 = ptr2;
-			i++;
-		}
-
-		g_free(buf);
-	}
-
-	if (!found && def && def[0] != '\0') {
-		gtk_combo_box_text_prepend_text(GTK_COMBO_BOX_TEXT(combo), def);
-		gtk_combo_box_set_active(GTK_COMBO_BOX(combo), 0);
-	}
-
-	return combo;
-}
 
 static void remmina_public_dropdown_entry_on_changed(GObject* self, GParamSpec* pspec, gpointer user_data)
 {
@@ -215,10 +166,10 @@ GtkWidget* remmina_public_create_dropdown_entry(const gchar *text, const gchar *
 	
 	// Set the correct selected menu option
 	if (def_location >= 0) {
-		gtk_drop_down_set_selected(dropdown, def_location);
+		gtk_drop_down_set_selected(GTK_DROP_DOWN(dropdown), def_location);
 	}
 	else {
-		gtk_drop_down_set_selected(dropdown, GTK_INVALID_LIST_POSITION);
+		gtk_drop_down_set_selected(GTK_DROP_DOWN(dropdown), GTK_INVALID_LIST_POSITION);
 	}
 
 	// Set dropdown insensitive if text is empty
@@ -232,7 +183,7 @@ GtkWidget* remmina_public_create_dropdown_entry(const gchar *text, const gchar *
 	entry = gtk_entry_new();
 
 	if (placeholder_text != NULL) {
-		gtk_entry_set_placeholder_text(entry, placeholder_text);
+		gtk_entry_set_placeholder_text(GTK_ENTRY(entry), placeholder_text);
 		gtk_editable_set_width_chars(GTK_EDITABLE(entry), strlen(placeholder_text));
 	}
 
@@ -252,9 +203,17 @@ GtkWidget* remmina_public_dropdown_entry_get_entry_widget(GtkWidget *dropdown_en
 	TRACE_CALL(__func__);
 	GtkWidget *entry;
 
+	if (!GTK_IS_WIDGET(dropdown_entry)) {
+		return NULL;
+	}
+
 	// Entry should always be first child of dropdown_entry but check in case no
 	entry = gtk_widget_get_first_child(dropdown_entry);
-	if (!GTK_IS_ENTRY(entry)) {
+
+	if (entry == NULL) {
+		return NULL;
+	}
+	else if (!GTK_IS_ENTRY(entry)) {
 		entry = gtk_widget_get_last_child(dropdown_entry);
 		if (!GTK_IS_ENTRY(entry) || entry == NULL) {
 			return NULL;
@@ -279,12 +238,12 @@ gchar* remmina_public_dropdown_entry_get_active_text(GtkWidget *dropdown_entry)
 		return NULL;
 	}
 
-	buf = gtk_entry_get_buffer(entry);
-	active_text = gtk_entry_buffer_get_text(buf);
+	buf = gtk_entry_get_buffer(GTK_ENTRY(entry));
+	active_text = (gchar*) gtk_entry_buffer_get_text(buf);
 	return active_text;
 }
 
-void remmina_public_dropdown_entry_set_active_text(GtkWidget *dropdown_entry, gchar* text)
+void remmina_public_dropdown_entry_set_active_text(GtkWidget *dropdown_entry, const gchar* text)
 {
 	// Set text in entry of dropdown_entry widget
 	TRACE_CALL(__func__);
@@ -297,7 +256,7 @@ void remmina_public_dropdown_entry_set_active_text(GtkWidget *dropdown_entry, gc
 		return;
 	}
 
-	buf = gtk_entry_get_buffer(entry);
+	buf = gtk_entry_get_buffer(GTK_ENTRY(entry));
 	gtk_entry_buffer_set_text(buf, text, strlen(text));
 }
 
@@ -313,7 +272,7 @@ guint remmina_public_dropdown_get_index_from_string(GtkDropDown *dropdown, gchar
 	for (guint i = 0; i < n_items; i++) {
 		g_autoptr(GObject) item = g_list_model_get_item(G_LIST_MODEL(store), i); 
 		if (GTK_IS_STRING_OBJECT(item)) {
-			str = gtk_string_object_get_string(GTK_STRING_OBJECT(item));
+			str = (gchar*) gtk_string_object_get_string(GTK_STRING_OBJECT(item));
 			if (g_strcmp0(str, menu_str) == 0) {
 				return i;
 			}
@@ -328,32 +287,11 @@ guint remmina_public_dropdown_get_index_from_string(GtkDropDown *dropdown, gchar
 }
 
 GtkWidget*
-remmina_public_create_combo_text_d(const gchar *text, const gchar *def, const gchar *empty_choice)
-{
-	TRACE_CALL(__func__);
-	GtkWidget *combo;
-	GtkListStore *store;
-	GtkCellRenderer *text_renderer;
-
-	store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_STRING);
-	combo = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
-
-	text_renderer = gtk_cell_renderer_text_new();
-	gtk_cell_layout_pack_end(GTK_CELL_LAYOUT(combo), text_renderer, TRUE);
-	gtk_cell_layout_add_attribute(GTK_CELL_LAYOUT(combo), text_renderer, "text", 1);
-
-	remmina_public_load_combo_text_d(combo, text, def, empty_choice);
-
-	return combo;
-}
-
-GtkWidget*
 remmina_public_create_dropdown_text_d(const gchar *text, const gchar *def, const gchar *empty_choice)
 {
 	TRACE_CALL(__func__);
 	GtkWidget *dropdown;
 	GListStore *store;
-	GtkCellRenderer *text_renderer;
 
 	store = g_list_store_new(GTK_TYPE_STRING_OBJECT);
 	dropdown = gtk_drop_down_new(G_LIST_MODEL(store), NULL);
@@ -361,50 +299,6 @@ remmina_public_create_dropdown_text_d(const gchar *text, const gchar *def, const
 	remmina_public_load_dropdown_text_d(dropdown, text, def, empty_choice);
 
 	return dropdown;
-}
-
-void remmina_public_load_combo_text_d(GtkWidget *combo, const gchar *text, const gchar *def, const gchar *empty_choice)
-{
-	TRACE_CALL(__func__);
-	GtkListStore *store;
-	GtkTreeIter iter;
-	gint i;
-	gchar *buf, *ptr1, *ptr2;
-
-	store = GTK_LIST_STORE(gtk_combo_box_get_model(GTK_COMBO_BOX(combo)));
-	gtk_list_store_clear(store);
-
-	i = 0;
-
-	if (empty_choice) {
-		gtk_list_store_append(store, &iter);
-		gtk_list_store_set(store, &iter, 0, "", 1, empty_choice, -1);
-		gtk_combo_box_set_active(GTK_COMBO_BOX(combo), i);
-		i++;
-	}
-
-	if (text == NULL || text[0] == '\0')
-		return;
-
-	buf = g_strdup(text);
-	ptr1 = buf;
-	while (ptr1 && *ptr1 != '\0') {
-		ptr2 = strchr(ptr1, CHAR_DELIMITOR);
-		if (ptr2)
-			*ptr2++ = '\0';
-
-		gtk_list_store_append(store, &iter);
-		gtk_list_store_set(store, &iter, 0, ptr1, 1, ptr1, -1);
-
-		if (i == 0 || g_strcmp0(ptr1, def) == 0) {
-			gtk_combo_box_set_active(GTK_COMBO_BOX(combo), i);
-		}
-
-		i++;
-		ptr1 = ptr2;
-	}
-
-	g_free(buf);
 }
 
 void remmina_public_load_dropdown_text_d(GtkWidget *dropdown, const gchar *text, const gchar *def, const gchar *empty_choice)
@@ -423,7 +317,7 @@ void remmina_public_load_dropdown_text_d(GtkWidget *dropdown, const gchar *text,
 	if (empty_choice) {
 		sobj = gtk_string_object_new(empty_choice);
 		g_list_store_append(store, G_OBJECT(sobj));
-		gtk_drop_down_set_selected(dropdown, i);
+		gtk_drop_down_set_selected(GTK_DROP_DOWN(dropdown), i);
 		i++;
 	}
 
@@ -458,7 +352,7 @@ static void remmina_public_dropdown_setup_row(GtkSignalListItemFactory *factory,
     GtkWidget *label;
 	gboolean use_icon;
 
-	use_icon = (gboolean) user_data;
+	use_icon = GPOINTER_TO_INT(user_data);
 	box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
 
 	if (use_icon) {
@@ -487,7 +381,7 @@ static void remmina_public_dropdown_bind_row(GtkSignalListItemFactory *factory, 
 	const char *icon_name;
 	gboolean use_icon;
 
-	use_icon = (gboolean) user_data;
+	use_icon = GPOINTER_TO_INT(user_data);
 	if (use_icon) {
 		image = g_object_get_data(G_OBJECT(list_item), "image");
 	}
@@ -516,77 +410,14 @@ GtkWidget* remmina_public_create_dropdown(gboolean use_icon)
 	dropdown = gtk_drop_down_new(G_LIST_MODEL(store), NULL);
 	factory = gtk_signal_list_item_factory_new();
 
-	g_signal_connect(factory, "setup", G_CALLBACK(remmina_public_dropdown_setup_row), use_icon);
-    g_signal_connect(factory, "bind", G_CALLBACK(remmina_public_dropdown_bind_row), use_icon);
+	g_signal_connect(factory, "setup", G_CALLBACK(remmina_public_dropdown_setup_row), GINT_TO_POINTER(use_icon));
+    g_signal_connect(factory, "bind", G_CALLBACK(remmina_public_dropdown_bind_row), GINT_TO_POINTER(use_icon));
 
 	gtk_drop_down_set_factory(GTK_DROP_DOWN(dropdown), factory);
 	gtk_widget_set_hexpand(dropdown, TRUE);
 
 	g_object_unref(factory);
 	return dropdown;
-}
-
-
-GtkWidget*
-remmina_public_create_combo(gboolean use_icon)
-{
-	TRACE_CALL(__func__);
-	GtkWidget *combo;
-	GtkListStore *store;
-	GtkCellRenderer *renderer;
-
-	if (use_icon) {
-		store = gtk_list_store_new(3, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING);
-	}else  {
-		store = gtk_list_store_new(2, G_TYPE_STRING, G_TYPE_STRING);
-	}
-	combo = gtk_combo_box_new_with_model(GTK_TREE_MODEL(store));
-	gtk_widget_set_hexpand(combo, TRUE);
-
-	if (use_icon) {
-		renderer = gtk_cell_renderer_pixbuf_new();
-		gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(combo), renderer, FALSE);
-		gtk_cell_layout_add_attribute(GTK_CELL_LAYOUT(combo), renderer, "icon-name", 2);
-	}
-	renderer = gtk_cell_renderer_text_new();
-	gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(combo), renderer, TRUE);
-	gtk_cell_layout_add_attribute(GTK_CELL_LAYOUT(combo), renderer, "text", 1);
-	if (use_icon)
-		g_object_set(G_OBJECT(renderer), "xpad", 5, NULL);
-
-	return combo;
-}
-
-GtkWidget*
-remmina_public_create_combo_map(const gpointer *key_value_list, const gchar *def, gboolean use_icon, const gchar *domain)
-{
-	TRACE_CALL(__func__);
-	gint i;
-	GtkWidget *combo;
-	GtkListStore *store;
-	GtkTreeIter iter;
-
-	combo = remmina_public_create_combo(use_icon);
-	store = GTK_LIST_STORE(gtk_combo_box_get_model(GTK_COMBO_BOX(combo)));
-
-	for (i = 0; key_value_list[i]; i += (use_icon ? 3 : 2)) {
-		gtk_list_store_append(store, &iter);
-		gtk_list_store_set(
-			store,
-			&iter,
-			0,
-			key_value_list[i],
-			1,
-			key_value_list[i + 1] && ((char*)key_value_list[i + 1])[0] ?
-			g_dgettext(domain, key_value_list[i + 1]) : "", -1);
-		if (use_icon) {
-			gtk_list_store_set(store, &iter, 2, key_value_list[i + 2], -1);
-		}
-		if (i == 0 || g_strcmp0(key_value_list[i], def) == 0) {
-			gtk_combo_box_set_active(GTK_COMBO_BOX(combo), i / (use_icon ? 3 : 2));
-		}
-	}
-	return combo;
 }
 
 GtkWidget*
@@ -639,21 +470,23 @@ gchar* remmina_public_dropdown_get_active_text(GtkDropDown *dropdown)
 	gint selected;
 	GListModel *model;
 	GObject *obj;
+	gchar *label;
+	gchar *text;
 
 	selected = gtk_drop_down_get_selected(dropdown);
 	model = gtk_drop_down_get_model(dropdown);
 	obj = g_list_model_get_item(model, selected);
 
 	if (G_TYPE_CHECK_INSTANCE_TYPE(obj, GTK_TYPE_STRING_OBJECT)) {
-		return gtk_string_object_get_string(GTK_STRING_OBJECT(obj));
+		return (gchar*) gtk_string_object_get_string(GTK_STRING_OBJECT(obj));
 	}
 
-	const char *label = g_object_get_data(obj, "label");
+	label = g_object_get_data(obj, "label");
 	if (label) {
 		return label;
 	}
 
-	const char *text = g_object_get_data(obj, "text");
+	text = g_object_get_data(obj, "text");
 	if (text) {
 		return text;
 	}
@@ -681,27 +514,6 @@ gchar* remmina_public_dropdown_get_protocol_from_active_text(GtkDropDown *dropdo
 	}
 
 	return protocol;
-}
-
-gchar*
-remmina_public_combo_get_active_text(GtkComboBox *combo)
-{
-	TRACE_CALL(__func__);
-	GtkTreeModel *model;
-	GtkTreeIter iter;
-	gchar *s;
-
-	if (GTK_IS_COMBO_BOX_TEXT(combo)) {
-		return gtk_combo_box_text_get_active_text(GTK_COMBO_BOX_TEXT(combo));
-	}
-
-	if (!gtk_combo_box_get_active_iter(combo, &iter))
-		return NULL;
-
-	model = gtk_combo_box_get_model(combo);
-	gtk_tree_model_get(model, &iter, 0, &s, -1);
-
-	return s;
 }
 
 gchar*
@@ -1073,6 +885,10 @@ gboolean remmina_public_widget_is_dropdown_entry(GtkWidget *widget)
 	}
 
 	child = gtk_widget_get_first_child(widget);
+
+	if (child == NULL) {
+		return FALSE;
+	}
 
 	// There should only be 2 child widgets in dropdown entry
 	i = 0;
