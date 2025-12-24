@@ -398,7 +398,9 @@ static void remmina_file_editor_ssh_tunnel_enabled_check_on_toggled(GtkToggleBut
 		gtk_widget_set_sensitive(GTK_WIDGET(gfe->priv->ssh_tunnel_auth_password), enabled);
 		gtk_widget_set_sensitive(GTK_WIDGET(gfe->priv->ssh_tunnel_auth_dropdown), enabled);
 		gtk_widget_set_sensitive(GTK_WIDGET(gfe->priv->ssh_tunnel_startup_command_entry), enabled);
-		gtk_widget_set_sensitive(GTK_WIDGET(gfe->priv->ssh_tunnel_command_entry), enabled);
+		if (gfe->priv->ssh_tunnel_command_entry) {
+			gtk_widget_set_sensitive(GTK_WIDGET(gfe->priv->ssh_tunnel_command_entry), enabled);
+		}
 		
 	}
 	s = remmina_file_get_string(gfe->priv->remmina_file, "ssh_tunnel_privatekey");
@@ -1655,8 +1657,10 @@ static void remmina_file_editor_create_ssh_tunnel_tab(RemminaFileEditor *gfe, Re
 	}
 
 	cs = remmina_file_get_string(priv->remmina_file, "ssh_tunnel_command_args");
-	gtk_editable_set_text(GTK_EDITABLE(priv->ssh_tunnel_command_entry),
-				   cs ? cs : "");
+	if (priv->ssh_tunnel_command_entry) {
+		gtk_editable_set_text(GTK_EDITABLE(priv->ssh_tunnel_command_entry),
+					cs ? cs : "");
+	}
 
 	remmina_public_create_group(GTK_GRID(grid), _("SSH Command"), row, 2, 1);
 	row += 2;
@@ -1734,7 +1738,7 @@ static void remmina_file_editor_protocol_dropdown_on_changed(GtkDropDown *dropdo
 {
 	TRACE_CALL(__func__);
 	RemminaFileEditorPriv *priv = gfe->priv;
-	gchar *protocol;
+	const gchar *protocol;
 	gchar *label;
 
 	if (priv->config_container) {
@@ -1937,16 +1941,6 @@ static GError *remmina_file_editor_update_settings(RemminaFileEditor *	gfe,
 
 			remmina_file_set_string(priv->remmina_file, (gchar *)key, escaped);
 			g_free(escaped);
-		} else if (GTK_IS_COMBO_BOX(widget)) {
-			gchar *value = remmina_public_combo_get_active_text(GTK_COMBO_BOX(widget));
-
-			if (!remmina_file_editor_validate_settings(gfe, (gchar *)key, value, &err)) {
-				// Error while validating!
-				// err should be set now.
-				*failed_widget = widget;
-				break;
-			}
-			remmina_file_set_string(priv->remmina_file, (gchar *)key, value);
 		} else if (GTK_IS_DROP_DOWN(widget)) {
 			gchar *value = remmina_public_dropdown_get_active_text(widget);
 
