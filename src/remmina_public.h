@@ -69,27 +69,19 @@
 G_BEGIN_DECLS
 
 /* items is separated by STRING_DELIMTOR */
-GtkWidget *remmina_public_create_combo_entry(const gchar *text, const gchar *def, gboolean descending);
 GtkWidget* remmina_public_create_dropdown_entry(const gchar *text, const gchar *def, gboolean descending, gchar *placeholder_text);
-GtkWidget *remmina_public_create_combo_text_d(const gchar *text, const gchar *def, const gchar *empty_choice);
-void remmina_public_load_combo_text_d(GtkWidget *combo, const gchar *text, const gchar *def, const gchar *empty_choice);
-GtkWidget *remmina_public_create_combo(gboolean use_icon);
-GtkWidget *remmina_public_create_combo_map(const gpointer *key_value_list, const gchar *def, gboolean use_icon, const gchar *domain);
-
 GtkWidget* remmina_public_create_dropdown(gboolean use_icon);
 gchar* remmina_public_dropdown_get_active_text(GtkDropDown *dropdown);
 gchar* remmina_public_dropdown_get_protocol_from_active_text(GtkDropDown *dropdown);
 gchar* remmina_public_dropdown_entry_get_active_text(GtkWidget *dropdown_entry);
 GtkWidget* remmina_public_dropdown_entry_get_entry_widget(GtkWidget *dropdown_entry);
 guint remmina_public_dropdown_get_index_from_string(GtkDropDown *dropdown, gchar* menu_str);
-void remmina_public_dropdown_entry_set_active_text(GtkWidget *dropdown_entry, gchar* text);
+void remmina_public_dropdown_entry_set_active_text(GtkWidget *dropdown_entry, const gchar* text);
 GtkWidget *remmina_public_create_dropdown_text_d(const gchar *text, const gchar *def, const gchar *empty_choice);
 void remmina_public_load_dropdown_text_d(GtkWidget *dropdown, const gchar *text, const gchar *def, const gchar *empty_choice);
 GtkWidget* remmina_public_create_dropdown_map(const gpointer *key_value_list, const gchar *def, const gchar *domain);
 
 void remmina_public_create_group(GtkGrid *grid, const gchar *group, gint row, gint rows, gint cols);
-
-gchar *remmina_public_combo_get_active_text(GtkComboBox *combo);
 
 /* Combine two paths into one by correctly handling trailing slash. Return newly allocated string */
 gchar *remmina_public_combine_path(const gchar *path1, const gchar *path2);
