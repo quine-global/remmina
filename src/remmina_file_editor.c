@@ -1771,7 +1771,9 @@ static void remmina_file_editor_protocol_dropdown_on_changed(GtkDropDown *dropdo
 	g_hash_table_remove_all(priv->setting_widgets);
 
 	// If editing remmina file, grab protocol from remmina file
-	if (priv->remmina_file && remmina_file_get_string(priv->remmina_file, "protocol") != NULL && g_strcmp0(remmina_file_get_string(priv->remmina_file, "protocol"), "") != 0) {
+	if (priv->remmina_file && remmina_file_get_filename(priv->remmina_file) != NULL
+			&& remmina_file_get_string(priv->remmina_file, "protocol") != NULL
+				&& g_strcmp0(remmina_file_get_string(priv->remmina_file, "protocol"), "") != 0) {
 		protocol = remmina_file_get_string(priv->remmina_file, "protocol");
 	}
 	else {
@@ -2398,7 +2400,20 @@ GtkWidget *remmina_file_editor_new_from_file(RemminaFile *remminafile)
 	priv->protocol_dropdown = widget;
 	remmina_plugin_manager_for_each_plugin(REMMINA_PLUGIN_TYPE_PROTOCOL, remmina_file_editor_iterate_protocol_dropdown, gfe);
 
-	if (!profile_file_exists) {
+	// If editing existing connection profile, set protocol dropdown to insensitive
+	// If protocol preference is set for new connection profile, set the menu to select that protocol
+	// If not protocol preference is set, set the menu to GTK_INVALID_LIST_POSITION
+	if (profile_file_exists) {
+		gtk_widget_set_sensitive(priv->protocol_dropdown, FALSE);
+	}
+	else if (remmina_file_get_string(priv->remmina_file, "protocol") != NULL && g_strcmp0(remmina_file_get_string(priv->remmina_file, "protocol"), "") != 0) {
+		RemminaProtocolPlugin *plugin_temp = (RemminaProtocolPlugin *)remmina_plugin_manager_get_plugin(REMMINA_PLUGIN_TYPE_PROTOCOL, remmina_file_get_string(priv->remmina_file, "protocol"));
+		gchar* label = g_strconcat(plugin_temp->name, " - ", plugin_temp->description, NULL);
+		gtk_drop_down_set_selected(GTK_DROP_DOWN(priv->protocol_dropdown), remmina_public_dropdown_get_index_from_string(GTK_DROP_DOWN(priv->protocol_dropdown), label));
+		g_signal_connect(G_OBJECT(widget), "notify", G_CALLBACK(remmina_file_editor_protocol_dropdown_on_selected), gfe);
+	}
+	else {
+		gtk_drop_down_set_selected(GTK_DROP_DOWN(priv->protocol_dropdown), GTK_INVALID_LIST_POSITION);
 		g_signal_connect(G_OBJECT(widget), "notify", G_CALLBACK(remmina_file_editor_protocol_dropdown_on_selected), gfe);
 	}
 
