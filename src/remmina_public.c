@@ -477,6 +477,10 @@ gchar* remmina_public_dropdown_get_active_text(GtkDropDown *dropdown)
 	model = gtk_drop_down_get_model(dropdown);
 	obj = g_list_model_get_item(model, selected);
 
+	if (!obj) {
+		return NULL;
+	}
+
 	if (G_TYPE_CHECK_INSTANCE_TYPE(obj, GTK_TYPE_STRING_OBJECT)) {
 		return (gchar*) gtk_string_object_get_string(GTK_STRING_OBJECT(obj));
 	}
@@ -505,6 +509,10 @@ gchar* remmina_public_dropdown_get_protocol_from_active_text(GtkDropDown *dropdo
 	gchar **active_text_split;
 
 	active_text = remmina_public_dropdown_get_active_text(dropdown);
+	if (!active_text) {
+		return NULL;
+	}
+
 	active_text_split = g_strsplit(active_text, " - ", 2);
 	if (active_text_split != NULL && active_text_split[0] != NULL) {
 		protocol = active_text_split[0];
