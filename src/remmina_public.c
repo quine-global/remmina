@@ -279,10 +279,6 @@ guint remmina_public_dropdown_get_index_from_string(GtkDropDown *dropdown, gchar
 		}
 	}
 
-	if (str != NULL) {
-		g_free(str);
-	}
-
 	return 0;
 }
 
