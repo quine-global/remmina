@@ -1738,7 +1738,7 @@ static void remmina_file_editor_protocol_dropdown_on_changed(GtkDropDown *dropdo
 {
 	TRACE_CALL(__func__);
 	RemminaFileEditorPriv *priv = gfe->priv;
-	const gchar *protocol;
+	gchar *protocol;
 	gchar *label;
 
 	if (priv->config_container) {
@@ -1774,17 +1774,19 @@ static void remmina_file_editor_protocol_dropdown_on_changed(GtkDropDown *dropdo
 	if (priv->remmina_file && remmina_file_get_filename(priv->remmina_file) != NULL
 			&& remmina_file_get_string(priv->remmina_file, "protocol") != NULL
 				&& g_strcmp0(remmina_file_get_string(priv->remmina_file, "protocol"), "") != 0) {
-		protocol = remmina_file_get_string(priv->remmina_file, "protocol");
+		protocol = g_strdup(remmina_file_get_string(priv->remmina_file, "protocol"));
 	}
 	else {
 		protocol = remmina_public_dropdown_get_protocol_from_active_text(dropdown);
 	}
-	
+
 	if (protocol != NULL) {
 		priv->plugin = (RemminaProtocolPlugin *)remmina_plugin_manager_get_plugin(REMMINA_PLUGIN_TYPE_PROTOCOL, protocol);
 		label = g_strconcat(priv->plugin->name, " - ", priv->plugin->description, NULL);
 		gtk_drop_down_set_selected(dropdown, remmina_public_dropdown_get_index_from_string(dropdown, label));
 		remmina_file_editor_create_all_settings(gfe);
+		g_free(protocol);
+		g_free(label);
 	}
 }
 
@@ -2194,7 +2196,7 @@ static gboolean remmina_file_editor_iterate_protocol_dropdown(gchar *protocol, R
 	RemminaFileEditor *gfe = REMMINA_FILE_EDITOR(data);
 	GListStore *store;
 	const gchar* icon_name;
-	const gchar* label;
+	gchar* label;
 	GtkStringObject *sobj;
 
 	store = G_LIST_STORE(gtk_drop_down_get_model(GTK_DROP_DOWN(gfe->priv->protocol_dropdown)));
@@ -2208,6 +2210,10 @@ static gboolean remmina_file_editor_iterate_protocol_dropdown(gchar *protocol, R
 	g_object_set_data_full(G_OBJECT(sobj), "icon-name", g_strdup(icon_name), g_free);
 	g_list_store_append(store, G_OBJECT(sobj));
 	g_object_unref(sobj);
+
+	if (label != NULL) {
+		g_free(label);
+	}
 
 	return FALSE;
 }
@@ -2311,6 +2317,7 @@ GtkWidget *remmina_file_editor_new_from_file(RemminaFile *remminafile)
 	GtkWidget *widget;
 	gchar *groups;
 	gchar *s;
+	gchar *label;
 	const gchar *cs;
 	int margin = 10;
 	GtkWidget* button_box = NULL;
@@ -2408,9 +2415,12 @@ GtkWidget *remmina_file_editor_new_from_file(RemminaFile *remminafile)
 	}
 	else if (remmina_file_get_string(priv->remmina_file, "protocol") != NULL && g_strcmp0(remmina_file_get_string(priv->remmina_file, "protocol"), "") != 0) {
 		RemminaProtocolPlugin *plugin_temp = (RemminaProtocolPlugin *)remmina_plugin_manager_get_plugin(REMMINA_PLUGIN_TYPE_PROTOCOL, remmina_file_get_string(priv->remmina_file, "protocol"));
-		gchar* label = g_strconcat(plugin_temp->name, " - ", plugin_temp->description, NULL);
+		label = g_strconcat(plugin_temp->name, " - ", plugin_temp->description, NULL);
 		gtk_drop_down_set_selected(GTK_DROP_DOWN(priv->protocol_dropdown), remmina_public_dropdown_get_index_from_string(GTK_DROP_DOWN(priv->protocol_dropdown), label));
 		g_signal_connect(G_OBJECT(widget), "notify", G_CALLBACK(remmina_file_editor_protocol_dropdown_on_selected), gfe);
+		if (label != NULL) {
+			g_free(label);
+		}
 	}
 	else {
 		gtk_drop_down_set_selected(GTK_DROP_DOWN(priv->protocol_dropdown), GTK_INVALID_LIST_POSITION);
