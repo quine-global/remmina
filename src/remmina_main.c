@@ -1829,7 +1829,7 @@ static void remmina_main_init(void)
 	/* Add a GtkMenuItem to the Tools menu for each plugin of type REMMINA_PLUGIN_TYPE_TOOL */
 	remmina_plugin_manager_for_each_plugin(REMMINA_PLUGIN_TYPE_TOOL, remmina_main_add_tool_plugin, remminamain);
 
-	/* Add available quick connect protocols to remminamain->combo_quick_connect_protocol */
+	/* Add available quick connect protocols to remminamain->dropdown_quick_connect_protocol */
 	qcp_idx = qcp_actidx = 0;
 	list = gtk_string_list_new(NULL);
 	for (i = 0; i < sizeof(quick_connect_plugin_list) / sizeof(quick_connect_plugin_list[0]); i++) {
