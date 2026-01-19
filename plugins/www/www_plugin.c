@@ -855,7 +855,7 @@ static gboolean remmina_plugin_www_get_snapshot(RemminaProtocolWidget *gp, Remmi
  * b) Setting name
  * c) Setting description
  * d) Compact disposition
- * e) Values for REMMINA_PROTOCOL_SETTING_TYPE_SELECT or REMMINA_PROTOCOL_SETTING_TYPE_COMBO
+ * e) Values for REMMINA_PROTOCOL_SETTING_TYPE_SELECT or REMMINA_PROTOCOL_SETTING_TYPE_DROPDOWN
  * f) Setting tooltip
  * g) Validation data pointer, will be passed to the validation callback method.
  * h) Validation callback method (Can be NULL. Every entry will be valid then.)
@@ -880,7 +880,7 @@ static const RemminaProtocolSetting remmina_plugin_www_basic_settings[] =
  * b) Setting name
  * c) Setting description
  * d) Compact disposition
- * e) Values for REMMINA_PROTOCOL_SETTING_TYPE_SELECT or REMMINA_PROTOCOL_SETTING_TYPE_COMBO
+ * e) Values for REMMINA_PROTOCOL_SETTING_TYPE_SELECT or REMMINA_PROTOCOL_SETTING_TYPE_DROPDOWN
  * f) Setting Tooltip
  */
 static const RemminaProtocolSetting remmina_plugin_www_advanced_settings[] =

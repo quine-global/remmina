@@ -3305,7 +3305,7 @@ static GError* rmplugin_x2go_int_setting_validator(gchar* key, gpointer value,
  * b) Setting name
  * c) Setting description
  * d) Compact disposition
- * e) Values for REMMINA_PROTOCOL_SETTING_TYPE_SELECT or REMMINA_PROTOCOL_SETTING_TYPE_COMBO
+ * e) Values for REMMINA_PROTOCOL_SETTING_TYPE_SELECT or REMMINA_PROTOCOL_SETTING_TYPE_DROPDOWN
  * f) Setting tooltip
  * g) Validation data pointer, will be passed to the validation callback method.
  * h) Validation callback method (Can be NULL. Every entry will be valid then.)
@@ -3320,18 +3320,18 @@ static const RemminaProtocolSetting rmplugin_x2go_basic_settings[] = {
     {REMMINA_PROTOCOL_SETTING_TYPE_SERVER,	"server",	NULL,				FALSE, NULL, NULL, NULL, NULL},
     {REMMINA_PROTOCOL_SETTING_TYPE_TEXT,	"username",	N_("Username"), 		FALSE, NULL, NULL, NULL, NULL},
     {REMMINA_PROTOCOL_SETTING_TYPE_PASSWORD,	"password",	N_("Password"), 		FALSE, NULL, NULL, NULL, NULL},
-    {REMMINA_PROTOCOL_SETTING_TYPE_COMBO,	"command",	N_("Startup program"),		FALSE,
+    {REMMINA_PROTOCOL_SETTING_TYPE_DROPDOWN,	"command",	N_("Startup program"),		FALSE,
      /* SELECT & COMBO Values */ "MATE,KDE,XFCE,LXDE,TERMINAL",
      /* Tooltip */ N_("Which command should be executed after creating the X2Go session?"), 			   NULL, NULL},
     {REMMINA_PROTOCOL_SETTING_TYPE_RESOLUTION,	"resolution",	NULL, 				FALSE, NULL, NULL, NULL, NULL},
     {REMMINA_PROTOCOL_SETTING_TYPE_TEXT,	"kbdlayout", 	N_("Keyboard Layout (auto)"), 	FALSE, NULL, NULL, NULL, NULL},
     {REMMINA_PROTOCOL_SETTING_TYPE_TEXT,	"kbdtype", 	N_("Keyboard type (auto)"), 	FALSE, NULL, NULL, NULL, NULL},
-    {REMMINA_PROTOCOL_SETTING_TYPE_COMBO,	"audio", 	N_("Audio support"), 		FALSE,
+    {REMMINA_PROTOCOL_SETTING_TYPE_DROPDOWN,	"audio", 	N_("Audio support"), 		FALSE,
      /* SELECT & COMBO Values */ "pulse,esd,none",
      /* Tooltip */ N_("The sound system of the X2Go server (default: 'pulse')."),
      /* Validation data */ "pulse,esd,none",
      /* Validation method */ G_CALLBACK(rmplugin_x2go_string_setting_validator)},
-    {REMMINA_PROTOCOL_SETTING_TYPE_COMBO,	"clipboard", 	N_("Clipboard direction"), 	FALSE,
+    {REMMINA_PROTOCOL_SETTING_TYPE_DROPDOWN,	"clipboard", 	N_("Clipboard direction"), 	FALSE,
      /* SELECT & COMBO Values */ "none,server,client,both",
      /* Tooltip */ N_("Which direction should clipboard content be copied? "
 		      "(default: 'both')."),

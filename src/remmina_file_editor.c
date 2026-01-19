@@ -92,8 +92,8 @@ struct _RemminaFileEditorPriv {
 
 	GtkWidget *		name_entry;
 	GtkWidget *		labels_entry;
-	GtkWidget *		group_combo;
-	GtkWidget *		protocol_combo;
+	GtkWidget *		group_widget;
+	GtkWidget *		protocol_dropdown;
 	GtkWidget *		save_button;
 
 	GtkWidget *		config_box;
@@ -101,12 +101,12 @@ struct _RemminaFileEditorPriv {
 	GtkWidget *		config_viewport;
 	GtkWidget *		config_container;
 
-	GtkWidget *		server_combo;
+	GtkWidget *		server_widget;
 	GtkWidget *		resolution_iws_radio;
 	GtkWidget *		resolution_auto_radio;
 	GtkWidget *		resolution_custom_radio;
-	GtkWidget *		resolution_custom_combo;
-	GtkWidget *		keymap_combo;
+	GtkWidget *		resolution_custom_dropdown;
+	GtkWidget *		keymap_dropdown;
 
 	GtkWidget *		assistance_toggle;
 	GtkWidget *		assistance_file;
@@ -133,7 +133,7 @@ struct _RemminaFileEditorPriv {
 	GtkWidget *		ssh_tunnel_passphrase;
 	GtkWidget *		ssh_tunnel_auth_publickey_radio;
 	GtkWidget *		ssh_tunnel_auth_auto_publickey_radio;
-	GtkWidget *		ssh_tunnel_auth_combo;
+	GtkWidget *		ssh_tunnel_auth_dropdown;
 	GtkWidget *		ssh_tunnel_username_entry;
 	GtkWidget *		ssh_tunnel_privatekey_chooser;
 	GtkWidget *		ssh_tunnel_certfile_chooser;
@@ -235,15 +235,17 @@ static void remmina_file_editor_on_realize(GtkWidget *widget, gpointer user_data
 	TRACE_CALL(__func__);
 	RemminaFileEditor *gfe;
 	GtkWidget *defaultwidget;
+	GtkWidget *entry;
 
 	gfe = REMMINA_FILE_EDITOR(widget);
 
-	defaultwidget = gfe->priv->server_combo;
+	defaultwidget = gfe->priv->server_widget;
+	entry = remmina_public_dropdown_entry_get_entry_widget(defaultwidget);
 
-	if (defaultwidget) {
-		if (GTK_IS_EDITABLE(defaultwidget))
-			gtk_editable_select_region(GTK_EDITABLE(defaultwidget), 0, -1);
-		gtk_widget_grab_focus(defaultwidget);
+	if (entry) {
+		if (GTK_IS_EDITABLE(entry))
+			gtk_editable_select_region(GTK_EDITABLE(entry), 0, -1);
+		gtk_widget_grab_focus(entry);
 	}
 }
 
@@ -380,7 +382,6 @@ static void remmina_file_editor_ssh_tunnel_enabled_check_on_toggled(GtkToggleBut
 	TRACE_CALL(__func__);
 	RemminaFileEditorPriv *priv = gfe->priv;
 	gboolean enabled = TRUE;
-	gchar *p;
 	const gchar *cp;
 	const gchar *s = NULL;
 
@@ -393,14 +394,14 @@ static void remmina_file_editor_ssh_tunnel_enabled_check_on_toggled(GtkToggleBut
 		if (gfe->priv->ssh_tunnel_server_custom_radio)
 			gtk_widget_set_sensitive(GTK_WIDGET(gfe->priv->ssh_tunnel_server_custom_radio), enabled);
 		remmina_file_editor_ssh_tunnel_server_custom_radio_on_toggled(NULL, gfe);
-		p = remmina_public_combo_get_active_text(GTK_COMBO_BOX(priv->protocol_combo));
 		gtk_widget_set_sensitive(GTK_WIDGET(gfe->priv->ssh_tunnel_username_entry), enabled);
 		gtk_widget_set_sensitive(GTK_WIDGET(gfe->priv->ssh_tunnel_auth_password), enabled);
-		gtk_widget_set_sensitive(GTK_WIDGET(gfe->priv->ssh_tunnel_auth_combo), enabled);
+		gtk_widget_set_sensitive(GTK_WIDGET(gfe->priv->ssh_tunnel_auth_dropdown), enabled);
 		gtk_widget_set_sensitive(GTK_WIDGET(gfe->priv->ssh_tunnel_startup_command_entry), enabled);
-		gtk_widget_set_sensitive(GTK_WIDGET(gfe->priv->ssh_tunnel_command_entry), enabled);
-
-		g_free(p);
+		if (gfe->priv->ssh_tunnel_command_entry) {
+			gtk_widget_set_sensitive(GTK_WIDGET(gfe->priv->ssh_tunnel_command_entry), enabled);
+		}
+		
 	}
 	s = remmina_file_get_string(gfe->priv->remmina_file, "ssh_tunnel_privatekey");
 	if (s)
@@ -452,10 +453,16 @@ static void remmina_file_editor_create_server(RemminaFileEditor *gfe, const Remm
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, row, 1, row + 1);
 
 	s = remmina_pref_get_recent(plugin->name);
-	widget = remmina_public_create_combo_entry(s, remmina_file_get_string(gfe->priv->remmina_file, "server"), TRUE);
+	widget = remmina_public_create_dropdown_entry(s, remmina_file_get_string(gfe->priv->remmina_file, "server"), TRUE, NULL);
+
+	// If editing remmina file, put server info in entry part of widget
+	if (gfe->priv->remmina_file && remmina_file_get_string(gfe->priv->remmina_file, "server") != NULL && g_strcmp0(remmina_file_get_string(gfe->priv->remmina_file, "server"), "") != 0) {
+		remmina_public_dropdown_entry_set_active_text(widget, remmina_file_get_string(gfe->priv->remmina_file, "server"));
+	}
+
 	gtk_widget_set_hexpand(widget, TRUE);
 	gtk_widget_set_tooltip_markup(widget, _(server_tips));
-	gfe->priv->server_combo = widget;
+	gfe->priv->server_widget = widget;
 	g_free(s);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, row, 1, 1);
 }
@@ -501,7 +508,7 @@ static void remmina_file_editor_update_resolution(GtkWidget *widget, gint respon
 	res_str = g_strdup_printf("%dx%d",
 				  remmina_file_get_int(gfe->priv->remmina_file, "resolution_width", 0),
 				  remmina_file_get_int(gfe->priv->remmina_file, "resolution_height", 0));
-	remmina_public_load_combo_text_d(gfe->priv->resolution_custom_combo, remmina_pref.resolutions,
+	remmina_public_load_dropdown_text_d(gfe->priv->resolution_custom_dropdown, remmina_pref.resolutions,
 					 res_str, NULL);
 	g_free(res_str);
 }
@@ -568,16 +575,16 @@ static void remmina_file_editor_create_resolution(RemminaFileEditor *gfe, const 
 	gtk_box_append(GTK_BOX(hbox), widget);
 	gfe->priv->resolution_custom_radio = widget;
 
-	widget = remmina_public_create_combo_text_d(remmina_pref.resolutions, res_str, NULL);
+	widget = remmina_public_create_dropdown_text_d(remmina_pref.resolutions, res_str, NULL);
 	gtk_box_append(GTK_BOX(hbox), widget);
-	gfe->priv->resolution_custom_combo = widget;
+	gfe->priv->resolution_custom_dropdown = widget;
 
 	widget = gtk_button_new_with_label("…");
 	gtk_box_append(GTK_BOX(hbox), widget);
 	g_signal_connect(G_OBJECT(widget), "clicked", G_CALLBACK(remmina_file_editor_browse_resolution), gfe);
 
 	g_signal_connect(G_OBJECT(gfe->priv->resolution_custom_radio), "toggled",
-			 G_CALLBACK(remmina_file_editor_button_on_toggled), gfe->priv->resolution_custom_combo);
+			 G_CALLBACK(remmina_file_editor_button_on_toggled), gfe->priv->resolution_custom_dropdown);
 
 	if (res_mode == RES_USE_CUSTOM)
 		gtk_check_button_set_active(GTK_CHECK_BUTTON(gfe->priv->resolution_custom_radio), TRUE);
@@ -586,7 +593,7 @@ static void remmina_file_editor_create_resolution(RemminaFileEditor *gfe, const 
 	else
 		gtk_check_button_set_active(GTK_CHECK_BUTTON(gfe->priv->resolution_iws_radio), TRUE);
 
-	gtk_widget_set_sensitive(gfe->priv->resolution_custom_combo, gtk_check_button_get_active(GTK_CHECK_BUTTON(gfe->priv->resolution_custom_radio)));
+	gtk_widget_set_sensitive(gfe->priv->resolution_custom_dropdown, gtk_check_button_get_active(GTK_CHECK_BUTTON(gfe->priv->resolution_custom_radio)));
 
 	g_free(res_str);
 }
@@ -731,15 +738,15 @@ static GtkWidget *remmina_file_editor_create_select(RemminaFileEditor *gfe, GtkW
 		gtk_widget_set_name(widget, setting_name);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, row, 1, 1);
 
-	widget = remmina_public_create_combo_map(list, value, FALSE, gfe->priv->plugin->domain);
+	widget = remmina_public_create_dropdown_map(list, value, gfe->priv->plugin->domain);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, row, 1, 1);
 
 	return widget;
 }
 
-static GtkWidget *remmina_file_editor_create_combo(RemminaFileEditor *gfe, GtkWidget *grid,
-						   gint row, gint col, const gchar *label, const gchar *list,
-						   const gchar *value, gchar *setting_name)
+static GtkWidget *remmina_file_editor_create_dropdown(RemminaFileEditor *gfe, GtkWidget *grid,
+							gint row, gint col, const gchar *label, const gchar *list,
+							const gchar *value, gchar *setting_name)
 {
 	TRACE_CALL(__func__);
 	GtkWidget *widget;
@@ -749,10 +756,11 @@ static GtkWidget *remmina_file_editor_create_combo(RemminaFileEditor *gfe, GtkWi
 	gtk_widget_set_halign(widget, GTK_ALIGN_START);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, row, 1, 1);
 
-	widget = remmina_public_create_combo_entry(list, value, FALSE);
+	widget = remmina_public_create_dropdown_entry(list, value, FALSE, NULL);
 	gtk_widget_set_hexpand(widget, TRUE);
-	if (setting_name)
+	if (setting_name) {
 		gtk_widget_set_name(widget, setting_name);
+	}
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, row, 1, 1);
 
 	return widget;
@@ -866,7 +874,7 @@ static void remmina_file_editor_save_ssh_tunnel_tab(RemminaFileEditor *gfe, Remm
 	RemminaFileEditorPriv *priv = gfe->priv;
 	gboolean ssh_tunnel_enabled;
 	RemminaFile* remmina_file;
-	int ssh_tunnel_auth;
+	guint ssh_tunnel_auth;
 
 	if (priv->plugin->ssh_setting == REMMINA_PROTOCOL_SSH_SETTING_NONE){
 		return;
@@ -885,7 +893,7 @@ static void remmina_file_editor_save_ssh_tunnel_tab(RemminaFileEditor *gfe, Remm
 			     (priv->ssh_tunnel_loopback_check ? gtk_check_button_get_active(GTK_CHECK_BUTTON(priv->ssh_tunnel_loopback_check)) : FALSE));
 	remmina_file_set_int(remmina_file, "ssh_tunnel_enabled", ssh_tunnel_enabled);
 	remmina_file_set_string(remmina_file, "ssh_tunnel_auth",
-				remmina_public_combo_get_active_text(GTK_COMBO_BOX(priv->ssh_tunnel_auth_combo)));
+				remmina_public_dropdown_get_active_text(GTK_DROP_DOWN(priv->ssh_tunnel_auth_dropdown)));
 	remmina_file_set_string(remmina_file, "ssh_tunnel_username",
 				(ssh_tunnel_enabled ? gtk_editable_get_text(GTK_EDITABLE(priv->ssh_tunnel_username_entry)) : NULL));
 	remmina_file_set_string(
@@ -894,7 +902,7 @@ static void remmina_file_editor_save_ssh_tunnel_tab(RemminaFileEditor *gfe, Remm
 		(ssh_tunnel_enabled && priv->ssh_tunnel_server_entry && (priv->ssh_tunnel_server_custom_radio == NULL || 
 		gtk_check_button_get_active(GTK_CHECK_BUTTON(priv->ssh_tunnel_server_custom_radio))) ? gtk_editable_get_text(GTK_EDITABLE(priv->ssh_tunnel_server_entry)) : NULL));
 
-	ssh_tunnel_auth = gtk_combo_box_get_active(GTK_COMBO_BOX(priv->ssh_tunnel_auth_combo));
+	ssh_tunnel_auth = gtk_drop_down_get_selected(GTK_DROP_DOWN(priv->ssh_tunnel_auth_dropdown));
 
 	remmina_file_set_int(
 		remmina_file,
@@ -995,7 +1003,7 @@ static void remmina_file_editor_handle_import_export_response(GtkDialog* self, g
 		gint i = 0;
 		for (i = 0; ssh_tunnel_auth_list[i]; i+=2){
 			if (atoi(ssh_tunnel_auth_list[i]) == ci){
-				gtk_combo_box_set_active(GTK_COMBO_BOX(priv->ssh_tunnel_auth_combo), i / 2);
+				gtk_drop_down_set_selected(GTK_DROP_DOWN(priv->ssh_tunnel_auth_dropdown), i / 2);
 			}
 		}
 		//get username
@@ -1296,11 +1304,11 @@ static void remmina_file_editor_create_settings(RemminaFileEditor *gfe, GtkWidge
 
 		case REMMINA_PROTOCOL_SETTING_TYPE_KEYMAP:
 			strarr = remmina_pref_keymap_groups();
-			priv->keymap_combo = remmina_file_editor_create_select(gfe, grid,
-									       grid_row + 1, 0,
-									       _("Keyboard mapping"), (const gpointer *)strarr,
-									       remmina_file_get_string(priv->remmina_file, "keymap"),
-									       setting_name);
+			priv->keymap_dropdown = remmina_file_editor_create_select(gfe, grid,
+									    grid_row + 1, 0,
+									    _("Keyboard mapping"), (const gpointer *)strarr,
+									    remmina_file_get_string(priv->remmina_file, "keymap"),
+									    setting_name);
 			g_strfreev(strarr);
 			grid_row++;
 			break;
@@ -1340,8 +1348,8 @@ static void remmina_file_editor_create_settings(RemminaFileEditor *gfe, GtkWidge
 				gtk_widget_set_tooltip_text(widget, _((const gchar *)settings->opt2));
 			break;
 
-		case REMMINA_PROTOCOL_SETTING_TYPE_COMBO:
-			widget = remmina_file_editor_create_combo(gfe, grid, grid_row, 0,
+		case REMMINA_PROTOCOL_SETTING_TYPE_DROPDOWN:
+			widget = remmina_file_editor_create_dropdown(gfe, grid, grid_row, 0,
 								  g_dgettext(priv->plugin->domain, settings->label),
 								  (const gchar *)settings->opt1,
 								  remmina_file_get_string(priv->remmina_file, setting_name),
@@ -1488,7 +1496,6 @@ static void remmina_file_editor_create_ssh_tunnel_tab(RemminaFileEditor *gfe, Re
 	GtkWidget *grid;
 	const gchar *cs;
 	gchar *s;
-	gchar *p;
 	gint row = 0;
 	int margin = 10;
 
@@ -1570,7 +1577,6 @@ static void remmina_file_editor_create_ssh_tunnel_tab(RemminaFileEditor *gfe, Re
 	}
 
 	/* This is not used? */
-	p = remmina_public_combo_get_active_text(GTK_COMBO_BOX(priv->protocol_combo));
 	if (ssh_setting == REMMINA_PROTOCOL_SSH_SETTING_SFTP) {
 		widget = remmina_file_editor_create_text(gfe, grid, row, 1,
 							 _("Start-up path"), NULL, "start-up-path", "");
@@ -1586,11 +1592,11 @@ static void remmina_file_editor_create_ssh_tunnel_tab(RemminaFileEditor *gfe, Re
 	// 5
 	row += 2;
 
-	priv->ssh_tunnel_auth_combo = remmina_file_editor_create_select(gfe, grid, row, 0,
+	priv->ssh_tunnel_auth_dropdown = remmina_file_editor_create_select(gfe, grid, row, 0,
 									_("Authentication type"),
 									(const gpointer *)ssh_tunnel_auth_list,
 									remmina_file_get_string(priv->remmina_file, "ssh_tunnel_auth"), "ssh_tunnel_auth");
-	row++;
+									row++;
 
 	if (ssh_setting == REMMINA_PROTOCOL_SSH_SETTING_TUNNEL ||
 	    ssh_setting == REMMINA_PROTOCOL_SSH_SETTING_REVERSE_TUNNEL) {
@@ -1651,8 +1657,10 @@ static void remmina_file_editor_create_ssh_tunnel_tab(RemminaFileEditor *gfe, Re
 	}
 
 	cs = remmina_file_get_string(priv->remmina_file, "ssh_tunnel_command_args");
-	gtk_editable_set_text(GTK_EDITABLE(priv->ssh_tunnel_command_entry),
-				   cs ? cs : "");
+	if (priv->ssh_tunnel_command_entry) {
+		gtk_editable_set_text(GTK_EDITABLE(priv->ssh_tunnel_command_entry),
+					cs ? cs : "");
+	}
 
 	remmina_public_create_group(GTK_GRID(grid), _("SSH Command"), row, 2, 1);
 	row += 2;
@@ -1685,7 +1693,6 @@ static void remmina_file_editor_create_ssh_tunnel_tab(RemminaFileEditor *gfe, Re
 
 
 	remmina_file_editor_ssh_tunnel_enabled_check_on_toggled(NULL, gfe, ssh_setting);
-	g_free(p);
 #endif
 }
 
@@ -1727,11 +1734,12 @@ static void remmina_file_editor_create_all_settings(RemminaFileEditor *gfe)
 	remmina_file_editor_create_settings(gfe, grid, notes_settings);
 }
 
-static void remmina_file_editor_protocol_combo_on_changed(GtkComboBox *combo, RemminaFileEditor *gfe)
+static void remmina_file_editor_protocol_dropdown_on_changed(GtkDropDown *dropdown, RemminaFileEditor *gfe)
 {
 	TRACE_CALL(__func__);
 	RemminaFileEditorPriv *priv = gfe->priv;
 	gchar *protocol;
+	gchar *label;
 
 	if (priv->config_container) {
 		priv->config_container = NULL;
@@ -1740,12 +1748,12 @@ static void remmina_file_editor_protocol_combo_on_changed(GtkComboBox *combo, Re
 		priv->config_scrollable = NULL;
 	}
 
-	priv->server_combo = NULL;
+	priv->server_widget = NULL;
 	priv->resolution_iws_radio = NULL;
 	priv->resolution_auto_radio = NULL;
 	priv->resolution_custom_radio = NULL;
-	priv->resolution_custom_combo = NULL;
-	priv->keymap_combo = NULL;
+	priv->resolution_custom_dropdown = NULL;
+	priv->keymap_dropdown = NULL;
 
 	priv->ssh_tunnel_enabled_check = NULL;
 	priv->ssh_tunnel_loopback_check = NULL;
@@ -1755,19 +1763,42 @@ static void remmina_file_editor_protocol_combo_on_changed(GtkComboBox *combo, Re
 	priv->ssh_tunnel_username_entry = NULL;
 	priv->ssh_tunnel_startup_command_entry = NULL;
 	priv->ssh_tunnel_command_entry = NULL;
-	priv->ssh_tunnel_auth_combo = NULL;
+	priv->ssh_tunnel_auth_dropdown = NULL;
 	priv->ssh_tunnel_auth_password = NULL;
 	priv->ssh_tunnel_privatekey_chooser = NULL;
 	priv->ssh_tunnel_certfile_chooser = NULL;
 
 	g_hash_table_remove_all(priv->setting_widgets);
 
-	protocol = remmina_public_combo_get_active_text(combo);
-	if (protocol) {
-		priv->plugin = (RemminaProtocolPlugin *)remmina_plugin_manager_get_plugin(REMMINA_PLUGIN_TYPE_PROTOCOL,
-											  protocol);
-		g_free(protocol);
+	// If editing remmina file, grab protocol from remmina file
+	if (priv->remmina_file && remmina_file_get_filename(priv->remmina_file) != NULL
+			&& remmina_file_get_string(priv->remmina_file, "protocol") != NULL
+				&& g_strcmp0(remmina_file_get_string(priv->remmina_file, "protocol"), "") != 0) {
+		protocol = g_strdup(remmina_file_get_string(priv->remmina_file, "protocol"));
+	}
+	else {
+		protocol = remmina_public_dropdown_get_protocol_from_active_text(dropdown);
+	}
+
+	if (protocol != NULL) {
+		priv->plugin = (RemminaProtocolPlugin *)remmina_plugin_manager_get_plugin(REMMINA_PLUGIN_TYPE_PROTOCOL, protocol);
+		label = g_strconcat(priv->plugin->name, " - ", priv->plugin->description, NULL);
+		gtk_drop_down_set_selected(dropdown, remmina_public_dropdown_get_index_from_string(dropdown, label));
 		remmina_file_editor_create_all_settings(gfe);
+		g_free(protocol);
+		g_free(label);
+	}
+}
+
+static void remmina_file_editor_protocol_dropdown_on_selected(GObject* self, GParamSpec* pspec, gpointer user_data)
+{
+	// Run remmina_file_editor_protocol_dropdown_on_changed only on selected signal
+	TRACE_CALL(__func__);
+	GtkDropDown* dropdown = GTK_DROP_DOWN(self);
+	RemminaFileEditor *gfe = REMMINA_FILE_EDITOR(user_data);
+
+	if (strcmp(g_param_spec_get_name(pspec), "selected") == 0) {
+		remmina_file_editor_protocol_dropdown_on_changed(dropdown, gfe);
 	}
 }
 
@@ -1914,8 +1945,8 @@ static GError *remmina_file_editor_update_settings(RemminaFileEditor *	gfe,
 
 			remmina_file_set_string(priv->remmina_file, (gchar *)key, escaped);
 			g_free(escaped);
-		} else if (GTK_IS_COMBO_BOX(widget)) {
-			gchar *value = remmina_public_combo_get_active_text(GTK_COMBO_BOX(widget));
+		} else if (GTK_IS_DROP_DOWN(widget)) {
+			gchar *value = remmina_public_dropdown_get_active_text(widget);
 
 			if (!remmina_file_editor_validate_settings(gfe, (gchar *)key, value, &err)) {
 				// Error while validating!
@@ -1923,7 +1954,16 @@ static GError *remmina_file_editor_update_settings(RemminaFileEditor *	gfe,
 				*failed_widget = widget;
 				break;
 			}
+			remmina_file_set_string(priv->remmina_file, (gchar *)key, value);
+		} else if (remmina_public_widget_is_dropdown_entry(widget)) {
+			gchar *value = remmina_public_dropdown_entry_get_active_text(widget);
 
+			if (!remmina_file_editor_validate_settings(gfe, (gchar *)key, value, &err)) {
+				// Error while validating!
+				// err should be set now.
+				*failed_widget = widget;
+				break;
+			}
 			remmina_file_set_string(priv->remmina_file, (gchar *)key, value);
 		} else if (GTK_IS_CHECK_BUTTON(widget)) {
 			gboolean value = gtk_check_button_get_active(GTK_CHECK_BUTTON(widget));
@@ -1962,13 +2002,13 @@ static GError *remmina_file_editor_update(RemminaFileEditor *	gfe,
 	remmina_file_set_string(priv->remmina_file, "labels", gtk_editable_get_text(GTK_EDITABLE(priv->labels_entry)));
 
 	remmina_file_set_string(priv->remmina_file, "group",
-				(priv->group_combo ? remmina_public_combo_get_active_text(GTK_COMBO_BOX(priv->group_combo)) : NULL));
+				(priv->group_widget ? remmina_public_dropdown_entry_get_active_text(priv->group_widget) : NULL));
 
-	protocol = remmina_public_combo_get_active_text(GTK_COMBO_BOX(priv->protocol_combo));
-	remmina_file_set_string(priv->remmina_file, "protocol", protocol);
+	protocol = remmina_public_dropdown_get_protocol_from_active_text(GTK_DROP_DOWN(priv->protocol_dropdown));
+	remmina_file_set_string(priv->remmina_file, "protocol", remmina_public_dropdown_get_protocol_from_active_text(GTK_DROP_DOWN(priv->protocol_dropdown)));
 
 	remmina_file_set_string(priv->remmina_file, "server",
-				(priv->server_combo ? remmina_public_combo_get_active_text(GTK_COMBO_BOX(priv->server_combo)) : NULL));
+				(priv->server_widget ? remmina_public_dropdown_entry_get_active_text(priv->server_widget) : NULL));
 
 	if (priv->resolution_auto_radio) {
 		if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(priv->resolution_auto_radio))) {
@@ -1981,7 +2021,7 @@ static GError *remmina_file_editor_update(RemminaFileEditor *	gfe,
 			res_mode = RES_USE_INITIAL_WINDOW_SIZE;
 		} else {
 			/* Resolution is set to a value from the list */
-			custom_resolution = remmina_public_combo_get_active_text(GTK_COMBO_BOX(priv->resolution_custom_combo));
+			custom_resolution = remmina_public_dropdown_get_active_text(GTK_DROP_DOWN(priv->resolution_custom_dropdown));
 			if (remmina_public_split_resolution_string(custom_resolution, &res_w, &res_h))
 				res_mode = RES_USE_CUSTOM;
 			else
@@ -2005,10 +2045,10 @@ static GError *remmina_file_editor_update(RemminaFileEditor *	gfe,
 
 	g_free(protocol);
 
-	if (priv->keymap_combo)
+	if (priv->keymap_dropdown) {
 		remmina_file_set_string(priv->remmina_file, "keymap",
-					remmina_public_combo_get_active_text(GTK_COMBO_BOX(priv->keymap_combo)));
-
+			remmina_public_dropdown_get_active_text(GTK_DROP_DOWN(priv->keymap_dropdown)));
+	}
 	remmina_file_editor_save_behavior_tab(gfe);
 	remmina_file_editor_save_ssh_tunnel_tab(gfe, NULL);
 	return remmina_file_editor_update_settings(gfe, failed_widget);
@@ -2150,24 +2190,30 @@ static void remmina_file_editor_init(RemminaFileEditor *gfe)
 	remmina_widget_pool_register(GTK_WIDGET(gfe));
 }
 
-static gboolean remmina_file_editor_iterate_protocol(gchar *protocol, RemminaPlugin *plugin, gpointer data)
+static gboolean remmina_file_editor_iterate_protocol_dropdown(gchar *protocol, RemminaPlugin *plugin, gpointer data)
 {
 	TRACE_CALL(__func__);
 	RemminaFileEditor *gfe = REMMINA_FILE_EDITOR(data);
-	GtkListStore *store;
-	GtkTreeIter iter;
-	gboolean first;
+	GListStore *store;
+	const gchar* icon_name;
+	gchar* label;
+	GtkStringObject *sobj;
 
-	store = GTK_LIST_STORE(gtk_combo_box_get_model(GTK_COMBO_BOX(gfe->priv->protocol_combo)));
+	store = G_LIST_STORE(gtk_drop_down_get_model(GTK_DROP_DOWN(gfe->priv->protocol_dropdown)));
 
-	first = !gtk_tree_model_get_iter_first(GTK_TREE_MODEL(store), &iter);
+	// Create menu item with icon and protocol name + description
+	icon_name = ((RemminaProtocolPlugin *)plugin)->icon_name;
+	label = g_strconcat(plugin->name, " - ", plugin->description, NULL);
 
-	gtk_list_store_append(store, &iter);
-	gtk_list_store_set(store, &iter, 0, protocol, 1, g_dgettext(plugin->domain, plugin->description), 2,
-			   ((RemminaProtocolPlugin *)plugin)->icon_name, -1);
+	// Append menu_item to GListStore
+	sobj = gtk_string_object_new(label);
+	g_object_set_data_full(G_OBJECT(sobj), "icon-name", g_strdup(icon_name), g_free);
+	g_list_store_append(store, G_OBJECT(sobj));
+	g_object_unref(sobj);
 
-	if (first || g_strcmp0(protocol, remmina_file_get_string(gfe->priv->remmina_file, "protocol")) == 0)
-		gtk_combo_box_set_active_iter(GTK_COMBO_BOX(gfe->priv->protocol_combo), &iter);
+	if (label != NULL) {
+		g_free(label);
+	}
 
 	return FALSE;
 }
@@ -2178,7 +2224,6 @@ void remmina_file_editor_check_profile(RemminaFileEditor *gfe)
 	RemminaFileEditorPriv *priv;
 
 	priv = gfe->priv;
-	gtk_widget_set_sensitive(priv->group_combo, TRUE);
 	gtk_widget_set_sensitive(priv->save_button, TRUE);
 }
 
@@ -2272,6 +2317,7 @@ GtkWidget *remmina_file_editor_new_from_file(RemminaFile *remminafile)
 	GtkWidget *widget;
 	gchar *groups;
 	gchar *s;
+	gchar *label;
 	const gchar *cs;
 	int margin = 10;
 	GtkWidget* button_box = NULL;
@@ -2319,13 +2365,14 @@ GtkWidget *remmina_file_editor_new_from_file(RemminaFile *remminafile)
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, 6, 2, 1);
 
 	groups = remmina_file_manager_get_groups();
-	priv->group_combo = remmina_public_create_combo_entry(groups, remmina_file_get_string(remminafile, "group"), FALSE);
+
+	priv->group_widget = remmina_public_create_dropdown_entry(groups, remmina_file_get_string(remminafile, "group"), TRUE,
+								_("Type a new group or select existing"));
 	g_free(groups);
-	gtk_grid_attach(GTK_GRID(grid), priv->group_combo, 1, 6, 3, 1);
-	gtk_widget_set_sensitive(priv->group_combo, FALSE);
+	gtk_grid_attach(GTK_GRID(grid), priv->group_widget, 1, 6, 3, 1);
 
 	s = g_strdup_printf(_("Use '%s' as subgroup delimiter"), "/");
-	gtk_widget_set_tooltip_text(priv->group_combo, s);
+	gtk_widget_set_tooltip_text(priv->group_widget, s);
 	g_free(s);
 
 	/* Profile: Labels */
@@ -2355,11 +2402,30 @@ GtkWidget *remmina_file_editor_new_from_file(RemminaFile *remminafile)
 	gtk_widget_set_halign(widget, GTK_ALIGN_START);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, 12, 2, 1);
 
-	widget = remmina_public_create_combo(TRUE);
+	widget = remmina_public_create_dropdown(TRUE);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, 12, 3, 1);
-	priv->protocol_combo = widget;
-	remmina_plugin_manager_for_each_plugin(REMMINA_PLUGIN_TYPE_PROTOCOL, remmina_file_editor_iterate_protocol, gfe);
-	g_signal_connect(G_OBJECT(widget), "changed", G_CALLBACK(remmina_file_editor_protocol_combo_on_changed), gfe);
+	priv->protocol_dropdown = widget;
+	remmina_plugin_manager_for_each_plugin(REMMINA_PLUGIN_TYPE_PROTOCOL, remmina_file_editor_iterate_protocol_dropdown, gfe);
+
+	// If editing existing connection profile, set protocol dropdown to insensitive
+	// If protocol preference is set for new connection profile, set the menu to select that protocol
+	// If not protocol preference is set, set the menu to GTK_INVALID_LIST_POSITION
+	if (profile_file_exists) {
+		gtk_widget_set_sensitive(priv->protocol_dropdown, FALSE);
+	}
+	else if (remmina_file_get_string(priv->remmina_file, "protocol") != NULL && g_strcmp0(remmina_file_get_string(priv->remmina_file, "protocol"), "") != 0) {
+		RemminaProtocolPlugin *plugin_temp = (RemminaProtocolPlugin *)remmina_plugin_manager_get_plugin(REMMINA_PLUGIN_TYPE_PROTOCOL, remmina_file_get_string(priv->remmina_file, "protocol"));
+		label = g_strconcat(plugin_temp->name, " - ", plugin_temp->description, NULL);
+		gtk_drop_down_set_selected(GTK_DROP_DOWN(priv->protocol_dropdown), remmina_public_dropdown_get_index_from_string(GTK_DROP_DOWN(priv->protocol_dropdown), label));
+		g_signal_connect(G_OBJECT(widget), "notify", G_CALLBACK(remmina_file_editor_protocol_dropdown_on_selected), gfe);
+		if (label != NULL) {
+			g_free(label);
+		}
+	}
+	else {
+		gtk_drop_down_set_selected(GTK_DROP_DOWN(priv->protocol_dropdown), GTK_INVALID_LIST_POSITION);
+		g_signal_connect(G_OBJECT(widget), "notify", G_CALLBACK(remmina_file_editor_protocol_dropdown_on_selected), gfe);
+	}
 
 	/* Create the "Preference" frame */
 	widget = gtk_box_new(GTK_ORIENTATION_VERTICAL, 20);
@@ -2374,7 +2440,7 @@ GtkWidget *remmina_file_editor_new_from_file(RemminaFile *remminafile)
 	button_box = remmina_file_editor_create_buttons(gfe);
 	gtk_box_append(GTK_BOX(gtk_window_get_child(GTK_WINDOW(gfe))), button_box);
 
-	remmina_file_editor_protocol_combo_on_changed(GTK_COMBO_BOX(priv->protocol_combo), gfe);
+	remmina_file_editor_protocol_dropdown_on_changed(GTK_DROP_DOWN(priv->protocol_dropdown), gfe);
 
 	remmina_file_editor_check_profile(gfe);
 

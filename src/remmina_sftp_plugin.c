@@ -334,7 +334,7 @@ static const RemminaProtocolFeature remmina_plugin_sftp_features[] =
  * b) Setting name
  * c) Setting description
  * d) Compact disposition
- * e) Values for REMMINA_PROTOCOL_SETTING_TYPE_SELECT or REMMINA_PROTOCOL_SETTING_TYPE_COMBO
+ * e) Values for REMMINA_PROTOCOL_SETTING_TYPE_SELECT or REMMINA_PROTOCOL_SETTING_TYPE_DROPDOWN
  * f) Setting tooltip
  * g) Validation data pointer, will be passed to the validation callback method.
  * h) Validation callback method (Can be NULL. Every entry will be valid then.)
@@ -362,7 +362,7 @@ static RemminaProtocolPlugin remmina_plugin_sftp =
 {
 	REMMINA_PLUGIN_TYPE_PROTOCOL,                   // Type
 	"SFTP",                                         // Name
-	N_("SFTP - Secure File Transfer"),              // Description
+	N_("Secure File Transfer"),                     // Description
 	GETTEXT_PACKAGE,                                // Translation domain
 	VERSION,                                        // Version number
 	"org.remmina.Remmina-sftp-symbolic",                        // Icon for normal connection
