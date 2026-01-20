@@ -1866,6 +1866,7 @@ static gboolean remmina_rdp_main(RemminaProtocolWidget *gp)
 		if (proxy_port)
 			freerdp_settings_set_uint16(rfi->clientContext.context.settings, FreeRDP_ProxyPort, proxy_port);
 	}
+	g_free(proxy_type);
 	g_free(proxy_hostname);
 	g_free(proxy_username);
 	g_free(proxy_password);
@@ -2171,11 +2172,14 @@ static gboolean remmina_rdp_main(RemminaProtocolWidget *gp)
 			REMMINA_PLUGIN_DEBUG("“microphone” set to “%s”", cs);
 			CLPARAM **p;
 			size_t count;
+			gchar* tmp;
 
-			p = remmina_rdp_CommandLineParseCommaSeparatedValuesEx("audin", g_strdup(cs), &count);
+			tmp = g_strdup(cs);
+			p = remmina_rdp_CommandLineParseCommaSeparatedValuesEx("audin", tmp, &count);
 
 			freerdp_client_add_dynamic_channel(rfi->clientContext.context.settings, count, p);
 			g_free(p);
+			g_free(tmp);
 		}
 	}
 
@@ -2184,22 +2188,27 @@ static gboolean remmina_rdp_main(RemminaProtocolWidget *gp)
 		REMMINA_PLUGIN_DEBUG("audio output set to %s", cs);
 		CLPARAM **p;
 		size_t count;
+		gchar* tmp;
 
-		p = remmina_rdp_CommandLineParseCommaSeparatedValuesEx("rdpsnd", g_strdup(cs), &count);
+		tmp = g_strdup(cs);
+		p = remmina_rdp_CommandLineParseCommaSeparatedValuesEx("rdpsnd", tmp, &count);
 		status = freerdp_client_add_static_channel(rfi->clientContext.context.settings, count, p);
 		if (status)
 			status = freerdp_client_add_dynamic_channel(rfi->clientContext.context.settings, count, p);
 		g_free(p);
+		g_free(tmp);
 	}
 
 
 	cs = remmina_plugin_service->file_get_string(remminafile, "freerdp_log_level");
 	if (cs != NULL && cs[0] != '\0')
 		REMMINA_PLUGIN_DEBUG("Log level set to to %s", cs);
-	else
+	else{
 		cs = g_strdup("INFO");
+	}
 	wLog *root = WLog_GetRoot();
 	WLog_SetStringLogLevel(root, cs);
+	
 
 	cs = remmina_plugin_service->file_get_string(remminafile, "freerdp_log_filters");
 	if (cs != NULL && cs[0] != '\0') {
@@ -2214,27 +2223,33 @@ static gboolean remmina_rdp_main(RemminaProtocolWidget *gp)
 	if (cs != NULL && cs[0] != '\0') {
 		CLPARAM **p;
 		size_t count;
-		p = remmina_rdp_CommandLineParseCommaSeparatedValuesEx("urbdrc", g_strdup(cs), &count);
+		gchar* tmp = g_strdup(cs);
+		p = remmina_rdp_CommandLineParseCommaSeparatedValuesEx("urbdrc", tmp, &count);
 		freerdp_client_add_dynamic_channel(rfi->clientContext.context.settings, count, p);
 		g_free(p);
+		g_free(tmp);
 	}
 
 	cs = remmina_plugin_service->file_get_string(remminafile, "vc");
 	if (cs != NULL && cs[0] != '\0') {
 		CLPARAM **p;
 		size_t count;
-		p = remmina_rdp_CommandLineParseCommaSeparatedValues(g_strdup(cs), &count);
+		gchar* tmp = g_strdup(cs);
+		p = remmina_rdp_CommandLineParseCommaSeparatedValues(tmp, &count);
 		freerdp_client_add_static_channel(rfi->clientContext.context.settings, count, p);
 		g_free(p);
+		g_free(tmp);
 	}
 
 	cs = remmina_plugin_service->file_get_string(remminafile, "dvc");
 	if (cs != NULL && cs[0] != '\0') {
 		CLPARAM **p;
 		size_t count;
-		p = remmina_rdp_CommandLineParseCommaSeparatedValues(g_strdup(cs), &count);
+		gchar* tmp = g_strdup(cs);
+		p = remmina_rdp_CommandLineParseCommaSeparatedValues(tmp, &count);
 		freerdp_client_add_dynamic_channel(rfi->clientContext.context.settings, count, p);
 		g_free(p);
+		g_free(tmp);
 	}
 
 	cs = remmina_plugin_service->file_get_string(remminafile, RDP2TCP_DVC_CHANNEL_NAME);
@@ -2283,9 +2298,9 @@ static gboolean remmina_rdp_main(RemminaProtocolWidget *gp)
 		gchar *ccs = g_strdup(cs);
 		REMMINA_PLUGIN_DEBUG("[Deprecated->migrating] - Old sharefolder %s to \"drive \"", ccs);
 		if (!remmina_plugin_service->file_get_string(remminafile, "drive")) {
-			remmina_plugin_service->file_set_string(remminafile, "drive", g_strdup(ccs));
+			remmina_plugin_service->file_set_string(remminafile, "drive", ccs);
 			remmina_plugin_service->file_set_string(remminafile, "sharefolder", NULL);
-			REMMINA_PLUGIN_DEBUG("[Deprecated->migrated] - drive set to %s", g_strdup(ccs));
+			REMMINA_PLUGIN_DEBUG("[Deprecated->migrated] - drive set to %s", ccs);
 		}
 		g_free(ccs);
 	}
@@ -2298,9 +2313,11 @@ static gboolean remmina_rdp_main(RemminaProtocolWidget *gp)
 		gchar **folders = g_strsplit(cs, ";", -1);
 		for (i = 0; folders[i] != NULL; i++) {
 			REMMINA_PLUGIN_DEBUG("Parsing folder %s", folders[i]);
-			p = remmina_rdp_CommandLineParseCommaSeparatedValuesEx("drive", g_strdup(folders[i]), &count);
+			gchar* tmp = g_strdup(folders[i]);
+			p = remmina_rdp_CommandLineParseCommaSeparatedValuesEx("drive", tmp, &count);
 			status = freerdp_client_add_device_channel(rfi->clientContext.context.settings, count, p);
 			g_free(p);
+			g_free(tmp);
 		}
 		g_strfreev(folders);
 	}
@@ -2376,6 +2393,7 @@ static gboolean remmina_rdp_main(RemminaProtocolWidget *gp)
 		} else {
 			monitorids = g_strdup(monitorids_string);
 		}
+		g_free(monitorids_string);
 		remmina_rdp_monitor_get(rfi, &monitorids, &maxwidth, &maxheight);
 		if (monitorids != NULL && monitorids[0] != '\0') {
 			UINT32 *base = (UINT32 *)freerdp_settings_get_pointer(rfi->clientContext.context.settings, FreeRDP_MonitorIds);
