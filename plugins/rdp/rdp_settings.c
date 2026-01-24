@@ -87,11 +87,11 @@ typedef struct _RemminaPluginRdpsetGrid {
 	GtkGrid		grid;
 
 	GtkWidget *	keyboard_layout_label;
-	GtkWidget *	keyboard_layout_combo;
-	GtkListStore *	keyboard_layout_store;
+	GtkWidget *	keyboard_layout_dropdown;
+	GListStore * keyboard_layout_store;
 
-	GtkWidget *	quality_combo;
-	GtkListStore *	quality_store;
+	GtkWidget *	quality_dropdown;
+	GListStore * quality_store;
 	GtkWidget *	wallpaper_check;
 	GtkWidget *	windowdrag_check;
 	GtkWidget *	menuanimation_check;
@@ -137,6 +137,16 @@ static void remmina_rdp_settings_render_destroy(GtkWidget *widget, gpointer data
 	gtk_widget_unparent(widget);
 }
 
+guint remmina_rdp_get_guint_from_keyboard_layout(gchar* keyboard_layout_str)
+{
+	guint keyboard_layout_int;
+
+	if (sscanf(keyboard_layout_str, "%08X", &keyboard_layout_int) != 1) {
+		return 0;
+	}
+	return keyboard_layout_int;
+}
+
 static void remmina_rdp_settings_grid_destroy(GtkWidget *widget, gpointer data)
 {
 	TRACE_CALL(__func__);
@@ -145,12 +155,20 @@ static void remmina_rdp_settings_grid_destroy(GtkWidget *widget, gpointer data)
 	GtkTreeIter iter;
 	RemminaPluginRdpsetGrid *grid;
 	gint val;
+	GListStore *store;
+	guint n_items;
+	const gchar* dropdown_string;
+	GObject *selected_item;
 
 	grid = REMMINA_RDPSET_GRID(widget);
 
-	if (gtk_combo_box_get_active_iter(GTK_COMBO_BOX(grid->keyboard_layout_combo), &iter)) {
-		gtk_tree_model_get(GTK_TREE_MODEL(grid->keyboard_layout_store), &iter, 0, &new_layout, -1);
+	store = G_LIST_STORE(gtk_drop_down_get_model(GTK_DROP_DOWN(grid->keyboard_layout_dropdown)));
+	n_items = g_list_model_get_n_items(G_LIST_MODEL(store));
 
+	selected_item = gtk_drop_down_get_selected_item(grid->keyboard_layout_dropdown);
+	if (selected_item && G_TYPE_CHECK_INSTANCE_TYPE(selected_item, GTK_TYPE_STRING_OBJECT)) {
+		dropdown_string = gtk_string_object_get_string(GTK_STRING_OBJECT(selected_item));
+		new_layout = remmina_rdp_get_guint_from_keyboard_layout(dropdown_string);
 		if (new_layout != rdp_keyboard_layout) {
 			rdp_keyboard_layout = new_layout;
 			s = g_strdup_printf("%X", new_layout);
@@ -160,7 +178,7 @@ static void remmina_rdp_settings_grid_destroy(GtkWidget *widget, gpointer data)
 			remmina_rdp_settings_kbd_init();
 		}
 	}
-	g_object_unref(grid->keyboard_layout_combo);
+	g_object_unref(grid->keyboard_layout_dropdown);
 	g_object_unref(grid->keyboard_layout_store);
 	
 
@@ -236,11 +254,11 @@ static void remmina_rdp_settings_grid_load_layout(RemminaPluginRdpsetGrid *grid)
 	GtkTreeIter iter;
 	RDP_KEYBOARD_LAYOUT *layouts;
 
-	gtk_list_store_append(grid->keyboard_layout_store, &iter);
-	gtk_list_store_set(grid->keyboard_layout_store, &iter, 0, 0, 1, _("<Auto-detect>"), -1);
+	g_list_store_append(grid->keyboard_layout_store, gtk_string_object_new(_("<Auto-detect>")));
 
-	if (rdp_keyboard_layout == 0)
-		gtk_combo_box_set_active(GTK_COMBO_BOX(grid->keyboard_layout_combo), 0);
+	if (rdp_keyboard_layout == 0) {
+		gtk_drop_down_set_selected(GTK_DROP_DOWN(grid->keyboard_layout_dropdown), 0);
+	}
 
 	gtk_label_set_text(GTK_LABEL(grid->keyboard_layout_label), "-");
 
@@ -250,11 +268,11 @@ static void remmina_rdp_settings_grid_load_layout(RemminaPluginRdpsetGrid *grid)
 
 	for (DWORD i = 0; i < layout_count; i++) {
 		s = g_strdup_printf("%08X - %s", layouts[i].code, layouts[i].name);
-		gtk_list_store_append(grid->keyboard_layout_store, &iter);
-		gtk_list_store_set(grid->keyboard_layout_store, &iter, 0, layouts[i].code, 1, s, -1);
+		g_list_store_append(grid->keyboard_layout_store, gtk_string_object_new(s));
 
-		if (rdp_keyboard_layout == layouts[i].code)
-			gtk_combo_box_set_active(GTK_COMBO_BOX(grid->keyboard_layout_combo), i + 1);
+		if (rdp_keyboard_layout == layouts[i].code) {
+			gtk_drop_down_set_selected(GTK_DROP_DOWN(grid->keyboard_layout_dropdown), i + 1);
+		}
 
 		if (keyboard_layout == layouts[i].code)
 			gtk_label_set_text(GTK_LABEL(grid->keyboard_layout_label), s);
@@ -268,11 +286,11 @@ static void remmina_rdp_settings_grid_load_layout(RemminaPluginRdpsetGrid *grid)
 
 	for (DWORD i = 0; layouts[i].code; i++) {
 		s = g_strdup_printf("%08X - %s", layouts[i].code, layouts[i].name);
-		gtk_list_store_append(grid->keyboard_layout_store, &iter);
-		gtk_list_store_set(grid->keyboard_layout_store, &iter, 0, layouts[i].code, 1, s, -1);
+		g_list_store_append(grid->keyboard_layout_store, gtk_string_object_new(s));
 
-		if (rdp_keyboard_layout == layouts[i].code)
-			gtk_combo_box_set_active(GTK_COMBO_BOX(grid->keyboard_layout_combo), i + 1);
+		if (rdp_keyboard_layout == layouts[i].code) {
+			gtk_drop_down_set_selected(GTK_DROP_DOWN(grid->keyboard_layout_dropdown), i + 1);
+		}
 
 		if (keyboard_layout == layouts[i].code)
 			gtk_label_set_text(GTK_LABEL(grid->keyboard_layout_label), s);
@@ -320,16 +338,11 @@ static void remmina_rdp_settings_grid_load_quality(RemminaPluginRdpsetGrid *grid
 	gchar *value;
 	GtkTreeIter iter;
 
-	gtk_list_store_append(grid->quality_store, &iter);
-	gtk_list_store_set(grid->quality_store, &iter, 0, -1, 1, _("<Choose a quality level to edit…>"), -1);
-	gtk_list_store_append(grid->quality_store, &iter);
-	gtk_list_store_set(grid->quality_store, &iter, 0, 0, 1, _("Poor (fastest)"), -1);
-	gtk_list_store_append(grid->quality_store, &iter);
-	gtk_list_store_set(grid->quality_store, &iter, 0, 1, 1, _("Medium"), -1);
-	gtk_list_store_append(grid->quality_store, &iter);
-	gtk_list_store_set(grid->quality_store, &iter, 0, 2, 1, _("Good"), -1);
-	gtk_list_store_append(grid->quality_store, &iter);
-	gtk_list_store_set(grid->quality_store, &iter, 0, 9, 1, _("Best (slowest)"), -1);
+	g_list_store_append(grid->quality_store, gtk_string_object_new(_("<Choose a quality level to edit…>")));
+	g_list_store_append(grid->quality_store, gtk_string_object_new(_("Poor (fastest)")));
+	g_list_store_append(grid->quality_store, gtk_string_object_new(_("Medium")));
+	g_list_store_append(grid->quality_store, gtk_string_object_new(_("Good")));
+	g_list_store_append(grid->quality_store, gtk_string_object_new(_("Best (slowest)")));
 
 	memset(grid->quality_values, 0, sizeof(grid->quality_values));
 
@@ -368,42 +381,68 @@ static void remmina_rdp_settings_appscale_on_changed(GtkComboBox *widget, Remmin
 	}
 }
 
-static void remmina_rdp_settings_quality_on_changed(GtkComboBox *widget, RemminaPluginRdpsetGrid *grid)
+gint remmina_rdp_settings_get_quality_store_int_from_dropdown_index(guint selected_int)
+{
+	// Before these ints were hard coded in gtk_tree_model
+	// Map quality_store integers to dropdown menu index
+	if (selected_int == 0) {
+		return -1;
+	}
+	else if (selected_int == 1) {
+		return 0;
+	}
+	else if (selected_int == 2) {
+		return 1;
+	}
+	else if (selected_int == 3) {
+		return 2;
+	}
+	else if (selected_int == 4) {
+		return 9;
+	}
+	return -1;
+}
+
+static void remmina_rdp_settings_quality_on_changed(GObject* self, GParamSpec* pspec, gpointer user_data)//(GtkDropDown *widget, RemminaPluginRdpsetGrid *grid)
 {
 	TRACE_CALL(__func__);
 	guint v;
-	guint i = 0;
-	GtkTreeIter iter;
+	gint i = 0;
 	gboolean sensitive;
+	guint selected_int;
 
-	if (gtk_combo_box_get_active_iter(GTK_COMBO_BOX(grid->quality_combo), &iter)) {
-		gtk_tree_model_get(GTK_TREE_MODEL(grid->quality_store), &iter, 0, &i, -1);
-		sensitive = (i != -1);
+	GtkDropDown* quality_dropdown = GTK_DROP_DOWN(self);
+	RemminaPluginRdpsetGrid *grid = user_data;
 
-		if (sensitive)
-			v = grid->quality_values[i];
-		else
-			v = 0x3f;       /* All checkboxes disabled */
+	selected_int = gtk_drop_down_get_selected(quality_dropdown);
+	sensitive = (selected_int != 0);
+	i = remmina_rdp_settings_get_quality_store_int_from_dropdown_index(selected_int);
 
-		gtk_check_button_set_active(GTK_CHECK_BUTTON(grid->wallpaper_check), (v & 1) == 0);
-		gtk_check_button_set_active(GTK_CHECK_BUTTON(grid->windowdrag_check), (v & 2) == 0);
-		gtk_check_button_set_active(GTK_CHECK_BUTTON(grid->menuanimation_check), (v & 4) == 0);
-		gtk_check_button_set_active(GTK_CHECK_BUTTON(grid->theme_check), (v & 8) == 0);
-		gtk_check_button_set_active(GTK_CHECK_BUTTON(grid->cursorshadow_check), (v & 0x20) == 0);
-		gtk_check_button_set_active(GTK_CHECK_BUTTON(grid->cursorblinking_check), (v & 0x40) == 0);
-		gtk_check_button_set_active(GTK_CHECK_BUTTON(grid->fontsmoothing_check), (v & 0x80) != 0);
-		gtk_check_button_set_active(GTK_CHECK_BUTTON(grid->composition_check), (v & 0x100) != 0);
-
-
-		gtk_widget_set_sensitive(GTK_WIDGET(grid->wallpaper_check), sensitive);
-		gtk_widget_set_sensitive(GTK_WIDGET(grid->windowdrag_check), sensitive);
-		gtk_widget_set_sensitive(GTK_WIDGET(grid->menuanimation_check), sensitive);
-		gtk_widget_set_sensitive(GTK_WIDGET(grid->theme_check), sensitive);
-		gtk_widget_set_sensitive(GTK_WIDGET(grid->cursorshadow_check), sensitive);
-		gtk_widget_set_sensitive(GTK_WIDGET(grid->cursorblinking_check), sensitive);
-		gtk_widget_set_sensitive(GTK_WIDGET(grid->fontsmoothing_check), sensitive);
-		gtk_widget_set_sensitive(GTK_WIDGET(grid->composition_check), sensitive);
+	if (sensitive) {
+		v = grid->quality_values[i];
 	}
+	else {
+		v = 0x3f;       /* All checkboxes disabled */
+	}
+
+	gtk_check_button_set_active(GTK_CHECK_BUTTON(grid->wallpaper_check), (v & 1) == 0);
+	gtk_check_button_set_active(GTK_CHECK_BUTTON(grid->windowdrag_check), (v & 2) == 0);
+	gtk_check_button_set_active(GTK_CHECK_BUTTON(grid->menuanimation_check), (v & 4) == 0);
+	gtk_check_button_set_active(GTK_CHECK_BUTTON(grid->theme_check), (v & 8) == 0);
+	gtk_check_button_set_active(GTK_CHECK_BUTTON(grid->cursorshadow_check), (v & 0x20) == 0);
+	gtk_check_button_set_active(GTK_CHECK_BUTTON(grid->cursorblinking_check), (v & 0x40) == 0);
+	gtk_check_button_set_active(GTK_CHECK_BUTTON(grid->fontsmoothing_check), (v & 0x80) != 0);
+	gtk_check_button_set_active(GTK_CHECK_BUTTON(grid->composition_check), (v & 0x100) != 0);
+
+
+	gtk_widget_set_sensitive(GTK_WIDGET(grid->wallpaper_check), sensitive);
+	gtk_widget_set_sensitive(GTK_WIDGET(grid->windowdrag_check), sensitive);
+	gtk_widget_set_sensitive(GTK_WIDGET(grid->menuanimation_check), sensitive);
+	gtk_widget_set_sensitive(GTK_WIDGET(grid->theme_check), sensitive);
+	gtk_widget_set_sensitive(GTK_WIDGET(grid->cursorshadow_check), sensitive);
+	gtk_widget_set_sensitive(GTK_WIDGET(grid->cursorblinking_check), sensitive);
+	gtk_widget_set_sensitive(GTK_WIDGET(grid->fontsmoothing_check), sensitive);
+	gtk_widget_set_sensitive(GTK_WIDGET(grid->composition_check), sensitive);
 }
 
 static void remmina_rdp_settings_quality_option_on_toggled(GtkCheckButton *checkbutton, RemminaPluginRdpsetGrid *grid)
@@ -412,21 +451,22 @@ static void remmina_rdp_settings_quality_option_on_toggled(GtkCheckButton *check
 	guint v;
 	guint i = 0;
 	GtkTreeIter iter;
+	guint selected_int;
 
-	if (gtk_combo_box_get_active_iter(GTK_COMBO_BOX(grid->quality_combo), &iter)) {
-		gtk_tree_model_get(GTK_TREE_MODEL(grid->quality_store), &iter, 0, &i, -1);
-		if (i != -1) {
-			v = 0;
-			v |= (gtk_check_button_get_active(GTK_CHECK_BUTTON(grid->wallpaper_check)) ? 0 : 1);
-			v |= (gtk_check_button_get_active(GTK_CHECK_BUTTON(grid->windowdrag_check)) ? 0 : 2);
-			v |= (gtk_check_button_get_active(GTK_CHECK_BUTTON(grid->menuanimation_check)) ? 0 : 4);
-			v |= (gtk_check_button_get_active(GTK_CHECK_BUTTON(grid->theme_check)) ? 0 : 8);
-			v |= (gtk_check_button_get_active(GTK_CHECK_BUTTON(grid->cursorshadow_check)) ? 0 : 0x20);
-			v |= (gtk_check_button_get_active(GTK_CHECK_BUTTON(grid->cursorblinking_check)) ? 0 : 0x40);
-			v |= (gtk_check_button_get_active(GTK_CHECK_BUTTON(grid->fontsmoothing_check)) ? 0x80 : 0);
-			v |= (gtk_check_button_get_active(GTK_CHECK_BUTTON(grid->composition_check)) ? 0x100 : 0);
-			grid->quality_values[i] = v;
-		}
+	selected_int = gtk_drop_down_get_selected(GTK_DROP_DOWN(grid->quality_dropdown));
+
+	if (selected_int != 0) {
+		i = remmina_rdp_settings_get_quality_store_int_from_dropdown_index(selected_int);
+		v = 0;
+		v |= (gtk_check_button_get_active(GTK_CHECK_BUTTON(grid->wallpaper_check)) ? 0 : 1);
+		v |= (gtk_check_button_get_active(GTK_CHECK_BUTTON(grid->windowdrag_check)) ? 0 : 2);
+		v |= (gtk_check_button_get_active(GTK_CHECK_BUTTON(grid->menuanimation_check)) ? 0 : 4);
+		v |= (gtk_check_button_get_active(GTK_CHECK_BUTTON(grid->theme_check)) ? 0 : 8);
+		v |= (gtk_check_button_get_active(GTK_CHECK_BUTTON(grid->cursorshadow_check)) ? 0 : 0x20);
+		v |= (gtk_check_button_get_active(GTK_CHECK_BUTTON(grid->cursorblinking_check)) ? 0 : 0x40);
+		v |= (gtk_check_button_get_active(GTK_CHECK_BUTTON(grid->fontsmoothing_check)) ? 0x80 : 0);
+		v |= (gtk_check_button_get_active(GTK_CHECK_BUTTON(grid->composition_check)) ? 0x100 : 0);
+		grid->quality_values[i] = v;
 	}
 }
 
@@ -475,16 +515,13 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 	gtk_widget_set_margin_top(GTK_WIDGET(widget), 18);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, 0, 1, 1);
 
-	grid->keyboard_layout_store = gtk_list_store_new(2, G_TYPE_UINT, G_TYPE_STRING);
-	widget = gtk_combo_box_new_with_model(GTK_TREE_MODEL(grid->keyboard_layout_store));
+	grid->keyboard_layout_store = g_list_store_new(GTK_TYPE_STRING_OBJECT);
+	widget = gtk_drop_down_new(G_LIST_MODEL(grid->keyboard_layout_store), NULL);
 	gtk_widget_set_margin_start(GTK_WIDGET(widget), 6);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, 0, 2, 1);
 	g_object_ref(widget);
 
-	renderer = gtk_cell_renderer_text_new();
-	gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(widget), renderer, TRUE);
-	gtk_cell_layout_add_attribute(GTK_CELL_LAYOUT(widget), renderer, "text", 1);
-	grid->keyboard_layout_combo = widget;
+	grid->keyboard_layout_dropdown = widget;
 	g_signal_connect(G_OBJECT(widget), "destroy", G_CALLBACK(remmina_rdp_settings_render_destroy), NULL);
 	g_object_ref(widget);
 
@@ -540,19 +577,14 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 	gtk_widget_set_margin_start(GTK_WIDGET(widget), 18);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, 4, 1, 1);
 
-	grid->quality_store = gtk_list_store_new(2, G_TYPE_UINT, G_TYPE_STRING);
-	widget = gtk_combo_box_new_with_model(GTK_TREE_MODEL(grid->quality_store));
+	grid->quality_store = g_list_store_new(GTK_TYPE_STRING_OBJECT);
+	widget = gtk_drop_down_new(G_LIST_MODEL(grid->quality_store), NULL);
 	gtk_widget_set_margin_start(GTK_WIDGET(widget), 6);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, 4, 2, 1);
 
-	renderer = gtk_cell_renderer_text_new();
-	gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(widget), renderer, TRUE);
-	gtk_cell_layout_add_attribute(GTK_CELL_LAYOUT(widget), renderer, "text", 1);
-	g_signal_connect(G_OBJECT(widget), "changed",
+	g_signal_connect(G_OBJECT(widget), "notify",
 			 G_CALLBACK(remmina_rdp_settings_quality_on_changed), grid);
-	grid->quality_combo = widget;
-
-	remmina_rdp_settings_grid_load_quality(grid);
+	grid->quality_dropdown = widget;
 
 	widget = gtk_check_button_new_with_label(_("Wallpaper"));
 	gtk_widget_set_margin_start(GTK_WIDGET(widget), 6);
@@ -606,7 +638,8 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 			 G_CALLBACK(remmina_rdp_settings_quality_option_on_toggled), grid);
 	grid->composition_check = widget;
 
-	gtk_combo_box_set_active(GTK_COMBO_BOX(grid->quality_combo), 0);
+	remmina_rdp_settings_grid_load_quality(grid);
+	gtk_drop_down_set_selected(GTK_DROP_DOWN(grid->quality_dropdown), 0);
 
 
 	widget = gtk_label_new(_("Remote scale factor"));
