@@ -45,5 +45,7 @@ guint remmina_rdp_settings_get_keyboard_layout(void);
 GtkWidget *remmina_rdp_settings_new(RemminaPrefPlugin* plugin);
 
 void remmina_rdp_settings_get_orientation_scale_prefs(int *desktopOrientation, int *desktopScaleFactor, int *deviceScaleFactor);
+guint remmina_rdp_get_guint_from_keyboard_layout(gchar* new_layout_str);
+gint remmina_rdp_settings_get_quality_store_int_from_dropdown_index(guint selected_int);
 
 G_END_DECLS
