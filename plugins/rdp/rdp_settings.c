@@ -261,7 +261,7 @@ static void remmina_rdp_settings_grid_load_layout(RemminaPluginRdpsetGrid *grid)
 #endif
 }
 
-static void remmina_rdp_settings_grid_load_devicescalefactor_combo(RemminaPluginRdpsetGrid *grid)
+static void remmina_rdp_settings_grid_load_devicescalefactor_dropdown(RemminaPluginRdpsetGrid *grid)
 {
 	TRACE_CALL(__func__);
 
@@ -271,7 +271,7 @@ static void remmina_rdp_settings_grid_load_devicescalefactor_combo(RemminaPlugin
 	g_list_store_append(grid->device_scale_factor_store, gtk_string_object_new("180%"));
 }
 
-static void remmina_rdp_settings_grid_load_desktoporientation_combo(RemminaPluginRdpsetGrid *grid)
+static void remmina_rdp_settings_grid_load_desktoporientation_dropdown(RemminaPluginRdpsetGrid *grid)
 {
 	TRACE_CALL(__func__);
 
@@ -670,8 +670,8 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 	grid->desktop_orientation_store = g_list_store_new(GTK_TYPE_STRING_OBJECT);
 
 	remmina_rdp_settings_get_orientation_scale_prefs(&desktopOrientation, &desktopScaleFactor, &deviceScaleFactor);
-	remmina_rdp_settings_grid_load_devicescalefactor_combo(grid);
-	remmina_rdp_settings_grid_load_desktoporientation_combo(grid);
+	remmina_rdp_settings_grid_load_devicescalefactor_dropdown(grid);
+	remmina_rdp_settings_grid_load_desktoporientation_dropdown(grid);
 
 	widget = gtk_label_new(_("Desktop scale factor %"));
 	gtk_widget_set_halign(GTK_WIDGET(widget), GTK_ALIGN_START);
