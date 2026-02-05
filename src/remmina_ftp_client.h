@@ -162,4 +162,6 @@ gboolean remmina_ftp_client_get_overwrite_status(RemminaFTPClient *client);
 void remmina_ftp_client_set_resume_status(RemminaFTPClient *client, gboolean status);
 gboolean remmina_ftp_client_get_resume_status(RemminaFTPClient *client);
 
+GtkWidget* remmina_ftp_create_dropdown_entry(RemminaFTPClient *client, gchar* default_text);
+
 G_END_DECLS
