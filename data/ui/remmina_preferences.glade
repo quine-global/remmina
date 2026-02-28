@@ -72,7 +72,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                       </object>
                     </child>
                     <child>
-                      <object class="GtkDropDown" id="comboboxtext_options_double_click">
+                      <object class="GtkDropDown" id="dropdown_options_double_click">
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="margin-start">6</property>
@@ -108,7 +108,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                       </object>
                     </child>
                     <child>
-                      <object class="GtkDropDown" id="comboboxtext_options_scale_quality">
+                      <object class="GtkDropDown" id="dropdown_options_scale_quality">
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="margin-start">6</property>
@@ -645,7 +645,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                       </object>
                     </child>
                     <child>
-                      <object class="GtkDropDown" id="comboboxtext_appearance_view_mode">
+                      <object class="GtkDropDown" id="dropdown_appearance_view_mode">
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="margin-start">6</property>
@@ -682,7 +682,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                       </object>
                     </child>
                     <child>
-                      <object class="GtkDropDown" id="comboboxtext_appearance_tab_interface">
+                      <object class="GtkDropDown" id="dropdown_appearance_tab_interface">
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="margin-start">6</property>
@@ -737,7 +737,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                       </object>
                     </child>
                     <child>
-                      <object class="GtkDropDown" id="comboboxtext_appearance_fullscreen_toolbar_visibility">
+                      <object class="GtkDropDown" id="dropdown_appearance_fullscreen_toolbar_visibility">
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="margin-start">6</property>
@@ -1502,7 +1502,7 @@ It changes the background colour of connection names in the Remmina connection t
                       </object>
                     </child>
                     <child>
-                      <object class="GtkDropDown" id="comboboxtext_options_ssh_loglevel">
+                      <object class="GtkDropDown" id="dropdown_options_ssh_loglevel">
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="margin-start">6</property>
@@ -1860,7 +1860,7 @@ It changes the background colour of connection names in the Remmina connection t
                       </object>
                     </child>
                     <child>
-                      <object class="GtkDropDown" id="comboboxtext_security_enc_method">
+                      <object class="GtkDropDown" id="dropdown_security_enc_method">
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="tooltip-text" translatable="yes">These are the encryption methods used by Remmina to store passwords.

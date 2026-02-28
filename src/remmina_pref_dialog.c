@@ -293,7 +293,7 @@ void remmina_pref_on_dialog_destroy(GtkWidget *widget, gpointer user_data)
 	remmina_pref.lock_connect = gtk_switch_get_active(GTK_SWITCH(remmina_pref_dialog->switch_security_lock_connect));
 	remmina_pref.lock_edit = gtk_switch_get_active(GTK_SWITCH(remmina_pref_dialog->switch_security_lock_edit));
 	remmina_pref.lock_view_passwords = gtk_switch_get_active(GTK_SWITCH(remmina_pref_dialog->switch_security_lock_view_passwords));
-	remmina_pref.enc_mode = gtk_drop_down_get_selected(remmina_pref_dialog->comboboxtext_security_enc_method);
+	remmina_pref.enc_mode = gtk_drop_down_get_selected(remmina_pref_dialog->dropdown_security_enc_method);
 	remmina_pref.audit = gtk_switch_get_active(GTK_SWITCH(remmina_pref_dialog->switch_security_audit));
 	remmina_pref.trust_all = gtk_switch_get_active(GTK_SWITCH(remmina_pref_dialog->switch_security_trust_all));
 	remmina_pref.screenshot_path = gtk_button_get_label(remmina_pref_dialog->filechooserbutton_options_screenshots_path);
@@ -308,15 +308,15 @@ void remmina_pref_on_dialog_destroy(GtkWidget *widget, gpointer user_data)
 	remmina_pref.disable_news = gtk_switch_get_active(GTK_SWITCH(remmina_pref_dialog->switch_disable_news));
 	remmina_pref.disable_stats = gtk_switch_get_active(GTK_SWITCH(remmina_pref_dialog->switch_disable_stats));
 	remmina_pref.disable_tip = gtk_switch_get_active(GTK_SWITCH(remmina_pref_dialog->switch_disable_tip));
-	remmina_pref.default_action = gtk_drop_down_get_selected(remmina_pref_dialog->comboboxtext_options_double_click);
-	remmina_pref.default_mode = gtk_drop_down_get_selected(remmina_pref_dialog->comboboxtext_appearance_view_mode);
-	remmina_pref.tab_mode = gtk_drop_down_get_selected(remmina_pref_dialog->comboboxtext_appearance_tab_interface);
-	remmina_pref.fullscreen_toolbar_visibility = gtk_drop_down_get_selected(remmina_pref_dialog->comboboxtext_appearance_fullscreen_toolbar_visibility);
+	remmina_pref.default_action = gtk_drop_down_get_selected(remmina_pref_dialog->dropdown_options_double_click);
+	remmina_pref.default_mode = gtk_drop_down_get_selected(remmina_pref_dialog->dropdown_appearance_view_mode);
+	remmina_pref.tab_mode = gtk_drop_down_get_selected(remmina_pref_dialog->dropdown_appearance_tab_interface);
+	remmina_pref.fullscreen_toolbar_visibility = gtk_drop_down_get_selected(remmina_pref_dialog->dropdown_appearance_fullscreen_toolbar_visibility);
 	remmina_pref.fullscreen_toolbar_delay = atoi(gtk_editable_get_text(GTK_EDITABLE(remmina_pref_dialog->entry_fullscreen_toolbar_delay)));
 	if (remmina_pref.fullscreen_toolbar_delay <= 0)
 		remmina_pref.fullscreen_toolbar_delay = 0;
-	remmina_pref.scale_quality = gtk_drop_down_get_selected(remmina_pref_dialog->comboboxtext_options_scale_quality);
-	remmina_pref.ssh_loglevel = gtk_drop_down_get_selected(remmina_pref_dialog->comboboxtext_options_ssh_loglevel);
+	remmina_pref.scale_quality = gtk_drop_down_get_selected(remmina_pref_dialog->dropdown_options_scale_quality);
+	remmina_pref.ssh_loglevel = gtk_drop_down_get_selected(remmina_pref_dialog->dropdown_options_ssh_loglevel);
 	remmina_pref.sshtunnel_port = atoi(gtk_editable_get_text(GTK_EDITABLE(remmina_pref_dialog->entry_options_ssh_port)));
 	if (remmina_pref.sshtunnel_port <= 0)
 		remmina_pref.sshtunnel_port = DEFAULT_SSHTUNNEL_PORT;
@@ -700,15 +700,15 @@ static void remmina_pref_dialog_init(gboolean load_plugins)
 	gtk_editable_set_text(GTK_EDITABLE(remmina_pref_dialog->unlock_timeout), buf);
 #endif
 
-	gtk_drop_down_set_selected(remmina_pref_dialog->comboboxtext_options_double_click, remmina_pref.default_action);
-	gtk_drop_down_set_selected(remmina_pref_dialog->comboboxtext_appearance_view_mode, remmina_pref.default_mode);
-	gtk_drop_down_set_selected(remmina_pref_dialog->comboboxtext_appearance_tab_interface, remmina_pref.tab_mode);
-	gtk_drop_down_set_selected(remmina_pref_dialog->comboboxtext_security_enc_method, remmina_pref.enc_mode);
-	gtk_drop_down_set_selected(remmina_pref_dialog->comboboxtext_appearance_fullscreen_toolbar_visibility, remmina_pref.fullscreen_toolbar_visibility);
+	gtk_drop_down_set_selected(remmina_pref_dialog->dropdown_options_double_click, remmina_pref.default_action);
+	gtk_drop_down_set_selected(remmina_pref_dialog->dropdown_appearance_view_mode, remmina_pref.default_mode);
+	gtk_drop_down_set_selected(remmina_pref_dialog->dropdown_appearance_tab_interface, remmina_pref.tab_mode);
+	gtk_drop_down_set_selected(remmina_pref_dialog->dropdown_security_enc_method, remmina_pref.enc_mode);
+	gtk_drop_down_set_selected(remmina_pref_dialog->dropdown_appearance_fullscreen_toolbar_visibility, remmina_pref.fullscreen_toolbar_visibility);
 	g_snprintf(buf, sizeof(buf), "%i", remmina_pref.fullscreen_toolbar_delay);
 	gtk_editable_set_text(GTK_EDITABLE(remmina_pref_dialog->entry_fullscreen_toolbar_delay), buf);
-	gtk_drop_down_set_selected(remmina_pref_dialog->comboboxtext_options_scale_quality, remmina_pref.scale_quality);
-	gtk_drop_down_set_selected(remmina_pref_dialog->comboboxtext_options_ssh_loglevel, remmina_pref.ssh_loglevel);
+	gtk_drop_down_set_selected(remmina_pref_dialog->dropdown_options_scale_quality, remmina_pref.scale_quality);
+	gtk_drop_down_set_selected(remmina_pref_dialog->dropdown_options_ssh_loglevel, remmina_pref.ssh_loglevel);
 	///////
 	if (remmina_pref.datadir_path != NULL && strlen(remmina_pref.datadir_path) > 0)
 		gtk_button_set_label(remmina_pref_dialog->filechooserbutton_options_datadir_path, remmina_pref.datadir_path);
@@ -851,7 +851,7 @@ GtkWidget *remmina_pref_dialog_new(gint default_tab, GtkWindow *parent)
 	remmina_pref_dialog->switch_security_lock_connect = GTK_SWITCH(GET_OBJECT("switch_security_lock_connect"));
 	remmina_pref_dialog->switch_security_lock_edit = GTK_SWITCH(GET_OBJECT("switch_security_lock_edit"));
 	remmina_pref_dialog->switch_security_lock_view_passwords = GTK_SWITCH(GET_OBJECT("switch_security_lock_view_passwords"));
-	remmina_pref_dialog->comboboxtext_security_enc_method = GTK_DROP_DOWN(GET_OBJECT("comboboxtext_security_enc_method"));
+	remmina_pref_dialog->dropdown_security_enc_method = GTK_DROP_DOWN(GET_OBJECT("dropdown_security_enc_method"));
 
 	remmina_pref_dialog->switch_security_audit = GTK_SWITCH(GET_OBJECT("switch_security_audit"));
 	remmina_pref_dialog->switch_security_trust_all = GTK_SWITCH(GET_OBJECT("switch_security_trust_all"));
@@ -872,14 +872,14 @@ GtkWidget *remmina_pref_dialog_new(gint default_tab, GtkWindow *parent)
 	remmina_pref_dialog->label_disable_stats = GTK_LABEL(GET_OBJECT("remmina_info_disable_stats_label"));
 	remmina_pref_dialog->label_disable_tip = GTK_LABEL(GET_OBJECT("remmina_info_disable_tip"));
 
-	remmina_pref_dialog->comboboxtext_options_double_click = GTK_DROP_DOWN(GET_OBJECT("comboboxtext_options_double_click"));
-	remmina_pref_dialog->comboboxtext_appearance_view_mode = GTK_DROP_DOWN(GET_OBJECT("comboboxtext_appearance_view_mode"));
-	remmina_pref_dialog->comboboxtext_appearance_tab_interface = GTK_DROP_DOWN(GET_OBJECT("comboboxtext_appearance_tab_interface"));
-	remmina_pref_dialog->comboboxtext_appearance_fullscreen_toolbar_visibility = GTK_DROP_DOWN(GET_OBJECT("comboboxtext_appearance_fullscreen_toolbar_visibility"));
+	remmina_pref_dialog->dropdown_options_double_click = GTK_DROP_DOWN(GET_OBJECT("dropdown_options_double_click"));
+	remmina_pref_dialog->dropdown_appearance_view_mode = GTK_DROP_DOWN(GET_OBJECT("dropdown_appearance_view_mode"));
+	remmina_pref_dialog->dropdown_appearance_tab_interface = GTK_DROP_DOWN(GET_OBJECT("dropdown_appearance_tab_interface"));
+	remmina_pref_dialog->dropdown_appearance_fullscreen_toolbar_visibility = GTK_DROP_DOWN(GET_OBJECT("dropdown_appearance_fullscreen_toolbar_visibility"));
 	remmina_pref_dialog->entry_fullscreen_toolbar_delay = GTK_ENTRY(GET_OBJECT("entry_fullscreen_toolbar_delay"));
-	remmina_pref_dialog->comboboxtext_options_scale_quality = GTK_DROP_DOWN(GET_OBJECT("comboboxtext_options_scale_quality"));
+	remmina_pref_dialog->dropdown_options_scale_quality = GTK_DROP_DOWN(GET_OBJECT("dropdown_options_scale_quality"));
 	remmina_pref_dialog->checkbutton_options_ssh_parseconfig = GTK_CHECK_BUTTON(GET_OBJECT("checkbutton_options_ssh_parseconfig"));
-	remmina_pref_dialog->comboboxtext_options_ssh_loglevel = GTK_DROP_DOWN(GET_OBJECT("comboboxtext_options_ssh_loglevel"));
+	remmina_pref_dialog->dropdown_options_ssh_loglevel = GTK_DROP_DOWN(GET_OBJECT("dropdown_options_ssh_loglevel"));
 	remmina_pref_dialog->entry_options_ssh_port = GTK_ENTRY(GET_OBJECT("entry_options_ssh_port"));
 	remmina_pref_dialog->entry_options_ssh_tcp_keepidle = GTK_ENTRY(GET_OBJECT("entry_options_ssh_tcp_keepidle"));
 	remmina_pref_dialog->entry_options_ssh_tcp_keepintvl = GTK_ENTRY(GET_OBJECT("entry_options_ssh_tcp_keepintvl"));

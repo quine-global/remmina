@@ -40,10 +40,52 @@
 
 G_BEGIN_DECLS
 
+typedef struct _RemminaPluginRdpsetGrid {
+	GtkGrid		grid;
+
+	GtkWidget *	keyboard_layout_label;
+	GtkWidget *	keyboard_layout_dropdown;
+	GListStore * keyboard_layout_store;
+
+	GtkWidget *	quality_dropdown;
+	GListStore * quality_store;
+	GtkWidget *	wallpaper_check;
+	GtkWidget *	windowdrag_check;
+	GtkWidget *	menuanimation_check;
+	GtkWidget *	theme_check;
+	GtkWidget *	cursorshadow_check;
+	GtkWidget *	cursorblinking_check;
+	GtkWidget *	fontsmoothing_check;
+	GtkWidget *	composition_check;
+	GtkWidget *	use_client_keymap_check;
+	GtkWidget *	disable_smooth_scrolling_check;
+	GtkWidget *	reconnect_attempts;
+	GtkWidget *	kbd_remap;
+	GtkWidget *	auth_filter;
+
+	/* FreeRDP /scale-desktop: Scaling of desktop app */
+	GtkWidget *	desktop_scale_factor_spin;
+	/* FreeRDP /scale-device: Scaling of appstore app */
+	GListStore *	device_scale_factor_store;
+	GtkWidget *	device_scale_factor_dropdown;
+	/* FreeRDP /orientation: Orientation of display */
+    GListStore *	desktop_orientation_store;
+	GtkWidget *	desktop_orientation_dropdown;
+
+	guint		quality_values[10];
+} RemminaPluginRdpsetGrid;
+
 void remmina_rdp_settings_init(void);
 guint remmina_rdp_settings_get_keyboard_layout(void);
 GtkWidget *remmina_rdp_settings_new(RemminaPrefPlugin* plugin);
 
 void remmina_rdp_settings_get_orientation_scale_prefs(int *desktopOrientation, int *desktopScaleFactor, int *deviceScaleFactor);
+void remmina_rdp_settings_appscale_on_selected(GtkDropDown* dropdown, RemminaPluginRdpsetGrid *grid);
+guint remmina_rdp_get_guint_from_keyboard_layout(const gchar* keyboard_layout_str);
+gint remmina_rdp_settings_get_quality_store_int_from_dropdown_index(guint selected_int);
+gint remmina_rdp_settings_get_device_scale_factor_int_from_dropdown_index(guint selected_int);
+gint remmina_rdp_settings_get_desktop_orientation_int_from_dropdown_index(guint selected_int);
+guint remmina_rdp_settings_get_dropdown_index_from_desktop_orientation_int(int desktopOrientation);
+guint remmina_rdp_settings_get_dropdown_index_from_device_scale_factor_int(int deviceScaleFactor);
 
 G_END_DECLS

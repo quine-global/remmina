@@ -1595,7 +1595,7 @@ static gboolean remmina_main_quickconnect(void)
 
 
 	/* Save quick connect protocol if different from the previous one */
-	qcp = gtk_combo_box_text_get_active_text(remminamain->combo_quick_connect_protocol);
+	qcp = remmina_public_dropdown_get_active_text(remminamain->dropdown_quick_connect_protocol);
 	if (qcp && strcmp(qcp, remmina_pref.last_quickconnect_protocol) != 0) {
 		g_free(remmina_pref.last_quickconnect_protocol);
 		remmina_pref.last_quickconnect_protocol = g_strdup(qcp);
@@ -1801,6 +1801,7 @@ static void remmina_main_init(void)
 	TRACE_CALL(__func__);
 	int i, qcp_idx, qcp_actidx;
 	char *name;
+	GtkStringList *list;
 	GtkSettings *settings;
 
 	REMMINA_DEBUG("Initializing the Remmina main window");
@@ -1828,18 +1829,21 @@ static void remmina_main_init(void)
 	/* Add a GtkMenuItem to the Tools menu for each plugin of type REMMINA_PLUGIN_TYPE_TOOL */
 	remmina_plugin_manager_for_each_plugin(REMMINA_PLUGIN_TYPE_TOOL, remmina_main_add_tool_plugin, remminamain);
 
-	/* Add available quick connect protocols to remminamain->combo_quick_connect_protocol */
+	/* Add available quick connect protocols to remminamain->dropdown_quick_connect_protocol */
 	qcp_idx = qcp_actidx = 0;
+	list = gtk_string_list_new(NULL);
 	for (i = 0; i < sizeof(quick_connect_plugin_list) / sizeof(quick_connect_plugin_list[0]); i++) {
 		name = quick_connect_plugin_list[i];
 		if (remmina_plugin_manager_get_plugin(REMMINA_PLUGIN_TYPE_PROTOCOL, name)) {
-			gtk_combo_box_text_append(remminamain->combo_quick_connect_protocol, name, name);
+			gtk_string_list_append(list, name);
 			if (remmina_pref.last_quickconnect_protocol != NULL && strcmp(name, remmina_pref.last_quickconnect_protocol) == 0)
 				qcp_actidx = qcp_idx;
 			qcp_idx++;
 		}
 	}
-	gtk_combo_box_set_active(GTK_COMBO_BOX(remminamain->combo_quick_connect_protocol), qcp_actidx);
+
+	gtk_drop_down_set_model(remminamain->dropdown_quick_connect_protocol, G_LIST_MODEL(list));
+	gtk_drop_down_set_selected(remminamain->dropdown_quick_connect_protocol, qcp_actidx);
 
 	/* Set the Quick Connection */
 	gtk_entry_set_activates_default(remminamain->entry_quick_connect_server, TRUE);
@@ -1944,9 +1948,10 @@ GtkWidget *remmina_main_new(void)
 	remminamain->menuitem_view_mode_tree = GTK_CHECK_BUTTON(RM_GET_OBJECT("menuitem_view_mode_tree"));
 	/* Quick connect objects */
 	remminamain->box_quick_connect = GTK_BOX(RM_GET_OBJECT("box_quick_connect"));
-	remminamain->combo_quick_connect_protocol = GTK_COMBO_BOX_TEXT(RM_GET_OBJECT("combo_quick_connect_protocol"));
-	if (kioskmode && kioskmode == TRUE)
-		gtk_widget_set_sensitive(GTK_WIDGET(remminamain->combo_quick_connect_protocol), FALSE);
+	remminamain->dropdown_quick_connect_protocol = GTK_DROP_DOWN(RM_GET_OBJECT("dropdown_quick_connect_protocol"));
+	if (kioskmode && kioskmode == TRUE) {
+		gtk_widget_set_sensitive(GTK_WIDGET(remminamain->dropdown_quick_connect_protocol), FALSE);
+	}
 	remminamain->entry_quick_connect_server = GTK_ENTRY(RM_GET_OBJECT("entry_quick_connect_server"));
 	/* Other widgets */
 	remminamain->tree_files_list = GTK_TREE_VIEW(RM_GET_OBJECT("tree_files_list"));

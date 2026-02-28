@@ -69,7 +69,7 @@ typedef struct _RemminaMain {
 	GtkSearchBar *		search_bar;
 	/* Quick connect objects */
 	GtkBox *		box_quick_connect;
-	GtkComboBoxText *	combo_quick_connect_protocol;
+	GtkDropDown *	dropdown_quick_connect_protocol;
 	GtkEntry *		entry_quick_connect_server;
 	GtkButton *		button_quick_connect;
 	/* Other widgets */

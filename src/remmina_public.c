@@ -222,6 +222,31 @@ GtkWidget* remmina_public_dropdown_entry_get_entry_widget(GtkWidget *dropdown_en
 	return entry;
 }
 
+GtkWidget* remmina_public_dropdown_entry_get_dropdown_menu(GtkWidget *dropdown_entry) {
+	// Return dropdown menu part of the dropdown_entry widget
+	TRACE_CALL(__func__);
+	GtkWidget *dropdown;
+
+	if (!GTK_IS_WIDGET(dropdown_entry)) {
+		return NULL;
+	}
+
+	// Dropdown should always be last child of dropdown_entry but check in case no
+	dropdown = gtk_widget_get_last_child(dropdown_entry);
+
+	if (dropdown == NULL) {
+		return NULL;
+	}
+	else if (!GTK_IS_DROP_DOWN(dropdown)) {
+		dropdown = gtk_widget_get_first_child(dropdown_entry);
+		if (!GTK_IS_DROP_DOWN(dropdown) || dropdown == NULL) {
+			return NULL;
+		}
+	}
+	return dropdown;
+}
+
+
 gchar* remmina_public_dropdown_entry_get_active_text(GtkWidget *dropdown_entry)
 {
 	// Return active text from the entry
@@ -260,7 +285,8 @@ void remmina_public_dropdown_entry_set_active_text(GtkWidget *dropdown_entry, co
 	gtk_entry_buffer_set_text(buf, text, strlen(text));
 }
 
-guint remmina_public_dropdown_get_index_from_string(GtkDropDown *dropdown, gchar* menu_str) {
+gint remmina_public_dropdown_get_index_from_string(GtkDropDown *dropdown, gchar* menu_str)
+{
 	// Return index of string in dropdown menu for use in gtk_drop_down_set_selected
 	GListStore *store;
 	guint n_items;
@@ -279,7 +305,7 @@ guint remmina_public_dropdown_get_index_from_string(GtkDropDown *dropdown, gchar
 		}
 	}
 
-	return 0;
+	return -1;
 }
 
 GtkWidget*

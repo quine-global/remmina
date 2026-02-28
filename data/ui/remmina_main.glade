@@ -20,9 +20,8 @@
                 <property name="valign">baseline</property>
                 <property name="hexpand">1</property>
                 <child>
-                  <object class="GtkComboBoxText" id="combo_quick_connect_protocol">
+                  <object class="GtkDropDown" id="dropdown_quick_connect_protocol">
                     <property name="tooltip-text" translatable="1">Select the protocol to use with the quick connect bar.</property>
-                    <property name="active">0</property>
                   </object>
                 </child>
                 <child>
