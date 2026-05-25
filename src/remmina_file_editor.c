@@ -960,39 +960,36 @@ static gpointer ssh_tunnel_auth_list[] =
 };
 #endif
 
-static void remmina_file_editor_handle_import_export_response(GtkDialog* self, gint response, gpointer user_data){
+static void remmina_file_editor_handle_import_response(GObject *source, GAsyncResult *result, gpointer user_data) {
 #ifdef HAVE_LIBSSH
 	const gchar *cs;
 	gint ci;
+	GtkFileDialog *dialog;
+	GFile *file;
+	GError *error;
+
 	RemminaFileEditor* gfe = (RemminaFileEditor*)user_data;
 	RemminaFileEditorPriv *priv = gfe->priv;
-	gint type;
+	dialog = GTK_FILE_DIALOG(source);
 
-	type = gtk_file_chooser_get_action(GTK_FILE_CHOOSER(self));
+	file = gtk_file_dialog_open_finish(dialog, result, &error);
 
-	if (response == GTK_RESPONSE_ACCEPT && type == GTK_FILE_CHOOSER_ACTION_SAVE){
-		RemminaFile* export_rf = (RemminaFile*)remmina_file_new();
-		remmina_file_editor_save_ssh_tunnel_tab(gfe, export_rf);
-		
-		export_rf->filename = gtk_file_chooser_get_current_name(GTK_FILE_CHOOSER(self));
-		remmina_file_save(export_rf);
+	if (file) {
+		gchar* import_filepath = g_file_get_path(file);
 
-	}
-	else if (response == GTK_RESPONSE_ACCEPT && type == GTK_FILE_CHOOSER_ACTION_OPEN){
-		gchar* import_filename = gtk_file_chooser_get_current_name(GTK_FILE_CHOOSER(self));
-		RemminaFile* import_rf = remmina_file_load(import_filename);
+		RemminaFile* import_rf = remmina_file_load(import_filepath);
 		//get tunnel enabled
 		ci = remmina_file_get_int(import_rf, "ssh_tunnel_enabled", 0);
 		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(priv->ssh_tunnel_enabled_check), ci);
 		//get tunnel loopback address
 		ci = remmina_file_get_int(import_rf, "ssh_tunnel_loopback", 0);
-		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(priv->ssh_tunnel_loopback_check), ci);
+		gtk_check_button_set_active(GTK_CHECK_BUTTON(priv->ssh_tunnel_loopback_check), ci);
 		//get the toggle button
 		cs = remmina_file_get_string(import_rf, "ssh_tunnel_server");
 		if (cs != NULL){
 			gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(priv->ssh_tunnel_enabled_check),
 							remmina_file_get_int(import_rf, "ssh_tunnel_enabled", FALSE));
-			gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(priv->ssh_tunnel_loopback_check),
+			gtk_check_button_set_active(GTK_CHECK_BUTTON(priv->ssh_tunnel_loopback_check),
 							remmina_file_get_int(import_rf, "ssh_tunnel_loopback", FALSE));
 			gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(cs ? priv->ssh_tunnel_server_custom_radio : priv->ssh_tunnel_server_default_radio), TRUE);
 			gtk_editable_set_text(GTK_EDITABLE(priv->ssh_tunnel_server_entry),
@@ -1021,14 +1018,14 @@ static void remmina_file_editor_handle_import_export_response(GtkDialog* self, g
 		if (cs != NULL){
 			GtkWidget* check = GTK_WIDGET(g_object_get_data(G_OBJECT(priv->ssh_tunnel_privatekey_chooser), "check"));
 			gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(check), TRUE);
-			gtk_file_chooser_set_current_name(GTK_FILE_CHOOSER(priv->ssh_tunnel_privatekey_chooser), cs);
+			gtk_file_dialog_set_initial_name(GTK_FILE_DIALOG(priv->ssh_tunnel_privatekey_chooser), cs);
 		}
 		//get certificate
 		cs = remmina_file_get_string(import_rf, "ssh_tunnel_certfile");
 		if (cs != NULL){
 			GtkWidget* check = GTK_WIDGET(g_object_get_data(G_OBJECT(priv->ssh_tunnel_certfile_chooser), "check"));
 			gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(check), TRUE);
-			gtk_file_chooser_set_current_name(GTK_FILE_CHOOSER(priv->ssh_tunnel_certfile_chooser), cs);
+			gtk_file_dialog_set_initial_name(GTK_FILE_DIALOG(priv->ssh_tunnel_certfile_chooser), cs);
 		}
 		//get key passoword
 		cs = remmina_file_get_string(import_rf, "ssh_tunnel_passphrase");
@@ -1041,53 +1038,125 @@ static void remmina_file_editor_handle_import_export_response(GtkDialog* self, g
 			gtk_editable_set_text(GTK_EDITABLE(priv->ssh_tunnel_startup_command_entry), cs);
 		}
 		g_free(cs);
-	}	
-	gtk_window_destroy(GTK_WINDOW(self));
+	}
+	else {
+		g_critical("Error attempting to get import file from dialog.");
+	}
+	
+	if (error) {
+		g_critical("Error attempting to import SSH tunnel settings: %s", error->message);
+		g_error_free(error);
+	}
+
 #endif
 }
 
 
-static void remmina_file_editor_run_import_export_dialog(gpointer user_data, gint type)
-{
+static void remmina_file_editor_handle_export_response(GObject *source, GAsyncResult *result, gpointer user_data) {
 #ifdef HAVE_LIBSSH
+	GtkFileDialog *dialog;
+	GFile *file;
+	GError *error;
+	const gchar* proto;
+	
+	dialog = GTK_FILE_DIALOG(source);
 	RemminaFileEditor* gfe = (RemminaFileEditor*)user_data;
-	GtkWidget* dialog;
-	GFile* file = NULL;
+	RemminaFileEditorPriv *priv = gfe->priv;
 
-	if (type == GTK_FILE_CHOOSER_ACTION_SAVE){
-		dialog = gtk_file_chooser_dialog_new(_("Save to..."), NULL, GTK_FILE_CHOOSER_ACTION_SAVE, _("_Cancel"),
-		GTK_RESPONSE_CANCEL, _("Save"), GTK_RESPONSE_ACCEPT, NULL);
+	RemminaFile* export_rf = (RemminaFile*)remmina_file_new();
+	remmina_file_editor_save_ssh_tunnel_tab(gfe, export_rf);
+	
+	file = gtk_file_dialog_save_finish(dialog, result, &error);
+	
+	if (file) {
+		export_rf->filename = g_file_get_path(file);
+
+		// Set the protocol same as the remmina profile
+		// If no protocol found, set to SSH to avoid other issues
+		proto = remmina_file_get_string(priv->remmina_file, "protocol");
+		if (proto) {
+			remmina_file_set_string(export_rf, "protocol", proto);
+		}
+		else {
+			remmina_file_set_string(export_rf, "protocol", "SSH");
+		}
+
+		remmina_file_save(export_rf);
 	}
-	else{
-		dialog = gtk_file_chooser_dialog_new(_("Open ssh tunnel config"), NULL, GTK_FILE_CHOOSER_ACTION_OPEN, _("_Cancel"),
-		GTK_RESPONSE_CANCEL, _("Import"), GTK_RESPONSE_ACCEPT, NULL);
+	else {
+		g_critical("Error attempting to get export file from dialog.");
 	}
 	
+	if (error) {
+		g_critical("Error attempting to export SSH tunnel settings: %s", error->message);
+		g_error_free(error);
+	}
+
+#endif
+}
+
+
+static void remmina_file_editor_run_import_dialog(gpointer user_data)
+{
+#ifdef HAVE_LIBSSH
+	GtkFileDialog *dialog;
+	GFile* file = NULL;
+
+	dialog = gtk_file_dialog_new();
+	gtk_file_dialog_set_title(dialog, _("Open ssh tunnel config"));
+	gtk_file_dialog_set_accept_label(dialog, _("Import"));
 
 	GtkFileFilter *filter;
-
+	GListStore *filter_list;
 
 	filter = gtk_file_filter_new();
+	filter_list = g_list_store_new(GTK_TYPE_FILE_FILTER);
 	gtk_file_filter_set_name(filter, _("Remmina Files"));
 	gtk_file_filter_add_pattern(filter, "*.remssh");
-	gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(dialog), filter);
-	gtk_file_chooser_set_current_name(GTK_FILE_CHOOSER(dialog), _("ssh_export.remssh"));
+	gtk_file_dialog_set_filters(dialog, G_LIST_MODEL(filter_list));
+	gtk_file_dialog_set_initial_name(GTK_FILE_DIALOG(dialog), _("ssh_export.remssh"));
 	file = g_file_new_for_path(remmina_pref.datadir_path);
-	gtk_file_chooser_set_current_folder(GTK_FILE_CHOOSER(dialog), file, NULL);
-	g_signal_connect(G_OBJECT(dialog), "response", G_CALLBACK(remmina_file_editor_handle_import_export_response), user_data);
-	gtk_window_present(GTK_WINDOW(dialog));
-	g_free(file);
+	gtk_file_dialog_set_initial_folder(GTK_FILE_DIALOG(dialog), file);
+	gtk_file_dialog_open(GTK_FILE_DIALOG(dialog), NULL, NULL, remmina_file_editor_handle_import_response, user_data);
+	g_object_unref(file);
+#endif
+}
+
+
+static void remmina_file_editor_run_export_dialog(gpointer user_data)
+{
+#ifdef HAVE_LIBSSH
+	GtkFileDialog *dialog;
+	GFile* file = NULL;
+
+	dialog = gtk_file_dialog_new();
+	gtk_file_dialog_set_title(dialog, _("Save to..."));
+	gtk_file_dialog_set_accept_label(dialog, _("Save"));
+	
+	GtkFileFilter *filter;
+	GListStore *filter_list;
+
+	filter = gtk_file_filter_new();
+	filter_list = g_list_store_new(GTK_TYPE_FILE_FILTER);
+	gtk_file_filter_set_name(filter, _("Remmina Files"));
+	gtk_file_filter_add_pattern(filter, "*.remssh");
+	gtk_file_dialog_set_filters(dialog, G_LIST_MODEL(filter_list));
+	gtk_file_dialog_set_initial_name(GTK_FILE_DIALOG(dialog), _("ssh_export.remssh"));
+	file = g_file_new_for_path(remmina_pref.datadir_path);
+	gtk_file_dialog_set_initial_folder(GTK_FILE_DIALOG(dialog), file);
+	gtk_file_dialog_save(GTK_FILE_DIALOG(dialog), NULL, NULL, remmina_file_editor_handle_export_response, user_data);
+	g_object_unref(file);
 #endif
 }
 
 
 static void remmina_file_editor_run_export(GtkButton* self, gpointer user_data){
-	remmina_file_editor_run_import_export_dialog(user_data, GTK_FILE_CHOOSER_ACTION_SAVE);
+	remmina_file_editor_run_export_dialog(user_data);
 }
 
 
 static void remmina_file_editor_run_import(GtkButton* self, gpointer user_data){
-	remmina_file_editor_run_import_export_dialog(user_data, GTK_FILE_CHOOSER_ACTION_OPEN);
+	remmina_file_editor_run_import_dialog(user_data);
 }
 
 
