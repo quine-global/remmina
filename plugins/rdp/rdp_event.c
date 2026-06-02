@@ -41,6 +41,7 @@
 #include "rdp_event.h"
 #include "rdp_monitor.h"
 #include "rdp_settings.h"
+#include "../remmina_public.h"
 #include <gdk/gdkkeysyms.h>
 #ifdef GDK_WINDOWING_X11
 #include <cairo/cairo-xlib.h>
@@ -841,7 +842,7 @@ static gboolean remmina_rdp_event_on_scroll(GtkWidget *widget, gdouble x, gdoubl
 	return TRUE;
 }
 
-static void remmina_rdp_event_init_keymap(rfContext *rfi, const gchar *strmap)
+static void remmina_rdp_event_init_keymap(rfContext *rfi, gchar *strmap)
 {
 	long int v1, v2;
 	const char *s;
@@ -1049,7 +1050,7 @@ gboolean remmina_rdp_event_on_clipboard(GdkClipboard *clipboard, GdkEvent *event
 	TRACE_CALL(__func__);
 	RemminaPluginRdpEvent rdp_event = { 0 };
 	if (gp == NULL){
-		return;
+		return FALSE;
 	}
 	/* Usually "owner-change" is fired when a user presses "COPY" on the client
 	 * OR when this plugin calls gtk_clipboard_set_with_owner()
@@ -1249,7 +1250,7 @@ void remmina_rdp_event_uninit(RemminaProtocolWidget *gp)
 	}
 	if (rfi->motion_handler) {
 		g_signal_handler_disconnect(G_OBJECT(rfi->motion_controller), rfi->motion_handler);
-		rfi->motion_handler = NULL;
+		rfi->motion_handler = 0;
 	}
 	if (rfi->ui_handler) {
 		g_source_remove(rfi->ui_handler);
@@ -1629,7 +1630,7 @@ int remmina_rdp_event_queue_ui_sync_retint(RemminaProtocolWidget *gp, RemminaPlu
 	ui->sync = TRUE;
 	remmina_rdp_event_queue_ui(gp, ui);
 	retval = ui->retval;
-	g_timeout_add(10000,(GSourceFunc)remmina_rdp_event_free_event, ui);
+	remmina_rdp_event_free_event(ui);
 	return retval;
 }
 

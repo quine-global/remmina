@@ -1635,7 +1635,8 @@ static void rcw_create_toolbar_connection_menu(GSimpleActionGroup* actions, Remm
 		const gchar* name;
 		
 		while ((name = g_dir_read_name(dir)) != NULL) {
-			const gchar* group = NULL;
+			gchar* cfg_group = NULL;
+			gchar* cfg_name = NULL;
 			if (!g_str_has_suffix(name, ".remmina"))
 				continue;
 			g_snprintf(filename, sizeof(filename), "%s/%s", remmina_data_dir, name);
@@ -1646,10 +1647,11 @@ static void rcw_create_toolbar_connection_menu(GSimpleActionGroup* actions, Remm
 				g_key_file_free(gkeyfile);
 				continue;
 			}
-			name = g_key_file_get_string(gkeyfile, "remmina", "name", NULL);
-			group = g_key_file_get_string(gkeyfile, "remmina", "group", NULL);
+			cfg_name = g_key_file_get_string(gkeyfile, "remmina", "name", NULL);
+			cfg_group = g_key_file_get_string(gkeyfile, "remmina", "group", NULL);
 			g_key_file_free(gkeyfile);
-			if (name == NULL){
+			if (cfg_name == NULL){
+				g_free(cfg_group);
 				continue;
 			}
 			char detailed_action[80];
@@ -1661,12 +1663,12 @@ static void rcw_create_toolbar_connection_menu(GSimpleActionGroup* actions, Remm
 			menuitem = g_menu_item_new(name, detailed_action);
 			if (menuitem != NULL) {
 				//add to group submenu
-				if (group == NULL || group[0] == '\0'){
+				if (cfg_group == NULL || cfg_group[0] == '\0'){
 					g_menu_append_item(menu, G_MENU_ITEM(menuitem));
 				}
 				else{
 					
-					GMenu* submenu = g_hash_table_lookup(group_map, group);
+					GMenu* submenu = g_hash_table_lookup(group_map, cfg_group);
 					if (submenu != NULL){
 						g_menu_append_item(submenu,menuitem);
 					}
@@ -1679,8 +1681,8 @@ static void rcw_create_toolbar_connection_menu(GSimpleActionGroup* actions, Remm
 				g_signal_connect (action, "activate", G_CALLBACK (rcw_toolbar_menu_on_launch_item), menuitem);
 				g_action_map_add_action (G_ACTION_MAP (actions), G_ACTION (action));
 			}
-			g_free(name);
-			g_free(group);
+			g_free(cfg_name);
+			g_free(cfg_group);
 		}
 		g_dir_close(dir);
 	}
