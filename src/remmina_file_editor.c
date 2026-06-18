@@ -1038,6 +1038,8 @@ static void remmina_file_editor_handle_import_response(GObject *source, GAsyncRe
 			gtk_editable_set_text(GTK_EDITABLE(priv->ssh_tunnel_startup_command_entry), cs);
 		}
 		g_free(cs);
+		g_object_unref(file);
+		g_free(import_filepath);
 	}
 	else {
 		g_critical("Error attempting to get import file from dialog.");
@@ -1082,6 +1084,7 @@ static void remmina_file_editor_handle_export_response(GObject *source, GAsyncRe
 		}
 
 		remmina_file_save(export_rf);
+		g_object_unref(file);
 	}
 	else {
 		g_critical("Error attempting to get export file from dialog.");
