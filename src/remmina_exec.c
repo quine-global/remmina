@@ -234,6 +234,65 @@ static void remmina_exec_autostart_cb(RemminaFile *remminafile, gpointer user_da
 
 }
 
+/* Find the position of the % character that separates the URI from the connection name.
+ * It searches from right to left for a % character that is not followed by two hex digits.
+ * If the URI contains a userinfo section (username:password@host), it will not search
+ * to the left of the '@' delimiter, allowing literal '%' characters in passwords.
+ */
+static const gchar *remmina_exec_find_connection_name_separator(const gchar *data)
+{
+	const gchar *auth_start;
+	const gchar *auth_end;
+	const gchar *userinfo_end = NULL;
+	const gchar *p;
+
+	if (data == NULL)
+		return NULL;
+
+	/* Find the start of authority after "://" */
+	auth_start = strstr(data, "://");
+	if (auth_start != NULL) {
+		auth_start += 3;
+	} else {
+		auth_start = data;
+	}
+
+	/* Find the end of authority (first '/' or '?') */
+	auth_end = auth_start;
+	while (*auth_end != '\0' && *auth_end != '/' && *auth_end != '?') {
+		auth_end++;
+	}
+
+	/* Find the last '@' inside the authority part */
+	p = auth_start;
+	while (p < auth_end) {
+		if (*p == '@') {
+			userinfo_end = p;
+		}
+		p++;
+	}
+
+	/* Search right-to-left for the '%' separator, stopping at userinfo_end if present */
+	p = data + strlen(data);
+	while (p > data) {
+		p--;
+		/* If we reach the userinfo_end, we cannot go further left */
+		if (userinfo_end != NULL && p <= userinfo_end) {
+			break;
+		}
+		if (*p == '%') {
+			/* Check if it is a percent-encoded character (followed by 2 hex digits) */
+			if (*(p + 1) != '\0' && g_ascii_isxdigit(*(p + 1)) &&
+			    *(p + 2) != '\0' && g_ascii_isxdigit(*(p + 2))) {
+				/* Skip this one as it's likely a percent encoding */
+				continue;
+			}
+			return p;
+		}
+	}
+	return NULL;
+}
+
 static void remmina_exec_connect(const gchar *data)
 {
 	TRACE_CALL(__func__);
@@ -253,14 +312,16 @@ static void remmina_exec_connect(const gchar *data)
 	gchar **querystringpartkv;
 	gchar *value;
 	gchar *temp;
-	gchar **conn_name = NULL;
+	gchar *uri = NULL;
 	gchar *connection_name = NULL;
 	GError *error = NULL;
+	const gchar *sep;
 
-	if (strstr(data, "\%") != NULL){
-		conn_name = g_strsplit(data, "\%", 2);
-		connection_name = conn_name[1];
-		data = conn_name[0];
+	sep = remmina_exec_find_connection_name_separator(data);
+	if (sep != NULL) {
+		connection_name = g_strdup(sep + 1);
+		uri = g_strndup(data, sep - data);
+		data = uri;
 	}
 
 	protocol = NULL;
@@ -284,11 +345,15 @@ static void remmina_exec_connect(const gchar *data)
 		} else
 			REMMINA_DEBUG ("Opening URI %s failed with error %s", data, error->message);
 		g_error_free(error);
+		g_free(uri);
+		g_free(connection_name);
 		return;
 	}
 
 	if (protocol == NULL) {
 		rcw_open_from_filename(data);
+		g_free(uri);
+		g_free(connection_name);
 		return;
 	}
 
@@ -308,6 +373,8 @@ static void remmina_exec_connect(const gchar *data)
 		g_free(server);
 		server = temp;
 		rcw_open_from_filename(server);
+		g_free(uri);
+		g_free(connection_name);
 		return;
 	}
 
@@ -396,7 +463,7 @@ static void remmina_exec_connect(const gchar *data)
 	remmina_file_set_string(remminafile, "name", connection_name);
 	remmina_file_set_string(remminafile, "sound", "off");
 	remmina_file_set_string(remminafile, "protocol", protocol);
-	g_free(conn_name);
+	g_free(uri);
 	g_free(server);
 	g_free(connection_name);
 	g_strfreev(protocolserver);
