@@ -494,6 +494,7 @@ void rcw_delete_response(GObject *gobject, GAsyncResult *result, gpointer user_d
 	GError *err = NULL;
 	int button = gtk_alert_dialog_choose_finish (GTK_ALERT_DIALOG(gobject), result, &err);
 	if (err){
+		g_error_free(err);
 		return;
 	}
 	if (button == 1){
@@ -1484,16 +1485,18 @@ static void rcw_toolbar_switch_page(GtkWidget *toggle, RemminaConnectionWindow *
 		const char* label_base = remmina_file_get_string(cnnobj->remmina_file, "name");
 		strcpy(label, label_base);
 		strcat(label, trail);
-		strcat(label, g_strdup_printf("%i", i));
+		gchar *page_num_str = g_strdup_printf("%i", i);
+		strcat(label, page_num_str);
+		g_free(page_num_str);
 		rcw_create_action_names(name, detailed_action, label, "");
 
 
 
-		GSimpleAction *action = g_simple_action_new (g_strdup(name), NULL);
+		GSimpleAction *action = g_simple_action_new (name, NULL);
 		GMenuItem* menuitem = g_menu_item_new(label_base, detailed_action);
 		//save these to be accessed in callback 
 		g_object_set_data(G_OBJECT(action), "cnnobj", (gpointer)cnnobj);
-		g_object_set_data(G_OBJECT(action), "new-page-num", g_strdup_printf("%i", i));
+		g_object_set_data_full(G_OBJECT(action), "new-page-num", g_strdup_printf("%i", i), g_free);
 
 		g_signal_connect (action, "activate", G_CALLBACK (rco_switch_page_activate), menuitem);
 		g_action_map_add_action (G_ACTION_MAP (cur_cnnobj->action_group), G_ACTION (action));
@@ -2009,6 +2012,8 @@ static void rcw_toolbar_menu_on_launch_item(GSimpleAction *action, GVariant *var
 	s = (gchar*)g_object_get_data(G_OBJECT(action), "filename");
 
 	remmina_exec_command(REMMINA_COMMAND_CONNECT, s);
+	/* Clear the stored pointer before freeing so re-activation cannot double-free */
+	g_object_set_data(G_OBJECT(action), "filename", NULL);
 	g_free(s);
 }
 

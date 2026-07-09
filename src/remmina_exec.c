@@ -261,14 +261,17 @@ static void remmina_exec_connect(const gchar *data)
 		gchar *filename = g_filename_from_uri (data, NULL, &error);
 		if (filename != NULL) {
 			rcw_open_from_filename(filename);
+			g_free(filename);
 		} else
 			REMMINA_DEBUG ("Opening URI %s failed with error %s", data, error->message);
 		g_error_free(error);
+		g_strfreev(conn_name);
 		return;
 	}
 
 	if (protocol == NULL) {
 		rcw_open_from_filename(data);
+		g_strfreev(conn_name);
 		return;
 	}
 
@@ -288,6 +291,8 @@ static void remmina_exec_connect(const gchar *data)
 		g_free(server);
 		server = temp;
 		rcw_open_from_filename(server);
+		g_free(server);
+		g_strfreev(conn_name);
 		return;
 	}
 
@@ -321,6 +326,7 @@ static void remmina_exec_connect(const gchar *data)
 			remmina_file_set_string(remminafile, "domain", domainuser[0]);
 			g_free(user);
 			user = g_strdup(domainuser[1]);
+			g_strfreev(domainuser);
 		}
 
 		remmina_file_set_string(remminafile, "username", user);
@@ -376,7 +382,7 @@ static void remmina_exec_connect(const gchar *data)
 	remmina_file_set_string(remminafile, "name", connection_name);
 	remmina_file_set_string(remminafile, "sound", "off");
 	remmina_file_set_string(remminafile, "protocol", protocol);
-	g_free(conn_name);
+	g_strfreev(conn_name);
 	g_free(server);
 	g_free(connection_name);
 	g_strfreev(protocolserver);
