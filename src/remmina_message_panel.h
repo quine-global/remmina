@@ -79,8 +79,10 @@ gchar *remmina_message_panel_field_get_string(RemminaMessagePanel *mp, int entry
 void remmina_message_panel_field_set_switch(RemminaMessagePanel *mp, int entryid, gboolean state);
 gboolean remmina_message_panel_field_get_switch_state(RemminaMessagePanel *mp, int entryid);
 void remmina_message_panel_field_set_filename(RemminaMessagePanel *mp, int entryid, const gchar *filename);
-gchar *remmina_message_panel_field_get_filename(RemminaMessagePanel *mp, int entryid);
+const gchar *remmina_message_panel_field_get_filename(RemminaMessagePanel *mp, int entryid);
 void remmina_message_panel_response(RemminaMessagePanel *mp, gint response_id);
+void remmina_message_panel_setup_auth_x509_open_file_dialog(GtkWidget *button, gpointer user_data);
+void remmina_message_panel_setup_auth_x509_open_file_dialog_callback(GObject *source_object, GAsyncResult *result, gpointer user_data);
 
 
 G_END_DECLS
