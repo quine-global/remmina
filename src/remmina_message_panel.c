@@ -589,6 +589,8 @@ void remmina_message_panel_setup_auth_x509_open_file_dialog_callback(GObject *so
 		gtk_button_set_label(button, path);
 		g_free(path);
 	}
+
+	g_object_unref(dialog);
 }
 
 void remmina_message_panel_setup_auth_x509(RemminaMessagePanel *mp, RemminaMessagePanelCallback response_callback, gpointer response_callback_data)
