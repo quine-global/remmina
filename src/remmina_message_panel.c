@@ -567,6 +567,32 @@ void remmina_message_panel_setup_auth(RemminaMessagePanel *mp, RemminaMessagePan
 	g_signal_connect(G_OBJECT(button_ok), "clicked", G_CALLBACK(remmina_message_panel_button_clicked_callback), mp);
 }
 
+void remmina_message_panel_setup_auth_x509_open_file_dialog(GtkWidget *button, gpointer user_data)
+{
+	GtkWindow *parent_window = GTK_WINDOW(user_data);
+	GtkFileDialog *dialog = gtk_file_dialog_new();
+
+	gtk_file_dialog_set_title(dialog, "Select a file");
+	gtk_file_dialog_open(dialog, parent_window, NULL, remmina_message_panel_setup_auth_x509_open_file_dialog_callback, button);
+}
+
+void remmina_message_panel_setup_auth_x509_open_file_dialog_callback(GObject *source_object, GAsyncResult *result, gpointer user_data)
+{
+	GtkFileDialog *dialog = GTK_FILE_DIALOG(source_object);
+	GtkButton *button = GTK_BUTTON(user_data);
+	GFile *selected_file;
+
+	selected_file = gtk_file_dialog_open_finish(dialog, result, NULL);
+
+	if (selected_file != NULL) {
+		gchar* path = g_file_get_path(selected_file);
+		gtk_button_set_label(button, path);
+		g_free(path);
+	}
+
+	g_object_unref(dialog);
+}
+
 void remmina_message_panel_setup_auth_x509(RemminaMessagePanel *mp, RemminaMessagePanelCallback response_callback, gpointer response_callback_data)
 {
 	TRACE_CALL(__func__);
@@ -618,7 +644,7 @@ void remmina_message_panel_setup_auth_x509(RemminaMessagePanel *mp, RemminaMessa
 	gtk_widget_set_margin_start (GTK_WIDGET(widget), 18);
 	gtk_widget_set_margin_end (GTK_WIDGET(widget), 6);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, grid_row, 1, 1);
-	cacert_file = gtk_button_new();
+	cacert_file = gtk_button_new_with_label("Select File");
 	gtk_widget_set_halign(GTK_WIDGET(cacert_file), GTK_ALIGN_FILL);
 	gtk_widget_set_valign(GTK_WIDGET(cacert_file), GTK_ALIGN_FILL);
 	gtk_widget_set_margin_top (GTK_WIDGET(cacert_file), 9);
@@ -626,6 +652,7 @@ void remmina_message_panel_setup_auth_x509(RemminaMessagePanel *mp, RemminaMessa
 	gtk_widget_set_margin_start (GTK_WIDGET(cacert_file), 6);
 	gtk_widget_set_margin_end (GTK_WIDGET(cacert_file), 18);
 	gtk_grid_attach(GTK_GRID(grid), cacert_file, 1, grid_row, 2, 1);
+	g_signal_connect(cacert_file, "clicked", G_CALLBACK(remmina_message_panel_setup_auth_x509_open_file_dialog), mp);
 	grid_row++;
 
 	const gchar *lbl_cacrl = _("CA CRL File");
@@ -637,7 +664,7 @@ void remmina_message_panel_setup_auth_x509(RemminaMessagePanel *mp, RemminaMessa
 	gtk_widget_set_margin_start (GTK_WIDGET(widget), 18);
 	gtk_widget_set_margin_end (GTK_WIDGET(widget), 6);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, grid_row, 1, 1);
-	cacrl_file = gtk_button_new();
+	cacrl_file = gtk_button_new_with_label("Select File");
 	gtk_widget_set_halign(GTK_WIDGET(cacrl_file), GTK_ALIGN_FILL);
 	gtk_widget_set_valign(GTK_WIDGET(cacrl_file), GTK_ALIGN_FILL);
 	gtk_widget_set_margin_top (GTK_WIDGET(cacrl_file), 9);
@@ -645,6 +672,7 @@ void remmina_message_panel_setup_auth_x509(RemminaMessagePanel *mp, RemminaMessa
 	gtk_widget_set_margin_start (GTK_WIDGET(cacrl_file), 6);
 	gtk_widget_set_margin_end (GTK_WIDGET(cacrl_file), 18);
 	gtk_grid_attach(GTK_GRID(grid), cacrl_file, 1, grid_row, 2, 1);
+	g_signal_connect(cacrl_file, "clicked", G_CALLBACK(remmina_message_panel_setup_auth_x509_open_file_dialog), mp);
 	grid_row++;
 
 	const gchar *lbl_clicert = _("Client Certificate File");
@@ -656,11 +684,12 @@ void remmina_message_panel_setup_auth_x509(RemminaMessagePanel *mp, RemminaMessa
 	gtk_widget_set_margin_start (GTK_WIDGET(widget), 18);
 	gtk_widget_set_margin_end (GTK_WIDGET(widget), 6);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, grid_row, 1, 1);
-	clientcert_file = gtk_button_new();
+	clientcert_file = gtk_button_new_with_label("Select File");
 	gtk_widget_set_halign(GTK_WIDGET(clientcert_file), GTK_ALIGN_FILL);
 	gtk_widget_set_margin_start (GTK_WIDGET(clientcert_file), 6);
 	gtk_widget_set_margin_end (GTK_WIDGET(clientcert_file), 18);
 	gtk_grid_attach(GTK_GRID(grid), clientcert_file, 1, grid_row, 2, 1);
+	g_signal_connect(clientcert_file, "clicked", G_CALLBACK(remmina_message_panel_setup_auth_x509_open_file_dialog), mp);
 	grid_row++;
 
 	const gchar *lbl_clikey = _("Client Certificate Key");
@@ -672,11 +701,12 @@ void remmina_message_panel_setup_auth_x509(RemminaMessagePanel *mp, RemminaMessa
 	gtk_widget_set_margin_start (GTK_WIDGET(widget), 18);
 	gtk_widget_set_margin_end (GTK_WIDGET(widget), 6);
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, grid_row, 1, 1);
-	clientkey_file = gtk_button_new();
+	clientkey_file = gtk_button_new_with_label("Select File");
 	gtk_widget_set_margin_bottom (GTK_WIDGET(clientkey_file), 3);
 	gtk_widget_set_margin_start (GTK_WIDGET(clientkey_file), 6);
 	gtk_widget_set_margin_end (GTK_WIDGET(clientkey_file), 18);
 	gtk_grid_attach(GTK_GRID(grid), clientkey_file, 1, grid_row, 2, 1);
+	g_signal_connect(clientkey_file, "clicked", G_CALLBACK(remmina_message_panel_setup_auth_x509_open_file_dialog), mp);
 	grid_row++;
 
 	/* Buttons, ok and cancel */
@@ -828,10 +858,10 @@ void remmina_message_panel_field_set_filename(RemminaMessagePanel *mp, int entry
 	if (priv->w[entryid] == NULL)
 		return;
 
-	gtk_file_chooser_set_file(GTK_FILE_CHOOSER(priv->w[entryid]), g_file_new_for_path(filename), NULL);
+	gtk_button_set_label(GTK_BUTTON(priv->w[entryid]), filename);
 }
 
-gchar* remmina_message_panel_field_get_filename(RemminaMessagePanel *mp, int entryid)
+const gchar* remmina_message_panel_field_get_filename(RemminaMessagePanel *mp, int entryid)
 {
 	TRACE_CALL(__func__);
 
@@ -844,7 +874,14 @@ gchar* remmina_message_panel_field_get_filename(RemminaMessagePanel *mp, int ent
 	if (priv->w[entryid] == NULL)
 		return NULL;
 
-	return g_file_get_path(gtk_file_chooser_get_file(GTK_FILE_CHOOSER(priv->w[entryid])));
+	// Label will be filename or Select File if nothing was selected
+	const gchar* label = gtk_button_get_label(GTK_BUTTON(priv->w[entryid]));
+	if (g_strcmp0(label, "Select File") == 0) {
+		return NULL;
+	}
+	else {
+		return g_strdup(label);
+	}
 }
 
 void remmina_message_panel_response(RemminaMessagePanel *mp, gint response_id)
