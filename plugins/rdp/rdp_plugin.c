@@ -585,7 +585,7 @@ static BOOL rf_begin_paint(rdpContext *context)
 		return FALSE;
 
 	gdi = context->gdi;
-	if (!gdi || !gdi->primary || !gdi->primary->hdc || !gdi->primary->hdc->hwnd)
+	if (!gdi || !gdi->primary || !gdi->drawing || !gdi->primary->hdc || !gdi->primary->hdc->hwnd)
 		return FALSE;
 
 	return TRUE;
@@ -661,7 +661,8 @@ static BOOL rf_desktop_resize(rdpContext *context)
 
 	/* Tell libfreerdp to change its internal GDI bitmap width and height,
 	 * this will also destroy gdi->primary_buffer, making our rfi->surface invalid */
-	gdi_resize(((rdpContext *)rfi)->gdi, w, h);
+	if (!gdi_resize(((rdpContext *)rfi)->gdi, w, h))
+		return FALSE;
 
 	/* Call to remmina_rdp_event_update_scale(gp) on the main UI thread,
 	 * this will recreate rfi->surface from gdi->primary_buffer */
