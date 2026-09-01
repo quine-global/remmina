@@ -2145,6 +2145,7 @@ remmina_ssh_init_from_ssh(RemminaSSH *ssh, const RemminaSSH *ssh_src)
 	ssh->compression = ssh_src->compression;
 	ssh->tunnel_entrance_host = g_strdup(ssh_src->tunnel_entrance_host);
 	ssh->tunnel_entrance_port = ssh_src->tunnel_entrance_port;
+	ssh->command_args = g_strdup(ssh_src->command_args);
 
 	return TRUE;
 }
