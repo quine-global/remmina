@@ -300,8 +300,8 @@ static void remmina_on_startup(GApplication *app)
 	g_set_application_name("Remmina");
 	gtk_window_set_default_icon_name(REMMINA_APP_ID);
 
-	// gtk_icon_theme_append_search_path(gtk_icon_theme_get_default(),
-	// 				  REMMINA_RUNTIME_DATADIR G_DIR_SEPARATOR_S "icons");
+	gtk_icon_theme_add_search_path(gtk_icon_theme_get_for_display(gdk_display_get_default()),
+				       REMMINA_RUNTIME_DATADIR G_DIR_SEPARATOR_S "icons");
 	g_application_hold(app);
 	remmina_info_schedule();
 
@@ -371,7 +371,7 @@ int main(int argc, char *argv[])
 	GtkApplication *app;
 	const gchar *app_id;
 	int status;
-
+	gtk_init();
 	g_unsetenv("GDK_CORE_DEVICE_EVENTS");
 
 	// Checking for environment variable "G_MESSAGES_DEBUG"
