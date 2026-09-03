@@ -43,7 +43,9 @@
 
 static guint keyboard_layout = 0;
 static guint rdp_keyboard_layout = 0;
+#if !FREERDP_CHECK_VERSION(3, 0, 0)
 static gchar *rdp_keyboard_remapping_list = NULL;
+#endif
 
 static void remmina_rdp_settings_kbd_init(void)
 {
@@ -58,7 +60,10 @@ static void remmina_rdp_settings_kbd_init(void)
 
 #if FREERDP_CHECK_VERSION(3, 0, 0)
 #if !defined(WITHOUT_FREERDP_3x_DEPRECATED)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 	keyboard_layout = freerdp_keyboard_init(rdp_keyboard_layout);
+#pragma GCC diagnostic pop
 #else
 #warning "TODO: freerdp_keyboard_init not implemented!"
 #endif

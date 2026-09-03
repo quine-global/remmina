@@ -309,7 +309,7 @@ remmina_ssh_x11_get_proto(const char *display, char **_proto, char **_cookie)
 {
 	TRACE_CALL(__func__);
 
-	char cmd[1024], line[512], xdisplay[512];
+	char line[512], xdisplay[512];
 	static char proto[512], cookie[512];
 	FILE *f;
 	int ret = 0, r;

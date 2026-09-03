@@ -158,8 +158,14 @@ void remmina_plugin_www_decide_nav(WebKitPolicyDecision *decision, RemminaProtoc
 		break;
 	default:
 		/* Do not navigate to links with a "_blank" target (popup) */
+#if WEBKIT_CHECK_VERSION(2, 40, 0)
+		if (webkit_navigation_action_get_frame_name(
+			    webkit_navigation_policy_decision_get_navigation_action(
+				    WEBKIT_NAVIGATION_POLICY_DECISION(decision)))) {
+#else
 		if (webkit_navigation_policy_decision_get_frame_name(
 			    WEBKIT_NAVIGATION_POLICY_DECISION(decision))) {
+#endif
 			webkit_policy_decision_ignore(decision);
 		} else {
 			/* Filter out navigation to different domain ? */

@@ -804,7 +804,7 @@ static void remmina_file_editor_monitors_list_insert_value(GtkEntry *entry, cons
 	} else {
 		if (cursor_pos > 0)
 			cursor_pos --;
-		gchar*sep_pos = strchr(&current_text[cursor_pos], ',');
+		const gchar *sep_pos = strchr(&current_text[cursor_pos], ',');
 		if (sep_pos == NULL) {
 			new_text = g_strconcat(current_text, ",", text, NULL);
 			cursor_pos = strlen(new_text);

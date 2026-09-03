@@ -429,7 +429,7 @@ void remmina_icon_init(void)
 		app_indicator_set_status(remmina_icon.icon, remmina_pref.disable_tray_icon ?
 					 APP_INDICATOR_STATUS_PASSIVE : APP_INDICATOR_STATUS_ACTIVE);
 		/* With libappindicator we can also change the icon on the fly */
-		app_indicator_set_icon(remmina_icon.icon, remmina_panel);
+		app_indicator_set_icon_full(remmina_icon.icon, remmina_panel, "Remmina");
 	}
 	
 	if (g_getenv("SNAP") != NULL) {
