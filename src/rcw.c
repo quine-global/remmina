@@ -500,8 +500,6 @@ void rcw_delete_response(GObject *gobject, GAsyncResult *result, gpointer user_d
 	if (button == 1){
 		rcw_close_all_connections(user_data);
 	}
-	
-	
 }
 
 gboolean rcw_delete(RemminaConnectionWindow *cnnwin)
@@ -539,6 +537,7 @@ gboolean rcw_delete(RemminaConnectionWindow *cnnwin)
 				gtk_alert_dialog_set_cancel_button (dialog, 0); 
 				gtk_alert_dialog_set_default_button (dialog, 1); 
 				gtk_alert_dialog_choose(dialog, GTK_WINDOW(cnnwin), NULL, rcw_delete_response, cnnwin);
+				g_object_unref(dialog);
 			}
 			else {
 				rcw_close_all_connections(cnnwin);
@@ -553,6 +552,7 @@ gboolean rcw_delete(RemminaConnectionWindow *cnnwin)
 				gtk_alert_dialog_set_cancel_button (dialog, 0); 
 				gtk_alert_dialog_set_default_button (dialog, 1); 
 				gtk_alert_dialog_choose(dialog, GTK_WINDOW(cnnwin), NULL, rcw_delete_response, cnnwin);
+				g_object_unref(dialog);
 			}
 			else {
 				rcw_close_all_connections(cnnwin);
@@ -2193,6 +2193,7 @@ static void rcw_toolbar_screenshot(GtkWidget *toggle, RemminaConnectionWindow *c
 			dialog = gtk_alert_dialog_new(_("Turn off scaling to avoid screenshot distortion."));
 			gtk_alert_dialog_set_modal(dialog, TRUE);
 			gtk_alert_dialog_show(dialog, NULL);
+			g_object_unref(dialog);
 		}
 
 		// Get the screenshot. Followed the basic steps detailed in the below issue
@@ -2212,10 +2213,10 @@ static void rcw_toolbar_screenshot(GtkWidget *toggle, RemminaConnectionWindow *c
 		}
 
 		g_object_unref(paintable);
-		g_free(snapshot);
 		gsk_renderer_unrealize(renderer);
+		g_object_unref(renderer);
 		gsk_render_node_unref(render_node);
-		g_free(texture);
+		g_object_unref(texture);
 
 	}
 
@@ -4350,14 +4351,17 @@ gboolean rcw_open_from_filename(const gchar *filename)
 	remminafile = remmina_file_manager_load_file(filename);
 	if (remminafile) {
 		if (remmina_file_get_int (remminafile, "profile-lock", FALSE)
-				&& remmina_unlock_new(remmina_main_get_window()) == 0)
+				&& remmina_unlock_new(remmina_main_get_window()) == 0) {
+			remmina_file_free(remminafile);
 			return FALSE;
+		}
 		rcw_open_from_file(remminafile);
 		return TRUE;
 	} else {
 		dialog = gtk_alert_dialog_new(_("The file “%s” is corrupted, unreadable, or could not be found."), filename);
 		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
 		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), NULL);
+		g_object_unref(dialog);
 		return FALSE;
 	}
 }
@@ -4412,6 +4416,7 @@ static void rcw_gtksocket_not_available_dialog_response(GObject *gobject, GAsync
 	RemminaConnectionObject* cnnobj = (RemminaConnectionObject*)user_data;
 	int button = gtk_alert_dialog_choose_finish (GTK_ALERT_DIALOG(gobject), result, &error);
 	if (error) {
+		g_error_free(error);
 		return;
 	}
 
@@ -4460,6 +4465,7 @@ GtkWidget *rcw_open_from_file_full(RemminaFile *remminafile, GCallback disconnec
 		msg = remmina_protocol_widget_get_error_message((RemminaProtocolWidget *)cnnobj->proto);
 		dialog = gtk_alert_dialog_new(_("%s"), msg);
 		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), wparent);
+		g_object_unref(dialog);
 		/* We should destroy cnnobj->proto and cnnobj now… TODO: Fix this leak */
 		return NULL;
 	}
@@ -4600,6 +4606,7 @@ GtkWidget *rcw_open_from_file_full(RemminaFile *remminafile, GCallback disconnec
 
 
 		gtk_alert_dialog_choose(dialog, GTK_WINDOW(cnnobj->cnnwin), NULL, rcw_gtksocket_not_available_dialog_response, cnnobj);
+		g_object_unref(dialog);
 
 		return NULL;    /* Should we destroy something before returning? */
 	}

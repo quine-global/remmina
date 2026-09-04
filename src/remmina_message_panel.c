@@ -588,6 +588,7 @@ void remmina_message_panel_setup_auth_x509_open_file_dialog_callback(GObject *so
 		gchar* path = g_file_get_path(selected_file);
 		gtk_button_set_label(button, path);
 		g_free(path);
+		g_object_unref(selected_file);
 	}
 
 	g_object_unref(dialog);

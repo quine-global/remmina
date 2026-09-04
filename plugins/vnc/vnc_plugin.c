@@ -1744,8 +1744,11 @@ static void remmina_plugin_vnc_on_cuttext_request(GdkClipboard *clipboard, GAsyn
 		/* A timer (1 second) to avoid clipboard "loopback": text cut out from VNC won’t paste back into VNC */
 		t = g_date_time_new_now_utc();
 		diff = g_date_time_difference(t, gpdata->clipboard_timer) / 100000; // tenth of second
-		if (diff < 10)
+		if (diff < 10) {
+			g_date_time_unref(t);
+			g_free(text);
 			return;
+		}
 		g_date_time_unref(gpdata->clipboard_timer);
 		gpdata->clipboard_timer = t;
 		/* Convert text from current charset to latin-1 before sending to remote server.
@@ -1754,6 +1757,7 @@ static void remmina_plugin_vnc_on_cuttext_request(GdkClipboard *clipboard, GAsyn
 		latin1_text = g_convert_with_fallback(text, -1, "ISO-8859-1", cur_charset, "?", &br, &bw, NULL);
 		remmina_plugin_vnc_event_push(gp, REMMINA_PLUGIN_VNC_EVENT_CUTTEXT, (gpointer)latin1_text, NULL, NULL);
 		g_free(latin1_text);
+		g_free(text);
 	}
 }
 

@@ -260,6 +260,7 @@ static void remmina_mpchange_dochange_clicked(GtkButton *btn, gpointer user_data
 		dialog = gtk_alert_dialog_new(_("The passwords do not match"));
 		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
 		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), GTK_WINDOW(mpcp->dialog));
+		g_object_unref(dialog);
 		return;
 	}
 	gatewaypasswd1 = gtk_editable_get_text(GTK_EDITABLE(mpcp->eGatewayPassword1));
@@ -269,6 +270,7 @@ static void remmina_mpchange_dochange_clicked(GtkButton *btn, gpointer user_data
 		dialog = gtk_alert_dialog_new(_("The Gateway passwords do not match"));
 		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
 		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), GTK_WINDOW(mpcp->dialog));
+		g_object_unref(dialog);
 		return;
 	}
 
@@ -277,6 +279,7 @@ static void remmina_mpchange_dochange_clicked(GtkButton *btn, gpointer user_data
 		dialog = gtk_alert_dialog_new(_("No passwords provided"));
 		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
 		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), GTK_WINDOW(mpcp->dialog));
+		g_object_unref(dialog);
 		return;
 	}
 
@@ -330,6 +333,7 @@ static void remmina_mpchange_cleanup(GtkDialog *self, gpointer user_data)
 		dialog = gtk_alert_dialog_new(ngettext("%d password changed.", "%d passwords changed.", mpcp->changed_passwords_count), mpcp->changed_passwords_count);
 		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
 		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), GTK_WINDOW(mpcp->dialog));
+		g_object_unref(dialog);
 	}
 
 	// Free data
@@ -440,6 +444,7 @@ static gboolean remmina_file_multipasswd_changer_mt(gpointer d)
 		dialog = gtk_alert_dialog_new("%s", initerror);
 		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
 		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), mainwindow);
+		g_object_unref(dialog);
 		return FALSE;
 	}
 
@@ -517,8 +522,7 @@ static gboolean remmina_file_multipasswd_changer_mt(gpointer d)
 	gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
 	gtk_window_present(GTK_WINDOW(dialog));
 
-
-
+	g_object_unref(bu);
 
 	return FALSE;
 }

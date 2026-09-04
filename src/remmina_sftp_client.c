@@ -704,6 +704,7 @@ remmina_sftp_client_sftp_session_opendir(RemminaSFTPClient *client, const gchar 
 						ssh_get_error(REMMINA_SSH(client->sftp)->session));
 		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
 		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), GTK_WINDOW(gtk_widget_get_root(GTK_WIDGET(client))));
+		g_object_unref(dialog);
 		return NULL;
 	}
 	return sftpdir;
@@ -718,6 +719,7 @@ remmina_sftp_client_sftp_session_closedir(RemminaSFTPClient *client, sftp_dir sf
 		GtkAlertDialog* dialog = gtk_alert_dialog_new(_("Could not read from the folder. %s"), ssh_get_error(REMMINA_SSH(client->sftp)->session));
 		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
 		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), GTK_WINDOW(gtk_widget_get_root(GTK_WIDGET(client))));
+		g_object_unref(dialog);
 		return FALSE;
 	}
 	sftp_closedir(sftpdir);
@@ -755,11 +757,14 @@ remmina_sftp_client_on_opendir(RemminaSFTPClient *client, gchar *dir, gpointer d
 	gchar *tlink = sftp_readlink (client->sftp->sftp_sess, newdir);
 	if (tlink) {
 		REMMINA_DEBUG ("%s is a link to %s", newdir, tlink);
+		g_free(newdir);
 		newdir = g_strdup (tlink);
 		if (sftp_opendir (client->sftp->sftp_sess, newdir)) {
 			REMMINA_DEBUG ("%s is a link to a folder", tlink);
 		} else {
 			REMMINA_DEBUG ("%s is a link to a file", tlink);
+			g_free(tlink);
+			g_free(newdir);
 			return;
 		}
 	}
@@ -775,6 +780,7 @@ remmina_sftp_client_on_opendir(RemminaSFTPClient *client, gchar *dir, gpointer d
 						ssh_get_error(REMMINA_SSH(client->sftp)->session));
 		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
 		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), NULL);
+		g_object_unref(dialog);
 		return;
 	}
 
@@ -784,7 +790,6 @@ remmina_sftp_client_on_opendir(RemminaSFTPClient *client, gchar *dir, gpointer d
 		g_free(newdir);
 		return;
 	}
-
 	remmina_ftp_client_clear_file_list(REMMINA_FTP_CLIENT(client));
 
 	while ((sftpattr = sftp_readdir(client->sftp->sftp_sess, sftpdir))) {
@@ -806,6 +811,7 @@ remmina_sftp_client_on_opendir(RemminaSFTPClient *client, gchar *dir, gpointer d
 		}
 		sftp_attributes_free(sftpattr);
 	}
+
 	remmina_sftp_client_sftp_session_closedir(client, sftpdir);
 
 	remmina_ftp_client_set_dir(REMMINA_FTP_CLIENT(client), newdir);
@@ -829,6 +835,7 @@ void remmina_sftp_client_on_canceltask_callback(GObject *gobject, GAsyncResult *
 	RemminaSFTPClient* client = (RemminaSFTPClient*)user_data;
 	int button = gtk_alert_dialog_choose_finish (GTK_ALERT_DIALOG(gobject), result, &err);
 	if (err){
+		g_error_free(err);
 		return;
 	}
 	if (button == 1) {
@@ -851,6 +858,7 @@ remmina_sftp_client_on_canceltask(RemminaSFTPClient *client, gint taskid, gpoint
 	gtk_alert_dialog_set_cancel_button (dialog, 0); 
 	gtk_alert_dialog_set_default_button (dialog, 1); 
 	gtk_alert_dialog_choose(dialog, GTK_WINDOW(gtk_widget_get_root(GTK_WIDGET(client))), NULL, remmina_sftp_client_on_canceltask_callback, client);
+	g_object_unref(dialog);
 	return FALSE;
 }
 
@@ -879,6 +887,7 @@ remmina_sftp_client_on_deletefile(RemminaSFTPClient *client, gint type, gchar *n
 						name, ssh_get_error(REMMINA_SSH(client->sftp)->session));
 		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
 		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), GTK_WINDOW(gtk_widget_get_root(GTK_WIDGET(client))));
+		g_object_unref(dialog);
 		return FALSE;
 	}
 	return TRUE;

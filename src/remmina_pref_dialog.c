@@ -105,16 +105,25 @@ on_select_folder_response (GObject *gobject, GAsyncResult *result, gpointer data
 	GError* error = NULL;
 
 	GFile* file = gtk_file_dialog_select_folder_finish(GTK_FILE_DIALOG (gobject), result, &error);
-	if (error == NULL) {
+	if (error == NULL && file != NULL) {
+		gchar* path = g_file_get_path(file);
 		gchar* type = g_object_get_data(data, "dir");
 		if (g_strcmp0("data", type) == 0){
-			remmina_pref.datadir_path = g_file_get_path(file);
+			g_free((gpointer)remmina_pref.datadir_path);
+			remmina_pref.datadir_path = g_strdup(path);
 		}
-		else  if (g_strcmp0("screenshots", type) == 0){
-			remmina_pref.screenshot_path = g_file_get_path(file);
+		else if (g_strcmp0("screenshots", type) == 0){
+			g_free((gpointer)remmina_pref.screenshot_path);
+			remmina_pref.screenshot_path = g_strdup(path);
 		}
-		gtk_button_set_label(GTK_BUTTON(data), g_file_get_path(file));
-
+		gtk_button_set_label(GTK_BUTTON(data), path);
+		g_free(path);
+	}
+	if (error) {
+		g_error_free(error);
+	}
+	if (file) {
+		g_object_unref(file);
 	}
 }
 
@@ -126,8 +135,7 @@ void remmina_pref_on_choose_path_clicked(GtkWidget *widget, gpointer user_data)
 	gtk_file_dialog_set_title(dialog, _("Select Folder"));
 
 	gtk_file_dialog_select_folder(dialog, NULL, NULL, on_select_folder_response, widget);
-
-
+	g_object_unref(dialog);
 }
 
 static void
@@ -139,8 +147,13 @@ remmina_pref_on_choose_colour_response (GObject *gobject, GAsyncResult *result, 
 
 	response = gtk_file_dialog_open_finish(GTK_FILE_DIALOG (gobject), result, &error);
 
-	if (error == NULL) { 
-		gtk_button_set_label(GTK_BUTTON(data), g_file_get_path(response));
+	if (error == NULL && response != NULL) { 
+		gchar *path = g_file_get_path(response);
+		gtk_button_set_label(GTK_BUTTON(data), path);
+		g_free(path);
+	}
+	if (error) {
+		g_error_free(error);
 	}
 
 	const gchar *sourcepath;
@@ -170,6 +183,10 @@ remmina_pref_on_choose_colour_response (GObject *gobject, GAsyncResult *result, 
 	g_free(remmina_dir);
 	g_free(destpath);
 	g_object_unref(source);
+	g_object_unref(destination);
+	if (response) {
+		g_object_unref(response);
+	}
 }
 
 void remmina_pref_on_choose_colour_clicked(GtkWidget *widget, gpointer user_data)
@@ -182,6 +199,8 @@ void remmina_pref_on_choose_colour_clicked(GtkWidget *widget, gpointer user_data
 	gtk_file_dialog_set_initial_folder(dialog, theme_dir);
 
 	gtk_file_dialog_open(dialog, NULL, NULL, remmina_pref_on_choose_colour_response, widget);
+	g_object_unref(theme_dir);
+	g_object_unref(dialog);
 }
 
 void remmina_pref_dialog_clear_recent(GtkWidget *widget, gpointer user_data)
@@ -193,6 +212,7 @@ void remmina_pref_dialog_clear_recent(GtkWidget *widget, gpointer user_data)
 	dialog = gtk_alert_dialog_new(_("Recent lists cleared."));
 	gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
 	gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), GTK_WINDOW(remmina_pref_dialog->dialog));
+	g_object_unref(dialog);
 }
 
 void remmina_pref_on_button_keystrokes_clicked_callback( GtkDialog* self, gint response_id, gpointer user_data)
@@ -606,7 +626,7 @@ static void remmina_pref_dialog_init(gboolean load_plugins)
 		if (g_file_query_exists(color_file, NULL)){
 			gtk_button_set_label(remmina_pref_dialog->button_term_cs, remmina_pref.color_file);
 		}
-		g_free(color_file);
+		g_object_unref(color_file);
 		g_free(remmina_dir);
 		g_free(destpath);
 	}
@@ -792,6 +812,7 @@ void remmina_pref_on_color_scheme_selected(GtkWidget *widget, gpointer user_data
 	g_free(remmina_dir);
 	g_free(destpath);
 	g_object_unref(source);
+	g_object_unref(destination);
 }
 
 
@@ -815,8 +836,7 @@ void remmina_pref_on_color_scheme_removed(GtkWidget *widget, gpointer user_data)
 	}
 	g_free(remmina_dir);
 	g_free(destpath);
-	g_free(destination);
-	
+	g_object_unref(destination);
 }
 
 

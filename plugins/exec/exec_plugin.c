@@ -165,6 +165,7 @@ void exec_dialog_cleanup(GObject *gobject, GAsyncResult *result, gpointer user_d
 	ExecRunInfo* eri = (ExecRunInfo*)user_data;
 	int button = gtk_alert_dialog_choose_finish (GTK_ALERT_DIALOG(gobject), result, &err);
 	if (err){
+		g_error_free(err);
 		eri->response = 0;
 		shutdown_loop(eri->loop);
 		return;
@@ -183,8 +184,8 @@ static gboolean remmina_plugin_exec_run(RemminaProtocolWidget *gp)
 	RemminaFile* remminafile;
 	const gchar *cmd;
 	gchar* flat_cmd;
-	gchar *stdout_buffer;
-	gchar *stderr_buffer;
+	gchar *stdout_buffer = NULL;
+	gchar *stderr_buffer = NULL;
 	char **argv;
 	GError *error = NULL;
 	GPid child_pid;
@@ -265,6 +266,7 @@ static gboolean remmina_plugin_exec_run(RemminaProtocolWidget *gp)
   		gtk_alert_dialog_set_default_button (dialog, 1); 
 		//Blocking dialogs are not longer supported in GTK4, so use a new main loop to handle blocking on warning
 		gtk_alert_dialog_choose(dialog, NULL, NULL, exec_dialog_cleanup, eri);
+		g_object_unref(dialog);
 		eri->loop = g_main_loop_new(NULL, FALSE);
 		g_main_loop_run(eri->loop);
 		result = eri->response;
@@ -275,7 +277,7 @@ static gboolean remmina_plugin_exec_run(RemminaProtocolWidget *gp)
 			case 1:
 				break;
 			default:
-				gtk_window_destroy(GTK_WINDOW(dialog));
+				g_strfreev(argv);
 				return FALSE;
 				break;
 		} 
@@ -300,6 +302,8 @@ static gboolean remmina_plugin_exec_run(RemminaProtocolWidget *gp)
 			gtk_text_buffer_set_text (gpdata->log_buffer, error->message, -1);
 			g_error_free(error);
 		}
+		g_free(stdout_buffer);
+		g_free(stderr_buffer);
 	}
 
 	g_strfreev(argv);

@@ -1044,6 +1044,7 @@ void remmina_main_handle_delete_single(GObject *gobject, GAsyncResult *result, g
 	GError *err = NULL;
 	int button = gtk_alert_dialog_choose_finish (GTK_ALERT_DIALOG(gobject), result, &err);
 	if (err) {
+		g_error_free(err);
 		return;
 	}
 	if (button == 1){
@@ -1069,8 +1070,11 @@ void remmina_main_on_action_connection_delete(GSimpleAction *action, GVariant *p
 	if (((remmina_pref_get_boolean("lock_edit")
 				&& remmina_pref_get_boolean("use_primary_password"))
 				|| remmina_file_get_int (remminafile, "profile-lock", FALSE))
-			&& remmina_unlock_new(remminamain->window) == 0)
+			&& remmina_unlock_new(remminamain->window) == 0) {
+		if (remminafile)
+			remmina_file_free(remminafile);
 		return;
+	}
 
 	if (remminafile) {
 		remmina_file_free(remminafile);
@@ -1084,6 +1088,7 @@ void remmina_main_on_action_connection_delete(GSimpleAction *action, GVariant *p
 	gtk_alert_dialog_set_cancel_button (dialog, 0); 
 	gtk_alert_dialog_set_default_button (dialog, 1); 
 	gtk_alert_dialog_choose(dialog, remminamain->window, NULL, remmina_main_handle_delete_single, NULL);
+	g_object_unref(dialog);
 }
 
 
@@ -1093,15 +1098,15 @@ void remmina_main_on_action_connection_connect_multiple(GSimpleAction *action, G
 	GtkTreeSelection *sel = gtk_tree_view_get_selection(remminamain->tree_files_list);
 	GtkTreeModel *model = gtk_tree_view_get_model(remminamain->tree_files_list);
 	GList *list = gtk_tree_selection_get_selected_rows(sel, &model);
+	GList *orig_list = list;
 	gchar *file_to_load = NULL;
-
 
 	while (list) {
 		GtkTreePath *path = list->data;
 		GtkTreeIter iter;
 		
 		if (!gtk_tree_model_get_iter(model, &iter, path)) {
-			return;
+			break;
 		}
 
 		gtk_tree_model_get(model, &iter, 
@@ -1128,6 +1133,7 @@ void remmina_main_on_action_connection_connect_multiple(GSimpleAction *action, G
 				&& remmina_pref_get_boolean("use_primary_password"))
 				|| remmina_file_get_int (remminafile, "profile-lock", FALSE))
 			&& remmina_unlock_new(remminamain->window) == 0){
+				remmina_file_free(remminafile);
 				list = g_list_next(list);
 				continue;
 			}
@@ -1135,6 +1141,7 @@ void remmina_main_on_action_connection_connect_multiple(GSimpleAction *action, G
 
 		if (remmina_file_get_int (remminafile, "profile-lock", FALSE) == 1
 			&& remmina_unlock_new(remminamain->window) == 0){
+				remmina_file_free(remminafile);
 				list = g_list_next(list);
 				continue;
 			}
@@ -1143,14 +1150,13 @@ void remmina_main_on_action_connection_connect_multiple(GSimpleAction *action, G
 		remmina_file_touch(remminafile);
 		rcw_open_from_filename(file_to_load);
 
-		
-
-		if (remminafile) {
-			remmina_file_free(remminafile);
-			remminafile = NULL;
-		}
+		remmina_file_free(remminafile);
+		remminafile = NULL;
 
 		list = g_list_next(list);
+	}
+	if (orig_list) {
+		g_list_free_full(orig_list, (GDestroyNotify)gtk_tree_path_free);
 	}
 	
 	remmina_main_clear_selection_data();
@@ -1162,13 +1168,17 @@ void remmina_main_handle_delete_multiple(GObject *gobject, GAsyncResult *result,
 {
 	GtkTreeSelection *sel = gtk_tree_view_get_selection(remminamain->tree_files_list);
 	GtkTreeModel *model = gtk_tree_view_get_model(remminamain->tree_files_list);
-	GList *list = gtk_tree_selection_get_selected_rows(sel, &model);
+	GList *orig_list = gtk_tree_selection_get_selected_rows(sel, &model);
+	GList *list = orig_list;
 	gchar *file_to_delete;
 	GError *err = NULL;
 
 	// Delete files if Yes is clicked
 	int button = gtk_alert_dialog_choose_finish (GTK_ALERT_DIALOG(gobject), result, &err);
 	if (err){
+		g_error_free(err);
+		if (orig_list)
+			g_list_free_full(orig_list, (GDestroyNotify)gtk_tree_path_free);
 		return;
 	}
 	if (button == 1) {
@@ -1181,7 +1191,10 @@ void remmina_main_handle_delete_multiple(GObject *gobject, GAsyncResult *result,
 				dialog_warning = gtk_alert_dialog_new(_("Failed to delete files!"));
 				gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog_warning), TRUE);
 				gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog_warning), remminamain->window);
+				g_object_unref(dialog_warning);
 				remmina_main_clear_selection_data();
+				if (orig_list)
+					g_list_free_full(orig_list, (GDestroyNotify)gtk_tree_path_free);
 				return;
 			}
 
@@ -1193,8 +1206,13 @@ void remmina_main_handle_delete_multiple(GObject *gobject, GAsyncResult *result,
 			if (((remmina_pref_get_boolean("lock_edit")
 					&& remmina_pref_get_boolean("use_primary_password"))
 					|| remmina_file_get_int (remminafile, "profile-lock", FALSE))
-				&& remmina_unlock_new(remminamain->window) == 0)
+				&& remmina_unlock_new(remminamain->window) == 0) {
+				if (remminafile)
+					remmina_file_free(remminafile);
+				if (orig_list)
+					g_list_free_full(orig_list, (GDestroyNotify)gtk_tree_path_free);
 				return;
+			}
 
 			if (remminafile) {
 				remmina_file_free(remminafile);
@@ -1208,8 +1226,9 @@ void remmina_main_handle_delete_multiple(GObject *gobject, GAsyncResult *result,
 			list = g_list_next(list);
 		}
 	}
-		remmina_main_clear_selection_data();
-
+	remmina_main_clear_selection_data();
+	if (orig_list)
+		g_list_free_full(orig_list, (GDestroyNotify)gtk_tree_path_free);
 }
 
 void remmina_main_on_action_connection_delete_multiple(GSimpleAction *action, GVariant *param, gpointer data)
@@ -1225,7 +1244,7 @@ void remmina_main_on_action_connection_delete_multiple(GSimpleAction *action, GV
 	gtk_alert_dialog_set_cancel_button (dialog, 0); 
 	gtk_alert_dialog_set_default_button (dialog, 1); 
 	gtk_alert_dialog_choose(dialog, remminamain->window, NULL, remmina_main_handle_delete_multiple, NULL);
-
+	g_object_unref(dialog);
 }
 
 
@@ -1379,6 +1398,7 @@ static void remmina_main_import_file_list(GSList *files)
 		dlg = gtk_alert_dialog_new(_("Unable to import:\n%s"), err->str);
 		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dlg), TRUE);
 		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dlg), remminamain->window);
+		g_object_unref(dlg);
 	}
 	g_string_free(err, TRUE);
 	if (imported)
@@ -1395,18 +1415,26 @@ static void remmina_main_action_tools_import_on_response(GObject *gobject, GAsyn
 
 	response = gtk_file_dialog_open_multiple_finish(GTK_FILE_DIALOG (gobject), result, &error);
 	
-	if (error == NULL) {
+	if (error == NULL && response != NULL) {
 		int index = 0;
 		while ((file = g_list_model_get_item(response, index))){
 			gchar* path = g_file_get_path(file);
 			files = g_slist_append(files, path);
+			g_object_unref(file);
 			index += 1;
 		}
 
 	}
+	if (error) {
+		g_error_free(error);
+	}
 	remmina_main_import_file_list(files);
-	g_free(data);
-	g_free(response);
+	if (data) {
+		g_object_unref(G_OBJECT(data));
+	}
+	if (response) {
+		g_object_unref(response);
+	}
 }
 
 static void remmina_set_file_chooser_filters(GtkFileDialog *chooser, GListStore* filter_list)
@@ -1422,16 +1450,19 @@ static void remmina_set_file_chooser_filters(GtkFileDialog *chooser, GListStore*
 	gtk_file_filter_add_pattern(filter, "*.RDPX");
 	gtk_file_dialog_set_default_filter(chooser, filter);
 	g_list_store_append(filter_list, filter);
+	g_object_unref(filter);
 
 	filter = gtk_file_filter_new();
 	gtk_file_filter_set_name(filter, _("Virt-Viewer Files"));
 	gtk_file_filter_add_pattern(filter, "*.vv");
 	g_list_store_append(filter_list, filter);
+	g_object_unref(filter);
 
 	filter = gtk_file_filter_new();
 	gtk_file_filter_set_name(filter, _("All Files"));
 	gtk_file_filter_add_pattern(filter, "*");
 	g_list_store_append(filter_list, filter);
+	g_object_unref(filter);
 
 	gtk_file_dialog_set_filters(chooser, G_LIST_MODEL(filter_list));
 	
@@ -1448,7 +1479,7 @@ void remmina_main_on_action_tools_import(GSimpleAction *action, GVariant *param,
 	remmina_set_file_chooser_filters(dialog, filter_list);
 
 	gtk_file_dialog_open_multiple(dialog, remminamain->window, NULL, (remmina_main_action_tools_import_on_response), filter_list);
-
+	g_object_unref(dialog);
 }
 
 static void on_export_save_response (GObject *gobject, GAsyncResult *result, gpointer data)
@@ -1459,10 +1490,17 @@ static void on_export_save_response (GObject *gobject, GAsyncResult *result, gpo
 	RemminaFilePlugin *plugin = remmina_plugin_manager_get_export_file_handler(remminafile);
 	if (plugin){
 		GFile* file = gtk_file_dialog_save_finish(GTK_FILE_DIALOG(gobject), result, &error);
-		if (error == NULL) {
-			plugin->export_func(plugin, remminafile, g_file_get_path(file));
+		if (error == NULL && file != NULL) {
+			gchar *path = g_file_get_path(file);
+			plugin->export_func(plugin, remminafile, path);
+			g_free(path);
 		}
-		
+		if (error) {
+			g_error_free(error);
+		}
+		if (file) {
+			g_object_unref(file);
+		}
 	}
 	remmina_file_free(remminafile);
 }
@@ -1479,6 +1517,7 @@ void remmina_main_on_action_tools_export(GSimpleAction *action, GVariant *param,
 		dialog = (GtkWidget*)gtk_alert_dialog_new(_("Select the connection profile."));
 		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
 		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), remminamain->window);
+		g_object_unref(dialog);
 		return;
 	}
 	
@@ -1486,6 +1525,7 @@ void remmina_main_on_action_tools_export(GSimpleAction *action, GVariant *param,
 	if (remminafile == NULL){
 		dialog = (GtkWidget*)gtk_alert_dialog_new(_("Remmina couldn't export."));
 		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), remminamain->window);
+		g_object_unref(dialog);
 		return;
 	}
 	
@@ -1497,13 +1537,15 @@ void remmina_main_on_action_tools_export(GSimpleAction *action, GVariant *param,
 		gtk_file_dialog_set_title(GTK_FILE_DIALOG(dialog), _("Save"));
 		remmina_set_file_chooser_filters(GTK_FILE_DIALOG(dialog), filter_list);
 		gtk_file_dialog_save(GTK_FILE_DIALOG(dialog), remminamain->window, NULL, on_export_save_response, remminafile);
-
+		g_object_unref(dialog);
+		g_object_unref(filter_list);
 
 	} else 
 	{
 		remmina_file_free(remminafile);
 		dialog = (GtkWidget*)gtk_alert_dialog_new(_("This protocol does not support exporting."));
 		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), remminamain->window);
+		g_object_unref(dialog);
 		return;
 	}
 }
@@ -1606,6 +1648,8 @@ static gboolean remmina_main_quickconnect(void)
 	server = g_strdup(gtk_editable_get_text(GTK_EDITABLE(remminamain->entry_quick_connect_server)));
 	if (g_hostname_to_ascii(server) == NULL){
 		g_free(server), server = NULL;
+		g_free(qcp);
+		remmina_file_free(remminafile);
 		return FALSE;
 	}
 	/* If server contain /, e.g. vnc://, it won't connect
@@ -1614,10 +1658,14 @@ static gboolean remmina_main_quickconnect(void)
 	 */
 	if (g_strrstr(server, "/") != NULL) {
 		g_free(server), server = NULL;
+		g_free(qcp);
+		remmina_file_free(remminafile);
 		return FALSE;
 	}
 	if (is_empty(server)){
 		g_free(server), server = NULL;
+		g_free(qcp);
+		remmina_file_free(remminafile);
 		return FALSE;
 	}
 
@@ -1629,6 +1677,8 @@ static gboolean remmina_main_quickconnect(void)
 	if (strings[0] != NULL)
 		if (g_hostname_is_ip_address(strings[0]))
 			g_stpcpy(server, server_trimmed);
+
+	g_strfreev(strings);
 
 	remmina_file_set_string(remminafile, "sound", "off");
 	remmina_file_set_string(remminafile, "server", server);

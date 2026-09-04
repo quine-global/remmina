@@ -87,4 +87,5 @@ static void remmina_plugin_spice_usb_connect_failed_cb(GObject *object, SpiceUsb
 	dialog = gtk_alert_dialog_new("USB redirection error");
 	gtk_alert_dialog_set_detail(dialog, error->message);
 	gtk_alert_dialog_show(dialog, NULL);
+	g_object_unref(dialog);
 }

@@ -822,23 +822,25 @@ void read_text_callback(GdkClipboard *clipboard, GAsyncResult *res, gpointer use
 			}
 			case CF_UNICODETEXT:
 			{
+				UINT8 *crlf_buf;
 				size = strlen((const char *)inbuf);
-				inbuf = lf2crlf(inbuf, (int *) &size);
+				crlf_buf = lf2crlf(inbuf, (int *) &size);
 #if FREERDP_VERSION_MAJOR >= 3
 				size_t len = 0;
-				outbuf_wchar = ConvertUtf8NToWCharAlloc((const char *)inbuf, (size_t)size, &len);
+				outbuf_wchar = ConvertUtf8NToWCharAlloc((const char *)crlf_buf, (size_t)size, &len);
 				size = (len + 1) * sizeof(WCHAR);
 #else
-				const int rc = (ConvertToUnicode(CP_UTF8, 0, (CHAR *)inbuf, -1, (WCHAR **)&outbuf, 0)) * sizeof(WCHAR);
+				const int rc = (ConvertToUnicode(CP_UTF8, 0, (CHAR *)crlf_buf, -1, (WCHAR **)&outbuf, 0)) * sizeof(WCHAR);
 				size = 0;
 				if (rc >= 0) {
 					size = (size_t)rc;
 				}
 #endif
-				g_free(inbuf);
+				free(crlf_buf);
 				break;
 			}
 		}
+		g_free(inbuf);
 	}
 
 	rdp_event.type = REMMINA_RDP_EVENT_TYPE_CLIPBOARD_SEND_CLIENT_FORMAT_DATA_RESPONSE;
@@ -864,53 +866,64 @@ void read_image_callback(GdkClipboard *clipboard, GAsyncResult *res, gpointer us
 	RemminaPluginRdpUiObject *ui = (RemminaPluginRdpUiObject *)g_object_get_data(G_OBJECT(gp), "ui");
 	UINT8 *outbuf = NULL;
 	WCHAR *outbuf_wchar = NULL;
-	GdkPixbuf *image = gdk_pixbuf_get_from_texture(inbuf);
 	int size = 0;
 	RemminaPluginRdpEvent rdp_event = { 0 };
 
 	if (inbuf != NULL) {
-		switch (ui->clipboard.format) {
-			case CB_FORMAT_PNG:
-			{
-				gchar *data;
-				gsize buffersize;
-				if (gdk_pixbuf_save_to_buffer(image, &data, &buffersize, "png", NULL, NULL) == FALSE){
+		GdkPixbuf *image = gdk_pixbuf_get_from_texture(inbuf);
+		if (image != NULL) {
+			switch (ui->clipboard.format) {
+				case CB_FORMAT_PNG:
+				{
+					gchar *data = NULL;
+					gsize buffersize = 0;
+					if (gdk_pixbuf_save_to_buffer(image, &data, &buffersize, "png", NULL, NULL)) {
+						outbuf = (UINT8 *)malloc(buffersize);
+						if (outbuf) {
+							memcpy(outbuf, data, buffersize);
+							size = buffersize;
+						}
+						g_free(data);
+					}
 					break;
 				}
-				outbuf = (UINT8 *)malloc(buffersize);
-				memcpy(outbuf, data, buffersize);
-				size = buffersize;
-				g_object_unref(image);
-				break;
-			}
-			case CB_FORMAT_JPEG:
-			{
-				gchar *data;
-				gsize buffersize;
-				if (gdk_pixbuf_save_to_buffer(image, &data, &buffersize, "jpeg", NULL, NULL) == FALSE){
+				case CB_FORMAT_JPEG:
+				{
+					gchar *data = NULL;
+					gsize buffersize = 0;
+					if (gdk_pixbuf_save_to_buffer(image, &data, &buffersize, "jpeg", NULL, NULL)) {
+						outbuf = (UINT8 *)malloc(buffersize);
+						if (outbuf) {
+							memcpy(outbuf, data, buffersize);
+							size = buffersize;
+						}
+						g_free(data);
+					}
 					break;
 				}
-				outbuf = (UINT8 *)malloc(buffersize);
-				memcpy(outbuf, data, buffersize);
-				size = buffersize;
-				g_object_unref(image);
-				break;
-			}
-			case CF_DIB:
-			case CF_DIBV5:
-			{
-				gchar *data;
-				gsize buffersize;
-				if (gdk_pixbuf_save_to_buffer(image, &data, &buffersize, "bmp", NULL, NULL) == FALSE){
+				case CF_DIB:
+				case CF_DIBV5:
+				{
+					gchar *data = NULL;
+					gsize buffersize = 0;
+					if (gdk_pixbuf_save_to_buffer(image, &data, &buffersize, "bmp", NULL, NULL)) {
+						if (buffersize > 14) {
+							size = buffersize - 14;
+							outbuf = (UINT8 *)malloc(size);
+							if (outbuf) {
+								memcpy(outbuf, data + 14, size);
+							} else {
+								size = 0;
+							}
+						}
+						g_free(data);
+					}
 					break;
 				}
-				size = buffersize - 14;
-				outbuf = (UINT8 *)malloc(size);
-				memcpy(outbuf, data + 14, size);
-				g_object_unref(image);
-				break;
 			}
+			g_object_unref(image);
 		}
+		g_object_unref(inbuf);
 	}
 
 

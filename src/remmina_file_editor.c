@@ -210,6 +210,7 @@ static void remmina_file_editor_show_validation_error_popup(RemminaFileEditor * 
 	gtk_label_set_wrap(GTK_LABEL(err_label), TRUE);
 	gtk_label_set_wrap_mode(GTK_LABEL(err_label), PANGO_WRAP_WORD_CHAR);
 	gtk_label_set_markup(GTK_LABEL(err_label), markup);
+	g_free(markup);
 
 	alert_icon = gtk_image_new_from_icon_name("dialog-warning-symbolic");
 
@@ -224,10 +225,13 @@ static void remmina_file_editor_show_validation_error_popup(RemminaFileEditor * 
 	gtk_window_present(GTK_WINDOW(err_window));
 
 	// Mouse click and focus-loss will delete the err_window.
-	g_signal_connect(G_OBJECT(err_window), "focus-out-event",
-			 G_CALLBACK(gtk_window_close), NULL);
-	g_signal_connect(G_OBJECT(err_window), "button-press-event",
-			 G_CALLBACK(gtk_window_close), NULL);
+	GtkEventController *click = GTK_EVENT_CONTROLLER(gtk_gesture_click_new());
+	g_signal_connect_swapped(click, "pressed", G_CALLBACK(gtk_window_destroy), err_window);
+	gtk_widget_add_controller(GTK_WIDGET(err_window), click);
+
+	GtkEventController *focus = gtk_event_controller_focus_new();
+	g_signal_connect_swapped(focus, "leave", G_CALLBACK(gtk_window_destroy), err_window);
+	gtk_widget_add_controller(GTK_WIDGET(err_window), focus);
 }
 
 static void remmina_file_editor_on_realize(GtkWidget *widget, gpointer user_data)
@@ -272,8 +276,16 @@ on_open_response (GObject *gobject, GAsyncResult *result, gpointer data)
 
 	response = gtk_file_dialog_open_finish(GTK_FILE_DIALOG (gobject), result, &error);
 
-	if (error == NULL) { 
-		gtk_button_set_label(GTK_BUTTON(data), g_file_get_path(response));
+	if (error == NULL && response != NULL) { 
+		gchar *path = g_file_get_path(response);
+		gtk_button_set_label(GTK_BUTTON(data), path);
+		g_free(path);
+	}
+	if (error) {
+		g_error_free(error);
+	}
+	if (response) {
+		g_object_unref(response);
 	}
 }
 
@@ -286,6 +298,7 @@ remmina_file_editor_chooser_on_checked(GtkWidget *widget, gpointer user_data)
 	gtk_file_dialog_set_title(dialog, _("Open File"));
 
 	gtk_file_dialog_open(dialog, NULL, NULL, on_open_response, widget);
+	g_object_unref(dialog);
 }
 
 static void remmina_file_editor_button_on_checked(GtkCheckButton *checkbutton, GtkWidget *widget)
@@ -892,8 +905,9 @@ static void remmina_file_editor_save_ssh_tunnel_tab(RemminaFileEditor *gfe, Remm
 			     "ssh_tunnel_loopback",
 			     (priv->ssh_tunnel_loopback_check ? gtk_check_button_get_active(GTK_CHECK_BUTTON(priv->ssh_tunnel_loopback_check)) : FALSE));
 	remmina_file_set_int(remmina_file, "ssh_tunnel_enabled", ssh_tunnel_enabled);
-	remmina_file_set_string(remmina_file, "ssh_tunnel_auth",
-				remmina_public_dropdown_get_active_text(GTK_DROP_DOWN(priv->ssh_tunnel_auth_dropdown)));
+	gchar *auth_text = remmina_public_dropdown_get_active_text(GTK_DROP_DOWN(priv->ssh_tunnel_auth_dropdown));
+	remmina_file_set_string(remmina_file, "ssh_tunnel_auth", auth_text);
+	g_free(auth_text);
 	remmina_file_set_string(remmina_file, "ssh_tunnel_username",
 				(ssh_tunnel_enabled ? gtk_editable_get_text(GTK_EDITABLE(priv->ssh_tunnel_username_entry)) : NULL));
 	remmina_file_set_string(
@@ -1037,9 +1051,9 @@ static void remmina_file_editor_handle_import_response(GObject *source, GAsyncRe
 		if (cs != NULL){
 			gtk_editable_set_text(GTK_EDITABLE(priv->ssh_tunnel_startup_command_entry), cs);
 		}
-		g_free(cs);
 		g_object_unref(file);
 		g_free(import_filepath);
+		remmina_file_free(import_rf);
 	}
 	else {
 		g_critical("Error attempting to get import file from dialog.");
@@ -1090,6 +1104,8 @@ static void remmina_file_editor_handle_export_response(GObject *source, GAsyncRe
 		g_critical("Error attempting to get export file from dialog.");
 	}
 	
+	remmina_file_free(export_rf);
+
 	if (error) {
 		g_critical("Error attempting to export SSH tunnel settings: %s", error->message);
 		g_error_free(error);
@@ -1116,11 +1132,17 @@ static void remmina_file_editor_run_import_dialog(gpointer user_data)
 	filter_list = g_list_store_new(GTK_TYPE_FILE_FILTER);
 	gtk_file_filter_set_name(filter, _("Remmina Files"));
 	gtk_file_filter_add_pattern(filter, "*.remssh");
+	g_list_store_append(filter_list, filter);
+	g_object_unref(filter);
+
 	gtk_file_dialog_set_filters(dialog, G_LIST_MODEL(filter_list));
+	g_object_unref(filter_list);
+
 	gtk_file_dialog_set_initial_name(GTK_FILE_DIALOG(dialog), _("ssh_export.remssh"));
 	file = g_file_new_for_path(remmina_pref.datadir_path);
 	gtk_file_dialog_set_initial_folder(GTK_FILE_DIALOG(dialog), file);
 	gtk_file_dialog_open(GTK_FILE_DIALOG(dialog), NULL, NULL, remmina_file_editor_handle_import_response, user_data);
+	g_object_unref(dialog);
 	g_object_unref(file);
 #endif
 }
@@ -1143,11 +1165,17 @@ static void remmina_file_editor_run_export_dialog(gpointer user_data)
 	filter_list = g_list_store_new(GTK_TYPE_FILE_FILTER);
 	gtk_file_filter_set_name(filter, _("Remmina Files"));
 	gtk_file_filter_add_pattern(filter, "*.remssh");
+	g_list_store_append(filter_list, filter);
+	g_object_unref(filter);
+
 	gtk_file_dialog_set_filters(dialog, G_LIST_MODEL(filter_list));
+	g_object_unref(filter_list);
+
 	gtk_file_dialog_set_initial_name(GTK_FILE_DIALOG(dialog), _("ssh_export.remssh"));
 	file = g_file_new_for_path(remmina_pref.datadir_path);
 	gtk_file_dialog_set_initial_folder(GTK_FILE_DIALOG(dialog), file);
 	gtk_file_dialog_save(GTK_FILE_DIALOG(dialog), NULL, NULL, remmina_file_editor_handle_export_response, user_data);
+	g_object_unref(dialog);
 	g_object_unref(file);
 #endif
 }
@@ -2024,9 +2052,11 @@ static GError *remmina_file_editor_update_settings(RemminaFileEditor *	gfe,
 				// Error while validating!
 				// err should be set now.
 				*failed_widget = widget;
+				g_free(value);
 				break;
 			}
 			remmina_file_set_string(priv->remmina_file, (gchar *)key, value);
+			g_free(value);
 		} else if (remmina_public_widget_is_dropdown_entry(widget)) {
 			gchar *value = remmina_public_dropdown_entry_get_active_text(widget);
 
@@ -2161,6 +2191,7 @@ static void remmina_file_editor_on_default(GtkWidget *button, RemminaFileEditor 
 	dialog = gtk_alert_dialog_new(_("Default settings saved."));
 	gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
 	gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), GTK_WINDOW(gfe));
+	g_object_unref(dialog);
 }
 
 static void remmina_file_editor_on_save(GtkWidget *button, RemminaFileEditor *gfe)
@@ -2172,6 +2203,7 @@ static void remmina_file_editor_on_save(GtkWidget *button, RemminaFileEditor *gf
 	if (err) {
 		g_warning(_("Couldn't validate user input. %s"), err->message);
 		remmina_file_editor_show_validation_error_popup(gfe, failed_widget, err);
+		g_error_free(err);
 		return;
 	}
 
@@ -2192,6 +2224,7 @@ static void remmina_file_editor_on_connect(GtkWidget *button, RemminaFileEditor 
 	if (err) {
 		g_warning(_("Couldn't validate user input. %s"), err->message);
 		remmina_file_editor_show_validation_error_popup(gfe, failed_widget, err);
+		g_error_free(err);
 		return;
 	}
 
@@ -2553,6 +2586,7 @@ GtkWidget *remmina_file_editor_new_copy(const gchar *filename)
 		dialog = gtk_alert_dialog_new(_("Could not find the file “%s”."), filename);
 		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
 		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), NULL);
+		g_object_unref(dialog);
 		return NULL;
 	}
 }
@@ -2564,13 +2598,16 @@ GtkWidget *remmina_file_editor_new_from_filename(const gchar *filename)
 
 	remminafile = remmina_file_manager_load_file(filename);
 	if (remminafile) {
-		if (remmina_file_get_int(remminafile, "profile-lock", FALSE) && remmina_unlock_new(remmina_main_get_window()) == 0)
+		if (remmina_file_get_int(remminafile, "profile-lock", FALSE) && remmina_unlock_new(remmina_main_get_window()) == 0) {
+			remmina_file_free(remminafile);
 			return NULL;
+		}
 		return remmina_file_editor_new_from_file(remminafile);
 	} else {
 		GtkAlertDialog *dialog = gtk_alert_dialog_new(_("Could not find the file “%s”."), filename);
 		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
 		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), NULL);
+		g_object_unref(dialog);
 		return NULL;
 	}
 }

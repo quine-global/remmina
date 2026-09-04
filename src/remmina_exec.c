@@ -513,6 +513,7 @@ void remmina_exec_command(RemminaCommandType command, const gchar* data)
 			widget = (GtkWidget*)gtk_alert_dialog_new(_("Plugin %s is not registered."), data);
 			gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(widget), TRUE);
 			gtk_alert_dialog_show(GTK_ALERT_DIALOG(widget), NULL);
+			g_object_unref(widget);
 		}
 		break;
 
