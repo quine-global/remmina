@@ -759,7 +759,7 @@ void result_dialog_cleanup(GtkDialog * dialog, gint response_id, gpointer user_d
 	TRACE_CALL(__func__);
 	gtk_window_destroy(GTK_WINDOW(dialog));
 
-	gtk_widget_hide(remmina_plugin_signal_data->label);
+	gtk_widget_set_visible(remmina_plugin_signal_data->label, FALSE);
 	gtk_spinner_stop(GTK_SPINNER(remmina_plugin_signal_data->spinner));
 	gtk_widget_set_visible(remmina_plugin_signal_data->spinner, FALSE);
 }
