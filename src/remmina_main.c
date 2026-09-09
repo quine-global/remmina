@@ -62,6 +62,7 @@
 #include "remmina_log.h"
 #include "remmina_main.h"
 #include "remmina_exec.h"
+#include "remmina_icon.h"
 #include "remmina_mpchange.h"
 #include "remmina_external_tools.h"
 #include "remmina_unlock.h"
@@ -1051,6 +1052,7 @@ void remmina_main_handle_delete_single(GObject *gobject, GAsyncResult *result, g
 		gchar *delfilename = g_strdup(remminamain->priv->selected_filename);
 		remmina_file_delete(delfilename);
 		g_free(delfilename), delfilename = NULL;
+		remmina_icon_populate_menu();
 		remmina_main_load_files();
 		
 	}
@@ -1222,6 +1224,7 @@ void remmina_main_handle_delete_multiple(GObject *gobject, GAsyncResult *result,
 			gchar *delfilename = g_strdup(file_to_delete);
 			remmina_file_delete(delfilename);
 			g_free(delfilename), delfilename = NULL;
+			remmina_icon_populate_menu();
 			remmina_main_load_files();
 			list = g_list_next(list);
 		}

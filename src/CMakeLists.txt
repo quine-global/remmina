@@ -42,6 +42,8 @@ list(
   "remmina_chat_window.h"
   "remmina_crypt.c"
   "remmina_crypt.h"
+  "remmina_dbusmenu.c"
+  "remmina_dbusmenu.h"
   "remmina_exec.c"
   "remmina_exec.h"
   "remmina_file.c"
@@ -52,6 +54,8 @@ list(
   "remmina_file_manager.h"
   "remmina_ftp_client.c"
   "remmina_ftp_client.h"
+  "remmina_icon.c"
+  "remmina_icon.h"
   "remmina_key_chooser.c"
   "remmina_key_chooser.h"
   "remmina_log.c"
@@ -189,6 +193,25 @@ endif()
 if(AVAHI_FOUND)
   include_directories(${AVAHI_INCLUDE_DIRS})
   target_link_libraries(remmina ${AVAHI_LIBRARIES})
+endif()
+
+if(SNAP_BUILD)
+    option(HAVE_LIBAPPINDICATOR "Build with support for status icon. Appindicator is required" OFF)
+else()
+    option(HAVE_LIBAPPINDICATOR "Build with support for status icon. Appindicator is required" ON)
+endif()
+
+if(HAVE_LIBAPPINDICATOR)
+    find_suggested_package(APPINDICATOR)
+    if(APPINDICATOR_FOUND)
+        add_definitions(-DHAVE_LIBAPPINDICATOR)
+        include_directories(SYSTEM ${APPINDICATOR_INCLUDE_DIRS})
+        target_link_libraries(remmina ${APPINDICATOR_LIBRARIES})
+        message(STATUS "AppIndicator library dirs ${APPINDICATOR_LIBRARIES}")
+        message(STATUS "AppIndicator include dirs ${APPINDICATOR_INCLUDE_DIRS}")
+    else()
+        message(STATUS "AppIndicator not found - building without tray icon support")
+    endif()
 endif()
 
 if(OPENSSL_FOUND)

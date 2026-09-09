@@ -52,6 +52,7 @@
 #include "remmina_about.h"
 #include "remmina_plugin_manager.h"
 #include "remmina_exec.h"
+#include "remmina_icon.h"
 #include "remmina/remmina_trace_calls.h"
 #include "remmina_file_manager.h"
 #include "remmina_crypt.h"
@@ -130,13 +131,17 @@ void remmina_application_condexit(RemminaCondExitType why)
 	switch (why) {
 	case REMMINA_CONDEXIT_ONDISCONNECT:
 		// A connection has disconnected, should we exit remmina ?
-		if (remmina_widget_pool_count() < 1 && !remmina_main_get_window())
+		if (remmina_widget_pool_count() < 1 && !remmina_main_get_window() && !remmina_icon_is_available())
 			remmina_exec_exitremmina();
 		break;
 	case REMMINA_CONDEXIT_ONMAINWINDELETE:
 		/* If we are in Kiosk mode, we just exit */
 		if (kioskmode && kioskmode == TRUE)
 			remmina_exec_exitremmina();
+		// Main window has been deleted
+		if (remmina_widget_pool_count() < 1 && !remmina_icon_is_available())
+			remmina_exec_exitremmina();
+		break;
 
 	case REMMINA_CONDEXIT_ONQUIT:
 		// Quit command has been sent from main window or appindicator/systray menu

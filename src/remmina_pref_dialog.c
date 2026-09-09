@@ -55,6 +55,7 @@
 #include "remmina_plugin_manager.h"
 #include "remmina_pref.h"
 #include "remmina_pref_dialog.h"
+#include "remmina_icon.h"
 #include "remmina/remmina_trace_calls.h"
 
 static RemminaPrefDialog *remmina_pref_dialog;
@@ -328,6 +329,18 @@ void remmina_pref_on_dialog_destroy(GtkWidget *widget, gpointer user_data)
 	remmina_pref.disable_news = gtk_switch_get_active(GTK_SWITCH(remmina_pref_dialog->switch_disable_news));
 	remmina_pref.disable_stats = gtk_switch_get_active(GTK_SWITCH(remmina_pref_dialog->switch_disable_stats));
 	remmina_pref.disable_tip = gtk_switch_get_active(GTK_SWITCH(remmina_pref_dialog->switch_disable_tip));
+	remmina_pref.applet_new_ontop = gtk_check_button_get_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_applet_new_connection_on_top));
+	remmina_pref.applet_hide_count = gtk_check_button_get_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_applet_hide_totals));
+	b = gtk_check_button_get_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_applet_disable_tray));
+	if (remmina_pref.disable_tray_icon != b) {
+		remmina_pref.disable_tray_icon = b;
+		remmina_icon_init();
+	}
+#ifdef HAVE_LIBAPPINDICATOR
+	b = gtk_check_button_get_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_applet_start_in_tray));
+	remmina_icon_set_autostart(b);
+#endif
+
 	remmina_pref.default_action = gtk_drop_down_get_selected(remmina_pref_dialog->dropdown_options_double_click);
 	remmina_pref.default_mode = gtk_drop_down_get_selected(remmina_pref_dialog->dropdown_appearance_view_mode);
 	remmina_pref.tab_mode = gtk_drop_down_get_selected(remmina_pref_dialog->dropdown_appearance_tab_interface);
@@ -592,6 +605,20 @@ static void remmina_pref_dialog_init(gboolean load_plugins)
 
 
 	gtk_check_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_dark_theme), remmina_pref.dark_theme);
+
+	gtk_check_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_applet_new_connection_on_top), remmina_pref.applet_new_ontop);
+	gtk_check_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_applet_hide_totals), remmina_pref.applet_hide_count);
+	gtk_check_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_applet_disable_tray), remmina_pref.disable_tray_icon);
+#ifdef HAVE_LIBAPPINDICATOR
+	gtk_check_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_applet_start_in_tray), remmina_icon_is_autostart());
+	gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->checkbutton_applet_start_in_tray), !remmina_pref.disable_tray_icon);
+#else
+	remmina_pref.disable_tray_icon = TRUE;
+	gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->checkbutton_applet_new_connection_on_top), FALSE);
+	gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->checkbutton_applet_hide_totals), FALSE);
+	gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->checkbutton_applet_disable_tray), FALSE);
+	gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->checkbutton_applet_start_in_tray), FALSE);
+#endif
 
 	remmina_pref_dialog_set_button_label(remmina_pref_dialog->button_keyboard_host_key, remmina_pref.hostkey);
 	remmina_pref_dialog_set_button_label(remmina_pref_dialog->button_keyboard_fullscreen, remmina_pref.shortcutkey_fullscreen);
@@ -911,6 +938,11 @@ GtkWidget *remmina_pref_dialog_new(gint default_tab, GtkWindow *parent)
 	remmina_pref_dialog->switch_appearance_grab_color = GTK_SWITCH(GET_OBJECT("switch_appearance_grab_color"));
 	remmina_pref_dialog->button_options_recent_items_clear = GTK_BUTTON(GET_OBJECT("button_options_recent_items_clear"));
 	remmina_pref_dialog->checkbutton_dark_theme = GTK_CHECK_BUTTON(GET_OBJECT("checkbutton_dark_theme"));
+
+	remmina_pref_dialog->checkbutton_applet_new_connection_on_top = GTK_CHECK_BUTTON(GET_OBJECT("checkbutton_applet_new_connection_on_top"));
+	remmina_pref_dialog->checkbutton_applet_hide_totals = GTK_CHECK_BUTTON(GET_OBJECT("checkbutton_applet_hide_totals"));
+	remmina_pref_dialog->checkbutton_applet_disable_tray = GTK_CHECK_BUTTON(GET_OBJECT("checkbutton_applet_disable_tray"));
+	remmina_pref_dialog->checkbutton_applet_start_in_tray = GTK_CHECK_BUTTON(GET_OBJECT("checkbutton_applet_start_in_tray"));
 
 	remmina_pref_dialog->button_keyboard_host_key = GTK_BUTTON(GET_OBJECT("button_keyboard_host_key"));
 	remmina_pref_dialog->button_keyboard_fullscreen = GTK_BUTTON(GET_OBJECT("button_keyboard_fullscreen"));
