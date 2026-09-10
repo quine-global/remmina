@@ -54,7 +54,7 @@ G_BEGIN_DECLS
 typedef struct _RemminaFileEditorPriv RemminaFileEditorPriv;
 
 typedef struct _RemminaFileEditor {
-	GtkWindow		dialog;
+	GtkDialog		dialog;
 
 	RemminaFileEditorPriv * priv;
 } RemminaFileEditor;

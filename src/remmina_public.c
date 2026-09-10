@@ -439,7 +439,6 @@ GtkWidget* remmina_public_create_dropdown(gboolean use_icon)
 	gtk_widget_set_hexpand(dropdown, TRUE);
 
 	g_object_unref(factory);
-	g_object_unref(store);
 	return dropdown;
 }
 
