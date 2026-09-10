@@ -232,8 +232,7 @@ static void rcw_class_init(RemminaConnectionWindowClass *klass)
 	/* It’s important to remove padding, border and shadow from GtkViewport or
 	 * we will never know its internal area size, because GtkViweport::viewport_get_view_allocation,
 	 * which returns the internal size of the GtkViewport, is private and we cannot access it */
-
-	gtk_css_provider_load_from_data(provider,
+	gtk_css_provider_load_from_string(provider,
 					"#remmina-cw-viewport, #remmina-cw-aspectframe {\n"
 					"  padding:0;\n"
 					"  border:0;\n"
@@ -241,9 +240,6 @@ static void rcw_class_init(RemminaConnectionWindowClass *klass)
 					"}\n"
 					"GtkDrawingArea {\n"
 					"}\n"
-					// "GtkToolbar {\n"
-					// "  -GtkWidget-window-dragging: 0;\n"
-					// "}\n"
 					"#remmina-connection-window-fullscreen {\n"
 					"  border-color: black;\n"
 					"}\n"
@@ -266,8 +262,6 @@ static void rcw_class_init(RemminaConnectionWindowClass *klass)
 					"}\n"
 					"#remmina-scrolled-container.undershoot {\n"
 					"  background: none;\n"
-					"}\n"
-					"#remmina-tab-page {\n"
 					"}\n"
 					"#ftbbox-upper {\n"
 					"  background-color: white;\n"
@@ -299,7 +293,7 @@ static void rcw_class_init(RemminaConnectionWindowClass *klass)
 					".message_panel .title_label {\n"
 					"  font-size: 2em; \n"
 					"}\n"
-					, -1);
+					);
 
 
 	gtk_style_context_add_provider_for_display(gdk_display_get_default(),
@@ -849,7 +843,6 @@ void rco_get_monitor_geometry(RemminaConnectionObject *cnnobj, GdkRectangle *sz)
 	/* Fill sz with the monitor (or workarea) size and position
 	 * of the monitor (or workarea) where cnnobj->cnnwin is located */
 
-	GdkRectangle monitor_geometry;
 	GdkDisplay *display;
 	GdkMonitor *monitor;
 
@@ -1699,11 +1692,8 @@ static void rcw_create_toolbar_actions(GSimpleActionGroup* actions, RemminaConne
 	const RemminaProtocolFeature *feature;
 	const gchar *domain;
 	gboolean enabled;
-	gchar **keystrokes;
-	gchar **keystroke_values;
 	gchar group[] = "a"; //Each radio menu needs a unique name, so start at 'a' and increment by one each time
-	gint i;
-	const char* label;
+	const char* label = NULL;
 
 	if (!(cnnobj = rcw_get_visible_cnnobj(cnnwin))) return;
 	gboolean pref_separator = FALSE;
@@ -3088,7 +3078,7 @@ static void rcw_create_floating_toolbar(RemminaConnectionWindow *cnnwin, gint mo
 	GtkWidget *ftb_widget;
 	GtkWidget *vbox;
 	GtkWidget *hbox;
-	GtkWidget *label;
+
 	GtkWidget *tb;
 
 

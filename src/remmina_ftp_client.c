@@ -429,7 +429,7 @@ static void remmina_ftp_dropdown_entry_on_changed(GObject* self, GParamSpec* psp
 	GtkWidget *entry;
 	guint sel;
 	GListModel *model;
-	const gchar* dropdown_string;
+	const gchar* dropdown_string = NULL;
 	GtkDropDown *dropdown;
 	RemminaFTPDropdownCallbackData *data;
 	RemminaFTPClient *client;
@@ -743,8 +743,6 @@ void remmina_ftp_client_action_delete(GSimpleAction *action, GVariant *param, gp
 	RemminaFTPClientPriv *priv = (RemminaFTPClientPriv*)client->priv;
 	GtkAlertDialog *dialog;
 	GtkTreeSelection *selection;
-	GList *list;
-
 
 
 	selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(priv->file_list_view));
@@ -966,7 +964,6 @@ void remmina_ftp_client_file_list_on_button_press(GtkGestureClick* self, gint n_
 	TRACE_CALL(__func__);
 	RemminaFTPClient *client = (RemminaFTPClient*)user_data;
 	RemminaFTPClientPriv *priv = (RemminaFTPClientPriv*)client->priv;
-	GtkPopover* popover = NULL;
 	GList *list;
 	GtkTreeIter iter;
 	gint type;

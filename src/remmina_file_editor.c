@@ -796,10 +796,7 @@ static GtkWidget *remmina_file_editor_create_check(RemminaFileEditor *gfe, GtkWi
 	return widget;
 }
 
-static void remmina_file_editor_export_settings(RemminaFileEditor* rfe)
-{
-	RemminaFileEditorPriv *priv = rfe->priv;
-}
+
 
 // static void remmina_file_editor_save_ssh_tunnel_tab(RemminaFileEditor *gfe, RemminaFile* ssh_file)
 // {

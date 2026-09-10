@@ -61,26 +61,27 @@ void remmina_passwd_repwd_on_changed(GtkEditable *editable, RemminaPasswdDialog 
 	password = gtk_editable_get_text(GTK_EDITABLE(remmina_passwd_dialog->entry_password));
 	verify = gtk_editable_get_text(GTK_EDITABLE(remmina_passwd_dialog->entry_verify));
 	if (g_strcmp0(password, verify) == 0) {
-		color = g_strdup("green");
+		color = "green";
 		sensitive = TRUE;
-	} else
-		color = g_strdup("red");
+	} else {
+		color = "red";
+	}
 
 	gtk_widget_set_sensitive (GTK_WIDGET(remmina_passwd_dialog->button_submit), sensitive);
 
-	if (verify == NULL || verify[0] == '\0')
-		color = g_strdup("inherit");
+	if (verify == NULL || verify[0] == '\0') {
+		color = "inherit";
+	}
 
-	gtk_css_provider_load_from_data(provider,
-					g_strdup_printf(
-						".entry_verify {\n"
-						"  color: %s;\n"
-						"}\n"
-						, color)
-					, -1);
+	g_autofree gchar *css = g_strdup_printf(
+					".entry_verify {\n"
+					"  color: %s;\n"
+					"}\n"
+					, color);
+	gtk_css_provider_load_from_string(provider, css);
 	gtk_style_context_add_provider_for_display(gdk_display_get_default(),
-						  GTK_STYLE_PROVIDER(provider),
-						  GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+					  GTK_STYLE_PROVIDER(provider),
+					  GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
 
 	gtk_widget_queue_draw(GTK_WIDGET(remmina_passwd_dialog->entry_verify));
 	g_object_unref(provider);

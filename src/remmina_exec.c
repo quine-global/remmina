@@ -442,8 +442,7 @@ void remmina_exec_command(RemminaCommandType command, const gchar* data)
 				&& remmina_pref_get_boolean("use_primary_password"))
 				if (remmina_unlock_new(mainwindow) == 0)
 					break;
-		s1 = (data ? strchr(data, ',') : NULL);
-		if (s1) {
+		if (data && strchr(data, ',')) {
 			s1 = g_strdup(data);
 			s2 = strchr(s1, ',');
 			*s2++ = '\0';

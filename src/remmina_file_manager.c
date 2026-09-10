@@ -362,7 +362,7 @@ RemminaFile *remmina_file_manager_load_file(const gchar *filename)
 	TRACE_CALL(__func__);
 	RemminaFile *remminafile = NULL;
 	RemminaFilePlugin *plugin;
-	gchar *p;
+	const gchar *p;
 
 	if ((p = strrchr(filename, '.')) != NULL && g_strcmp0(p + 1, "remmina") == 0) {
 		remminafile = remmina_file_load(filename);

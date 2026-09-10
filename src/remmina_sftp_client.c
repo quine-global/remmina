@@ -998,7 +998,9 @@ remmina_sftp_client_confirm_resume(RemminaSFTPClient *client, const gchar *path)
 	gtk_widget_set_valign(GTK_WIDGET(widget), GTK_ALIGN_CENTER);
 	gtk_box_append(GTK_BOX(vbox), widget);
 
-	//response = gtk_dialog_run(GTK_DIALOG(dialog)); //TODO GTK4
+	// TODO GTK4: gtk_dialog_run was removed. this needs an async dialog implementation.
+	// For now, default to ACCEPT so file transfers don't stall.
+	response = GTK_RESPONSE_ACCEPT;
 	gtk_window_destroy(GTK_WINDOW(dialog));
 	return response;
 }

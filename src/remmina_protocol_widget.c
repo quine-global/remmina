@@ -643,7 +643,7 @@ void remmina_protocol_widget_send_clip_strokes(GdkClipboard *clipboard, const gc
 	// GdkDevice* keymap = gdk_seat_get_keyboard (gdk_display_get_default_seat (gdk_display_get_default())); // gdk_keymap_get_for_display(gdk_display_get_default());
 	gunichar character;
 	guint keyval;
-	GdkKeymapKey *keys;
+	GdkKeymapKey *keys = NULL;
 	gint n_keys;
 
 	/* Single keystroke replace */
@@ -1591,10 +1591,10 @@ static void authpanel_mt_cb(void *user_data, int button)
 			d->gp->priv->domain = remmina_message_panel_field_get_string(d->gp->priv->auth_message_panel, REMMINA_MESSAGE_PANEL_DOMAIN);
 			d->gp->priv->save_password = remmina_message_panel_field_get_switch_state(d->gp->priv->auth_message_panel, REMMINA_MESSAGE_PANEL_FLAG_SAVEPASSWORD);
 		} else if (d->dtype == RPWDT_AUTHX509) {
-			d->gp->priv->cacert = remmina_message_panel_field_get_filename(d->gp->priv->auth_message_panel, REMMINA_MESSAGE_PANEL_CACERTFILE);
-			d->gp->priv->cacrl = remmina_message_panel_field_get_filename(d->gp->priv->auth_message_panel, REMMINA_MESSAGE_PANEL_CACRLFILE);
-			d->gp->priv->clientcert = remmina_message_panel_field_get_filename(d->gp->priv->auth_message_panel, REMMINA_MESSAGE_PANEL_CLIENTCERTFILE);
-			d->gp->priv->clientkey = remmina_message_panel_field_get_filename(d->gp->priv->auth_message_panel, REMMINA_MESSAGE_PANEL_CLIENTKEYFILE);
+			d->gp->priv->cacert = g_strdup(remmina_message_panel_field_get_filename(d->gp->priv->auth_message_panel, REMMINA_MESSAGE_PANEL_CACERTFILE));
+			d->gp->priv->cacrl = g_strdup(remmina_message_panel_field_get_filename(d->gp->priv->auth_message_panel, REMMINA_MESSAGE_PANEL_CACRLFILE));
+			d->gp->priv->clientcert = g_strdup(remmina_message_panel_field_get_filename(d->gp->priv->auth_message_panel, REMMINA_MESSAGE_PANEL_CLIENTCERTFILE));
+			d->gp->priv->clientkey = g_strdup(remmina_message_panel_field_get_filename(d->gp->priv->auth_message_panel, REMMINA_MESSAGE_PANEL_CLIENTKEYFILE));
 		} else if (d->dtype == RPWDT_PROMPT) {
 			d->gp->priv->password = remmina_message_panel_field_get_string(d->gp->priv->auth_message_panel, REMMINA_MESSAGE_PANEL_PASSWORD);
 		}

@@ -102,8 +102,8 @@ RemminaMessagePanel *remmina_message_panel_new()
 
 	/* Set widget class, for CSS styling */
 	gtk_widget_set_name(GTK_WIDGET(mp), "remmina-cw-message-panel");
-	gtk_style_context_add_class(gtk_widget_get_style_context(GTK_WIDGET(mp)), "message_panel");
-	gtk_style_context_add_class(gtk_widget_get_style_context(GTK_WIDGET(mp)), "background");
+	gtk_widget_add_css_class(GTK_WIDGET(mp), "message_panel");
+	gtk_widget_add_css_class(GTK_WIDGET(mp), "background");
 
 	return mp;
 }
@@ -409,7 +409,7 @@ void remmina_message_panel_setup_auth(RemminaMessagePanel *mp, RemminaMessagePan
 
 	grid_row = 0;
 	widget = gtk_label_new(title);
-	gtk_style_context_add_class(gtk_widget_get_style_context(widget), "title_label");
+	gtk_widget_add_css_class(widget, "title_label");
 	gtk_widget_set_halign(GTK_WIDGET(widget), GTK_ALIGN_START);
 	gtk_widget_set_valign(GTK_WIDGET(widget), GTK_ALIGN_FILL);
 	gtk_widget_set_margin_top (GTK_WIDGET(widget), 18);
@@ -626,7 +626,7 @@ void remmina_message_panel_setup_auth_x509(RemminaMessagePanel *mp, RemminaMessa
 	/* Entries */
 	grid_row = 0;
 	widget = gtk_label_new(_("Enter certificate authentication files"));
-	gtk_style_context_add_class(gtk_widget_get_style_context(widget), "title_label");
+	gtk_widget_add_css_class(widget, "title_label");
 	gtk_widget_set_halign(GTK_WIDGET(widget), GTK_ALIGN_START);
 	gtk_widget_set_valign(GTK_WIDGET(widget), GTK_ALIGN_FILL);
 	gtk_widget_set_margin_top (GTK_WIDGET(widget), 18);

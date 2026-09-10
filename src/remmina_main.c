@@ -330,7 +330,6 @@ static gboolean remmina_main_selection_func(GtkTreeSelection *selection, GtkTree
 					    gboolean path_currently_selected, gpointer user_data)
 {
 	TRACE_CALL(__func__);
-	guint context_id;
 	GtkTreeIter iter;
 	gchar buf[1000];
 
@@ -683,7 +682,6 @@ static void remmina_main_load_files()
 	TRACE_CALL(__func__);
 	gint items_count;
 	gchar buf[200];
-	guint context_id;
 	gint view_file_mode;
 	gboolean always_show_notes;
 	char *save_selected_filename;
