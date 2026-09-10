@@ -1375,13 +1375,12 @@ void remmina_ftp_client_load_state(RemminaFTPClient *client, RemminaFile *remmin
 {
 	TRACE_CALL(__func__);
 	gint pos;
-	GtkAllocation a;
 
 	pos = remmina_file_get_int(remminafile, "ftp_vpanedpos", 0);
 	if (pos) {
-		gtk_widget_get_allocation(client->priv->vpaned, &a);
-		if (a.height > 0 && pos > a.height - 60) {
-			pos = a.height - 60;
+		gint vpaned_height = gtk_widget_get_height(client->priv->vpaned);
+		if (vpaned_height > 0 && pos > vpaned_height - 60) {
+			pos = vpaned_height - 60;
 		}
 		gtk_paned_set_position(GTK_PANED(client->priv->vpaned), pos);
 	}

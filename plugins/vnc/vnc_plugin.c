@@ -204,7 +204,6 @@ static void remmina_plugin_vnc_scale_area(RemminaProtocolWidget *gp, gint *x, gi
 {
 	TRACE_CALL(__func__);
 	RemminaPluginVncData *gpdata = GET_PLUGIN_DATA(gp);
-	GtkAllocation widget_allocation;
 	gint width, height;
 	gint sx, sy, sw, sh;
 
@@ -214,16 +213,17 @@ static void remmina_plugin_vnc_scale_area(RemminaProtocolWidget *gp, gint *x, gi
 	width = remmina_plugin_service->protocol_plugin_get_width(gp);
 	height = remmina_plugin_service->protocol_plugin_get_height(gp);
 
-	gtk_widget_get_allocation(GTK_WIDGET(gp), &widget_allocation);
+	gint wa_width = gtk_widget_get_width(GTK_WIDGET(gp));
+	gint wa_height = gtk_widget_get_height(GTK_WIDGET(gp));
 
-	if (widget_allocation.width == width && widget_allocation.height == height)
+	if (wa_width == width && wa_height == height)
 		return; /* Same size, no scaling */
 
 	/* We have to extend the scaled region 2 scaled pixels, to avoid gaps */
-	sx = MIN(MAX(0, (*x) * widget_allocation.width / width - widget_allocation.width / width - 2), widget_allocation.width - 1);
-	sy = MIN(MAX(0, (*y) * widget_allocation.height / height - widget_allocation.height / height - 2), widget_allocation.height - 1);
-	sw = MIN(widget_allocation.width - sx, (*w) * widget_allocation.width / width + widget_allocation.width / width + 4);
-	sh = MIN(widget_allocation.height - sy, (*h) * widget_allocation.height / height + widget_allocation.height / height + 4);
+	sx = MIN(MAX(0, (*x) * wa_width / width - wa_width / width - 2), wa_width - 1);
+	sy = MIN(MAX(0, (*y) * wa_height / height - wa_height / height - 2), wa_height - 1);
+	sw = MIN(wa_width - sx, (*w) * wa_width / width + wa_width / width + 4);
+	sh = MIN(wa_height - sy, (*h) * wa_height / height + wa_height / height + 4);
 
 	*x = sx;
 	*y = sy;
@@ -1442,13 +1442,13 @@ remmina_plugin_vnc_main_thread(gpointer data)
 
 static RemminaPluginVncCoordinates remmina_plugin_vnc_scale_coordinates(GtkWidget *widget, RemminaProtocolWidget *gp, gint x, gint y)
 {
-	GtkAllocation widget_allocation;
 	RemminaPluginVncCoordinates result;
 
 	if ((remmina_plugin_service->remmina_protocol_widget_get_current_scale_mode(gp) != REMMINA_PROTOCOL_WIDGET_SCALE_MODE_NONE)) {
-		gtk_widget_get_allocation(widget, &widget_allocation);
-		result.x = x * remmina_plugin_service->protocol_plugin_get_width(gp) / widget_allocation.width;
-		result.y = y * remmina_plugin_service->protocol_plugin_get_height(gp) / widget_allocation.height;
+		gint wa_width = gtk_widget_get_width(widget);
+		gint wa_height = gtk_widget_get_height(widget);
+		result.x = x * remmina_plugin_service->protocol_plugin_get_width(gp) / wa_width;
+		result.y = y * remmina_plugin_service->protocol_plugin_get_height(gp) / wa_height;
 	} else {
 		result.x = x;
 		result.y = y;
@@ -2062,7 +2062,6 @@ static void remmina_plugin_vnc_on_draw(GtkDrawingArea *widget, cairo_t *context,
 	TRACE_CALL(__func__);
 	RemminaPluginVncData *gpdata = GET_PLUGIN_DATA((RemminaProtocolWidget*)gp);
 	cairo_surface_t *surface;
-	GtkAllocation widget_allocation;
 
 	LOCK_BUFFER(FALSE);
 
@@ -2076,10 +2075,11 @@ static void remmina_plugin_vnc_on_draw(GtkDrawingArea *widget, cairo_t *context,
 	height = remmina_plugin_service->protocol_plugin_get_height(gp);
 
 	if ((remmina_plugin_service->remmina_protocol_widget_get_current_scale_mode(gp) != REMMINA_PROTOCOL_WIDGET_SCALE_MODE_NONE)) {
-		gtk_widget_get_allocation(GTK_WIDGET(widget), &widget_allocation);
+		gint wa_width = gtk_widget_get_width(GTK_WIDGET(widget));
+		gint wa_height = gtk_widget_get_height(GTK_WIDGET(widget));
 		cairo_scale(context,
-			    (double)widget_allocation.width / width,
-			    (double)widget_allocation.height / height);
+			    (double)wa_width / width,
+			    (double)wa_height / height);
 	}
 
 	cairo_rectangle(context, 0, 0, width, height);

@@ -637,22 +637,23 @@ gboolean rcw_notify_widget_toolbar_placement(GtkWidget *widget, gpointer data)
 static gboolean rcw_drop(GtkDropTarget *target, const GValue  *value, double x, double y, gpointer user_data)
 {
 	TRACE_CALL(__func__);
-	GtkAllocation wa;
 	gint new_toolbar_placement;
-
 	GtkWidget* widget = gtk_event_controller_get_widget(GTK_EVENT_CONTROLLER(target));
-	gtk_widget_get_allocation(widget, &wa);
+	gint wa_width = gtk_widget_get_width(widget);
+	gint wa_height = gtk_widget_get_height(widget);
 
-	if (wa.width * y >= wa.height * x) {
-		if (wa.width * y > wa.height * (wa.width - x))
+	if (wa_width * y >= wa_height * x) {
+		if (wa_width * y > wa_height * (wa_width - x)) {
 			new_toolbar_placement = TOOLBAR_PLACEMENT_BOTTOM;
-		else
+		} else {
 			new_toolbar_placement = TOOLBAR_PLACEMENT_LEFT;
+		}
 	} else {
-		if (wa.width * y > wa.height * (wa.width - x))
+		if (wa_width * y > wa_height * (wa_width - x)) {
 			new_toolbar_placement = TOOLBAR_PLACEMENT_RIGHT;
-		else
+		} else {
 			new_toolbar_placement = TOOLBAR_PLACEMENT_TOP;
+		}
 	}
 
 
@@ -775,7 +776,6 @@ gboolean rcw_toolbar_autofit_restore(RemminaConnectionWindow *cnnwin)
 	RemminaConnectionWindowPriv *priv = cnnwin->priv;
 	RemminaConnectionObject *cnnobj;
 	gint dwidth, dheight;
-	GtkAllocation nba, ca, ta;
 
 	cnnwin->priv->tar_eventsource = 0;
 
@@ -786,18 +786,21 @@ gboolean rcw_toolbar_autofit_restore(RemminaConnectionWindow *cnnwin)
 
 	if (cnnobj->connected && GTK_IS_SCROLLED_WINDOW(cnnobj->scrolled_container)) {
 		rco_get_desktop_size(cnnobj, &dwidth, &dheight);
-		gtk_widget_get_allocation(GTK_WIDGET(priv->notebook), &nba);
-		gtk_widget_get_allocation(cnnobj->scrolled_container, &ca);
-		gtk_widget_get_allocation(priv->toolbar, &ta);
+		gint nba_width = gtk_widget_get_width(GTK_WIDGET(priv->notebook));
+		gint nba_height = gtk_widget_get_height(GTK_WIDGET(priv->notebook));
+		gint ca_width = gtk_widget_get_width(cnnobj->scrolled_container);
+		gint ca_height = gtk_widget_get_height(cnnobj->scrolled_container);
+		gint ta_width = gtk_widget_get_width(priv->toolbar);
+		gint ta_height = gtk_widget_get_height(priv->toolbar);
 		if (remmina_pref.toolbar_placement == TOOLBAR_PLACEMENT_LEFT ||
 		    remmina_pref.toolbar_placement == TOOLBAR_PLACEMENT_RIGHT){
-			gtk_window_set_default_size(GTK_WINDOW(cnnobj->cnnwin), MAX(1, dwidth + ta.width + nba.width - ca.width),
-					  MAX(1, dheight + nba.height - ca.height));
+			gtk_window_set_default_size(GTK_WINDOW(cnnobj->cnnwin), MAX(1, dwidth + ta_width + nba_width - ca_width),
+					  MAX(1, dheight + nba_height - ca_height));
 		}
 		else{
 			gtk_window_unmaximize(GTK_WINDOW(cnnobj->cnnwin));
-			gtk_window_set_default_size(GTK_WINDOW(cnnobj->cnnwin), MAX(1, dwidth + nba.width - ca.width),
-					  MAX(1, dheight + ta.height + nba.height - ca.height));
+			gtk_window_set_default_size(GTK_WINDOW(cnnobj->cnnwin), MAX(1, dwidth + nba_width - ca_width),
+					  MAX(1, dheight + ta_height + nba_height - ca_height));
 		}
 	}
 	if (GTK_IS_SCROLLED_WINDOW(cnnobj->scrolled_container)) {
@@ -3889,7 +3892,6 @@ static void rcw_create_overlay_ftb_overlay(RemminaConnectionWindow *cnnwin)
 static gboolean rcw_ftb_drag_drop(GtkDropTarget *target, const GValue  *value, double x, double y, gpointer user_data)
 {
 	TRACE_CALL(__func__);
-	GtkAllocation wa;
 	gint new_floating_toolbar_placement;
 	RemminaConnectionObject *cnnobj;
 	RemminaConnectionWindow *cnnwin;
@@ -3897,20 +3899,22 @@ static gboolean rcw_ftb_drag_drop(GtkDropTarget *target, const GValue  *value, d
 	cnnwin = (RemminaConnectionWindow *)user_data;
 
 	GtkWidget* widget = gtk_event_controller_get_widget(GTK_EVENT_CONTROLLER(target));
-	gtk_widget_get_allocation(widget, &wa);
+	gint wa_width = gtk_widget_get_width(widget);
+	gint wa_height = gtk_widget_get_height(widget);
 
-	if (y >= wa.height / 2 && x < wa.width / 3)
+	if (y >= wa_height / 2 && x < wa_width / 3) {
 		new_floating_toolbar_placement = FLOATING_TOOLBAR_PLACEMENT_BOTTOM_LEFT;
-	else if (y >= wa.height / 2 && x > (2*(wa.width / 3)))
+	} else if (y >= wa_height / 2 && x > (2*(wa_width / 3))) {
 		new_floating_toolbar_placement = FLOATING_TOOLBAR_PLACEMENT_BOTTOM_RIGHT;
-	else if (y < wa.height / 2 && x > (2*(wa.width / 3)))
+	} else if (y < wa_height / 2 && x > (2*(wa_width / 3))) {
 		new_floating_toolbar_placement = FLOATING_TOOLBAR_PLACEMENT_TOP_RIGHT;
-	else if (y < wa.height / 2 && x  < wa.width / 3)
+	} else if (y < wa_height / 2 && x  < wa_width / 3) {
 		new_floating_toolbar_placement = FLOATING_TOOLBAR_PLACEMENT_TOP_LEFT;
-	else if (y >= wa.height /2)
+	} else if (y >= wa_height /2) {
 		new_floating_toolbar_placement = FLOATING_TOOLBAR_PLACEMENT_BOTTOM;
-	else 
+	} else {
 		new_floating_toolbar_placement = FLOATING_TOOLBAR_PLACEMENT_TOP;
+	}
 
 
 	if (new_floating_toolbar_placement != remmina_pref.floating_toolbar_placement) {

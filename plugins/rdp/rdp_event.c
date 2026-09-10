@@ -232,14 +232,12 @@ static void keypress_list_add(RemminaProtocolWidget *gp, RemminaPluginRdpEvent r
 static void remmina_rdp_event_update_scale_factor(RemminaProtocolWidget *gp)
 {
 	TRACE_CALL(__func__);
-	GtkAllocation a;
 	gint rdwidth, rdheight;
 	gint gpwidth, gpheight;
 	rfContext *rfi = GET_PLUGIN_DATA(gp);
 
-	gtk_widget_get_allocation(GTK_WIDGET(gp), &a);
-	gpwidth = a.width;
-	gpheight = a.height;
+	gpwidth = gtk_widget_get_width(GTK_WIDGET(gp));
+	gpheight = gtk_widget_get_height(GTK_WIDGET(gp));
 
 	if (rfi->scale == REMMINA_PROTOCOL_WIDGET_SCALE_MODE_SCALED) {
 		if ((gpwidth > 1) && (gpheight > 1)) {
@@ -391,7 +389,6 @@ static gboolean remmina_rdp_event_delayed_monitor_layout(RemminaProtocolWidget *
 	rfContext *rfi = GET_PLUGIN_DATA(gp);
 
 	RemminaPluginRdpEvent rdp_event = { 0 };
-	GtkAllocation a;
 	gint desktopOrientation, desktopScaleFactor, deviceScaleFactor;
 
 	RemminaFile *remminafile;
@@ -416,9 +413,8 @@ static gboolean remmina_rdp_event_delayed_monitor_layout(RemminaProtocolWidget *
 	REMMINA_PLUGIN_DEBUG("Sending preconfigured monitor layout");
 	if (rfi->dispcontext && rfi->dispcontext->SendMonitorLayout) {
 		remmina_rdp_settings_get_orientation_scale_prefs(&desktopOrientation, &desktopScaleFactor, &deviceScaleFactor);
-		gtk_widget_get_allocation(GTK_WIDGET(gp), &a);
-		gpwidth = a.width;
-		gpheight = a.height;
+		gpwidth = gtk_widget_get_width(GTK_WIDGET(gp));
+		gpheight = gtk_widget_get_height(GTK_WIDGET(gp));
 		prevwidth = remmina_plugin_service->protocol_plugin_get_width(gp);
 		prevheight = remmina_plugin_service->protocol_plugin_get_height(gp);
 

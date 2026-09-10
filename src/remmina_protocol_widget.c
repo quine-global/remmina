@@ -2269,11 +2269,11 @@ void remmina_protocol_widget_update_remote_resolution(RemminaProtocolWidget *gp)
 
 	if (res_mode == RES_USE_INITIAL_WINDOW_SIZE || scalemode == REMMINA_PROTOCOL_WIDGET_SCALE_MODE_DYNRES) {
 		/* Use internal window size as remote desktop size */
-		GtkAllocation al;
-		gtk_widget_get_allocation(GTK_WIDGET(gp), &al);
+		gint al_width = gtk_widget_get_width(GTK_WIDGET(gp));
+		gint al_height = gtk_widget_get_height(GTK_WIDGET(gp));
 		/* use a multiple of four to mitigate scaling when remote host rounds up */
-		w = al.width - al.width % 4;
-		h = al.height - al.height % 4;
+		w = al_width - al_width % 4;
+		h = al_height - al_height % 4;
 		if (w < 10) {
 			printf("Remmina warning: %s RemminaProtocolWidget w=%d h=%d are too small, adjusting to 640x480\n", __func__, w, h);
 			w = 640;
