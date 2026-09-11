@@ -91,17 +91,8 @@ if(LIBVNCSERVER_FOUND)
     add_subdirectory(vnc)
 endif()
 
-option(WITH_GVNC "Build GVNC plugin" ON)
-if(WITH_GVNC)
-    message(STATUS "Enabling GVNC plugin.")
-    add_definitions(-DWITH_GVNC)
-    find_suggested_package(GTK-VNC)
-    if(GTK-VNC_FOUND)
-        add_subdirectory(gvnc)
-    endif()
-else()
-    message(STATUS "Disabling GVNC plugin.")
-endif()
+# GVNC plugin removed: gtk-vnc has no GTK4 port as of Sep 2026.
+# Re-add when a GTK4-compatible gtk-vnc is released upstream.
 
 find_suggested_package(Spice)
 if(SPICE_FOUND)

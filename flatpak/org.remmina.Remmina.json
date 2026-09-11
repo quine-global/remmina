@@ -139,22 +139,6 @@
             ]
         },
         {
-            "name": "gtk-vnc",
-            "buildsystem": "meson",
-            "sources": [
-                {
-                    "type": "archive",
-                    "url": "https://download.gnome.org/sources/gtk-vnc/1.3/gtk-vnc-1.3.1.tar.xz",
-                    "sha256": "512763ac4e0559d0158b6682ca5dd1a3bd633f082f5e4349d7158e6b5f80f1ce",
-                    "x-checker-data": {
-                        "type": "gnome",
-                        "name": "gtk-vnc",
-                        "stable-only": false
-                    }
-                }
-            ]
-        },
-        {
             "name": "vte",
             "buildsystem": "meson",
             "sources": [
@@ -537,7 +521,6 @@
                 "-DCMAKE_BUILD_TYPE:STRING=Release",
                 "-DCMAKE_INSTALL_LIBDIR:PATH=lib",
                 "-DWITH_FREERDP3:BOOL=ON",
-                "-DWITH_GVNC:BOOL=ON",
                 "-DWITH_CUPS:BOOL=ON",
                 "-DWITH_PYTHONLIBS:BOOL=ON",
                 "-DWITH_MANPAGES:BOOL=OFF",

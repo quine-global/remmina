@@ -106,8 +106,6 @@ gchar *remmina_monitor_can_reach(RemminaFile *remminafile, RemminaMonitor *monit
 			default_port = 3389;
 		if (g_strcmp0("VNC", protocol) == 0)
 			default_port = 5900;
-		if (g_strcmp0("GVNC", protocol) == 0)
-			default_port = 5900;
 		if (g_strcmp0("SPICE", protocol) == 0)
 			default_port = 5900;
 		if (g_strcmp0("WWW", protocol) == 0)
