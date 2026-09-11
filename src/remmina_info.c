@@ -1141,7 +1141,7 @@ gboolean remmina_info_show_response(gpointer user_data)
 			 G_CALLBACK(remmina_info_close_clicked), (gpointer)remmina_info_dialog);
 	g_signal_connect(remmina_info_dialog->dialog, "close",
 			 G_CALLBACK(remmina_info_close_clicked), NULL);
-	g_signal_connect(remmina_info_dialog->dialog, "delete-event",
+	g_signal_connect(remmina_info_dialog->dialog, "close-request",
 			 G_CALLBACK(remmina_info_dialog_deleted), NULL);
 
 

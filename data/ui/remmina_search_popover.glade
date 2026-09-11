@@ -30,23 +30,19 @@ Author: Antenore Gatta
     <property name="can_focus">False</property>
     <child>
       <object class="GtkBox" id="box1">
-        <property name="visible">True</property>
         <property name="can_focus">False</property>
         <property name="margin_top">12</property>
         <property name="margin_bottom">12</property>
         <property name="orientation">vertical</property>
         <child>
           <object class="GtkBox" id="box2">
-            <property name="visible">True</property>
             <property name="can_focus">False</property>
             <property name="spacing">18</property>
             <child>
               <object class="GtkBox" id="box4">
-                <property name="visible">True</property>
                 <property name="can_focus">False</property>
                 <child>
                   <object class="GtkSearchEntry" id="search_entry">
-                    <property name="visible">True</property>
                     <property name="can_focus">True</property>
                     <property name="activates_default">True</property>
                     <property name="width_chars">30</property>
@@ -55,37 +51,24 @@ Author: Antenore Gatta
                     <property name="primary_icon_sensitive">False</property>
                     <property name="placeholder_text" translatable="yes">Search</property>
                   </object>
-                  <packing>
-                    <property name="expand">True</property>
-                    <property name="fill">True</property>
-                    <property name="position">0</property>
-                  </packing>
                 </child>
                 <child>
                   <object class="GtkButton" id="search_prev_button">
-                    <property name="visible">True</property>
                     <property name="can_focus">True</property>
                     <property name="focus_on_click">False</property>
                     <property name="receives_default">True</property>
                     <property name="tooltip_text" translatable="yes">Search for previous occurrence</property>
                     <child>
                       <object class="GtkImage" id="image2">
-                        <property name="visible">True</property>
                         <property name="can_focus">False</property>
                         <property name="icon_name">go-up-symbolic</property>
                         <property name="use_fallback">True</property>
                       </object>
                     </child>
                   </object>
-                  <packing>
-                    <property name="expand">False</property>
-                    <property name="fill">True</property>
-                    <property name="position">1</property>
-                  </packing>
                 </child>
                 <child>
                   <object class="GtkButton" id="search_next_button">
-                    <property name="visible">True</property>
                     <property name="can_focus">True</property>
                     <property name="focus_on_click">False</property>
                     <property name="can_default">True</property>
@@ -93,39 +76,26 @@ Author: Antenore Gatta
                     <property name="tooltip_text" translatable="yes">Search for next occurrence</property>
                     <child>
                       <object class="GtkImage" id="image3">
-                        <property name="visible">True</property>
                         <property name="can_focus">False</property>
                         <property name="icon_name">go-down-symbolic</property>
                         <property name="use_fallback">True</property>
                       </object>
                     </child>
                   </object>
-                  <packing>
-                    <property name="expand">False</property>
-                    <property name="fill">True</property>
-                    <property name="position">2</property>
-                  </packing>
                 </child>
                 <style>
                   <class name="linked"/>
                 </style>
               </object>
-              <packing>
-                <property name="expand">True</property>
-                <property name="fill">True</property>
-                <property name="position">0</property>
-              </packing>
             </child>
             <child>
               <object class="GtkToggleButton" id="reveal_button">
-                <property name="visible">True</property>
                 <property name="can_focus">True</property>
                 <property name="focus_on_click">False</property>
                 <property name="receives_default">True</property>
                 <property name="tooltip_text" translatable="yes">Toggle search options</property>
                 <child>
                   <object class="GtkImage" id="image1">
-                    <property name="visible">True</property>
                     <property name="can_focus">False</property>
                     <property name="icon_name">open-menu-symbolic</property>
                     <property name="use_fallback">True</property>
@@ -135,48 +105,29 @@ Author: Antenore Gatta
                   <relation type="controller-for" target="revealer"/>
                 </accessibility>
               </object>
-              <packing>
-                <property name="expand">False</property>
-                <property name="fill">True</property>
-                <property name="position">1</property>
-              </packing>
             </child>
             <child>
               <object class="GtkButton" id="close_button">
-                <property name="visible">True</property>
                 <property name="can_focus">True</property>
                 <property name="focus_on_click">False</property>
                 <property name="receives_default">True</property>
                 <child>
                   <object class="GtkImage" id="image4">
-                    <property name="visible">True</property>
                     <property name="can_focus">False</property>
                     <property name="icon_name">window-close-symbolic</property>
                     <property name="use_fallback">True</property>
                   </object>
                 </child>
               </object>
-              <packing>
-                <property name="expand">False</property>
-                <property name="fill">True</property>
-                <property name="position">2</property>
-              </packing>
             </child>
           </object>
-          <packing>
-            <property name="expand">False</property>
-            <property name="fill">True</property>
-            <property name="position">0</property>
-          </packing>
         </child>
         <child>
           <object class="GtkRevealer" id="revealer">
-            <property name="visible">True</property>
             <property name="can_focus">False</property>
             <property name="transition_type">none</property>
             <child>
               <object class="GtkBox" id="box3">
-                <property name="visible">True</property>
                 <property name="can_focus">False</property>
                 <property name="margin_top">18</property>
                 <property name="orientation">vertical</property>
@@ -184,7 +135,6 @@ Author: Antenore Gatta
                 <child>
                   <object class="GtkCheckButton" id="match_case_checkbutton">
                     <property name="label" translatable="yes">_Match case</property>
-                    <property name="visible">True</property>
                     <property name="can_focus">True</property>
                     <property name="focus_on_click">False</property>
                     <property name="receives_default">False</property>
@@ -192,16 +142,10 @@ Author: Antenore Gatta
                     <property name="use_underline">True</property>
                     <property name="draw_indicator">True</property>
                   </object>
-                  <packing>
-                    <property name="expand">False</property>
-                    <property name="fill">False</property>
-                    <property name="position">0</property>
-                  </packing>
                 </child>
                 <child>
                   <object class="GtkCheckButton" id="entire_word_checkbutton">
                     <property name="label" translatable="yes">Match _entire word only</property>
-                    <property name="visible">True</property>
                     <property name="can_focus">True</property>
                     <property name="focus_on_click">False</property>
                     <property name="receives_default">False</property>
@@ -209,16 +153,10 @@ Author: Antenore Gatta
                     <property name="use_underline">True</property>
                     <property name="draw_indicator">True</property>
                   </object>
-                  <packing>
-                    <property name="expand">False</property>
-                    <property name="fill">False</property>
-                    <property name="position">1</property>
-                  </packing>
                 </child>
                 <child>
                   <object class="GtkCheckButton" id="regex_checkbutton">
                     <property name="label" translatable="yes">Match as _regular expression</property>
-                    <property name="visible">True</property>
                     <property name="can_focus">True</property>
                     <property name="focus_on_click">False</property>
                     <property name="receives_default">False</property>
@@ -226,16 +164,10 @@ Author: Antenore Gatta
                     <property name="use_underline">True</property>
                     <property name="draw_indicator">True</property>
                   </object>
-                  <packing>
-                    <property name="expand">False</property>
-                    <property name="fill">False</property>
-                    <property name="position">2</property>
-                  </packing>
                 </child>
                 <child>
                   <object class="GtkCheckButton" id="wrap_around_checkbutton">
                     <property name="label" translatable="yes">_Wrap around</property>
-                    <property name="visible">True</property>
                     <property name="can_focus">True</property>
                     <property name="focus_on_click">False</property>
                     <property name="receives_default">False</property>
@@ -244,20 +176,10 @@ Author: Antenore Gatta
                     <property name="active">True</property>
                     <property name="draw_indicator">True</property>
                   </object>
-                  <packing>
-                    <property name="expand">False</property>
-                    <property name="fill">False</property>
-                    <property name="position">3</property>
-                  </packing>
                 </child>
               </object>
             </child>
           </object>
-          <packing>
-            <property name="expand">False</property>
-            <property name="fill">True</property>
-            <property name="position">1</property>
-          </packing>
         </child>
       </object>
     </child>

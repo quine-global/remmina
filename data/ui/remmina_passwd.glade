@@ -8,17 +8,14 @@
     <child>
       <object class="GtkBox">
         <property name="can-focus">True</property>
-        <property name="visible">True</property>
         <property name="orientation">vertical</property>
         <property name="spacing">2</property>
         <child>
           <!-- n-columns=2 n-rows=2 -->
           <object class="GtkGrid">
-            <property name="visible">True</property>
             <property name="can-focus">True</property>
             <child>
               <object class="GtkLabel" id="label_password">
-                <property name="visible">True</property>
                 <property name="can-focus">False</property>
                 <property name="halign">end</property>
                 <property name="valign">center</property>
@@ -32,14 +29,9 @@
                   <property name="row">0</property>
                 </layout>
               </object>
-              <!-- <packing>
-                <property name="left-attach">0</property>
-                <property name="top-attach">0</property>
-              </packing> -->
             </child>
             <child>
               <object class="GtkLabel" id="label_verify">
-                <property name="visible">True</property>
                 <property name="can-focus">False</property>
                 <property name="halign">end</property>
                 <property name="valign">center</property>
@@ -53,14 +45,9 @@
                   <property name="row">1</property>
                 </layout>
               </object>
-              <!-- <packing>
-                <property name="left-attach">0</property>
-                <property name="top-attach">1</property>
-              </packing> -->
             </child>
             <child>
               <object class="GtkEntry" id="entry_password">
-                <property name="visible">True</property>
                 <property name="can-focus">True</property>
                 <property name="valign">start</property>
                 <property name="margin-start">6</property>
@@ -76,14 +63,9 @@
                   <property name="row">0</property>
                 </layout>
               </object>
-              <!-- <packing>
-                <property name="left-attach">1</property>
-                <property name="top-attach">0</property>
-              </packing> -->
             </child>
             <child>
               <object class="GtkEntry" id="entry_verify">
-                <property name="visible">True</property>
                 <property name="can-focus">True</property>
                 <property name="valign">start</property>
                 <property name="margin-start">6</property>
@@ -103,22 +85,12 @@
                   <class name="entry_verify"/>
                 </style>
               </object>
-              <!-- <packing>
-                <property name="left-attach">1</property>
-                <property name="top-attach">1</property>
-              </packing> -->
             </child>
           </object>
-          <!-- <packing>
-            <property name="expand">False</property>
-            <property name="fill">True</property>
-            <property name="position">1</property>
-          </packing> -->
         </child>
         <child>
               <object class="GtkButton" id="button_cancel">
                 <property name="label" translatable="yes">Cancel</property>
-                <property name="visible">True</property>
                 <property name="can-focus">True</property>
                 <property name="receives-default">True</property>
               </object>
@@ -126,7 +98,6 @@
             <child>
               <object class="GtkButton" id="button_submit">
                 <property name="label" translatable="yes">OK</property>
-                <property name="visible">True</property>
                 <property name="can-focus">True</property>
                 <property name="receives-default">True</property>
               </object>

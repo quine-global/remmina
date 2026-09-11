@@ -34,31 +34,26 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <signal name="close-request" handler="remmina_pref_on_dialog_destroy" swapped="no"/>
     <child>
       <object class="GtkNotebook" id="notebook_preferences">
-        <property name="visible">True</property>
         <property name="can-focus">True</property>
         <property name="tab-pos">left</property>
         <property name="scrollable">True</property>
         <child>
           <object class="GtkScrolledWindow" id="scrolled_options">
-            <property name="visible">True</property>
             <property name="can-focus">True</property>
             <!-- <property name="shadow-type">in</property> -->
             <child>
               <object class="GtkViewport">
-                <property name="visible">True</property>
                 <property name="can-focus">True</property>
                 <property name="focusable">True</property>
                 <child>
                   <!-- n-columns=3 n-rows=17 -->
                   <object class="GtkGrid" id="grid_options">
-                    <property name="visible">True</property>
                     <property name="can-focus">True</property>
                     <property name="focusable">True</property>
                     <property name="row-spacing">5</property>
                     <property name="column-spacing">7</property>
                     <child>
                       <object class="GtkLabel" id="label_options_double_click">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -73,7 +68,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkDropDown" id="dropdown_options_double_click">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="margin-start">6</property>
                         <property name="margin-end">18</property>
@@ -94,7 +88,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_options_scale_quality">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -109,7 +102,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkDropDown" id="dropdown_options_scale_quality">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="margin-start">6</property>
                         <property name="margin-end">18</property>
@@ -132,7 +124,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_options_scroll">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -147,7 +138,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkEntry" id="entry_options_scroll">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="margin-start">6</property>
                         <property name="margin-end">18</property>
@@ -162,7 +152,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_options_recent_items">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -177,7 +166,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_options_resolutions">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -192,7 +180,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_options_keystrokes">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -208,7 +195,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     <child>
                       <object class="GtkButton" id="button_options_keystrokes">
                         <property name="label" translatable="yes">Keystrokes</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="halign">start</property>
@@ -223,7 +209,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_options_screenshot_folder">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -238,7 +223,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkButton" id="filechooserbutton_options_screenshots_path">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="tooltip-text" translatable="yes">Choose a folder to save screenshots from Remmina in.</property>
                         <property name="margin-start">6</property>
@@ -256,7 +240,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     <child>
                       <object class="GtkButton" id="button_options_resolutions">
                         <property name="label" translatable="yes">Set up</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="halign">start</property>
@@ -271,7 +254,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_options_screenshot_name">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -287,7 +269,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkEntry" id="entry_options_screenshot_name">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="tooltip-text" translatable="yes">%p Profile name
 %h Server name/IP
@@ -305,7 +286,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_options_data_folder">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="tooltip-text" translatable="yes">The folder connection profiles are saved in, it defaults to the XDG_USER_DATA</property>
                         <property name="halign">start</property>
@@ -322,7 +302,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkButton" id="filechooserbutton_options_datadir_path">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="tooltip-text" translatable="yes">Choose a folder to save connection profiles from Remmina in.</property>
                         <property name="margin-start">6</property>
@@ -340,7 +319,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_options_remember_last_view_mode">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="tooltip-text" translatable="yes">Remember last view for each connection</property>
                         <property name="halign">start</property>
@@ -356,7 +334,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkSwitch" id="switch_options_remember_last_view_mode">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="halign">start</property>
                         <property name="valign">center</property>
@@ -369,7 +346,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_options_file_name">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="tooltip-text" translatable="yes">Set a custom filename for your Remmina connection profiles, using a formatting string.</property>
                         <property name="halign">start</property>
@@ -385,7 +361,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkEntry" id="entry_options_file_name">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="tooltip-text" translatable="yes" comments="Placeholders used to name a Remmina connection profile">%G Name of group (slashes \/ are converted to dashes -)
 %P Protocol name
@@ -404,7 +379,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkEntry" id="entry_options_recent_items">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="margin-start">6</property>
                         <property name="margin-end">18</property>
@@ -420,7 +394,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     <child>
                       <object class="GtkButton" id="button_options_recent_items_clear">
                         <property name="label" translatable="yes">Clear</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="halign">start</property>
@@ -435,7 +408,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_options_confirm_close">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -451,7 +423,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkSwitch" id="switch_options_confirm_close">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="halign">start</property>
                         <property name="valign">center</property>
@@ -465,7 +436,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkLabel" id="remmina_info_disable_stats_label">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -480,7 +450,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkSwitch" id="switch_disable_stats">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="halign">start</property>
                         <property name="valign">center</property>
@@ -493,7 +462,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkLabel" id="remmina_info_disable_news_label">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -509,7 +477,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkSwitch" id="switch_disable_news">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="halign">start</property>
                         <property name="valign">center</property>
@@ -522,7 +489,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkLabel" id="remmina_info_disable_tip">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -537,7 +503,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkSwitch" id="switch_disable_tip">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="halign">start</property>
                         <property name="valign">center</property>
@@ -574,7 +539,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
         </child>
         <child type="tab">
           <object class="GtkLabel" id="label_tab_options">
-            <property name="visible">True</property>
             <property name="can-focus">False</property>
             <property name="halign">start</property>
             <property name="label" translatable="yes">General</property>
@@ -582,18 +546,15 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
         </child>
         <child>
           <object class="GtkScrolledWindow" id="scrolled_appearance">
-            <property name="visible">True</property>
             <property name="can-focus">True</property>
             <!-- <property name="shadow-type">in</property> -->
             <child>
               <object class="GtkViewport">
-                <property name="visible">True</property>
                 <property name="can-focus">True</property>
                 <property name="focusable">True</property>ty>
                 <child>
                   <!-- n-columns=3 n-rows=10 -->
                   <object class="GtkGrid" id="grid_appearance">
-                    <property name="visible">True</property>
                     <property name="can-focus">True</property>
                     <property name="focusable">True</property>
                     <property name="row-spacing">5</property>
@@ -601,7 +562,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     <child>
                       <object class="GtkCheckButton" id="checkbutton_appearance_show_tabs">
                         <property name="label" translatable="yes">Always show tabs</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">False</property>
                         <property name="halign">start</property>
@@ -617,7 +577,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     <child>
                       <object class="GtkCheckButton" id="checkbutton_appearance_hide_toolbar">
                         <property name="label" translatable="yes">Hide the toolbar shown in the tabbed interface</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">False</property>
                         <property name="halign">start</property>
@@ -632,7 +591,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_appearance_view_mode">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -646,7 +604,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkDropDown" id="dropdown_appearance_view_mode">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="margin-start">6</property>
                         <property name="margin-end">18</property>
@@ -669,7 +626,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_appearance_tab_interface">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -683,7 +639,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkDropDown" id="dropdown_appearance_tab_interface">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="margin-start">6</property>
                         <property name="margin-end">18</property>
@@ -707,7 +662,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     <child>
                       <object class="GtkCheckButton" id="checkbutton_appearance_fullscreen_on_auto">
                         <property name="label" translatable="yes">Fullscreen on the same screen as the connection window</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">False</property>
                         <property name="halign">start</property>
@@ -723,7 +677,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_fullscreen_toolbar_visibility">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -738,7 +691,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkDropDown" id="dropdown_appearance_fullscreen_toolbar_visibility">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="margin-start">6</property>
                         <property name="margin-end">18</property>
@@ -761,7 +713,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_fullscreen_toolbar_delay">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -776,7 +727,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkEntry" id="entry_fullscreen_toolbar_delay">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="margin-end">18</property>
                         <property name="max-length">3</property>
@@ -790,7 +740,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     <child>
                       <object class="GtkCheckButton" id="checkbutton_appearance_hide_searchbar">
                         <property name="label" translatable="yes">Hide the search bar shown in the main window</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">False</property>
                         <property name="halign">start</property>
@@ -806,7 +755,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     <child>
                       <object class="GtkCheckButton" id="checkbutton_dark_theme">
                         <property name="label" translatable="yes">Prefer dark theme</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">False</property>
                         <property name="tooltip-text" translatable="yes">If a GTK theme includes a dark variant, it will be used instead of the configured theme.</property>
@@ -823,7 +771,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     <child>
                       <object class="GtkCheckButton" id="checkbutton_appearance_show_notes">
                         <property name="label" translatable="yes">Always show notes</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">False</property>
                         <property name="tooltip-text" translatable="yes">Add a column displaying any notes associated with a connection.</property>
@@ -842,7 +789,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     <child>
                       <object class="GtkCheckButton" id="checkbutton_appearance_mp_left">
                         <property name="label" translatable="yes">Display message prompts on the left side of the screen</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">False</property>
                         <property name="halign">start</property>
@@ -859,7 +805,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     <child>
                       <object class="GtkCheckButton" id="checkbutton_appearance_start_fullscreen">
                         <property name="label" translatable="yes">If supported, launch in fullscreen by default</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">False</property>
                         <property name="halign">start</property>
@@ -875,7 +820,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     <child>
                       <object class="GtkCheckButton" id="checkbutton_appearance_start_dynres">
                         <property name="label" translatable="yes">If supported, launch with dynamic resolution by default</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">False</property>
                         <property name="halign">start</property>
@@ -891,7 +835,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_appearance__grab">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -906,7 +849,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                     </child>
                     <child>
                       <object class="GtkEntry" id="entry_grab_color">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="tooltip-text" translatable="yes">Hexadecimal- or colour names (red, #ff0000).
 It changes the background colour of connection names in the Remmina connection toolbar (when in fullscreen).</property>
@@ -923,7 +865,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkSwitch" id="switch_appearance_grab_color">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="tooltip-text" translatable="yes">Enable/Disable “Grab all keyboard events” status colour</property>
                         <property name="halign">start</property>
@@ -982,7 +923,6 @@ It changes the background colour of connection names in the Remmina connection t
         </child>
         <child type="tab">
           <object class="GtkLabel" id="label_tab_appearance">
-            <property name="visible">True</property>
             <property name="can-focus">False</property>
             <property name="halign">start</property>
             <property name="halign">start</property>
@@ -992,14 +932,11 @@ It changes the background colour of connection names in the Remmina connection t
 
         <child>
           <object class="GtkScrolledWindow" id="scrolled_applet">
-            <property name="visible">True</property>
             <property name="can-focus">True</property>
             <child>
               <object class="GtkViewport">
-                <property name="visible">True</property>
                 <child>
                   <object class="GtkGrid" id="grid_applet">
-                    <property name="visible">True</property>
                     <property name="can-focus">False</property>
                     <property name="row-spacing">5</property>
                     <property name="column-spacing">7</property>
@@ -1008,7 +945,6 @@ It changes the background colour of connection names in the Remmina connection t
                     <child>
                       <object class="GtkCheckButton" id="checkbutton_applet_new_connection_on_top">
                         <property name="label" translatable="yes">Show new connection on top of the menu</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">False</property>
                         <property name="halign">start</property>
@@ -1022,7 +958,6 @@ It changes the background colour of connection names in the Remmina connection t
                     <child>
                       <object class="GtkCheckButton" id="checkbutton_applet_hide_totals">
                         <property name="label" translatable="yes">Hide total count shown in the group menu</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">False</property>
                         <property name="halign">start</property>
@@ -1036,7 +971,6 @@ It changes the background colour of connection names in the Remmina connection t
                     <child>
                       <object class="GtkCheckButton" id="checkbutton_applet_disable_tray">
                         <property name="label" translatable="yes">No tray icon</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">False</property>
                         <property name="halign">start</property>
@@ -1050,7 +984,6 @@ It changes the background colour of connection names in the Remmina connection t
                     <child>
                       <object class="GtkCheckButton" id="checkbutton_applet_start_in_tray">
                         <property name="label" translatable="yes">Start in tray upon user login</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">False</property>
                         <property name="halign">start</property>
@@ -1069,7 +1002,6 @@ It changes the background colour of connection names in the Remmina connection t
         </child>
         <child type="tab">
           <object class="GtkLabel" id="label_tab_applet">
-            <property name="visible">True</property>
             <property name="can-focus">False</property>
             <property name="halign">start</property>
             <property name="label" translatable="yes">Applet</property>
@@ -1078,25 +1010,21 @@ It changes the background colour of connection names in the Remmina connection t
 
         <child>
           <object class="GtkScrolledWindow" id="scrolled_keyboard">
-            <property name="visible">True</property>
             <property name="can-focus">True</property>
             <!-- <property name="shadow-type">in</property> -->
             <child>
               <object class="GtkViewport">
-                <property name="visible">True</property>
                 <property name="can-focus">True</property>
                 <property name="focusable">True</property>
                 <child>
                   <!-- n-columns=3 n-rows=12 -->
                   <object class="GtkGrid" id="grid_keyboard">
-                    <property name="visible">True</property>
                     <property name="can-focus">True</property>
                     <property name="focusable">True</property>
                     <property name="row-spacing">5</property>
                     <property name="column-spacing">7</property>
                     <child>
                       <object class="GtkLabel" id="label_keyboard_host_key">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -1113,7 +1041,6 @@ It changes the background colour of connection names in the Remmina connection t
                       <object class="GtkButton" id="button_keyboard_host_key">
                         <property name="label">Host key</property>
                         <property name="width-request">100</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
@@ -1128,7 +1055,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_keyboard_fullscreen">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -1144,7 +1070,6 @@ It changes the background colour of connection names in the Remmina connection t
                       <object class="GtkButton" id="button_keyboard_fullscreen">
                         <property name="label">Fullscreen mode</property>
                         <property name="width-request">100</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
@@ -1158,7 +1083,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_keyboard_auto_fit">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -1174,7 +1098,6 @@ It changes the background colour of connection names in the Remmina connection t
                       <object class="GtkButton" id="button_keyboard_auto_fit">
                         <property name="label">Auto-fit window</property>
                         <property name="width-request">100</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
@@ -1188,7 +1111,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_keyboard_switch_tab">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -1204,7 +1126,6 @@ It changes the background colour of connection names in the Remmina connection t
                       <object class="GtkButton" id="button_keyboard_switch_tab_left">
                         <property name="label">Switch tab l</property>
                         <property name="width-request">100</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
@@ -1220,7 +1141,6 @@ It changes the background colour of connection names in the Remmina connection t
                       <object class="GtkButton" id="button_keyboard_switch_tabright">
                         <property name="label">Switch tab r</property>
                         <property name="width-request">100</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
@@ -1234,7 +1154,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_keyboard_scaled">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -1250,7 +1169,6 @@ It changes the background colour of connection names in the Remmina connection t
                       <object class="GtkButton" id="button_keyboard_scaled">
                         <property name="label">Scaled mode</property>
                         <property name="width-request">100</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
@@ -1264,7 +1182,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_keyboard_grab_keyboard">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -1280,7 +1197,6 @@ It changes the background colour of connection names in the Remmina connection t
                       <object class="GtkButton" id="button_keyboard_grab_keyboard">
                         <property name="label">Grab keyboard</property>
                         <property name="width-request">100</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
@@ -1294,7 +1210,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_keyboard_minimize">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -1310,7 +1225,6 @@ It changes the background colour of connection names in the Remmina connection t
                       <object class="GtkButton" id="button_keyboard_minimize">
                         <property name="label">Minimize</property>
                         <property name="width-request">100</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
@@ -1324,7 +1238,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_keyboard_disconnect">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -1340,7 +1253,6 @@ It changes the background colour of connection names in the Remmina connection t
                       <object class="GtkButton" id="button_keyboard_disconnect">
                         <property name="label">Disconnect</property>
                         <property name="width-request">100</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
@@ -1354,7 +1266,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_keyboard_toolbar">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -1370,7 +1281,6 @@ It changes the background colour of connection names in the Remmina connection t
                       <object class="GtkButton" id="button_keyboard_toolbar">
                         <property name="label">Show/hide toolbar</property>
                         <property name="width-request">100</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
@@ -1384,7 +1294,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_keyboard_screenshot">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -1401,7 +1310,6 @@ It changes the background colour of connection names in the Remmina connection t
                       <object class="GtkButton" id="button_keyboard_screenshot">
                         <property name="label" translatable="yes">Screenshot</property>
                         <property name="width-request">100</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
@@ -1415,7 +1323,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_keyboard_viewonly">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -1432,7 +1339,6 @@ It changes the background colour of connection names in the Remmina connection t
                       <object class="GtkButton" id="button_keyboard_viewonly">
                         <property name="label" translatable="yes">View-only mode</property>
                         <property name="width-request">100</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
@@ -1446,7 +1352,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_keyboard_multimon">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -1464,7 +1369,6 @@ It changes the background colour of connection names in the Remmina connection t
                       <object class="GtkButton" id="button_keyboard_multimon">
                         <property name="label" translatable="yes">Multi monitor</property>
                         <property name="width-request">100</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
@@ -1481,7 +1385,6 @@ It changes the background colour of connection names in the Remmina connection t
                       <object class="GtkButton" id="button_keyboard_clipboard">
                         <property name="label" translatable="yes">Send-clipboard</property>
                         <property name="width-request">100</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
@@ -1496,7 +1399,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_keyboard_clipboard">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -1518,7 +1420,6 @@ It changes the background colour of connection names in the Remmina connection t
         </child>
         <child type="tab">
           <object class="GtkLabel" id="label_tab_keyboard">
-            <property name="visible">True</property>
             <property name="can-focus">False</property>
             <property name="halign">start</property>
             <property name="label" translatable="yes">Keyboard</property>
@@ -1526,25 +1427,21 @@ It changes the background colour of connection names in the Remmina connection t
         </child>
         <child>
           <object class="GtkScrolledWindow" id="scrolled_ssh">
-            <property name="visible">True</property>
             <property name="can-focus">True</property>
             <!-- <property name="shadow-type">in</property> -->
             <child>
               <object class="GtkViewport">
-                <property name="visible">True</property>
                 <property name="can-focus">True</property>
                 <property name="focusable">True</property>
                 <child>
                   <!-- n-columns=3 n-rows=7 -->
                   <object class="GtkGrid" id="grid_ssh">
-                    <property name="visible">True</property>
                     <property name="can-focus">True</property>
                     <property name="focusable">True</property>
                     <property name="row-spacing">5</property>
                     <property name="column-spacing">7</property>
                     <child>
                       <object class="GtkLabel" id="label_options_ssh_port">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -1558,7 +1455,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkEntry" id="entry_options_ssh_port">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="margin-start">6</property>
                         <property name="margin-end">18</property>
@@ -1573,7 +1469,6 @@ It changes the background colour of connection names in the Remmina connection t
                     <child>
                       <object class="GtkCheckButton" id="checkbutton_options_ssh_parseconfig">
                         <property name="label" translatable="yes">Parse ~/.ssh/config</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">False</property>
                         <property name="halign">start</property>
@@ -1589,7 +1484,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkDropDown" id="dropdown_options_ssh_loglevel">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="margin-start">6</property>
                         <property name="margin-end">18</property>
@@ -1613,7 +1507,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_options_ssh_loglevel">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -1629,7 +1522,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_options_ssh_tcp_keepidle">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -1644,7 +1536,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_options_ssh_tcp_keepintvl">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -1659,7 +1550,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_options_ssh_tcp_keepcnt">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -1674,7 +1564,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_options_ssh_tcp_usrtimeout">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -1689,7 +1578,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkEntry" id="entry_options_ssh_tcp_keepidle">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="tooltip-text" translatable="yes" comments="http://man7.org/linux/man-pages/man7/tcp.7.html">Seconds of connection idleness before TCP keepalive probes are sent.</property>
                         <property name="margin-start">6</property>
@@ -1704,7 +1592,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkEntry" id="entry_options_ssh_tcp_keepintvl">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="tooltip-text" translatable="yes" comments="http://man7.org/linux/man-pages/man7/tcp.7.html">Seconds between each keepalive probe.</property>
                         <property name="margin-start">6</property>
@@ -1719,7 +1606,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkEntry" id="entry_options_ssh_tcp_keepcnt">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="tooltip-text" translatable="yes" comments="http://man7.org/linux/man-pages/man7/tcp.7.html">Number of keepalive probes sent via TCP connection before it is dropped.</property>
                         <property name="margin-start">6</property>
@@ -1734,7 +1620,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkEntry" id="entry_options_ssh_tcp_usrtimeout">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="tooltip-text" translatable="yes" comments="http://man7.org/linux/man-pages/man7/tcp.7.html">Amount of milliseconds to attempt acknowledging data before closing the corresponding TCP connection forcibly.</property>
                         <property name="margin-start">6</property>
@@ -1755,7 +1640,6 @@ It changes the background colour of connection names in the Remmina connection t
         </child>
         <child type="tab">
           <object class="GtkLabel" id="label_tab_ssh">
-            <property name="visible">True</property>
             <property name="can-focus">False</property>
             <property name="halign">start</property>
             <property name="label" translatable="yes">SSH options</property>
@@ -1763,26 +1647,22 @@ It changes the background colour of connection names in the Remmina connection t
         </child>
         <child>
           <object class="GtkScrolledWindow" id="scrolled_security">
-            <property name="visible">True</property>
             <property name="can-focus">True</property>
             <!-- <property name="shadow-type">in</property> -->
             <child>
               <object class="GtkViewport">
-                <property name="visible">True</property>
                 <property name="can-focus">True</property>
                 <property name="focusable">True</property>
                 <property name="tooltip-text" translatable="yes">Time in seconds before Remmina will lock the session and asks for a password again. Default: 300 Seconds.</property>
                 <child>
                   <!-- n-columns=2 n-rows=8 -->
                   <object class="GtkGrid">
-                    <property name="visible">True</property>
                     <property name="can-focus">True</property>
                     <property name="focusable">True</property>
                     <property name="halign">start</property>
                     <property name="valign">start</property>
                     <child>
                       <object class="GtkLabel" id="label_security_use_primary_password">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="tooltip-text" translatable="yes">Set and use a secret key to protect Remmina from unauthorized use.</property>
                         <property name="halign">start</property>
@@ -1798,7 +1678,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkSwitch" id="switch_security_use_primary_password">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="tooltip-text" translatable="yes">Use secret key authentication for some widgets</property>
                         <property name="halign">start</property>
@@ -1815,7 +1694,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_security_lock_interval">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="valign">center</property>
@@ -1829,7 +1707,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkEntry" id="unlock_timeout">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="tooltip-text" translatable="yes">Number of seconds to keep password valid for</property>
                         <property name="valign">center</property>
@@ -1846,7 +1723,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_security_lock_connection">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="tooltip-text" translatable="yes">Enter your Remmina password to connect</property>
                         <property name="halign">start</property>
@@ -1861,7 +1737,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_security_lock_edit">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="tooltip-text" translatable="yes">Creation, editing, copying, and deletions require the Remmina password</property>
                         <property name="halign">start</property>
@@ -1876,7 +1751,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_security_lock_view_passwords">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="tooltip-text" translatable="yes">Enter your Remmina password to view passwords</property>
                         <property name="halign">start</property>
@@ -1891,7 +1765,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkSwitch" id="switch_security_lock_connect">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="halign">start</property>
                         <property name="valign">center</property>
@@ -1905,7 +1778,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkSwitch" id="switch_security_lock_edit">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="halign">start</property>
                         <property name="valign">center</property>
@@ -1919,7 +1791,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkSwitch" id="switch_security_lock_view_passwords">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="halign">start</property>
                         <property name="valign">center</property>
@@ -1933,7 +1804,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkLabel">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="valign">center</property>
@@ -1947,7 +1817,6 @@ It changes the background colour of connection names in the Remmina connection t
                     </child>
                     <child>
                       <object class="GtkDropDown" id="dropdown_security_enc_method">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="tooltip-text" translatable="yes">These are the encryption methods used by Remmina to store passwords.
 
@@ -1974,7 +1843,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_security_enable_audit">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="valign">center</property>
@@ -1989,7 +1857,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkSwitch" id="switch_security_audit">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="halign">start</property>
                         <property name="valign">center</property>
@@ -2003,7 +1870,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_security_trust_fingerprints">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="tooltip-text" translatable="yes">Automatically accept all fingerprints and certificates</property>
                         <property name="halign">start</property>
@@ -2019,7 +1885,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkSwitch" id="switch_security_trust_all">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="halign">start</property>
                         <property name="valign">center</property>
@@ -2039,7 +1904,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
         </child>
         <child type="tab">
           <object class="GtkLabel" id="label_tab_security">
-            <property name="visible">True</property>
             <property name="can-focus">False</property>
             <property name="halign">start</property>
             <property name="label" translatable="yes">Security</property>
@@ -2047,25 +1911,21 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
         </child>
         <child>
           <object class="GtkScrolledWindow" id="scrolled_terminal">
-            <property name="visible">True</property>
             <property name="can-focus">True</property>
             <!-- <property name="shadow-type">in</property> -->
             <child>
               <object class="GtkViewport">
-                <property name="visible">True</property>
                 <property name="can-focus">True</property>
                 <property name="focusable">True</property>
                 <child>
                   <!-- n-columns=9 n-rows=18 -->
                   <object class="GtkGrid" id="grid_terminal">
-                    <property name="visible">True</property>
                     <property name="can-focus">True</property>
                     <property name="focusable">True</property>
                     <property name="row-spacing">5</property>
                     <property name="column-spacing">7</property>
                     <child>
                       <object class="GtkLabel" id="label_terminal_font">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -2079,7 +1939,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_terminal_scrollback_lines">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -2093,7 +1952,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     <child>
                       <object class="GtkFontButton" id="fontbutton_terminal_font">
                         <!-- <property name="width-request">200</property> -->
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
@@ -2112,7 +1970,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkEntry" id="entry_scrollback_lines">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="halign">start</property>
                         <property name="margin-start">6</property>
@@ -2127,7 +1984,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_keyboard_copy">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -2140,7 +1996,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_keyboard_select_all">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -2154,7 +2009,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     <child>
                       <object class="GtkButton" id="button_keyboard_copy">
                         <property name="label">Copy</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="tooltip-text" translatable="yes">(Host key+)</property>
@@ -2171,7 +2025,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     <child>
                       <object class="GtkButton" id="button_keyboard_select_all">
                         <property name="label">Select_all</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="tooltip-text" translatable="yes">(Host key+)</property>
@@ -2187,7 +2040,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkLabel">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -2200,7 +2052,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkSwitch" id="switch_terminal_font_system">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="halign">start</property>
                         <property name="margin-start">6</property>
@@ -2213,7 +2064,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkSwitch" id="switch_terminal_bold">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="tooltip-text" translatable="yes">Selecting “SGR 1” also switches to the bright counterparts of the first 8 palette colours (in addition to making text bold).</property>
                         <property name="halign">start</property>
@@ -2226,7 +2076,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkLabel">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -2239,7 +2088,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_color_chooser">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -2253,7 +2101,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkButton" id="button_term_cs">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="tooltip-text" translatable="yes">Choose a colour scheme file. Usually available in /usr/share/remmina/theme. https://github.com/mbadolato/iTerm2-Color-Schemes has more details.</property>
                         <property name="margin-start">6</property>
@@ -2273,7 +2120,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
 
                     <child>
                       <object class="GtkLabel" id="label_color_file_remover">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -2287,7 +2133,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkButton" id="button_term_cs_remover">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="margin-start">6</property>
                         <property name="margin-end">18</property>
@@ -2302,7 +2147,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_terminal_bright_colors">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -2315,7 +2159,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkColorButton" id="colorbutton_color8">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="halign">start</property>
@@ -2330,7 +2173,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkColorButton" id="colorbutton_color9">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
@@ -2344,7 +2186,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkColorButton" id="colorbutton_color10">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
@@ -2358,7 +2199,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkColorButton" id="colorbutton_color11">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
@@ -2372,7 +2212,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkColorButton" id="colorbutton_color12">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="halign">start</property>
@@ -2387,7 +2226,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkColorButton" id="colorbutton_color13">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
@@ -2401,7 +2239,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkColorButton" id="colorbutton_color14">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
@@ -2415,7 +2252,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkColorButton" id="colorbutton_color15">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
@@ -2429,7 +2265,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkColorButton" id="colorbutton_color0">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="halign">start</property>
@@ -2444,7 +2279,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkColorButton" id="colorbutton_color1">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
@@ -2458,7 +2292,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkColorButton" id="colorbutton_color2">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
@@ -2472,7 +2305,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkColorButton" id="colorbutton_color3">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
@@ -2486,7 +2318,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkColorButton" id="colorbutton_color4">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="halign">start</property>
@@ -2501,7 +2332,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkColorButton" id="colorbutton_color5">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
@@ -2515,7 +2345,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkColorButton" id="colorbutton_color6">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
@@ -2529,7 +2358,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkColorButton" id="colorbutton_color7">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="margin-start">6</property>
@@ -2543,7 +2371,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_terminal_normal_colors">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -2556,7 +2383,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_terminal_cursor_color">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -2569,7 +2395,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkColorButton" id="colorbutton_cursor">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="halign">start</property>
@@ -2584,7 +2409,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_terminal_background">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -2597,7 +2421,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkColorButton" id="colorbutton_background">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="halign">start</property>
@@ -2612,7 +2435,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkColorButton" id="colorbutton_foreground">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="halign">start</property>
@@ -2627,7 +2449,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_terminal_foreground">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -2640,7 +2461,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_terminal_increase_font">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -2655,7 +2475,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     <child>
                       <object class="GtkButton" id="button_keyboard_increase_font">
                         <property name="label">Increase</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="tooltip-text" translatable="yes">(Host key+)</property>
@@ -2671,7 +2490,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_keyboard_search_text">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -2685,7 +2503,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     <child>
                       <object class="GtkButton" id="button_keyboard_search_text">
                         <property name="label">Search</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="tooltip-text" translatable="yes">(Host key+)</property>
@@ -2701,7 +2518,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_terminal_bold_color">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -2714,7 +2530,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkColorButton" id="colorbutton_colorBD">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="halign">start</property>
@@ -2729,7 +2544,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_terminal_highlight">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -2742,7 +2556,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_terminal_highlight_foreground">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -2755,7 +2568,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkLabel" id="label_terminal_cursor_foregorund">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
@@ -2768,7 +2580,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkColorButton" id="colorbutton_highlight">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="halign">start</property>
@@ -2783,7 +2594,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkColorButton" id="colorbutton_highlight_foreground">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="halign">start</property>
@@ -2798,7 +2608,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     </child>
                     <child>
                       <object class="GtkColorButton" id="colorbutton_cursor_foreground">
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="halign">start</property>
@@ -2814,7 +2623,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     <child>
                       <object class="GtkButton" id="button_keyboard_decrease_font">
                         <property name="label">Decrease</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="tooltip-text" translatable="yes">(Host key+)</property>
@@ -2831,7 +2639,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
                     <child>
                       <object class="GtkButton" id="button_keyboard_paste">
                         <property name="label">Paste</property>
-                        <property name="visible">True</property>
                         <property name="can-focus">True</property>
                         <property name="receives-default">True</property>
                         <property name="tooltip-text" translatable="yes">(Host key+)</property>
@@ -2853,7 +2660,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
         </child>
         <child type="tab">
           <object class="GtkLabel" id="label_tab_terminal">
-            <property name="visible">True</property>
             <property name="can-focus">False</property>
             <property name="halign">start</property>
             <property name="label" translatable="yes">Terminal</property>
@@ -2863,7 +2669,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
     </child>
     <child type="titlebar">
       <object class="GtkHeaderBar">
-        <property name="visible">True</property>
         <property name="can-focus">False</property>
         <!-- <property name="title" translatable="yes">Remmina Preferences</property> -->
         <!-- <property name="show-close-button">True</property> -->
@@ -2871,7 +2676,6 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
           <object class="GtkButton" id="button_close">
             <property name="label" translatable="yes">Close</property>
             <!-- <property name="use-action-appearance">True</property> -->
-            <property name="visible">True</property>
             <property name="can-focus">True</property>
             <property name="receives-default">True</property>
             <property name="halign">start</property>

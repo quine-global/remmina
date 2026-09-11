@@ -55,13 +55,11 @@
 
         <child>
           <object class="GtkGrid" id="grid_content">
-            <property name="visible">True</property>
             <property name="can_focus">True</property>
             <property name="row_spacing">5</property>
             <property name="column_spacing">7</property>
             <child>
               <object class="GtkButton" id="button_down">
-                <property name="visible">True</property>
                 <property name="can_focus">True</property>
                 <property name="receives_default">True</property>
                 <property name="tooltip_text" translatable="yes">Move down</property>
@@ -72,7 +70,6 @@
                 </layout>
                 <child>
                   <object class="GtkImage" id="image_down">
-                    <property name="visible">True</property>
                     <property name="can_focus">False</property>
                     <property name="icon_name">go-down</property>
                                  
@@ -83,7 +80,6 @@
             </child>
             <child>
               <object class="GtkButton" id="button_up">
-                <property name="visible">True</property>
                 <property name="can_focus">True</property>
                 <property name="receives_default">True</property>
                 <property name="tooltip_text" translatable="yes">Move up</property>
@@ -94,7 +90,6 @@
                 </layout>
                 <child>
                   <object class="GtkImage" id="image_up">
-                    <property name="visible">True</property>
                     <property name="can_focus">False</property>
                     <property name="icon_name">go-up</property>
                   </object>
@@ -104,7 +99,6 @@
             </child>
             <child>
               <object class="GtkButton" id="button_remove">
-                <property name="visible">True</property>
                 <property name="can_focus">True</property>
                 <property name="receives_default">True</property>
                 <property name="tooltip_text" translatable="yes">_Remove</property>
@@ -115,7 +109,6 @@
                 </layout>
                 <child>
                   <object class="GtkImage" id="image_remove">
-                    <property name="visible">True</property>
                     <property name="can_focus">False</property>
                     <property name="icon_name">list-remove</property>
                   </object>
@@ -125,7 +118,6 @@
             </child>
             <child>
               <object class="GtkButton" id="button_add">
-                <property name="visible">True</property>
                 <property name="can_focus">True</property>
                 <property name="receives_default">True</property>
                 <property name="tooltip_text" translatable="yes">Add</property>
@@ -136,7 +128,6 @@
                 </layout>
                 <child>
                   <object class="GtkImage" id="image_add">
-                    <property name="visible">True</property>
                     <property name="can_focus">False</property>
                     <property name="icon_name">list-add</property>
                   </object>
@@ -158,7 +149,6 @@
             </child>
             <child>
               <object class="GtkScrolledWindow" id="scrolledwindow_items">
-                <property name="visible">True</property>
                 <property name="can_focus">True</property>
                 <property name="hexpand">True</property>
                 <property name="vexpand">True</property>
@@ -169,7 +159,6 @@
                 </layout>
                 <child>
                   <object class="GtkTreeView" id="treeview_items">
-                    <property name="visible">True</property>
                     <property name="can_focus">True</property>
                     <property name="model">liststore_items</property>
                     <property name="headers_visible">False</property>
@@ -184,7 +173,6 @@
                         <property name="title">Information</property>
                         <child>
                           <object class="GtkCellRendererText" id="cellrenderertext_item1">
-                            <property name="visible">False</property>
                             <property name="editable">True</property>
                             <signal name="edited" handler="remmina_string_list_on_cell_edited" swapped="no"/>
                           </object>
@@ -211,7 +199,6 @@
             </child>
             <child>
               <object class="GtkLabel" id="label_placeholder">
-                <property name="visible">True</property>
                 <property name="can_focus">False</property>
                 <property name="vexpand">True</property>
               </object>

@@ -36,18 +36,15 @@ Author: Antenore Gatta
         <property name="spacing">2</property>
         <child>
           <object class="GtkBox">
-            <property name="visible">True</property>
             <property name="can-focus">True</property>
             <property name="orientation">vertical</property>
             <child>
               <!-- n-columns=2 n-rows=1 -->
               <object class="GtkGrid">
-                <property name="visible">True</property>
                 <property name="can-focus">True</property>
                 <property name="vexpand">True</property>
                 <child>
                   <object class="GtkLabel">
-                    <property name="visible">True</property>
                     <property name="can-focus">False</property>
                     <property name="halign">end</property>
                     <property name="valign">center</property>
@@ -60,7 +57,6 @@ Author: Antenore Gatta
                 </child>
                 <child>
                   <object class="GtkEntry" id="entry_unlock">
-                    <property name="visible">True</property>
                     <property name="can-focus">True</property>
                     <property name="tooltip-text" translatable="yes">Master password</property>
                     <property name="halign">start</property>
@@ -83,7 +79,6 @@ Author: Antenore Gatta
          <child>
               <object class="GtkButton" id="button_unlock_cancel">
                 <property name="label" translatable="yes">Cancel</property>
-                <property name="visible">True</property>
                 <property name="can-focus">True</property>
                 <property name="receives-default">True</property>
               </object>
@@ -91,7 +86,6 @@ Author: Antenore Gatta
             <child>
               <object class="GtkButton" id="button_unlock">
                 <property name="label" translatable="yes">Unlock</property>
-                <property name="visible">True</property>
                 <property name="can-focus">True</property>
                 <property name="receives-default">True</property>
                 <property name="margin-start">6</property>

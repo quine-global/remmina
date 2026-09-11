@@ -21,42 +21,27 @@
             <child>
               <object class="GtkButton" id="rmsnap_button_close">
                 <property name="label" translatable="yes">Close</property>
-                <property name="visible">True</property>
                 <property name="can-focus">True</property>
                 <property name="receives-default">True</property>
               </object>
-              <packing>
-                <property name="expand">True</property>
-                <property name="fill">True</property>
-                <property name="position">0</property>
-              </packing>
             </child>
           </object>
-          <packing>
-            <property name="expand">False</property>
-            <property name="fill">False</property>
-            <property name="position">0</property>
-          </packing>
         </child>
         <child>
           <object class="GtkBox">
-            <property name="visible">True</property>
             <property name="can-focus">False</property>
             <property name="orientation">vertical</property>
             <child>
               <object class="GtkScrolledWindow">
-                <property name="visible">True</property>
                 <property name="can-focus">True</property>
                 <property name="receives-default">True</property>
                 <property name="shadow-type">in</property>
                 <property name="min-content-height">180</property>
                 <child>
                   <object class="GtkViewport">
-                    <property name="visible">True</property>
                     <property name="can-focus">False</property>
                     <child>
                       <object class="GtkLabel" id="rmsnap_label">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="margin-start">18</property>
                         <property name="margin-end">18</property>
@@ -77,33 +62,24 @@ Some Remmina functions need to be set up to work properly.
                   </object>
                 </child>
               </object>
-              <packing>
-                <property name="expand">False</property>
-                <property name="fill">True</property>
-                <property name="position">0</property>
-              </packing>
             </child>
             <child>
               <object class="GtkFrame">
-                <property name="visible">True</property>
                 <property name="can-focus">False</property>
                 <property name="label-xalign">0.5</property>
                 <property name="shadow-type">in</property>
                 <child>
                   <object class="GtkAlignment">
-                    <property name="visible">True</property>
                     <property name="can-focus">False</property>
                     <property name="left-padding">12</property>
                     <child>
                       <object class="GtkBox">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="margin-top">6</property>
                         <property name="margin-bottom">6</property>
                         <property name="orientation">vertical</property>
                         <child>
                           <object class="GtkLabel" id="rmsnap_perms_label">
-                            <property name="visible">True</property>
                             <property name="can-focus">False</property>
                             <property name="margin-top">6</property>
                             <property name="margin-bottom">6</property>
@@ -112,15 +88,9 @@ Some Remmina functions need to be set up to work properly.
                             <property name="wrap-mode">word-char</property>
                             <property name="lines">6</property>
                           </object>
-                          <packing>
-                            <property name="expand">True</property>
-                            <property name="fill">True</property>
-                            <property name="position">0</property>
-                          </packing>
                         </child>
                         <child>
                           <object class="GtkLabel" id="label2">
-                            <property name="visible">True</property>
                             <property name="can-focus">False</property>
                             <property name="margin-top">6</property>
                             <property name="margin-bottom">6</property>
@@ -136,11 +106,6 @@ sudo snap connect remmina:ssh-public-keys :ssh-public-keys</property>
                               <attribute name="font-desc" value="Monospace 10"/>
                             </attributes>
                           </object>
-                          <packing>
-                            <property name="expand">False</property>
-                            <property name="fill">True</property>
-                            <property name="position">1</property>
-                          </packing>
                         </child>
                       </object>
                     </child>
@@ -148,7 +113,6 @@ sudo snap connect remmina:ssh-public-keys :ssh-public-keys</property>
                 </child>
                 <child type="label">
                   <object class="GtkLabel">
-                    <property name="visible">True</property>
                     <property name="can-focus">False</property>
                     <property name="margin-top">6</property>
                     <property name="margin-bottom">6</property>
@@ -157,31 +121,22 @@ sudo snap connect remmina:ssh-public-keys :ssh-public-keys</property>
                   </object>
                 </child>
               </object>
-              <packing>
-                <property name="expand">False</property>
-                <property name="fill">True</property>
-                <property name="position">1</property>
-              </packing>
             </child>
             <child>
               <object class="GtkFrame">
-                <property name="visible">True</property>
                 <property name="can-focus">False</property>
                 <property name="label-xalign">0.5</property>
                 <property name="shadow-type">in</property>
                 <child>
                   <object class="GtkAlignment">
-                    <property name="visible">True</property>
                     <property name="can-focus">False</property>
                     <property name="left-padding">12</property>
                     <child>
                       <!-- n-columns=3 n-rows=2 -->
                       <object class="GtkGrid">
-                        <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <child>
                           <object class="GtkLabel">
-                            <property name="visible">True</property>
                             <property name="can-focus">False</property>
                             <property name="halign">start</property>
                             <property name="margin-start">6</property>
@@ -193,15 +148,9 @@ sudo snap connect remmina:ssh-public-keys :ssh-public-keys</property>
                             <property name="wrap">True</property>
                             <property name="wrap-mode">word-char</property>
                           </object>
-                          <packing>
-                            <property name="left-attach">0</property>
-                            <property name="top-attach">0</property>
-                            <property name="width">3</property>
-                          </packing>
                         </child>
                         <child>
                           <object class="GtkLabel">
-                            <property name="visible">True</property>
                             <property name="can-focus">False</property>
                             <property name="halign">start</property>
                             <property name="margin-start">6</property>
@@ -210,15 +159,10 @@ sudo snap connect remmina:ssh-public-keys :ssh-public-keys</property>
                             <property name="margin-bottom">6</property>
                             <property name="label" translatable="yes">Change where Remmina profiles are stored</property>
                           </object>
-                          <packing>
-                            <property name="left-attach">0</property>
-                            <property name="top-attach">1</property>
-                          </packing>
                         </child>
                         <child>
                           <object class="GtkButton">
                             <property name="label">gtk-preferences</property>
-                            <property name="visible">True</property>
                             <property name="can-focus">True</property>
                             <property name="receives-default">True</property>
                             <property name="halign">end</property>
@@ -229,11 +173,6 @@ sudo snap connect remmina:ssh-public-keys :ssh-public-keys</property>
                             <property name="use-stock">True</property>
                             <signal name="clicked" handler="remmina_main_on_action_application_preferences" swapped="no"/>
                           </object>
-                          <packing>
-                            <property name="left-attach">1</property>
-                            <property name="top-attach">1</property>
-                            <property name="width">2</property>
-                          </packing>
                         </child>
                       </object>
                     </child>
@@ -241,7 +180,6 @@ sudo snap connect remmina:ssh-public-keys :ssh-public-keys</property>
                 </child>
                 <child type="label">
                   <object class="GtkLabel">
-                    <property name="visible">True</property>
                     <property name="can-focus">False</property>
                     <property name="margin-start">6</property>
                     <property name="margin-end">6</property>
@@ -252,16 +190,10 @@ sudo snap connect remmina:ssh-public-keys :ssh-public-keys</property>
                   </object>
                 </child>
               </object>
-              <packing>
-                <property name="expand">False</property>
-                <property name="fill">True</property>
-                <property name="position">2</property>
-              </packing>
             </child>
             <child>
               <object class="GtkCheckButton" id="dontshowagain">
                 <property name="label" translatable="yes">Do not show this message again</property>
-                <property name="visible">True</property>
                 <property name="can-focus">True</property>
                 <property name="receives-default">False</property>
                 <property name="halign">start</property>
@@ -271,18 +203,8 @@ sudo snap connect remmina:ssh-public-keys :ssh-public-keys</property>
                 <property name="margin-bottom">6</property>
                 <!-- <property name="draw-indicator">True</property> -->
               </object>
-              <packing>
-                <property name="expand">False</property>
-                <property name="fill">True</property>
-                <property name="position">3</property>
-              </packing>
             </child>
           </object>
-          <packing>
-            <property name="expand">False</property>
-            <property name="fill">True</property>
-            <property name="position">1</property>
-          </packing>
         </child>
       </object>
     </child>
