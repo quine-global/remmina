@@ -139,6 +139,45 @@ void remmina_pref_on_choose_path_clicked(GtkWidget *widget, gpointer user_data)
 	g_object_unref(dialog);
 }
 
+static void remmina_pref_dialog_update_color_buttons(void)
+{
+	TRACE_CALL(__func__);
+	GdkRGBA color;
+
+	if (!remmina_pref_dialog)
+		return;
+
+#define SET_COLOR(btn, str) \
+	do { gdk_rgba_parse(&color, (str)); \
+	     gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->btn), &color); } while (0)
+
+	SET_COLOR(colorbutton_foreground,           remmina_pref.color_pref.foreground);
+	SET_COLOR(colorbutton_background,           remmina_pref.color_pref.background);
+	SET_COLOR(colorbutton_cursor,               remmina_pref.color_pref.cursor);
+	SET_COLOR(colorbutton_cursor_foreground,    remmina_pref.color_pref.cursor_foreground);
+	SET_COLOR(colorbutton_highlight,            remmina_pref.color_pref.highlight);
+	SET_COLOR(colorbutton_highlight_foreground, remmina_pref.color_pref.highlight_foreground);
+	SET_COLOR(colorbutton_colorBD,              remmina_pref.color_pref.colorBD);
+	SET_COLOR(colorbutton_color0,               remmina_pref.color_pref.color0);
+	SET_COLOR(colorbutton_color1,               remmina_pref.color_pref.color1);
+	SET_COLOR(colorbutton_color2,               remmina_pref.color_pref.color2);
+	SET_COLOR(colorbutton_color3,               remmina_pref.color_pref.color3);
+	SET_COLOR(colorbutton_color4,               remmina_pref.color_pref.color4);
+	SET_COLOR(colorbutton_color5,               remmina_pref.color_pref.color5);
+	SET_COLOR(colorbutton_color6,               remmina_pref.color_pref.color6);
+	SET_COLOR(colorbutton_color7,               remmina_pref.color_pref.color7);
+	SET_COLOR(colorbutton_color8,               remmina_pref.color_pref.color8);
+	SET_COLOR(colorbutton_color9,               remmina_pref.color_pref.color9);
+	SET_COLOR(colorbutton_color10,              remmina_pref.color_pref.color10);
+	SET_COLOR(colorbutton_color11,              remmina_pref.color_pref.color11);
+	SET_COLOR(colorbutton_color12,              remmina_pref.color_pref.color12);
+	SET_COLOR(colorbutton_color13,              remmina_pref.color_pref.color13);
+	SET_COLOR(colorbutton_color14,              remmina_pref.color_pref.color14);
+	SET_COLOR(colorbutton_color15,              remmina_pref.color_pref.color15);
+
+#undef SET_COLOR
+}
+
 static void
 remmina_pref_on_choose_colour_response (GObject *gobject, GAsyncResult *result, gpointer data)
 {
@@ -179,7 +218,13 @@ remmina_pref_on_choose_colour_response (GObject *gobject, GAsyncResult *result, 
 			    NULL,
 			    NULL,
 			    NULL);
-
+		// Persist the chosen theme file path so it survives dialog close/reopen.
+		g_free(remmina_pref.color_file);
+		remmina_pref.color_file = g_strdup(sourcepath);
+		// Reload color preferences from the newly installed theme file
+		// and update the swatches immediately so the user sees the new palette.
+		remmina_pref_init();
+		remmina_pref_dialog_update_color_buttons();
 	}
 	g_free(remmina_dir);
 	g_free(destpath);
@@ -410,54 +455,59 @@ void remmina_pref_on_dialog_destroy(GtkWidget *widget, gpointer user_data)
 	if (gtk_switch_get_active(GTK_SWITCH(remmina_pref_dialog->switch_terminal_font_system)))
 		remmina_pref.vte_font = NULL;
 	else
-		remmina_pref.vte_font = g_strdup(gtk_font_chooser_get_font(GTK_FONT_CHOOSER(remmina_pref_dialog->fontbutton_terminal_font)));
+		remmina_pref.vte_font = pango_font_description_to_string(
+				gtk_font_dialog_button_get_font_desc(GTK_FONT_DIALOG_BUTTON(remmina_pref_dialog->fontbutton_terminal_font)));
 	remmina_pref.vte_allow_bold_text = gtk_switch_get_active(GTK_SWITCH(remmina_pref_dialog->switch_terminal_bold));
-	//remmina_pref.color_file = gtk_file_chooser_get_filename(remmina_pref_dialog->button_term_cs); TODO gtk4
-	gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_foreground), &color);
+	const gchar *cs_label = gtk_button_get_label(GTK_BUTTON(remmina_pref_dialog->button_term_cs));
+	if (cs_label && g_file_test(cs_label, G_FILE_TEST_IS_REGULAR)) {
+		g_free(remmina_pref.color_file);
+		remmina_pref.color_file = g_strdup(cs_label);
+	}
+	color = *gtk_color_dialog_button_get_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_foreground));
 	remmina_pref.color_pref.foreground = gdk_rgba_to_string(&color);
-	gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_background), &color);
+	color = *gtk_color_dialog_button_get_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_background));
 	remmina_pref.color_pref.background = gdk_rgba_to_string(&color);
-	gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_cursor), &color);
+	color = *gtk_color_dialog_button_get_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_cursor));
 	remmina_pref.color_pref.cursor = gdk_rgba_to_string(&color);
-	gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_cursor_foreground), &color);
+	color = *gtk_color_dialog_button_get_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_cursor_foreground));
 	remmina_pref.color_pref.cursor_foreground = gdk_rgba_to_string(&color);
-	gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_highlight), &color);
+	color = *gtk_color_dialog_button_get_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_highlight));
 	remmina_pref.color_pref.highlight = gdk_rgba_to_string(&color);
-	gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_highlight_foreground), &color);
+	color = *gtk_color_dialog_button_get_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_highlight_foreground));
 	remmina_pref.color_pref.highlight_foreground = gdk_rgba_to_string(&color);
-	gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_colorBD), &color);
+	color = *gtk_color_dialog_button_get_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_colorBD));
 	remmina_pref.color_pref.colorBD = gdk_rgba_to_string(&color);
-	gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color0), &color);
+	color = *gtk_color_dialog_button_get_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color0));
 	remmina_pref.color_pref.color0 = gdk_rgba_to_string(&color);
-	gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color1), &color);
+	color = *gtk_color_dialog_button_get_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color1));
 	remmina_pref.color_pref.color1 = gdk_rgba_to_string(&color);
-	gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color2), &color);
+	color = *gtk_color_dialog_button_get_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color2));
 	remmina_pref.color_pref.color2 = gdk_rgba_to_string(&color);
-	gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color3), &color);
+	color = *gtk_color_dialog_button_get_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color3));
 	remmina_pref.color_pref.color3 = gdk_rgba_to_string(&color);
-	gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color4), &color);
+	color = *gtk_color_dialog_button_get_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color4));
 	remmina_pref.color_pref.color4 = gdk_rgba_to_string(&color);
-	gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color5), &color);
+	color = *gtk_color_dialog_button_get_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color5));
 	remmina_pref.color_pref.color5 = gdk_rgba_to_string(&color);
-	gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color6), &color);
+	color = *gtk_color_dialog_button_get_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color6));
 	remmina_pref.color_pref.color6 = gdk_rgba_to_string(&color);
-	gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color7), &color);
+	color = *gtk_color_dialog_button_get_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color7));
 	remmina_pref.color_pref.color7 = gdk_rgba_to_string(&color);
-	gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color8), &color);
+	color = *gtk_color_dialog_button_get_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color8));
 	remmina_pref.color_pref.color8 = gdk_rgba_to_string(&color);
-	gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color9), &color);
+	color = *gtk_color_dialog_button_get_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color9));
 	remmina_pref.color_pref.color9 = gdk_rgba_to_string(&color);
-	gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color10), &color);
+	color = *gtk_color_dialog_button_get_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color10));
 	remmina_pref.color_pref.color10 = gdk_rgba_to_string(&color);
-	gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color11), &color);
+	color = *gtk_color_dialog_button_get_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color11));
 	remmina_pref.color_pref.color11 = gdk_rgba_to_string(&color);
-	gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color12), &color);
+	color = *gtk_color_dialog_button_get_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color12));
 	remmina_pref.color_pref.color12 = gdk_rgba_to_string(&color);
-	gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color13), &color);
+	color = *gtk_color_dialog_button_get_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color13));
 	remmina_pref.color_pref.color13 = gdk_rgba_to_string(&color);
-	gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color14), &color);
+	color = *gtk_color_dialog_button_get_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color14));
 	remmina_pref.color_pref.color14 = gdk_rgba_to_string(&color);
-	gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color15), &color);
+	color = *gtk_color_dialog_button_get_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color15));
 	remmina_pref.color_pref.color15 = gdk_rgba_to_string(&color);
 	remmina_pref.vte_lines = atoi(gtk_editable_get_text(GTK_EDITABLE(remmina_pref_dialog->entry_scrollback_lines)));
 	remmina_pref.vte_shortcutkey_copy = remmina_key_chooser_get_keyval(gtk_button_get_label(remmina_pref_dialog->button_keyboard_copy));
@@ -637,9 +687,11 @@ static void remmina_pref_dialog_init(gboolean load_plugins)
 	if (!(remmina_pref.vte_font && remmina_pref.vte_font[0]))
 		gtk_switch_set_active(GTK_SWITCH(remmina_pref_dialog->switch_terminal_font_system), TRUE);
 	if (remmina_pref.vte_font && remmina_pref.vte_font[0]) {
-		gtk_font_chooser_set_font(GTK_FONT_CHOOSER(remmina_pref_dialog->fontbutton_terminal_font), remmina_pref.vte_font);
+		g_autoptr(PangoFontDescription) font_desc = pango_font_description_from_string(remmina_pref.vte_font);
+		gtk_font_dialog_button_set_font_desc(GTK_FONT_DIALOG_BUTTON(remmina_pref_dialog->fontbutton_terminal_font), font_desc);
 	} else {
-		gtk_font_chooser_set_font(GTK_FONT_CHOOSER(remmina_pref_dialog->fontbutton_terminal_font), "Monospace 12");
+		g_autoptr(PangoFontDescription) font_desc = pango_font_description_from_string("Monospace 12");
+		gtk_font_dialog_button_set_font_desc(GTK_FONT_DIALOG_BUTTON(remmina_pref_dialog->fontbutton_terminal_font), font_desc);
 		gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->fontbutton_terminal_font), FALSE);
 	}
 	gtk_switch_set_active(GTK_SWITCH(remmina_pref_dialog->switch_terminal_bold), remmina_pref.vte_allow_bold_text);
@@ -661,56 +713,56 @@ static void remmina_pref_dialog_init(gboolean load_plugins)
 
 	/* Foreground color option */
 	gdk_rgba_parse(&color, remmina_pref.color_pref.foreground);
-	gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_foreground), &color);
+	gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_foreground), &color);
 	/* Background color option */
 	gdk_rgba_parse(&color, remmina_pref.color_pref.background);
-	gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_background), &color);
+	gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_background), &color);
 	/* Cursor color option */
 	gdk_rgba_parse(&color, remmina_pref.color_pref.cursor);
-	gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_cursor), &color);
+	gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_cursor), &color);
 	gdk_rgba_parse(&color, remmina_pref.color_pref.cursor_foreground);
-	gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_cursor_foreground), &color);
+	gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_cursor_foreground), &color);
 	/* Highlight color option */
 	gdk_rgba_parse(&color, remmina_pref.color_pref.highlight);
-	gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_highlight), &color);
+	gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_highlight), &color);
 	gdk_rgba_parse(&color, remmina_pref.color_pref.highlight_foreground);
-	gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_highlight_foreground), &color);
+	gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_highlight_foreground), &color);
 	/* Bold color option */
 	gdk_rgba_parse(&color, remmina_pref.color_pref.colorBD);
-	gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_colorBD), &color);
+	gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_colorBD), &color);
 	/* 16 colors */
 	gdk_rgba_parse(&color, remmina_pref.color_pref.color0);
-	gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color0), &color);
+	gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color0), &color);
 	gdk_rgba_parse(&color, remmina_pref.color_pref.color1);
-	gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color1), &color);
+	gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color1), &color);
 	gdk_rgba_parse(&color, remmina_pref.color_pref.color2);
-	gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color2), &color);
+	gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color2), &color);
 	gdk_rgba_parse(&color, remmina_pref.color_pref.color3);
-	gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color3), &color);
+	gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color3), &color);
 	gdk_rgba_parse(&color, remmina_pref.color_pref.color4);
-	gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color4), &color);
+	gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color4), &color);
 	gdk_rgba_parse(&color, remmina_pref.color_pref.color5);
-	gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color5), &color);
+	gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color5), &color);
 	gdk_rgba_parse(&color, remmina_pref.color_pref.color6);
-	gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color6), &color);
+	gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color6), &color);
 	gdk_rgba_parse(&color, remmina_pref.color_pref.color7);
-	gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color7), &color);
+	gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color7), &color);
 	gdk_rgba_parse(&color, remmina_pref.color_pref.color8);
-	gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color8), &color);
+	gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color8), &color);
 	gdk_rgba_parse(&color, remmina_pref.color_pref.color9);
-	gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color9), &color);
+	gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color9), &color);
 	gdk_rgba_parse(&color, remmina_pref.color_pref.color10);
-	gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color10), &color);
+	gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color10), &color);
 	gdk_rgba_parse(&color, remmina_pref.color_pref.color11);
-	gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color11), &color);
+	gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color11), &color);
 	gdk_rgba_parse(&color, remmina_pref.color_pref.color12);
-	gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color12), &color);
+	gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color12), &color);
 	gdk_rgba_parse(&color, remmina_pref.color_pref.color13);
-	gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color13), &color);
+	gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color13), &color);
 	gdk_rgba_parse(&color, remmina_pref.color_pref.color14);
-	gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color14), &color);
+	gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color14), &color);
 	gdk_rgba_parse(&color, remmina_pref.color_pref.color15);
-	gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER(remmina_pref_dialog->colorbutton_color15), &color);
+	gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(remmina_pref_dialog->colorbutton_color15), &color);
 #if defined (HAVE_LIBSSH) && defined (HAVE_LIBVTE)
 #if !VTE_CHECK_VERSION(0, 38, 0)
 	/* Disable color scheme buttons if old version of VTE */
@@ -855,10 +907,8 @@ void remmina_pref_on_color_scheme_removed(GtkWidget *widget, gpointer user_data)
 	destination = g_file_new_for_path(destpath);
 	if (g_file_test(destpath, G_FILE_TEST_IS_REGULAR)) {
 		g_file_delete(destination, NULL, NULL);
-		/* Here we should reinitialize the widget */
 		remmina_pref_init();
-		remmina_pref_dialog_init(FALSE);
-		// gtk_file_chooser_unselect_file(remmina_pref_dialog->button_term_cs, destination);todo gtk4
+		remmina_pref_dialog_update_color_buttons();
 	}
 	g_free(remmina_dir);
 	g_free(destpath);
@@ -959,7 +1009,7 @@ GtkWidget *remmina_pref_dialog_new(gint default_tab, GtkWindow *parent)
 	remmina_pref_dialog->button_keyboard_toolbar = GTK_BUTTON(GET_OBJECT("button_keyboard_toolbar"));
 
 	remmina_pref_dialog->switch_terminal_font_system = GTK_SWITCH(GET_OBJECT("switch_terminal_font_system"));
-	remmina_pref_dialog->fontbutton_terminal_font = GTK_FONT_BUTTON(GET_OBJECT("fontbutton_terminal_font"));
+	remmina_pref_dialog->fontbutton_terminal_font = GTK_FONT_DIALOG_BUTTON(GET_OBJECT("fontbutton_terminal_font"));
 	remmina_pref_dialog->switch_terminal_bold = GTK_SWITCH(GET_OBJECT("switch_terminal_bold"));
 	remmina_pref_dialog->entry_scrollback_lines = GTK_ENTRY(GET_OBJECT("entry_scrollback_lines"));
 	remmina_pref_dialog->button_keyboard_copy = GTK_BUTTON(GET_OBJECT("button_keyboard_copy"));
@@ -969,34 +1019,34 @@ GtkWidget *remmina_pref_dialog_new(gint default_tab, GtkWindow *parent)
 	remmina_pref_dialog->button_keyboard_decrease_font = GTK_BUTTON(GET_OBJECT("button_keyboard_decrease_font"));
 	remmina_pref_dialog->button_keyboard_search_text = GTK_BUTTON(GET_OBJECT("button_keyboard_search_text"));
 	remmina_pref_dialog->label_terminal_foreground = GTK_LABEL(GET_OBJECT("label_terminal_foreground"));
-	remmina_pref_dialog->colorbutton_foreground = GTK_COLOR_BUTTON(GET_OBJECT("colorbutton_foreground"));
+	remmina_pref_dialog->colorbutton_foreground = GTK_COLOR_DIALOG_BUTTON(GET_OBJECT("colorbutton_foreground"));
 	remmina_pref_dialog->label_terminal_background = GTK_LABEL(GET_OBJECT("label_terminal_background"));
-	remmina_pref_dialog->colorbutton_background = GTK_COLOR_BUTTON(GET_OBJECT("colorbutton_background"));
+	remmina_pref_dialog->colorbutton_background = GTK_COLOR_DIALOG_BUTTON(GET_OBJECT("colorbutton_background"));
 	remmina_pref_dialog->label_terminal_cursor_color = GTK_LABEL(GET_OBJECT("label_terminal_cursor_color"));
-	remmina_pref_dialog->colorbutton_cursor = GTK_COLOR_BUTTON(GET_OBJECT("colorbutton_cursor"));
-	remmina_pref_dialog->colorbutton_cursor_foreground = GTK_COLOR_BUTTON(GET_OBJECT("colorbutton_cursor_foreground"));
-	remmina_pref_dialog->colorbutton_highlight = GTK_COLOR_BUTTON(GET_OBJECT("colorbutton_highlight"));
-	remmina_pref_dialog->colorbutton_highlight_foreground = GTK_COLOR_BUTTON(GET_OBJECT("colorbutton_highlight_foreground"));
+	remmina_pref_dialog->colorbutton_cursor = GTK_COLOR_DIALOG_BUTTON(GET_OBJECT("colorbutton_cursor"));
+	remmina_pref_dialog->colorbutton_cursor_foreground = GTK_COLOR_DIALOG_BUTTON(GET_OBJECT("colorbutton_cursor_foreground"));
+	remmina_pref_dialog->colorbutton_highlight = GTK_COLOR_DIALOG_BUTTON(GET_OBJECT("colorbutton_highlight"));
+	remmina_pref_dialog->colorbutton_highlight_foreground = GTK_COLOR_DIALOG_BUTTON(GET_OBJECT("colorbutton_highlight_foreground"));
 	remmina_pref_dialog->label_terminal_bold_color = GTK_LABEL(GET_OBJECT("label_terminal_bold_color"));
-	remmina_pref_dialog->colorbutton_colorBD = GTK_COLOR_BUTTON(GET_OBJECT("colorbutton_colorBD"));
+	remmina_pref_dialog->colorbutton_colorBD = GTK_COLOR_DIALOG_BUTTON(GET_OBJECT("colorbutton_colorBD"));
 	remmina_pref_dialog->label_terminal_normal_colors = GTK_LABEL(GET_OBJECT("label_terminal_normal_colors"));
-	remmina_pref_dialog->colorbutton_color0 = GTK_COLOR_BUTTON(GET_OBJECT("colorbutton_color0"));
-	remmina_pref_dialog->colorbutton_color1 = GTK_COLOR_BUTTON(GET_OBJECT("colorbutton_color1"));
-	remmina_pref_dialog->colorbutton_color2 = GTK_COLOR_BUTTON(GET_OBJECT("colorbutton_color2"));
-	remmina_pref_dialog->colorbutton_color3 = GTK_COLOR_BUTTON(GET_OBJECT("colorbutton_color3"));
-	remmina_pref_dialog->colorbutton_color4 = GTK_COLOR_BUTTON(GET_OBJECT("colorbutton_color4"));
-	remmina_pref_dialog->colorbutton_color5 = GTK_COLOR_BUTTON(GET_OBJECT("colorbutton_color5"));
-	remmina_pref_dialog->colorbutton_color6 = GTK_COLOR_BUTTON(GET_OBJECT("colorbutton_color6"));
-	remmina_pref_dialog->colorbutton_color7 = GTK_COLOR_BUTTON(GET_OBJECT("colorbutton_color7"));
+	remmina_pref_dialog->colorbutton_color0 = GTK_COLOR_DIALOG_BUTTON(GET_OBJECT("colorbutton_color0"));
+	remmina_pref_dialog->colorbutton_color1 = GTK_COLOR_DIALOG_BUTTON(GET_OBJECT("colorbutton_color1"));
+	remmina_pref_dialog->colorbutton_color2 = GTK_COLOR_DIALOG_BUTTON(GET_OBJECT("colorbutton_color2"));
+	remmina_pref_dialog->colorbutton_color3 = GTK_COLOR_DIALOG_BUTTON(GET_OBJECT("colorbutton_color3"));
+	remmina_pref_dialog->colorbutton_color4 = GTK_COLOR_DIALOG_BUTTON(GET_OBJECT("colorbutton_color4"));
+	remmina_pref_dialog->colorbutton_color5 = GTK_COLOR_DIALOG_BUTTON(GET_OBJECT("colorbutton_color5"));
+	remmina_pref_dialog->colorbutton_color6 = GTK_COLOR_DIALOG_BUTTON(GET_OBJECT("colorbutton_color6"));
+	remmina_pref_dialog->colorbutton_color7 = GTK_COLOR_DIALOG_BUTTON(GET_OBJECT("colorbutton_color7"));
 	remmina_pref_dialog->label_terminal_bright_colors = GTK_LABEL(GET_OBJECT("label_terminal_bright_colors"));
-	remmina_pref_dialog->colorbutton_color8 = GTK_COLOR_BUTTON(GET_OBJECT("colorbutton_color8"));
-	remmina_pref_dialog->colorbutton_color9 = GTK_COLOR_BUTTON(GET_OBJECT("colorbutton_color9"));
-	remmina_pref_dialog->colorbutton_color10 = GTK_COLOR_BUTTON(GET_OBJECT("colorbutton_color10"));
-	remmina_pref_dialog->colorbutton_color11 = GTK_COLOR_BUTTON(GET_OBJECT("colorbutton_color11"));
-	remmina_pref_dialog->colorbutton_color12 = GTK_COLOR_BUTTON(GET_OBJECT("colorbutton_color12"));
-	remmina_pref_dialog->colorbutton_color13 = GTK_COLOR_BUTTON(GET_OBJECT("colorbutton_color13"));
-	remmina_pref_dialog->colorbutton_color14 = GTK_COLOR_BUTTON(GET_OBJECT("colorbutton_color14"));
-	remmina_pref_dialog->colorbutton_color15 = GTK_COLOR_BUTTON(GET_OBJECT("colorbutton_color15"));
+	remmina_pref_dialog->colorbutton_color8 = GTK_COLOR_DIALOG_BUTTON(GET_OBJECT("colorbutton_color8"));
+	remmina_pref_dialog->colorbutton_color9 = GTK_COLOR_DIALOG_BUTTON(GET_OBJECT("colorbutton_color9"));
+	remmina_pref_dialog->colorbutton_color10 = GTK_COLOR_DIALOG_BUTTON(GET_OBJECT("colorbutton_color10"));
+	remmina_pref_dialog->colorbutton_color11 = GTK_COLOR_DIALOG_BUTTON(GET_OBJECT("colorbutton_color11"));
+	remmina_pref_dialog->colorbutton_color12 = GTK_COLOR_DIALOG_BUTTON(GET_OBJECT("colorbutton_color12"));
+	remmina_pref_dialog->colorbutton_color13 = GTK_COLOR_DIALOG_BUTTON(GET_OBJECT("colorbutton_color13"));
+	remmina_pref_dialog->colorbutton_color14 = GTK_COLOR_DIALOG_BUTTON(GET_OBJECT("colorbutton_color14"));
+	remmina_pref_dialog->colorbutton_color15 = GTK_COLOR_DIALOG_BUTTON(GET_OBJECT("colorbutton_color15"));
 #if defined (HAVE_LIBSSH) && defined (HAVE_LIBVTE)
 #if VTE_CHECK_VERSION(0, 38, 0)
 	const gchar *remmina_dir;
