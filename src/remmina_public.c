@@ -181,7 +181,6 @@ GtkWidget* remmina_public_create_dropdown_entry(const gchar *text, const gchar *
 	dropdown_entry = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
 	
 	entry = gtk_entry_new();
-	gtk_entry_set_activates_default(GTK_ENTRY(entry), TRUE);
 
 	if (placeholder_text != NULL) {
 		gtk_entry_set_placeholder_text(GTK_ENTRY(entry), placeholder_text);
@@ -451,20 +450,29 @@ remmina_public_create_dropdown_map(const gpointer *key_value_list, const gchar *
 	GtkWidget *dropdown;
 	GListStore *store;
 	GtkStringObject *sobj;
+	gboolean found_match = FALSE;
 
 	dropdown = remmina_public_create_dropdown(FALSE);
 	store = G_LIST_STORE(gtk_drop_down_get_model(GTK_DROP_DOWN(dropdown)));
-	
-	for (i = 0; key_value_list[i]; i += 2) {	
+
+	for (i = 0; key_value_list[i]; i += 2) {
 		if (key_value_list[i+1]) {
 			sobj = gtk_string_object_new(key_value_list[i+1]);
+			// Store the key as object-data so we can retrieve it when saving.
+			g_object_set_data_full(G_OBJECT(sobj), "remmina-key",
+					       g_strdup(key_value_list[i]), g_free);
 			g_list_store_append(store, G_OBJECT(sobj));
 			g_object_unref(sobj);
 		}
 
-		if (i == 0 || g_strcmp0(key_value_list[i], def) == 0) {
+		if (g_strcmp0(key_value_list[i], def) == 0) {
 			gtk_drop_down_set_selected(GTK_DROP_DOWN(dropdown), i / 2);
+			found_match = TRUE;
 		}
+	}
+	// Default to first item only when no match was found
+	if (!found_match && g_list_model_get_n_items(G_LIST_MODEL(store)) > 0) {
+		gtk_drop_down_set_selected(GTK_DROP_DOWN(dropdown), 0);
 	}
 	return dropdown;
 }
@@ -489,11 +497,15 @@ void remmina_public_create_group(GtkGrid *grid, const gchar *group, gint row, gi
 
 gchar* remmina_public_dropdown_get_active_text(GtkDropDown *dropdown)
 {
-	// Get the current text in the dropdown menu
+	// Get the key for the currently-selected item in the dropdown.
+	// For key-value maps (created by remmina_public_create_dropdown_map), the
+	// key is stored as "remmina-key" object-data. For plain string lists the
+	// string itself is both the key and the display value.
 	TRACE_CALL(__func__);
 	gint selected;
 	GListModel *model;
 	GObject *obj;
+	const gchar *key;
 	gchar *label;
 	gchar *text;
 	gchar *result = NULL;
@@ -506,6 +518,10 @@ gchar* remmina_public_dropdown_get_active_text(GtkDropDown *dropdown)
 		return NULL;
 	}
 
+	// Prefer the stored key over the display string
+	if ((key = g_object_get_data(obj, "remmina-key")) != NULL) {
+		result = g_strdup(key);
+	} else 
 	if (G_TYPE_CHECK_INSTANCE_TYPE(obj, GTK_TYPE_STRING_OBJECT)) {
 		result = g_strdup(gtk_string_object_get_string(GTK_STRING_OBJECT(obj)));
 	} else if ((label = g_object_get_data(obj, "label")) != NULL) {
