@@ -494,6 +494,7 @@ static GtkWidget *remmina_file_editor_create_password(RemminaFileEditor *gfe, Gt
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, row, 1, 1);
 
 	widget = gtk_entry_new();
+	gtk_entry_set_activates_default(GTK_ENTRY(widget), TRUE);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, row, 1, 1);
 	gtk_entry_set_max_length(GTK_ENTRY(widget), 0);
 	gtk_entry_set_visibility(GTK_ENTRY(widget), FALSE);
@@ -634,6 +635,7 @@ static void remmina_file_editor_create_assistance(RemminaFileEditor *gfe, const 
 	gfe->priv->assistance_file_label = widget;
 
 	widget = gtk_entry_new();
+	gtk_entry_set_activates_default(GTK_ENTRY(widget), TRUE);
 	gtk_widget_set_halign(widget, GTK_ALIGN_START);
 	
 	if (remmina_file_get_string(gfe->priv->remmina_file, "assistance_file") != NULL) {
@@ -648,6 +650,7 @@ static void remmina_file_editor_create_assistance(RemminaFileEditor *gfe, const 
 	gfe->priv->assistance_password_label = widget;
 
 	widget = gtk_entry_new();
+	gtk_entry_set_activates_default(GTK_ENTRY(widget), TRUE);
 	gtk_widget_set_halign(widget, GTK_ALIGN_START);
 
 	if (remmina_file_get_string(gfe->priv->remmina_file, "assistance_pass") != NULL) {
@@ -677,6 +680,7 @@ static GtkWidget *remmina_file_editor_create_text2(RemminaFileEditor *gfe, GtkWi
 	gtk_grid_attach(GTK_GRID(grid), widget, col, row, 1, 1);
 
 	widget = gtk_entry_new();
+	gtk_entry_set_activates_default(GTK_ENTRY(widget), TRUE);
 	gtk_grid_attach(GTK_GRID(grid), widget, col + 1, row, 1, 1);
 	gtk_entry_set_max_length(GTK_ENTRY(widget), 300);
 	gtk_widget_set_hexpand(widget, TRUE);
@@ -1299,6 +1303,7 @@ static GtkWidget *remmina_file_editor_create_int(RemminaFileEditor *gfe, GtkWidg
 	gtk_grid_attach(GTK_GRID(grid), widget, col, row, 1, 1);
 
 	widget = gtk_entry_new();
+	gtk_entry_set_activates_default(GTK_ENTRY(widget), TRUE);
 	gtk_grid_attach(GTK_GRID(grid), widget, col + 1, row, 1, 1);
 	gtk_entry_set_max_length(GTK_ENTRY(widget), 300);
 	gtk_widget_set_hexpand(widget, TRUE);
@@ -1336,6 +1341,7 @@ static GtkWidget *remmina_file_editor_create_double(RemminaFileEditor *gfe,
 	gtk_grid_attach(GTK_GRID(grid), widget, col, row, 1, 1);
 
 	widget = gtk_entry_new();
+	gtk_entry_set_activates_default(GTK_ENTRY(widget), TRUE);
 	gtk_grid_attach(GTK_GRID(grid), widget, col + 1, row, 1, 1);
 	gtk_entry_set_max_length(GTK_ENTRY(widget), 300);
 	gtk_widget_set_hexpand(widget, TRUE);
@@ -1636,6 +1642,7 @@ static void remmina_file_editor_create_ssh_tunnel_tab(RemminaFileEditor *gfe, Re
 		priv->ssh_tunnel_server_custom_radio = widget;
 
 		widget = gtk_entry_new();
+		gtk_entry_set_activates_default(GTK_ENTRY(widget), TRUE);
 		gtk_entry_set_max_length(GTK_ENTRY(widget), 100);
 		gtk_widget_set_tooltip_markup(widget, _(server_tips2));
 		gtk_grid_attach(GTK_GRID(grid), widget, 1, row, 2, 1);
@@ -1726,6 +1733,7 @@ static void remmina_file_editor_create_ssh_tunnel_tab(RemminaFileEditor *gfe, Re
 	widget = gtk_label_new(_("Password to unlock private key"));
 	gtk_grid_attach(GTK_GRID(grid), widget, 0, row, 1, 1);
 	widget = gtk_entry_new();
+	gtk_entry_set_activates_default(GTK_ENTRY(widget), TRUE);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, row, 2, 1);
 	gtk_entry_set_max_length(GTK_ENTRY(widget), 300);
 	gtk_entry_set_visibility(GTK_ENTRY(widget), FALSE);
@@ -2447,6 +2455,7 @@ GtkWidget *remmina_file_editor_new_from_file(RemminaFile *remminafile)
 	gtk_grid_set_column_spacing(GTK_GRID(grid), 10);
 
 	widget = gtk_entry_new();
+	gtk_entry_set_activates_default(GTK_ENTRY(widget), TRUE);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, 3, 3, 1);
 	gtk_entry_set_max_length(GTK_ENTRY(widget), 100);
 	priv->name_entry = widget;
@@ -2485,6 +2494,7 @@ GtkWidget *remmina_file_editor_new_from_file(RemminaFile *remminafile)
 	gtk_grid_set_column_spacing(GTK_GRID(grid), 10);
 
 	widget = gtk_entry_new();
+	gtk_entry_set_activates_default(GTK_ENTRY(widget), TRUE);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, 9, 3, 1);
 	gtk_entry_set_max_length(GTK_ENTRY(widget), 255);
 	priv->labels_entry = widget;

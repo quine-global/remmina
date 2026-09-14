@@ -593,8 +593,17 @@ static void remmina_ssh_keystroke(RemminaProtocolWidget *gp, const guint keystro
 	TRACE_CALL(__func__);
 	RemminaPluginSshData *gpdata = GET_PLUGIN_DATA(gp);
 
-	remmina_plugin_service->protocol_plugin_send_keys_signals(gpdata->vte,
-								  keystrokes, keylen, GDK_KEY_PRESS | GDK_KEY_RELEASE);
+	// send_keys_signals no longer works since GdkKeyEvents are immutable.
+	// Convert each GDK keyval to a Unicode character and feedto the VTE terminal
+	for (gint i = 0; i < keylen; i++) {
+		gunichar uc = gdk_keyval_to_unicode(keystrokes[i]);
+		if (uc == 0) {
+			continue; // non-printable / modifier key — skip
+		}
+		gchar buf[7] = { 0 };
+		gint nbytes = g_unichar_to_utf8(uc, buf);
+		vte_terminal_feed_child(VTE_TERMINAL(gpdata->vte), buf, nbytes);
+	}
 	return;
 }
 

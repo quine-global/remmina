@@ -2986,8 +2986,13 @@ static void remmina_rdp_keystroke(RemminaProtocolWidget *gp, const guint keystro
 	TRACE_CALL(__func__);
 	rfContext *rfi = GET_PLUGIN_DATA(gp);
 
-	remmina_plugin_service->protocol_plugin_send_keys_signals(rfi->drawing_area,
-								  keystrokes, keylen, GDK_KEY_PRESS | GDK_KEY_RELEASE);
+	// send_keys_signals no longer works since GdkKeyEvents are immutable in GTK4.
+	// Call the key press/release handler directly for each keyval.
+	// keycode=(guint)-1 triggers the existing path inremmina_rdp_event_on_key_real()
+	for (gint i = 0; i < keylen; i++) {
+		remmina_rdp_event_on_key_press(rfi->drawing_area, keystrokes[i], (guint)-1, 0, gp);
+		remmina_rdp_event_on_key_release(rfi->drawing_area, keystrokes[i], (guint)-1, 0, gp);
+	}
 	return;
 }
 

@@ -181,6 +181,7 @@ GtkWidget* remmina_public_create_dropdown_entry(const gchar *text, const gchar *
 	dropdown_entry = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
 	
 	entry = gtk_entry_new();
+	gtk_entry_set_activates_default(GTK_ENTRY(entry), TRUE);
 
 	if (placeholder_text != NULL) {
 		gtk_entry_set_placeholder_text(GTK_ENTRY(entry), placeholder_text);
@@ -752,8 +753,10 @@ guint16 remmina_public_get_keycode_for_keyval(GdkDisplay *display, guint keyval)
 	guint16 keycode = 0;
 
 	if (gdk_display_map_keyval(display, keyval, &keys, &length)) {
-		keycode = keys[0].keycode;
-		g_free(keys);
+		if (length > 0){
+			keycode = keys[0].keycode;
+			g_free(keys);
+		}
 	}
 	return keycode;
 }

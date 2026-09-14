@@ -998,8 +998,6 @@ static void remmina_protocol_widget_update_alignment(RemminaConnectionObject *cn
 				/* We must remove the old aspectframe reparenting proto to viewport */
 				g_object_ref(cnnobj->aspectframe);
 				g_object_ref(cnnobj->proto);
-				//gtk_container_remove(GTK_CONTAINER(cnnobj->aspectframe), cnnobj->proto);
-				//gtk_container_remove(GTK_CONTAINER(cnnobj->viewport), cnnobj->aspectframe);
 				gtk_aspect_frame_set_child(GTK_ASPECT_FRAME(cnnobj->aspectframe), NULL);
 				gtk_viewport_set_child(GTK_VIEWPORT(cnnobj->viewport), NULL);
 				g_object_unref(cnnobj->aspectframe);
@@ -1041,22 +1039,19 @@ static void nb_set_current_page(GtkNotebook *notebook, GtkWidget *page)
 
 static void nb_migrate_message_panels(GtkWidget *frompage, GtkWidget *topage)
 {
-	/* Migrate a single connection tab from a notebook to another one */
-	// GList *lst, *l;
-
-	/* Reparent message panels */
-	// lst = gtk_container_get_children(GTK_CONTAINER(frompage));
-	// for (l = lst; l != NULL; l = l->next) {
-	// 	if (REMMINA_IS_MESSAGE_PANEL(l->data)) {
-	// 		g_object_ref(l->data);
-	// 		gtk_container_remove(GTK_CONTAINER(frompage), GTK_WIDGET(l->data));
-	// 		gtk_box_append(GTK_BOX(topage), GTK_WIDGET(l->data));
-	// 		g_object_unref(l->data);
-	// 		//gtk_box_reorder_child(GTK_BOX(topage), GTK_WIDGET(l->data), 0);
-	// 	}
-	// }
-	// g_list_free(lst); TODO gtk4
-
+	/* Migrate RemminaMessagePanel children from one notebook page to another.
+	 * GTK4: iterate the widget tree directly instead of gtk_container_get_children. */
+	GtkWidget *child = gtk_widget_get_first_child(frompage);
+	while (child != NULL) {
+		GtkWidget *next = gtk_widget_get_next_sibling(child);
+		if (REMMINA_IS_MESSAGE_PANEL(child)) {
+			g_object_ref(child);
+			gtk_widget_unparent(child);
+			gtk_box_prepend(GTK_BOX(topage), child);
+			g_object_unref(child);
+		}
+		child = next;
+	}
 }
 
 static void rcw_migrate(RemminaConnectionWindow *from, RemminaConnectionWindow *to)
@@ -1659,7 +1654,7 @@ static void rcw_create_toolbar_connection_menu(GSimpleActionGroup* actions, Remm
 			rcw_create_action_names(new_name, detailed_action, name, "");
 
 			GSimpleAction *action = g_simple_action_new (new_name, NULL);
-			menuitem = g_menu_item_new(name, detailed_action);
+			menuitem = g_menu_item_new(cfg_name, detailed_action);
 			if (menuitem != NULL) {
 				//add to group submenu
 				if (cfg_group == NULL || cfg_group[0] == '\0'){
@@ -3404,16 +3399,21 @@ static GtkWidget *nb_find_page_by_cnnobj(GtkNotebook *notebook, RemminaConnectio
 void cnnobj_cleanup(RemminaConnectionObject* cnnobj){
 	TRACE_CALL(__func__);
 	cnnobj->remmina_file = NULL;
-	//TODO gtk4 handle freeing more allcoated memory that belongs 
-	//to each of these values
-	g_free(cnnobj->toolbar_menu);
-	g_free(cnnobj->preference_menu);
-	g_free(cnnobj->connections_menu);
-	g_free(cnnobj->aspectframe);
-	g_free(cnnobj->viewport);
-	g_free(cnnobj->scrolled_container);
+
+	if (cnnobj->toolbar_menu) {
+		g_object_unref(cnnobj->toolbar_menu);
+		cnnobj->toolbar_menu = NULL;
+	}
+	if (cnnobj->preference_menu) {
+		g_object_unref(cnnobj->preference_menu);
+		cnnobj->preference_menu = NULL;
+	}
+	if (cnnobj->connections_menu) {
+		g_object_unref(cnnobj->connections_menu);
+		cnnobj->connections_menu = NULL;
+	}
+
 	g_free(cnnobj);
-	
 }
 
 void rco_closewin(RemminaProtocolWidget *gp)
@@ -3646,11 +3646,9 @@ rcw_on_notebook_create_window(GtkNotebook *notebook, GtkWidget *page, gpointer d
 
 
 	cnnobj = (RemminaConnectionObject *)g_object_get_data(G_OBJECT(page), "cnnobj");
-	// GtkNative* native = gtk_widget_get_native((GTK_WIDGET(cnnobj->cnnwin)));
-	// surface = gtk_native_get_surface(native);
-
 	srccnnwin = RCW(gtk_widget_get_root(GTK_WIDGET(notebook)));
-	dstcnnwin = NULL;//RCW(remmina_widget_pool_find_by_window(REMMINA_TYPE_CONNECTION_WINDOW, surface)); TODO GTK4
+
+	dstcnnwin = NULL;
 
 	if (srccnnwin == dstcnnwin)
 		return NULL;
@@ -4104,7 +4102,7 @@ static gboolean rcw_hostkey_func(RemminaProtocolWidget *gp, guint keyval, gboole
 		gtk_notebook_set_current_page(GTK_NOTEBOOK(priv->notebook), i);
 	} else if (keyval == remmina_pref.shortcutkey_clipboard && !extrahardening) {
 		if (remmina_protocol_widget_plugin_receives_keystrokes(REMMINA_PROTOCOL_WIDGET(cnnobj->proto))) {
-			// remmina_protocol_widget_send_clipboard((RemminaProtocolWidget*)cnnobj->proto, G_OBJECT(cnnobj->proto)); //TODO GT4
+			remmina_protocol_widget_send_clipboard(REMMINA_PROTOCOL_WIDGET(cnnobj->proto), NULL);
 		}
 	} else if (keyval == remmina_pref.shortcutkey_scale && !extrahardening) {
 		if (gtk_widget_is_sensitive(GTK_WIDGET(priv->toolitem_scale))) {
@@ -4264,7 +4262,7 @@ void rco_on_disconnect(RemminaProtocolWidget *gp, gpointer data)
 	pparent = gtk_widget_get_parent(cnnobj->proto);
 	if (pparent != NULL) {
 		g_object_ref(cnnobj->proto);
-		//gtk_container_remove(GTK_CONTAINER(pparent), cnnobj->proto); //TODO GTK4
+		gtk_widget_unparent(cnnobj->proto);
 	}
 
 	cnnobj->connected = FALSE;
@@ -4380,14 +4378,6 @@ void rcw_open_from_file(RemminaFile *remminafile)
 	rcw_open_from_file_full(remminafile, NULL, NULL, NULL);
 }
 
-// static void set_label_selectable(gpointer data, gpointer user_data)
-// {
-// 	TRACE_CALL(__func__);
-// 	GtkWidget *widget = GTK_WIDGET(data);
-
-// 	if (GTK_IS_LABEL(widget))
-// 		gtk_label_set_selectable(GTK_LABEL(widget), TRUE);
-// } TODO GTK4
 
 /**
  * @brief These define the response id's of the
@@ -4460,7 +4450,10 @@ GtkWidget *rcw_open_from_file_full(RemminaFile *remminafile, GCallback disconnec
 		dialog = gtk_alert_dialog_new(_("%s"), msg);
 		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), wparent);
 		g_object_unref(dialog);
-		/* We should destroy cnnobj->proto and cnnobj now… TODO: Fix this leak */
+		// proto was never added to the widget tree, so we just unref it here.
+		g_object_unref(cnnobj->proto);
+		cnnobj->proto = NULL;
+		g_free(cnnobj);
 		return NULL;
 	}
 
@@ -4609,8 +4602,14 @@ GtkWidget *rcw_open_from_file_full(RemminaFile *remminafile, GCallback disconnec
 		gtk_widget_set_visible(cnnobj->cnnwin->priv->floating_toolbar_widget, TRUE);
 
 	if (remmina_protocol_widget_has_error((RemminaProtocolWidget *)cnnobj->proto)) {
-		printf("OK, an error occurred in initializing the protocol plugin before connecting. The error is %s.\n"
-		       "TODO: Put this string as an error to show", remmina_protocol_widget_get_error_message((RemminaProtocolWidget *)cnnobj->proto));
+		// Plugin init failed before connecting — display the error in the message panel
+		// and leave the window open so the user can read it.
+		RemminaMessagePanel *mp = remmina_message_panel_new();
+		remmina_message_panel_setup_message(mp,
+				remmina_protocol_widget_get_error_message((RemminaProtocolWidget *)cnnobj->proto),
+				cb_lasterror_confirmed,
+				cnnobj->proto);
+		rco_show_message_panel(cnnobj, mp);
 		return cnnobj->proto;
 	}
 

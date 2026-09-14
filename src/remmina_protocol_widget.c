@@ -695,21 +695,21 @@ void remmina_protocol_widget_send_clip_strokes(GdkClipboard *clipboard, const gc
 						break;
 					}
 				}
-				/* Decode character if it’s not a special character */
+				/* Decode character if it's not a special character */
 				if (character) {
-					/* get keyval without modifications */
-					// if (!gdk_keymap_get_entries_for_keyval(keymap, keyval, &keys, &n_keys)) {
-					// 	REMMINA_WARNING("keyval 0x%04x has no keycode!", keyval);
-					// 	iter = g_utf8_find_next_char(iter, NULL);
-					// 	continue;
-					// }
+					// gdk_keymap_get_entries_for_keyval() was removed, so send 
+					// directly and let the plugin's key handler figure out the modifiers.
+					keys = NULL;
 				}
-				/* Add modifier keys */
+				/* Add modifier keys — only applies to special characters
+				 * where keys was set in the loop above. */
 				n_keys = 0;
-				if (keys->level & 1)
-					keyvals[n_keys++] = GDK_KEY_Shift_L;
-				if (keys->level & 2)
-					keyvals[n_keys++] = GDK_KEY_Alt_R;
+				if (keys != NULL) {
+					if (keys->level & 1)
+						keyvals[n_keys++] = GDK_KEY_Shift_L;
+					if (keys->level & 2)
+						keyvals[n_keys++] = GDK_KEY_Alt_R;
+				}
 				/*
 				 * @fixme heap buffer overflow
 				 * In some cases, for example sending \t as the only sequence
@@ -719,6 +719,7 @@ void remmina_protocol_widget_send_clip_strokes(GdkClipboard *clipboard, const gc
 				/* Send keystroke to the plugin */
 				gp->priv->plugin->send_keystrokes(gp, keyvals, n_keys);
 				g_free(keys);
+				keys = NULL;
 				/* Process next character in the keystrokes */
 				iter = g_utf8_find_next_char(iter, NULL);
 			}
@@ -729,18 +730,33 @@ void remmina_protocol_widget_send_clip_strokes(GdkClipboard *clipboard, const gc
 	return;
 }
 
+static void remmina_protocol_widget_clipboard_text_received(GObject *source_object,
+                                                             GAsyncResult *res,
+                                                             gpointer user_data)
+{
+	TRACE_CALL(__func__);
+	RemminaProtocolWidget *gp = REMMINA_PROTOCOL_WIDGET(user_data);
+	GdkClipboard *clipboard = GDK_CLIPBOARD(source_object);
+	GError *error = NULL;
+
+	gchar *text = gdk_clipboard_read_text_finish(clipboard, res, &error);
+	if (error) {
+		REMMINA_DEBUG("Clipboard read error: %s", error->message);
+		g_error_free(error);
+		return;
+	}
+	if (text) {
+		remmina_protocol_widget_send_clip_strokes(clipboard, text, gp);
+		g_free(text);
+	}
+}
+
 void remmina_protocol_widget_send_clipboard(RemminaProtocolWidget *gp, GtkButton *widget)
 {
 	TRACE_CALL(__func__);
-	// GdkClipboard *clipboard;
-
-	// clipboard = gdk_display_get_clipboard(gdk_display_get_default());
-
-	/* Request the contents of the clipboard, contents_received will be
-	 * called when we do get the contents.
-	 */
-	// gtk_clipboard_request_text(clipboard,
-	// 			   remmina_protocol_widget_send_clip_strokes, gp); TODO GTK4
+	GdkClipboard *clipboard = gdk_display_get_clipboard(gdk_display_get_default());
+	gdk_clipboard_read_text_async(clipboard, NULL,
+	                              remmina_protocol_widget_clipboard_text_received, gp);
 }
 
 gboolean remmina_protocol_widget_plugin_screenshot(RemminaProtocolWidget *gp, RemminaPluginScreenshotData *rpsd)
@@ -2195,49 +2211,54 @@ GtkWidget *remmina_protocol_widget_new(void)
 	return GTK_WIDGET(g_object_new(REMMINA_TYPE_PROTOCOL_WIDGET, NULL));
 }
 
-/* Send one or more keystrokes to a specific widget by firing key-press and
- * key-release events.
- * GdkEventType action can be GDK_KEY_PRESS or GDK_KEY_RELEASE or both to
- * press the keys and release them in reversed order. */
+	// GdkKeyEvents are immutable, so use gtk_widget_activate_action("key.pressed") which
+	// creates a GdkKeyEvent
+
 void remmina_protocol_widget_send_keys_signals(GtkWidget *widget, const guint *keyvals, int keyvals_length, GdkEventType action)
 {
 	TRACE_CALL(__func__);
+
+	GdkDisplay *display = gdk_display_get_default();
 	int i;
-	// GdkKeyEvent *event;
-	// gboolean result;
-	//GdkKeymap *keymap = gdk_keymap_get_for_display(gdk_display_get_default());
-	// GdkDisplay* display = gdk_display_get_default();
-	// GdkDevice* keyboard_device = gdk_seat_get_keyboard (gdk_display_get_default_seat (display));
-	// event.window = gtk_widget_get_window(widget);
-	// event.send_event = TRUE;
-	// event.time = GDK_CURRENT_TIME;
-	// event.state = 0;
-	// event.length = 0;
-	// event.string = "";
-	// event.group = 0;
 
 	if (action & GDK_KEY_PRESS) {
-		/* Press the requested buttons */
-		// event.type = GDK_KEY_PRESS;
 		for (i = 0; i < keyvals_length; i++) {
-			// event.keyval = keyvals[i];
-			// event.hardware_keycode = remmina_public_get_keycode_for_keyval(display, event.keyval);
-			// event.is_modifier = (int)remmina_public_get_modifier_for_keycode(display, event.hardware_keycode);
-			// REMMINA_DEBUG("Sending keyval: %u, hardware_keycode: %u", event.keyval, event.hardware_keycode);
-			//g_signal_emit_by_name(G_OBJECT(widget), "key-press-event", &event, &result);
+			GdkKeymapKey *keys = NULL;
+			int n_keys = 0;
+			guint translated = keyvals[i];
+
+			// Try to find the hardware key that produces this keyval
+			if (gdk_display_map_keyval(display, keyvals[i], &keys, &n_keys) && n_keys > 0) {
+				guint translated_tmp;
+				GdkModifierType mods;
+				if (gdk_display_translate_key(display, keys[0].keycode,
+				                              GDK_NO_MODIFIER_MASK,
+				                              keys[0].group,
+				                              &translated_tmp, NULL, NULL, &mods)) {
+					translated = translated_tmp;
+				}
+				g_free(keys);
+			}
+
+			gtk_widget_activate_action(widget, "key.pressed",
+			                           "uuud",
+			                           keyvals[i],
+			                           translated,
+			                           (guint)0,
+			                           (guint)0);
 		}
 	}
 
 	if (action & GDK_KEY_RELEASE) {
-		/* Release the requested buttons in reverse order */
-		// event.type = GDK_KEY_RELEASE;
 		for (i = (keyvals_length - 1); i >= 0; i--) {
-			// event.keyval = keyvals[i];
-			// event.hardware_keycode = remmina_public_get_keycode_for_keyval(keymap, event.keyval);
-			// event.is_modifier = (int)remmina_public_get_modifier_for_keycode(keymap, event.hardware_keycode);
-			//g_signal_emit_by_name(G_OBJECT(widget), "key-release-event", &event, &result);
+			gtk_widget_activate_action(widget, "key.released",
+			                           "uuud",
+			                           keyvals[i],
+			                           keyvals[i],
+			                           (guint)0,
+			                           (guint)0);
 		}
-	} //TODO GTK4 figure out immutable events
+	}
 }
 
 void remmina_protocol_widget_update_remote_resolution(RemminaProtocolWidget *gp)
