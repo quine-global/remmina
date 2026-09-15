@@ -130,24 +130,11 @@ static const gchar *common_identities[] =
 *-----------------------------------------------------------------------------*/
 #define _PATH_UNIX_X    "/tmp/.X11-unix/X%d"
 
-typedef struct item {
-	ssh_channel channel;
-	gint fd_in;
-	gint fd_out;
-	gboolean protected;
-	pthread_t thread;
-	struct item *next;
-} node_t;
-
-node_t *node = NULL;
-
-// Mutex
-pthread_mutex_t mutex;
-
-// Linked nodes to manage channel/fd tuples
-static void remmina_ssh_insert_item(ssh_channel channel, gint fd_in, gint fd_out, gboolean protected, pthread_t thread);
-static void remmina_ssh_delete_item(ssh_channel channel);
-static node_t * remmina_ssh_search_item(ssh_channel channel);
+// Linked nodes to manage channel/fd tuples (per-shell, stored in RemminaSSHShell->node)
+static void remmina_ssh_insert_item(RemminaSSHShell *shell, ssh_channel channel, gint fd_in, gint fd_out, gboolean protected, pthread_t thread);
+static void remmina_ssh_delete_item(RemminaSSHShell *shell, ssh_channel channel);
+static node_t * remmina_ssh_search_item(RemminaSSHShell *shell, ssh_channel channel);
+static void remmina_ssh_clear_items(RemminaSSHShell *shell);
 
 // X11 Display
 const char * remmina_ssh_ssh_gai_strerror(int gaierr);
@@ -167,45 +154,36 @@ static int remmina_ssh_cp_to_fd_cb(ssh_session session, ssh_channel channel, voi
 static void remmina_ssh_ch_close_cb(ssh_session session, ssh_channel channel, void *userdata);
 
 // Close all X11 channel
-static void remmina_ssh_close_all_x11_ch(pthread_t thread);
+static void remmina_ssh_close_all_x11_ch(RemminaSSHShell *shell);
 
 // X11 Request
 static ssh_channel remmina_ssh_x11_open_request_cb(ssh_session session, const char *shost, int sport, void *userdata);
-
-// SSH Channel Callbacks
-struct ssh_channel_callbacks_struct channel_cb =
-{
-	.channel_data_function = remmina_ssh_cp_to_fd_cb,
-	.channel_eof_function = remmina_ssh_ch_close_cb,
-	.channel_close_function = remmina_ssh_ch_close_cb,
-	.userdata = NULL
-};
 
 // SSH Event Context
 short events = POLLIN | POLLPRI | POLLERR | POLLHUP | POLLNVAL;
 
 // Functions
 static void
-remmina_ssh_insert_item(ssh_channel channel, gint fd_in, gint fd_out, gboolean protected, pthread_t thread)
+remmina_ssh_insert_item(RemminaSSHShell *shell, ssh_channel channel, gint fd_in, gint fd_out, gboolean protected, pthread_t thread)
 {
 	TRACE_CALL(__func__);
 
-	pthread_mutex_lock(&mutex);
+	pthread_mutex_lock(&shell->node_mutex);
 
 	REMMINA_DEBUG("insert node - fd_in: %d - fd_out: %d - protected %d", fd_in, fd_out, protected);
 
 	node_t *node_iterator, *new;
-	if (node == NULL) {
+	if (shell->node == NULL) {
 		/* Calloc ensure that node is full of 0 */
-		node = (node_t *) calloc(1, sizeof(node_t));
-		node->channel = channel;
-		node->fd_in = fd_in;
-		node->fd_out = fd_out;
-		node->protected = protected;
-		node->thread = thread;
-		node->next = NULL;
+		shell->node = (node_t *) calloc(1, sizeof(node_t));
+		shell->node->channel = channel;
+		shell->node->fd_in = fd_in;
+		shell->node->fd_out = fd_out;
+		shell->node->protected = protected;
+		shell->node->thread = thread;
+		shell->node->next = NULL;
 	} else {
-		node_iterator = node;
+		node_iterator = shell->node;
 		while (node_iterator->next != NULL)
 			node_iterator = node_iterator->next;
 		/* Create the new node */
@@ -219,55 +197,71 @@ remmina_ssh_insert_item(ssh_channel channel, gint fd_in, gint fd_out, gboolean p
 		node_iterator->next = new;
 	}
 
-	pthread_mutex_unlock(&mutex);
+	pthread_mutex_unlock(&shell->node_mutex);
 }
 
 static void
-remmina_ssh_delete_item(ssh_channel channel)
+remmina_ssh_delete_item(RemminaSSHShell *shell, ssh_channel channel)
 {
 	TRACE_CALL(__func__);
 
 	REMMINA_DEBUG("delete node");
 
-	pthread_mutex_lock(&mutex);
+	pthread_mutex_lock(&shell->node_mutex);
 
 	node_t *current, *previous = NULL;
-	for (current = node; current; previous = current, current = current->next) {
+	for (current = shell->node; current; previous = current, current = current->next) {
 		if (current->channel != channel)
 			continue;
 
 		if (previous == NULL)
-			node = current->next;
+			shell->node = current->next;
 		else
 			previous->next = current->next;
 
 		free(current);
-		pthread_mutex_unlock(&mutex);
+		pthread_mutex_unlock(&shell->node_mutex);
 		return;
 	}
 
-	pthread_mutex_unlock(&mutex);
+	pthread_mutex_unlock(&shell->node_mutex);
+}
+
+static void
+remmina_ssh_clear_items(RemminaSSHShell *shell)
+{
+	TRACE_CALL(__func__);
+
+	pthread_mutex_lock(&shell->node_mutex);
+	node_t *current = shell->node;
+	while (current != NULL) {
+		node_t *next = current->next;
+		free(current);
+		current = next;
+	}
+	shell->node = NULL;
+	pthread_mutex_unlock(&shell->node_mutex);
 }
 
 static node_t *
-remmina_ssh_search_item(ssh_channel channel)
+remmina_ssh_search_item(RemminaSSHShell *shell, ssh_channel channel)
 {
 	TRACE_CALL(__func__);
 
 
-	pthread_mutex_lock(&mutex);
+	pthread_mutex_lock(&shell->node_mutex);
 
-	node_t *current = node;
+	node_t *current = shell->node;
 	while (current != NULL) {
 		if (current->channel == channel) {
-			pthread_mutex_unlock(&mutex);
+			pthread_mutex_unlock(&shell->node_mutex);
 			return current;
 		} else {
 			current = current->next;
 		}
 	}
 
-	pthread_mutex_unlock(&mutex);
+	pthread_mutex_unlock(&shell->node_mutex);
 
 	return NULL;
 }
@@ -486,12 +480,23 @@ static int
 remmina_ssh_cp_to_ch_cb(int fd, int revents, void *userdata)
 {
 	TRACE_CALL(__func__);
-	ssh_channel channel = (ssh_channel)userdata;
+	RemminaSSHShell *shell = (RemminaSSHShell *)userdata;
+	node_t *temp_node;
 	gchar buf[8192];
 	gssize sz = 0;
 	gint ret = 0;
 
-	node_t *temp_node = remmina_ssh_search_item(channel);
+	pthread_mutex_lock(&shell->node_mutex);
+	temp_node = shell->node;
+	while (temp_node != NULL && temp_node->fd_in != fd && temp_node->fd_out != fd)
+		temp_node = temp_node->next;
+	pthread_mutex_unlock(&shell->node_mutex);
+
+	if (temp_node == NULL) {
+		REMMINA_WARNING("No node found for fd %d.", fd);
+		return -1;
+	}
+	ssh_channel channel = temp_node->channel;
 
 	if (!channel) {
 		if (temp_node && !temp_node->protected) {
@@ -541,11 +546,10 @@ remmina_ssh_cp_to_fd_cb(ssh_session session, ssh_channel channel, void *data, ui
 	TRACE_CALL(__func__);
 	(void)session;
 	(void)is_stderr;
-	// Expecting userdata to be type RemminaSSHShell *, but it is unused
-	// in this function.
-	(void)userdata;
 
-	node_t *temp_node = remmina_ssh_search_item(channel);
+	RemminaSSHShell *shell = (RemminaSSHShell *)userdata;
+
+	node_t *temp_node = remmina_ssh_search_item(shell, channel);
 	gint fd = temp_node->fd_out;
 	gint sz = 0;
 
@@ -562,13 +566,13 @@ remmina_ssh_ch_close_cb(ssh_session session, ssh_channel channel, void *userdata
 
 	RemminaSSHShell *shell = (RemminaSSHShell *)userdata;
 
-	node_t *temp_node = remmina_ssh_search_item(channel);
+	node_t *temp_node = remmina_ssh_search_item(shell, channel);
 
 	if (temp_node != NULL) {
 		int fd = temp_node->fd_in;
 
 		if (!temp_node->protected) {
-			remmina_ssh_delete_item(channel);
+			remmina_ssh_delete_item(shell, channel);
 			ssh_event_remove_fd(shell->event, fd);
 			shutdown(fd, SHUT_RDWR);
 			close(fd);
@@ -579,22 +583,22 @@ remmina_ssh_ch_close_cb(ssh_session session, ssh_channel channel, void *userdata
 }
 
 static void
-remmina_ssh_close_all_x11_ch(pthread_t thread)
+remmina_ssh_close_all_x11_ch(RemminaSSHShell *shell)
 {
 	TRACE_CALL(__func__);
 
 	REMMINA_DEBUG("Close all X11 channels");
 
-	node_t *current = node;
+	node_t *current = shell->node;
 	while (current != NULL) {
-		if (current->thread == thread && !current->protected) {
+		if (!current->protected) {
 			shutdown(current->fd_in, SHUT_RDWR);
 			close(current->fd_in);
-			REMMINA_DEBUG("thread: %d - fd %d closed.", thread, current->fd_in);
+			REMMINA_DEBUG("thread: %d - fd %d closed.", current->thread, current->fd_in);
 			if (current->fd_in != current->fd_out) {
 				shutdown(current->fd_out, SHUT_RDWR);
 				close(current->fd_out);
-				REMMINA_DEBUG("thread: %d - fd %d closed.", thread, current->fd_out);
+				REMMINA_DEBUG("thread: %d - fd %d closed.", current->thread, current->fd_out);
 			}
 		}
 		current = current->next;
@@ -615,12 +619,12 @@ remmina_ssh_x11_open_request_cb(ssh_session session, const char *shost, int spor
 
 	int sock = remmina_ssh_x11_connect_display();
 
-	remmina_ssh_insert_item(channel, sock, sock, FALSE, shell->thread);
+	remmina_ssh_insert_item(shell, channel, sock, sock, FALSE, shell->thread);
 
-	ssh_event_add_fd(shell->event, sock, events, remmina_ssh_cp_to_ch_cb, channel);
+	ssh_event_add_fd(shell->event, sock, events, remmina_ssh_cp_to_ch_cb, shell);
 	ssh_event_add_session(shell->event, session);
 
-	ssh_add_channel_callbacks(channel, &channel_cb);
+	ssh_add_channel_callbacks(channel, &shell->channel_cb);
 
 	return channel;
 }
@@ -2957,6 +2961,8 @@ remmina_ssh_shell_new_from_file(RemminaFile *remminafile)
 	shell->exec = g_strdup(remmina_file_get_string(remminafile, "exec"));
 	shell->run_line = g_strdup(remmina_file_get_string(remminafile, "run_line"));
 
+	pthread_mutex_init(&shell->node_mutex, NULL);
+
 	return shell;
 }
 
@@ -2972,6 +2978,8 @@ remmina_ssh_shell_new_from_ssh(RemminaSSH *ssh)
 
 	shell->master = -1;
 	shell->slave = -1;
+
+	pthread_mutex_init(&shell->node_mutex, NULL);
 
 	return shell;
 }
@@ -3114,7 +3122,7 @@ remmina_ssh_shell_thread(gpointer data)
 	REMMINA_DEBUG("shell->slave: %d", shell->slave);
 
 	// Add the fd to the event and assign it the callback.
-	if (ssh_event_add_fd(shell->event, shell->slave, events, remmina_ssh_cp_to_ch_cb, channel) != SSH_OK) {
+	if (ssh_event_add_fd(shell->event, shell->slave, events, remmina_ssh_cp_to_ch_cb, shell) != SSH_OK) {
 		REMMINA_WARNING("Internal error in %s: Couldn't add an fd to the event.", __func__);
 		return NULL;
 	}
@@ -3125,13 +3133,16 @@ remmina_ssh_shell_thread(gpointer data)
 		return NULL;
 	}
 
-	remmina_ssh_insert_item(shell->channel, shell->slave, shell->slave, TRUE, shell->thread);
+	remmina_ssh_insert_item(shell, shell->channel, shell->slave, shell->slave, TRUE, shell->thread);
 
 	// Initializes the ssh_callbacks_struct.
-	channel_cb.userdata = &shell;
-	ssh_callbacks_init(&channel_cb);
+	shell->channel_cb.channel_data_function = remmina_ssh_cp_to_fd_cb;
+	shell->channel_cb.channel_eof_function = remmina_ssh_ch_close_cb;
+	shell->channel_cb.channel_close_function = remmina_ssh_ch_close_cb;
+	shell->channel_cb.userdata = shell;
+	ssh_callbacks_init(&shell->channel_cb);
 	// Set the channel callback functions.
-	ssh_set_channel_callbacks(shell->channel, &channel_cb);
+	ssh_set_channel_callbacks(shell->channel, &shell->channel_cb);
 	UNLOCK_SSH(shell)
 
 	do {
@@ -3139,7 +3150,7 @@ remmina_ssh_shell_thread(gpointer data)
 	} while(!ssh_channel_is_closed(shell->channel));
 
 	// Close all OPENED X11 channel
-	remmina_ssh_close_all_x11_ch(shell->thread);
+	remmina_ssh_close_all_x11_ch(shell);
 
 	shell->closed = TRUE;
 
@@ -3158,8 +3169,11 @@ remmina_ssh_shell_thread(gpointer data)
 	REMMINA_DEBUG("Free event context");
 
 	// Remove channel callback.
-	ret = ssh_remove_channel_callbacks(shell->channel, &channel_cb);
+	ret = ssh_remove_channel_callbacks(shell->channel, &shell->channel_cb);
 	REMMINA_DEBUG("Remove channel callback: %d", ret);
+
+	// Remove the main shell node from the per-shell list.
+	remmina_ssh_delete_item(shell, shell->channel);
 
 	if (remmina_file_get_int (remminafile, "sshsavesession", FALSE))
 		fclose(fp);
@@ -3228,7 +3242,7 @@ remmina_ssh_shell_free(RemminaSSHShell *shell)
 	TRACE_CALL(__func__);
 
 	// Close all OPENED X11 channel
-	remmina_ssh_close_all_x11_ch(shell->thread);
+	remmina_ssh_close_all_x11_ch(shell);
 
 	shell->exit_callback = NULL;
 	shell->closed = TRUE;
@@ -3250,6 +3264,9 @@ remmina_ssh_shell_free(RemminaSSHShell *shell)
 		g_free(shell->run_line);
 		shell->run_line = NULL;
 	}
+	/* Free any remaining per-shell channel/fd nodes and the list mutex */
+	remmina_ssh_clear_items(shell);
+	pthread_mutex_destroy(&shell->node_mutex);
 	/* It’s not necessary to close shell->slave since the other end (vte) will close it */
 	remmina_ssh_free(REMMINA_SSH(shell));
 }
