@@ -1235,10 +1235,11 @@ static DWORD remmina_rdp_verify_changed_certificate_ex(freerdp *instance, const 
 static void remmina_rdp_post_disconnect(freerdp *instance)
 {
 	TRACE_CALL(__func__);
-	rfContext *rfi;
-
-	if (!instance || !instance->context)
+	if (!instance || !instance->context){
 		return;
+	}
+	rfContext *rfi;
+	
 	rfi = (rfContext *)instance->context;
 	PubSub_UnsubscribeChannelConnected(instance->context->pubSub,
 					   remmina_rdp_OnChannelConnectedEventHandler);

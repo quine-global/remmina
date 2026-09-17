@@ -171,7 +171,7 @@ gboolean remmina_network_monitor_status (RemminaMonitor *rm_monitor)
 {
 	TRACE_CALL(__func__);
 
-	gboolean status = g_network_monitor_get_connectivity (rm_monitor->netmonitor);
+	gboolean status = g_network_monitor_get_connectivity (rm_monitor->netmonitor); //todo gtk4 storing non-boolean in boolean
 
 	rm_monitor->server_status = g_hash_table_new_full(
 			g_str_hash,

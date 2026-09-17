@@ -159,10 +159,10 @@
 #include "remmina_plugin_manager.h"
 
 #ifdef GDK_WINDOWING_WAYLAND
-//	#include <gdk/gdkwayland.h>
+	#include <gdk/wayland/gdkwayland.h>
 #endif
 #ifdef GDK_WINDOWING_X11
-//	#include <gdk/gdkx.h>
+	#include <gdk/x11/gdkx.h> 
 #endif
 #include "remmina_info.h"
 
@@ -550,25 +550,25 @@ JsonNode *remmina_info_stats_get_gtk_backend()
 {
 	TRACE_CALL(__func__);
 	JsonNode *r;
-	// GdkDisplay *disp;
+	GdkDisplay *disp;
 	gchar *bkend;
 
 	/** @warning this function is usually executed on a dedicated thread,
 	 * not on the main thread
 	 */
 
-	// disp = gdk_display_get_default();
+	disp = gdk_display_get_default();
 
-// #ifdef GDK_WINDOWING_WAYLAND
-// 	if (GDK_IS_WAYLAND_DISPLAY(disp)) {
-// 		bkend = "Wayland";
-// 	}else
-// #endif
-// #ifdef GDK_WINDOWING_X11
-// 	if (GDK_IS_X11_DISPLAY(disp)) {
-// 		bkend = "X11";
-// 	}   else
-// #endif
+#ifdef GDK_WINDOWING_WAYLAND
+	if (GDK_IS_WAYLAND_DISPLAY(disp)) {
+		bkend = "Wayland";
+	}else
+#endif
+#ifdef GDK_WINDOWING_X11
+	if (GDK_IS_X11_DISPLAY(disp)) {
+		bkend = "X11";
+	}   else
+#endif
 	bkend = "n/a";
 
 	r = json_node_alloc();
@@ -1145,6 +1145,8 @@ gboolean remmina_info_show_response(gpointer user_data)
 			 G_CALLBACK(remmina_info_dialog_deleted), NULL);
 
 
+			 
+
 	/* Show the modal news dialog */
 	gtk_window_present(GTK_WINDOW(remmina_info_dialog->dialog));
 	if (parent) {
@@ -1220,11 +1222,11 @@ static gboolean remmina_info_stats_collector_done(gpointer data)
 	json_builder_set_member_name(b, "UID");
 	json_builder_add_string_value(b, uid);
 	json_builder_set_member_name(b, "news_enabled");
-	json_builder_add_int_value(b, TRUE ? 0 : 1);
+	json_builder_add_int_value(b, info_disable_news ? 0 : 1);
 	json_builder_set_member_name(b, "stats_enabled");
-	json_builder_add_int_value(b, TRUE ? 0 : 1);
+	json_builder_add_int_value(b, info_disable_stats ? 0 : 1);
 	json_builder_set_member_name(b, "tip_enabled");
-	json_builder_add_int_value(b, TRUE ? 0 : 1);
+	json_builder_add_int_value(b, info_disable_tip ? 0 : 1);
 
 
 	json_builder_end_object(b);

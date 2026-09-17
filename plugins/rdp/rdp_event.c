@@ -528,28 +528,6 @@ static void remmina_rdp_event_translate_pos(RemminaProtocolWidget *gp, int ix, i
 	}
 }
 
-static void remmina_rdp_event_reverse_translate_pos_reverse(RemminaProtocolWidget *gp, int ix, int iy, int *ox, int *oy)
-{
-	TRACE_CALL(__func__);
-	rfContext *rfi = GET_PLUGIN_DATA(gp);
-
-	/*
-	 * Translate a position from RDP coordinates (ix,iy) to
-	 * local window coordinates and put result on (*ox,*uy)
-	 * */
-
-	if (!rfi || !rfi->connected || rfi->is_reconnecting)
-		return;
-
-	if ((rfi->scale == REMMINA_PROTOCOL_WIDGET_SCALE_MODE_SCALED) && (rfi->scale_width >= 1) && (rfi->scale_height >= 1)) {
-		*ox = (ix * rfi->scale_width) / remmina_plugin_service->protocol_plugin_get_width(gp);
-		*oy = (iy * rfi->scale_height) / remmina_plugin_service->protocol_plugin_get_height(gp);
-	} else {
-		*ox = ix;
-		*oy = iy;
-	}
-} 
-
 void remmina_rdp_mouse_jitter(RemminaProtocolWidget *gp){
 	TRACE_CALL(__func__);
 	RemminaPluginRdpEvent rdp_event = { 0 };

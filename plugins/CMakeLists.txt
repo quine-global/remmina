@@ -94,9 +94,15 @@ endif()
 # GVNC plugin removed: gtk-vnc has no GTK4 port as of Sep 2026.
 # Re-add when a GTK4-compatible gtk-vnc is released upstream.
 
-find_suggested_package(Spice)
-if(SPICE_FOUND)
-    add_subdirectory(spice)
+# Spice plugin disabled: spice-gtk has no GTK4 port as of Sep 2026.
+# Re-addwhen a GTK4-compatible gtk-vnc is released upstream.
+option(WITH_SPICE "Build Spice plugin (requires GTK4-compatible spice-gtk)" OFF)
+if(WITH_SPICE)
+    message(FATAL_ERROR
+        "The Spice plugin cannot be built against GTK4: spice-gtk is a "
+        "GTK3-only library with no GTK4 port available (as of Sep 2026). "
+        "Remove -DWITH_SPICE=ON or wait for an upstream GTK4-compatible "
+        "spice-gtk release, then re-enable this option.")
 endif()
 
 option(WITH_WWW "Build WWW plugin" ON)
