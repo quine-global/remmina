@@ -2700,7 +2700,7 @@ static void rcw_set_toolbar_visibility(RemminaConnectionWindow *cnnwin)
 
 	if (priv->view_mode == SCROLLED_WINDOW_MODE) {
 		if (remmina_pref.hide_connection_toolbar)
-			gtk_widget_hide(priv->toolbar);
+			gtk_widget_set_visible(priv->toolbar, FALSE);
 		else
 			gtk_widget_set_visible(priv->toolbar, TRUE);
 	}
@@ -3875,7 +3875,7 @@ static void rcw_create_overlay_ftb_overlay(RemminaConnectionWindow *cnnwin)
 
 	if (remmina_pref.fullscreen_toolbar_visibility == FLOATING_TOOLBAR_VISIBILITY_DISABLE)
 		/* toolbar in fullscreenmode disabled, hide everything */
-		gtk_widget_hide(fr);
+		gtk_widget_set_visible(fr, FALSE);
 
 
 	drag_source = gtk_drag_source_new();
@@ -4696,7 +4696,7 @@ void rco_show_message_panel(RemminaConnectionObject *cnnobj, RemminaMessagePanel
 	child = gtk_widget_get_first_child(page);
 	while(child != NULL){
 		if (G_TYPE_CHECK_INSTANCE_TYPE(child, REMMINA_TYPE_MESSAGE_PANEL)){
-				gtk_widget_hide(child);
+				gtk_widget_set_visible(child, FALSE);
 		}
 		child = gtk_widget_get_next_sibling(child);
 	}

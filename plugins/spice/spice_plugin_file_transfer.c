@@ -225,7 +225,7 @@ static void remmina_plugin_spice_file_transfer_finished_cb(SpiceFileTransferTask
 	g_hash_table_remove(gpdata->file_transfers, task);
 
 	if (!g_hash_table_size(gpdata->file_transfers)) {
-		gtk_widget_hide(gpdata->file_transfer_dialog);
+		gtk_widget_set_visible(gpdata->file_transfer_dialog, FALSE);
 	}
 
 	g_free(filename);

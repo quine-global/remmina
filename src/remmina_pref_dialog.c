@@ -621,19 +621,19 @@ static void remmina_pref_dialog_init(gboolean load_plugins)
 
 	gtk_switch_set_active(GTK_SWITCH(remmina_pref_dialog->switch_disable_news), remmina_pref.disable_news);
 #ifdef DISABLE_NEWS
-	gtk_widget_hide(GTK_WIDGET(remmina_pref_dialog->switch_disable_news));
-	gtk_widget_hide(GTK_WIDGET(remmina_pref_dialog->label_disable_news));
+	gtk_widget_set_visible(GTK_WIDGET(remmina_pref_dialog->switch_disable_news), FALSE);
+	gtk_widget_set_visible(GTK_WIDGET(remmina_pref_dialog->label_disable_news), FALSE);
 #endif
 
 	gtk_switch_set_active(GTK_SWITCH(remmina_pref_dialog->switch_disable_stats), remmina_pref.disable_stats);
 #ifdef DISABLE_STATS
-	gtk_widget_hide(GTK_WIDGET(remmina_pref_dialog->switch_disable_stats));
-	gtk_widget_hide(GTK_WIDGET(remmina_pref_dialog->label_disable_stats));
+	gtk_widget_set_visible(GTK_WIDGET(remmina_pref_dialog->switch_disable_stats), FALSE);
+	gtk_widget_set_visible(GTK_WIDGET(remmina_pref_dialog->label_disable_stats), FALSE);
 #endif
 
 #ifdef DISABLE_TIP
-	gtk_widget_hide(GTK_WIDGET(remmina_pref_dialog->switch_disable_tip));
-	gtk_widget_hide(GTK_WIDGET(remmina_pref_dialog->label_disable_tip));
+	gtk_widget_set_visible(GTK_WIDGET(remmina_pref_dialog->switch_disable_tip), FALSE);
+	gtk_widget_set_visible(GTK_WIDGET(remmina_pref_dialog->label_disable_tip), FALSE);
 #endif
 	gtk_switch_set_active(GTK_SWITCH(remmina_pref_dialog->switch_disable_tip), remmina_pref.disable_tip);
 

@@ -452,7 +452,7 @@ static gboolean rmplugin_x2go_session_chooser_row_activated(GtkTreeView *treevie
 		// We use a trick here. As long as there is something other than 0
 		// stored, a session is selected. So we use the gpointer as a gboolean.
 		SET_SESSION_SELECTED(gp, (gpointer) TRUE);
-		gtk_widget_hide(GTK_WIDGET(dialog));
+		gtk_widget_set_visible(GTK_WIDGET(dialog), FALSE);
 		gtk_window_destroy(GTK_WINDOW(dialog));
 	}
 
