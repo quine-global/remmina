@@ -847,6 +847,16 @@ void remmina_protocol_widget_call_feature_by_type(RemminaProtocolWidget *gp, Rem
 void remmina_protocol_widget_call_feature_by_ref(RemminaProtocolWidget *gp, const RemminaProtocolFeature *feature)
 {
 	TRACE_CALL(__func__);
+#ifdef HAVE_LIBSSH
+	/* SSH and SFTP plugins have the destination session, not just the gateway. */
+	if ((feature->id == REMMINA_PROTOCOL_FEATURE_TOOL_SSH ||
+	     feature->id == REMMINA_PROTOCOL_FEATURE_TOOL_SFTP) &&
+	    (g_strcmp0(gp->priv->plugin->name, "SSH") == 0 ||
+	     g_strcmp0(gp->priv->plugin->name, "SFTP") == 0)) {
+		gp->priv->plugin->call_feature(gp, feature);
+		return;
+	}
+#endif
 	switch (feature->id) {
 #ifdef HAVE_LIBSSH
 	case REMMINA_PROTOCOL_FEATURE_TOOL_SSH:
