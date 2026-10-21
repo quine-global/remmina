@@ -8,13 +8,14 @@
 # Arnold Marko <arnold.marko@gmail.com>, 2025.
 # Pavel Borecki <pavel.borecki@gmail.com>, 2026.
 # Jernej Pangerc <jernejp21@tuta.com>, 2026.
+# jernejp21 <jernejp21@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: remmina\n"
 "Report-Msgid-Bugs-To: l10n@lists.remmina.org\n"
 "POT-Creation-Date: 2025-12-10 23:08+0900\n"
-"PO-Revision-Date: 2026-09-25 14:51+0000\n"
-"Last-Translator: jernejp21 <jernejp21@tuta.com>\n"
+"PO-Revision-Date: 2026-10-21 14:53+0000\n"
+"Last-Translator: jernejp21 <jernejp21@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/remmina/"
 "remmina/sl/>\n"
 "Language: sl\n"
@@ -23,7 +24,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=(n%100==1 ? 1 : n%100==2 ? 2 : n%100==3 || "
 "n%100==4 ? 3 : 0);\n"
-"X-Generator: Weblate 2026.10.dev0\n"
+"X-Generator: Weblate 2026.11.dev0\n"
 "X-Launchpad-Export-Date: 2014-09-20 14:25+0000\n"
 
 #: src/remmina_icon.c:143
@@ -58,58 +59,52 @@ msgid "Connect to remote desktops through the applet menu"
 msgstr "Poveži z oddaljenimi namizji preko menija gradnikov"
 
 #: src/remmina_icon.c:395
-#, fuzzy
 msgid "StatusNotifier/Appindicator support in “"
-msgstr "Podpora za StatusNotifier/Appindicator v „"
+msgstr ""
 
 #. TRANSLATORS: %s is a placeholder for "StatusNotifier/Appindicator suppor in “DESKTOP NAME”: "
 #: src/remmina_icon.c:402
-#, c-format, fuzzy
+#, c-format
 msgid "%s your desktop does support it"
-msgstr "%s vaše namizje jo podpira"
+msgstr ""
 
 #. TRANSLATORS: %s is a placeholder for "StatusNotifier/Appindicator suppor in “DESKTOP NAME”: "
 #: src/remmina_icon.c:404
-#, c-format, fuzzy
+#, c-format
 msgid "%s and Remmina has built-in (compiled) support for libappindicator."
 msgstr ""
-"%s in Remmina ima vgrajeno (previzualizirano) podporo za libappindicator."
 
 #. TRANSLATORS: %s is a placeholder for "StatusNotifier/Appindicator suppor in “DESKTOP NAME”: "
 #: src/remmina_icon.c:407
-#, c-format, fuzzy
+#, c-format
 msgid ""
 "%s not supported natively by your Desktop Environment. libappindicator will "
 "try to fallback to GtkStatusIcon/xembed"
 msgstr ""
-"%s vaše namizno okolje ne podpira izvorno. libappindicator bo poskusil "
-"uporabiti nadomestno možnost GtkStatusIcon/xembed"
 
 #. TRANSLATORS: %s is a placeholder for "StatusNotifier/Appindicator suppor in “DESKTOP NAME”: "
 #: src/remmina_icon.c:411
-#, c-format, fuzzy
+#, c-format
 msgid "%s You may need to install, and use XApp Status Applet"
-msgstr "%s Morda boste morali namestiti in uporabiti XApp Status Applet"
+msgstr ""
 
 #. TRANSLATORS: %s is a placeholder for "StatusNotifier/Appindicator suppor in “DESKTOP NAME”: "
 #: src/remmina_icon.c:414
-#, c-format, fuzzy
+#, c-format
 msgid "%s You may need to install, and use KStatusNotifierItem"
-msgstr "%s Morda boste morali namestiti in uporabiti KStatusNotifierItem"
+msgstr ""
 
 #. TRANSLATORS: %s is a placeholder for "StatusNotifier/Appindicator suppor in “DESKTOP NAME”: "
 #: src/remmina_icon.c:417
-#, c-format, fuzzy
+#, c-format
 msgid "%s You may need to install, and use XEmbed SNI Proxy"
-msgstr "%s Morda boste morali namestiti in uporabiti XEmbed SNI Proxy"
+msgstr ""
 
 #. TRANSLATORS: %s is a placeholder for "StatusNotifier/Appindicator suppor in “DESKTOP NAME”: "
 #: src/remmina_icon.c:420
-#, c-format, fuzzy
+#, c-format
 msgid "%s You may need to install, and use Gnome Shell Extension Appindicator"
 msgstr ""
-"%s Morda boste morali namestiti in uporabiti Gnome Shell Extension "
-"Appindicator"
 
 #: src/remmina_log.c:131
 msgid "Remmina debugging window"
@@ -210,18 +205,16 @@ msgstr "Spreminjanje varnostnih nastavitev"
 
 #: src/remmina_message_panel.c:161 data/ui/remmina_passwd.glade:21
 #: data/ui/remmina_unlock.glade:44 data/ui/remmina_mpc.glade:33
-#, fuzzy
 msgid "Cancel"
-msgstr "Prekliči"
+msgstr ""
 
 #: src/remmina_message_panel.c:197 src/remmina_plugin_manager.c:1396
 #: data/ui/remmina_info.glade:49 data/ui/remmina_preferences.glade:2985
 #: data/ui/remmina_string_list.glade:8 data/ui/remmina_string_list.glade:9
 #: data/ui/remmina_string_list.glade:63
 #: data/ui/remmina_snap_info_dialog.glade:25
-#, fuzzy
 msgid "Close"
-msgstr "Zapri"
+msgstr ""
 
 #: src/remmina_message_panel.c:255
 msgid "Do you accept?"
@@ -239,9 +232,8 @@ msgstr "Ne"
 #: src/remmina_message_panel.c:360 src/remmina_message_panel.c:552
 #: src/remmina_message_panel.c:717 src/remmina_ftp_client.c:411
 #: src/remmina_plugin_manager.c:790 src/remmina_file_editor.c:255
-#, fuzzy
 msgid "_OK"
-msgstr "V _redu"
+msgstr ""
 
 #: src/remmina_message_panel.c:365 src/remmina_message_panel.c:557
 #: src/remmina_message_panel.c:723 src/remmina_ftp_client.c:411
@@ -251,9 +243,8 @@ msgstr "V _redu"
 #: src/remmina_sftp_client.c:972 plugins/spice/spice_plugin_file_transfer.c:84
 #: data/ui/remmina_spinner.glade:8 data/ui/remmina_spinner.glade:9
 #: data/ui/remmina_key_chooser.glade:8 data/ui/remmina_key_chooser.glade:9
-#, fuzzy
 msgid "_Cancel"
-msgstr "_Prekliči"
+msgstr ""
 
 #: src/remmina_message_panel.c:434 src/remmina_ssh_plugin.c:1607
 #: src/remmina_sftp_plugin.c:352 src/remmina_file_editor.c:1582
@@ -386,28 +377,24 @@ msgid "Copy"
 msgstr "Kopiraj"
 
 #: src/remmina_ssh_plugin.c:1576
-#, fuzzy
 msgid "_Copy"
-msgstr "_Kopiraj"
+msgstr ""
 
 #: src/remmina_ssh_plugin.c:1577
 msgid "Paste"
 msgstr "Prilepi"
 
 #: src/remmina_ssh_plugin.c:1577
-#, fuzzy
 msgid "_Paste"
-msgstr "_Prilepi"
+msgstr ""
 
 #: src/remmina_ssh_plugin.c:1578
-#, fuzzy
 msgid "Select all"
-msgstr "Izberi vse"
+msgstr ""
 
 #: src/remmina_ssh_plugin.c:1578
-#, fuzzy
 msgid "_Select all"
-msgstr "_Izberite vse"
+msgstr ""
 
 #: src/remmina_ssh_plugin.c:1579
 msgid "Increase font size"
@@ -563,9 +550,8 @@ msgid "SSH - Secure Shell"
 msgstr "SSH - Varna lupina"
 
 #: src/remmina_ssh_plugin.c:1708
-#, fuzzy
 msgid "Local Terminal"
-msgstr "Terminal"
+msgstr ""
 
 #. TRANSLATORS: This is a message that pops up when an external Remmina plugin tries to set the window resolution using a legacy parameter.
 #. TRANSLATORS: This is a message that pop-up when an external Remmina plugin tries to set the windows resolution using a legacy parameter.
@@ -588,9 +574,8 @@ msgid "Could not authenticate with SSH password. %s"
 msgstr "Zagon SSH seje ni uspel: %s"
 
 #: src/remmina_ssh.c:837 src/remmina_ssh.c:910
-#, fuzzy
 msgid "No saved SSH password supplied. Asking user to enter it."
-msgstr "Shranjena geslo SSH ni bilo predloženo. Uporabnik jo mora vnesti."
+msgstr ""
 
 #. TRANSLATORS: The placeholder %s is an error message
 #: src/remmina_ssh.c:842 src/remmina_ssh.c:883 src/remmina_ssh.c:915
@@ -707,24 +692,20 @@ msgid "SSH password"
 msgstr "SSH geslo"
 
 #: src/remmina_ssh.c:1515 src/remmina_ssh.c:1561 src/remmina_ssh.c:1595
-#, fuzzy
 msgid "Password for private SSH key"
-msgstr "Geslo za odklepanje zasebnega ključa"
+msgstr ""
 
 #: src/remmina_ssh.c:1520
 msgid "SSH Kerberos/GSSAPI"
 msgstr "SSH Kerberos/GSSAPI"
 
 #: src/remmina_ssh.c:1557
-#, fuzzy
 msgid "SSH tunnel private key credentials"
-msgstr "Pooblastila za predor SSH"
+msgstr ""
 
 #: src/remmina_ssh.c:1557
-#, fuzzy
-#| msgid "SSH private key passphrase"
 msgid "SSH private key credentials"
-msgstr "Datoteka z zasebnim ključem SSH"
+msgstr ""
 
 #: src/remmina_ssh.c:1591 src/remmina_ssh.c:1617
 msgid "SSH tunnel credentials"
@@ -886,9 +867,8 @@ msgid "Download"
 msgstr "Prenos"
 
 #: src/remmina_ftp_client.c:683
-#, fuzzy
 msgid "_Delete"
-msgstr "_Izbriši"
+msgstr ""
 
 #: src/remmina_ftp_client.c:771
 msgid "Home"
@@ -899,9 +879,8 @@ msgid "Go to home folder"
 msgstr "Pojdi v domačo mapo"
 
 #: src/remmina_ftp_client.c:776
-#, fuzzy
 msgid "Up"
-msgstr "Navzgor"
+msgstr ""
 
 #: src/remmina_ftp_client.c:777
 msgid "Go to parent folder"
@@ -1045,14 +1024,12 @@ msgid "Resetting passwords, please wait…"
 msgstr "Ponastavljanje gesel, prosimo počakajte…"
 
 #: src/remmina_mpchange.c:381
-#, fuzzy
 msgid "The multi password changer requires a secrecy plugin.\n"
-msgstr "Večkratni menjalnik gesel zahteva vtičnik tajnosti.\n"
+msgstr ""
 
 #: src/remmina_mpchange.c:384
-#, fuzzy
 msgid "The multi password changer requires a secrecy service.\n"
-msgstr "Večkratni menjalnik gesel zahteva storitev varovanja tajnosti.\n"
+msgstr ""
 
 #: src/remmina_mpchange.c:479
 #, c-format
@@ -1075,9 +1052,8 @@ msgstr ""
 "  Martin Srebotnjak https://launchpad.net/~miles"
 
 #: src/remmina_protocol_widget.c:329
-#, fuzzy
 msgid "Executing external commands…"
-msgstr "Izvajanje zunanjih ukazov…"
+msgstr ""
 
 #. TRANSLATORS: “%s” is a placeholder for the connection profile name
 #: src/remmina_protocol_widget.c:340
@@ -1120,20 +1096,17 @@ msgid "Connecting to %s via SSH…"
 msgstr "Povezovanje z napravo '%s'…"
 
 #: src/remmina_protocol_widget.c:1810
-#, fuzzy
 msgid "Type in SSH username and password."
-msgstr "Vnesite uporabniško ime in geslo SSH."
+msgstr ""
 
 #: src/remmina_protocol_widget.c:1865 src/remmina_protocol_widget.c:1897
-#, fuzzy
 msgid "Fingerprint automatically accepted"
-msgstr "Prstni odtis je samodejno sprejet"
+msgstr ""
 
 #. TRANSLATORS: The user is asked to verify a new SSL certificate.
 #: src/remmina_protocol_widget.c:1873
-#, fuzzy
 msgid "Certificate details:"
-msgstr "Podatki o certifikatu:"
+msgstr ""
 
 #. TRANSLATORS: An SSL certificate subject is usually the remote server the user connect to.
 #: src/remmina_protocol_widget.c:1875 src/remmina_protocol_widget.c:1907
@@ -1157,9 +1130,8 @@ msgstr "Sprejmi potrdilo?"
 
 #. TRANSLATORS: The user is asked to verify a new SSL certificate.
 #: src/remmina_protocol_widget.c:1905
-#, fuzzy
 msgid "The certificate changed! Details:"
-msgstr "Potrdilo se je spremenilo! Podrobnosti:"
+msgstr ""
 
 #. TRANSLATORS: An SSL certificate fingerprint, is a hash of a certificate calculated on all certificate's data and its signature.
 #: src/remmina_protocol_widget.c:1911
@@ -1193,9 +1165,9 @@ msgstr "Strežnik"
 
 #. TRANSLATORS: “%s” is a placeholder for a protocol name, like “RDP”.
 #: src/remmina_protocol_widget.c:2164
-#, fuzzy, c-format
+#, c-format
 msgid "Install the %s protocol plugin first."
-msgstr "Najprej namestite vtičnik protokola %s."
+msgstr ""
 
 #: src/remmina_main.c:768
 msgid "The latest successful connection attempt, or a pre-computed date"
@@ -1228,10 +1200,8 @@ msgid "Failed to load files!"
 msgstr "Datotek ni bilo mogoče naložiti!"
 
 #: src/remmina_main.c:1159
-#, fuzzy
-#| msgid "Are you sure to delete the selected files on server?"
 msgid "Are you sure you want to delete the selected files?"
-msgstr "Ste prepričani, da želite izbrisati izbrane datoteke na strežniku?"
+msgstr ""
 
 #: src/remmina_main.c:1170
 msgid "Failed to delete files!"
@@ -1247,21 +1217,16 @@ msgstr ""
 "%s"
 
 #: src/remmina_main.c:1381
-#, fuzzy
-#| msgid "File"
 msgid "RDP Files"
-msgstr "Datoteka"
+msgstr ""
 
 #: src/remmina_main.c:1390
-#, fuzzy
 msgid "Virt-Viewer Files"
-msgstr "Datoteke Virt-Viewer"
+msgstr ""
 
 #: src/remmina_main.c:1395
-#, fuzzy
-#| msgid "File"
 msgid "All Files"
-msgstr "Datoteka"
+msgstr ""
 
 #: src/remmina_main.c:1405 src/remmina_main.c:1406
 #: src/remmina_file_editor.c:962 data/ui/remmina_main.glade:320
@@ -1277,9 +1242,8 @@ msgid "Remmina couldn't export."
 msgstr "Remmina ni mogla izvoziti."
 
 #: src/remmina_main.c:1457 src/remmina_file_editor.c:2153
-#, fuzzy
 msgid "_Save"
-msgstr "_Shrani"
+msgstr ""
 
 #: src/remmina_main.c:1470
 msgid "This protocol does not support exporting."
@@ -1290,17 +1254,10 @@ msgid "Remmina Remote Desktop Client"
 msgstr "Odjemalec oddaljenih namizij Remmina"
 
 #: src/remmina_main.c:1804
-#, fuzzy
 msgid "Remmina Kiosk"
-msgstr "Kiosk Remmina"
+msgstr ""
 
 #: src/remmina_file_editor.c:61
-#, fuzzy
-#| msgid ""
-#| "<tt><big>Supported formats\n"
-#| "• server\n"
-#| "• server:port\n"
-#| "• [server]:port</big></tt>"
 msgid ""
 "<big>Supported formats\n"
 "• server\n"
@@ -1309,15 +1266,8 @@ msgid ""
 "• ID:repeater ID number\n"
 "• unix:///path/socket.sock</big>"
 msgstr ""
-"<big>Podprti formati\n"
-"- strežnik\n"
-"- server[:port]\n"
-"Dodatni formati VNC\n"
-"- ID:identifikacijska številka repetitorja\n"
-"- unix:///path/socket.sock</big>"
 
 #: src/remmina_file_editor.c:70
-#, fuzzy
 msgid ""
 "<big>• command in PATH args %h\n"
 "• /path/to/foo -options %h %u\n"
@@ -1332,43 +1282,18 @@ msgid ""
 "connecting.\n"
 "</big>"
 msgstr ""
-"<big>- ukaz v PATH args %h\n"
-"- /path/to/foo -options %h %u\n"
-"- %h se nadomesti z imenom strežnika\n"
-"- %t se nadomesti z imenom strežnika SSH\n"
-"- %u se nadomesti z uporabniškim imenom\n"
-"- %U se nadomesti z uporabniškim imenom SSH\n"
-"- %p se nadomesti z imenom profila Remmina\n"
-"- %g se nadomesti z imenom skupine profila Remmina\n"
-"- %d se nadomesti z lokalnim datumom in časom v formatu ISO 8601\n"
-"Ne izvajajte v ozadju, če želite, da se ukaz izvede pred vzpostavitvijo "
-"povezave.\n"
-"</big>"
 
 #: src/remmina_file_editor.c:84
-#, fuzzy
-#| msgid ""
-#| "<tt><big>Supported formats\n"
-#| "• :port\n"
-#| "• server\n"
-#| "• server:port\n"
-#| "• [server]:port\n"
-#| "• username@server:port (SSH protocol only)</big></tt>"
 msgid ""
 "<big>Supported formats\n"
 "• server\n"
 "• server[:port]\n"
 "• username@server[:port] (SSH protocol only)</big>"
 msgstr ""
-"<big>Podprti formati\n"
-"- strežnik\n"
-"- server[:port]\n"
-"- username@server[:port] (samo protokol SSH)</big>"
 
 #: src/remmina_file_editor.c:174
-#, fuzzy
 msgid "Input is invalid."
-msgstr "Vnos je neveljaven."
+msgstr ""
 
 #: src/remmina_file_editor.c:252
 msgid "Choose a Remote Desktop Server"
@@ -1392,9 +1317,8 @@ msgid "Resolution"
 msgstr "Ločljivost"
 
 #: src/remmina_file_editor.c:612
-#, fuzzy
 msgid "Use initial window size"
-msgstr "Uporaba začetne velikosti okna"
+msgstr ""
 
 #: src/remmina_file_editor.c:616
 msgid "Use client resolution"
@@ -1413,18 +1337,16 @@ msgid "Save to..."
 msgstr "Shrani v ..."
 
 #: src/remmina_file_editor.c:958
-#, fuzzy
 msgid "Save"
-msgstr "_Shrani"
+msgstr ""
 
 #: src/remmina_file_editor.c:961
 msgid "Open ssh tunnel config"
 msgstr "Odpri nastavitev ssh tunela"
 
 #: src/remmina_file_editor.c:970
-#, fuzzy
 msgid "Remmina Files"
-msgstr "Kiosk Remmina"
+msgstr ""
 
 #: src/remmina_file_editor.c:973
 msgid "ssh_export.remssh"
@@ -1435,23 +1357,20 @@ msgid "Keyboard mapping"
 msgstr "Preslikave tipkovnice"
 
 #: src/remmina_file_editor.c:1418
-#, fuzzy
 msgid "Behavior"
-msgstr "Obnašanje"
+msgstr ""
 
 #: src/remmina_file_editor.c:1421
-#, fuzzy
 msgid "Execute a Command"
-msgstr "Izvedba ukaza"
+msgstr ""
 
 #: src/remmina_file_editor.c:1433
 msgid "Before connecting"
 msgstr "Nova povezava"
 
 #: src/remmina_file_editor.c:1435
-#, fuzzy
 msgid "command %h %u %t %U %p %g --option"
-msgstr "ukaz %h %u %t %U %p %g --option"
+msgstr ""
 
 #: src/remmina_file_editor.c:1440
 msgid "After connecting"
@@ -1466,9 +1385,8 @@ msgid "Start-up"
 msgstr "Prični"
 
 #: src/remmina_file_editor.c:1449
-#, fuzzy
 msgid "Auto-start this profile"
-msgstr "Samodejni zagon tega profila"
+msgstr ""
 
 #: src/remmina_file_editor.c:1453
 msgid "Connection profile security"
@@ -1487,9 +1405,8 @@ msgid "Keep window from closing if not disconnected by Remmina"
 msgstr "Prepreči zapiranje okna, če Remmina ni prekinila povezave"
 
 #: src/remmina_file_editor.c:1484
-#, fuzzy
 msgid "SSH Tunnel"
-msgstr "Predor SSH"
+msgstr ""
 
 #: src/remmina_file_editor.c:1485
 msgid "Enable SSH tunnel"
@@ -1531,22 +1448,16 @@ msgid "SSH Authentication"
 msgstr "SSH preverjanje pristnosti"
 
 #: src/remmina_file_editor.c:1595
-#, fuzzy
-#| msgid "SSH private key passphrase"
 msgid "SSH private key file"
-msgstr "Datoteka z zasebnim ključem SSH"
+msgstr ""
 
 #: src/remmina_file_editor.c:1640
-#, fuzzy
-#| msgid "SSH Proxy Command"
 msgid "SSH Command"
-msgstr "SSH Proxy ukaz"
+msgstr ""
 
 #: src/remmina_file_editor.c:1644
-#, fuzzy
-#| msgid "Start-up program"
 msgid "Startup command"
-msgstr "Zagonski program"
+msgstr ""
 
 #: src/remmina_file_editor.c:1651
 msgid "Export ssh tunnel settings"
@@ -1565,38 +1476,32 @@ msgid "Advanced"
 msgstr "Napredno"
 
 #: src/remmina_file_editor.c:1709 data/ui/remmina_main.glade:542
-#, fuzzy
 msgid "Notes"
-msgstr "Zabeležke"
+msgstr ""
 
 #: src/remmina_file_editor.c:1783
-#, fuzzy, c-format
+#, c-format
 msgid "(%s: %i): Can't validate setting '%s' since 'value' or 'gfe' are NULL!"
 msgstr ""
-"(%s: %i): Ker sta 'value' ali 'gfe' NULL, nastavitve '%s' ni mogoče potrditi!"
 
 #: src/remmina_file_editor.c:1787
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "(%s: %i): Can't validate user input since 'setting_name_to_validate', "
 "'value' or 'gfe' are NULL!"
 msgstr ""
-"(%s: %i): Ker so 'setting_name_to_validate', 'value' ali 'gfe' NULL, "
-"uporabniškega vnosa ni mogoče potrditi!"
 
 #. TRANSLATORS: Meta-error. Shouldn't be visible.
 #: src/remmina_file_editor.c:1791 plugins/x2go/x2go_plugin.c:2501
 #: plugins/x2go/x2go_plugin.c:3151
-#, fuzzy
 msgid "Internal error."
-msgstr "Notranja napaka."
+msgstr ""
 
 #: src/remmina_file_editor.c:2029 src/remmina_file_editor.c:2065
 #: src/remmina_file_editor.c:2086 src/remmina_file_editor.c:2109
-#, fuzzy, c-format
-#| msgid "Could not create SFTP session. %s"
+#, c-format
 msgid "Couldn't validate user input. %s"
-msgstr "Uporabnikovega vnosa ni bilo mogoče potrditi. %s"
+msgstr ""
 
 #: src/remmina_file_editor.c:2053
 msgid "Default settings saved."
@@ -1607,9 +1512,8 @@ msgid "Remote Connection Profile"
 msgstr "Profil oddaljene povezave"
 
 #: src/remmina_file_editor.c:2149
-#, fuzzy
 msgid "Save as Default"
-msgstr "shrani kot privzeto"
+msgstr ""
 
 #: src/remmina_file_editor.c:2150
 msgid "Use the current settings as the default for all new connection profiles"
@@ -1617,14 +1521,12 @@ msgstr "Uporabi trenutne nastavitve kot privzete za vse nove profile povezav"
 
 #: src/remmina_file_editor.c:2158 data/ui/remmina_main.glade:161
 #: data/ui/remmina_main.glade:262
-#, fuzzy
 msgid "Connect"
-msgstr "Poveži"
+msgstr ""
 
 #: src/remmina_file_editor.c:2161
-#, fuzzy
 msgid "_Save and Connect"
-msgstr "_Shrani in poveži"
+msgstr ""
 
 #: src/remmina_file_editor.c:2283
 msgid "Quick Connect"
@@ -1650,9 +1552,8 @@ msgstr "Datoteke »%s« ni bilo mogoče najti."
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:102
-#, fuzzy
 msgid "Show 'About'"
-msgstr "Prikaži \"O podjetju"
+msgstr ""
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:104
@@ -1665,35 +1566,27 @@ msgstr ""
 "ki jo podpira vtičnik), ali s podprtim URI (RDP, VNC, SSH ali SPICE)"
 
 #: src/remmina.c:104 src/remmina.c:106 src/remmina.c:108
-#, fuzzy
 msgid "FILE"
-msgstr "DATOTEKA"
+msgstr ""
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:106
-#, fuzzy
 msgid ""
 "Connect to a desktop described in a file (.remmina or a filetype supported "
 "by a plugin)"
 msgstr ""
-"Povezava z namizjem, opisanim v datoteki (.remmina ali vrsti, ki jo podpira "
-"vtičnik)"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:108
-#, fuzzy
 msgid ""
 "Edit desktop connection described in file (.remmina or a filetype supported "
 "by plugin)"
 msgstr ""
-"Urejanje povezave z namizjem, opisane v datoteki (.remmina ali vrsta, ki jo "
-"podpira vtičnik)"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:111
-#, fuzzy
 msgid "Start in kiosk mode"
-msgstr "Začetek v načinu kioska"
+msgstr ""
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:113
@@ -1706,9 +1599,8 @@ msgid "Show preferences"
 msgstr "Lastnosti"
 
 #: src/remmina.c:115
-#, fuzzy
 msgid "TABINDEX"
-msgstr "TABELIČNI NAČRT"
+msgstr ""
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:122
@@ -1717,120 +1609,93 @@ msgstr "Izhod"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:124
-#, fuzzy
 msgid "Use default server name (for --new)"
-msgstr "Uporabi privzeto ime strežnika (za --new)"
+msgstr ""
 
 #: src/remmina.c:124
-#, fuzzy
 msgid "SERVER"
-msgstr "SERVER"
+msgstr ""
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:126
-#, fuzzy
 msgid "Use default protocol (for --new)"
-msgstr "Uporabi privzeti protokol (za --new)"
+msgstr ""
 
 #: src/remmina.c:126
-#, fuzzy
 msgid "PROTOCOL"
-msgstr "PROTOKOL"
+msgstr ""
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:128
-#, fuzzy
 msgid "Start in tray"
-msgstr "Zaženi v orodni vrstici"
+msgstr ""
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:130
-#, fuzzy
 msgid "Show the application version"
-msgstr "Prikaži različico aplikacije"
+msgstr ""
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:132
-#, fuzzy
 msgid "Show version of the application and its plugins"
-msgstr "Prikaži različico aplikacije in njenih vtičnikov"
+msgstr ""
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:134
-#, fuzzy
 msgid "Modify connection profile (requires --set-option)"
-msgstr "Spremeni profil povezave (zahteva možnost --set)"
+msgstr ""
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:136
-#, fuzzy
 msgid "Set one or more profile settings, to be used with --update-profile"
 msgstr ""
-"Nastavitev ene ali več nastavitev profila, ki se uporablja z --update-profile"
 
 #: src/remmina.c:137
 msgid "Encrypt a password"
 msgstr "Shrani geslo"
 
 #: src/remmina.c:138
-#, fuzzy
-#| msgid "Disable encryption"
 msgid "Disable news"
-msgstr "Onemogoči šifriranje"
+msgstr ""
 
 #: src/remmina.c:139
-#, fuzzy
-#| msgid "Disable clipboard sync"
 msgid "Disable stats"
-msgstr "Onemogoči usklajevanje odložišča"
+msgstr ""
 
 #: src/remmina.c:140
-#, fuzzy
-#| msgid "Disable clipboard sync"
 msgid "Disable toolbar"
-msgstr "Onemogoči usklajevanje odložišča"
+msgstr ""
 
 #: src/remmina.c:141
-#, fuzzy
 msgid "Enable fullscreen"
-msgstr "Premaknjen v celozaslonski način"
+msgstr ""
 
 #: src/remmina.c:142
-#, fuzzy
 msgid ""
 "Enable extra hardening (disable closing confirmation, disable unsafe "
 "shortcut keys, hide tabs, hide search bar)"
 msgstr ""
-"Omogoči dodatno zaščito (onemogoči potrditev zapiranja, onemogoči nevarne "
-"bližnjične tipke, skrij zavihke, skrij iskalno vrstico)"
 
 #: src/remmina.c:143
-#, fuzzy
 msgid "Disable tray icon"
-msgstr "Ni ikone pladnja"
+msgstr ""
 
 #. TRANSLATORS:
 #. * This link should point to a resource explaining how to get Remmina
 #. * to log more verbose statements.
 #.
 #: src/remmina.c:391
-#, fuzzy
 msgid ""
 "Remmina does not log all output statements. Turn on more verbose output by "
 "using \"G_MESSAGES_DEBUG=remmina\" as an environment variable.\n"
 "More info available on the Remmina wiki at:\n"
 "https://gitlab.com/Remmina/Remmina/-/wikis/Usage/Remmina-debugging"
 msgstr ""
-"Remmina ne beleži vseh izhodnih izjav. Vklopite podrobnejši izhod z uporabo "
-"okoljske spremenljivke \"G_MESSAGES_DEBUG=remmina\". Več informacij je na "
-"voljo na wikiju Remmina na naslovu: https://gitlab.com/Remmina/Remmina/-/"
-"wikis/Usage/Remmina-debugging"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:445
-#, fuzzy
 msgid "- or protocol://username:encryptedpassword@host:port"
-msgstr "- ali protokol://username:encryptedpassword@host:port"
+msgstr ""
 
 #: src/remmina.c:448
 #, c-format
@@ -1975,9 +1840,8 @@ msgid "Could not delete “%s”. %s"
 msgstr "Izbris '%s' ni bil uspešen. %s"
 
 #: src/remmina_sftp_client.c:967
-#, fuzzy
 msgid "The file exists already"
-msgstr "Datoteka že obstaja"
+msgstr ""
 
 #: src/remmina_sftp_client.c:970
 msgid "Resume"
@@ -1998,45 +1862,35 @@ msgid ""
 msgstr "V oknu je %i aktivnih povezav. Ste prepričani, da želite zapreti okno?"
 
 #: src/rcw.c:702
-#, fuzzy
-#| msgid ""
-#| "Are you sure you want to close %i active connections in the current "
-#| "window?"
 msgid "Are you sure you want to close this last active connection?"
-msgstr "V oknu je %i aktivnih povezav. Ste prepričani, da želite zapreti okno?"
+msgstr ""
 
 #: src/rcw.c:1464
 msgid "Viewport fullscreen mode"
 msgstr "Okno v celozaslonskem načinu"
 
 #: src/rcw.c:1472 data/ui/remmina_preferences.glade:692
-#, fuzzy
 msgid "Scrolled fullscreen"
-msgstr "Premaknjen v celozaslonski način"
+msgstr ""
 
 #: src/rcw.c:1558
-#, fuzzy
 msgid "Keep aspect ratio when scaled"
-msgstr "Ohrani razmerje stranic pri pomanjšanju"
+msgstr ""
 
 #: src/rcw.c:1566
-#, fuzzy
 msgid "Fill client window when scaled"
-msgstr "Izpolnite okno odjemalca pri pomanjšanju"
+msgstr ""
 
 #: src/rcw.c:2118 src/remmina_pref_dialog.c:126
 #: data/ui/remmina_preferences.glade:190 data/ui/remmina_preferences.glade:200
-#, fuzzy
 msgid "Keystrokes"
-msgstr "Bližnjice"
+msgstr ""
 
 #: src/rcw.c:2141
-#, fuzzy
 msgid "Send clipboard content as keystrokes"
-msgstr "Pošiljanje vsebine odložišča kot pritiskov tipk"
+msgstr ""
 
 #: src/rcw.c:2143
-#, fuzzy
 msgid ""
 "CAUTION: Pasted text will be sent as a sequence of key-codes as if typed on "
 "your local keyboard.\n"
@@ -2051,44 +1905,30 @@ msgid ""
 "to local key-codes won’t be sent to the server.\n"
 "\n"
 msgstr ""
-"POZOR: Prilepljeno besedilo bo poslano kot zaporedje kod tipk, kot bi ga "
-"tipkali na lokalni tipkovnici. • Za najboljše rezultate uporabite enake "
-"nastavitve tipkovnice tako za odjemalca kot za strežnik. • Če se tipkovnica "
-"odjemalca razlikuje od tipkovnice strežnika, lahko prejeto besedilo vsebuje "
-"napačne ali nepravilne znake. • Znaki Unicode in drugi posebni znaki, ki jih "
-"ni mogoče pretvoriti v lokalne kode tipk, ne bodo poslani na strežnik.\n"
-"\n"
 
 #: src/rcw.c:2259
-#, fuzzy
 msgid "Turn off scaling to avoid screenshot distortion."
-msgstr "Izklopite skaliranje, da se izognete popačenju posnetka zaslona."
+msgstr ""
 
 #: src/rcw.c:2317 plugins/www/www_plugin.c:859
-#, fuzzy
 msgid "Screenshot taken"
-msgstr "Posnetek zaslona"
+msgstr ""
 
 #: src/rcw.c:2456
-#, fuzzy
 msgid "_Menu"
-msgstr "_Menu"
+msgstr ""
 
 #: src/rcw.c:2457
-#, fuzzy
 msgid "Menu"
-msgstr "– meni"
+msgstr ""
 
 #: src/rcw.c:2466
-#, fuzzy
-#| msgid "Open Main Window"
 msgid "Open the Remmina main window"
-msgstr "Odprite glavno okno programa Remmina"
+msgstr ""
 
 #: src/rcw.c:2476
-#, fuzzy
 msgid "Duplicate current connection"
-msgstr "Podvojitev trenutne povezave"
+msgstr ""
 
 #: src/rcw.c:2493
 msgid "Resize the window to fit in remote resolution"
@@ -2101,23 +1941,20 @@ msgstr "Vključi celozaslonski način"
 
 #: src/rcw.c:2550 data/ui/remmina_preferences.glade:1537
 #: data/ui/remmina_preferences.glade:1547
-#, fuzzy
 msgid "Multi monitor"
-msgstr "Večnamenski monitor"
+msgstr ""
 
 #: src/rcw.c:2566
-#, fuzzy
 msgid "Toggle dynamic resolution update"
-msgstr "Preklapljanje dinamičnega posodabljanja ločljivosti"
+msgstr ""
 
 #: src/rcw.c:2576
 msgid "Toggle scaled mode"
 msgstr "Vključi prilagajanje velikosti"
 
 #: src/rcw.c:2586
-#, fuzzy
 msgid "View only mode"
-msgstr "Način samo za ogled"
+msgstr ""
 
 #: src/rcw.c:2627 data/ui/remmina_preferences.glade:1271
 msgid "Switch tab pages"
@@ -2141,51 +1978,43 @@ msgstr "Orodja"
 
 #: src/rcw.c:2677 data/ui/remmina_preferences.glade:1472
 #: data/ui/remmina_preferences.glade:1482
-#, fuzzy
 msgid "Screenshot"
-msgstr "Posnetek namizja"
+msgstr ""
 
 #: src/rcw.c:2691 data/ui/remmina_preferences.glade:1379
 msgid "Minimize window"
 msgstr "Pomanjšaj okno"
 
 #: src/rcw.c:2701
-#, fuzzy
 msgid "Reconnect"
-msgstr "Poveži"
+msgstr ""
 
 #: src/rcw.c:2709 data/ui/remmina_preferences.glade:1410
 msgid "Disconnect"
 msgstr "Prekini povezavo"
 
 #: src/rcw.c:4677
-#, fuzzy, c-format
+#, c-format
 msgid "The file “%s” is corrupted, unreadable, or could not be found."
 msgstr ""
-"Datoteka \"%s\" je poškodovana, ni berljiva ali je ni bilo mogoče najti."
 
 #. TRANSLATORS: This should be a link to the Remmina wiki page:
 #. TRANSLATORS: 'GtkSocket feature is not available'.
 #: src/rcw.c:4751
-#, fuzzy
 msgid ""
 "https://gitlab.com/Remmina/Remmina/-/wikis/GtkSocket-feature-is-not-"
 "available-in-a-Wayland-session"
 msgstr ""
-"https://gitlab.com/Remmina/Remmina/-/wikis/GtkSocket-feature-is-not-"
-"available-in-a-Wayland-session"
 
 #: src/rcw.c:4900
-#, fuzzy
 msgid ""
 "Warning: This plugin requires GtkSocket, but this feature is unavailable in "
 "a Wayland session."
-msgstr "Opozorilo: Ta vtičnik zahteva GtkSocket, ki pa ni na voljo."
+msgstr ""
 
 #. TRANSLATORS: This should be a link to the Remmina wiki page:
 #. 'GtkSocket feature is not available'.
 #: src/rcw.c:4906
-#, fuzzy
 msgid ""
 "Plugins relying on GtkSocket can't run in a Wayland session.\n"
 "For more info and a possible workaround, please visit the Remmina wiki at:\n"
@@ -2193,16 +2022,10 @@ msgid ""
 "https://gitlab.com/Remmina/Remmina/-/wikis/GtkSocket-feature-is-not-"
 "available-in-a-Wayland-session"
 msgstr ""
-"Vtičniki, ki se zanašajo na GtkSocket, ne morejo delovati v seji Wayland. Za "
-"več informacij in morebitno rešitev obiščite wiki Remmina na naslovu: "
-"https://gitlab.com/Remmina/Remmina/-/wikis/GtkSocket-feature-is-not-"
-"available-in-a-Wayland-session"
 
 #: src/rcw.c:4920
-#, fuzzy
-#| msgid "Open Main Window"
 msgid "Open in web browser"
-msgstr "Odpri glavno okno"
+msgstr ""
 
 #: src/remmina_chat_window.c:177
 #, c-format
@@ -2227,9 +2050,8 @@ msgstr "Nastavljanje pritiskov na tipke"
 
 #. TRANSLATORS: Do not translate libsodium, is the name of a library
 #: src/remmina_pref_dialog.c:455
-#, fuzzy
 msgid "libsodium >= 1.9.0 is required to use Primary Password"
-msgstr "libsodium >= 1.9.0 je potreben za uporabo glavnega gesla"
+msgstr ""
 
 #: src/remmina_pref_dialog.c:915
 msgid "Picking a terminal colouring file replaces the file: "
@@ -2246,44 +2068,38 @@ msgstr ""
 "zavihku \"Terminal\" v nastavitvah."
 
 #: plugins/spice/spice_plugin_usb.c:51 plugins/spice/spice_plugin.c:767
-#, fuzzy
 msgid "Select USB devices for redirection"
-msgstr "Izberite naprave USB za preusmeritev"
+msgstr ""
 
 #: plugins/spice/spice_plugin_usb.c:54
-#, fuzzy
 msgid "_Close"
-msgstr "_Zapri"
+msgstr ""
 
 #: plugins/spice/spice_plugin_usb.c:94
-#, fuzzy
 msgid "USB redirection error"
-msgstr "Napaka preusmeritve USB"
+msgstr ""
 
 #: plugins/spice/spice_plugin_file_transfer.c:82
-#, fuzzy
 msgid "File Transfers"
-msgstr "Prenosi datotek"
+msgstr ""
 
 #: plugins/spice/spice_plugin_file_transfer.c:219
-#, fuzzy
 msgid "Transfer error"
-msgstr "Napaka pri prenosu"
+msgstr ""
 
 #: plugins/spice/spice_plugin_file_transfer.c:220
-#, fuzzy, c-format
+#, c-format
 msgid "%s: %s"
-msgstr "%s: %s"
+msgstr ""
 
 #: plugins/spice/spice_plugin_file_transfer.c:223
-#, fuzzy
 msgid "Transfer completed"
-msgstr "Zaključen prenos"
+msgstr ""
 
 #: plugins/spice/spice_plugin_file_transfer.c:224
-#, fuzzy, c-format
+#, c-format
 msgid "The %s file has been transferred"
-msgstr "Datoteka %s je bila prenesena"
+msgstr ""
 
 #: plugins/spice/spice_plugin.c:356
 msgid "Enter SPICE password"
@@ -2295,10 +2111,9 @@ msgid "Disconnected from the SPICE %s."
 msgstr "Prekinjena SPICE %s povezava."
 
 #: plugins/spice/spice_plugin.c:405
-#, fuzzy, c-format
-#| msgid "Disconnected from the SPICE server “%s”."
+#, c-format
 msgid "Disconnected from %s via SPICE"
-msgstr "Povezava s strežnikom RDP %s ni mogoča"
+msgstr ""
 
 #: plugins/spice/spice_plugin.c:408
 #, c-format
@@ -2306,9 +2121,8 @@ msgid "Connected to %s via SPICE"
 msgstr "Povezano na %s prek SPICE"
 
 #: plugins/spice/spice_plugin.c:419
-#, fuzzy
 msgid "TLS connection error."
-msgstr "Napaka povezave TLS."
+msgstr ""
 
 #: plugins/spice/spice_plugin.c:425
 msgid "Connection to the SPICE server dropped."
@@ -2329,26 +2143,20 @@ msgid "Auto GLZ"
 msgstr "Samodejno GLZ"
 
 #: plugins/spice/spice_plugin.c:686
-#, fuzzy
 msgid "Auto LZ"
-msgstr "Samodejno LZ"
+msgstr ""
 
 #: plugins/spice/spice_plugin.c:699
-#, fuzzy
 msgid "Disable video overlay if videos are not displayed properly.\n"
 msgstr ""
-"Onemogočite prekrivanje videoposnetkov, če se videoposnetki ne prikažejo "
-"pravilno.\n"
 
 #: plugins/spice/spice_plugin.c:724
-#, fuzzy
 msgid "Use TLS encryption"
-msgstr "Uporaba šifriranja TLS"
+msgstr ""
 
 #: plugins/spice/spice_plugin.c:725
-#, fuzzy
 msgid "Server CA certificate"
-msgstr "Potrdilo strežnika CA"
+msgstr ""
 
 #: plugins/spice/spice_plugin.c:726 plugins/rdp/rdp_plugin.c:3240
 msgid "Share folder"
@@ -2359,24 +2167,20 @@ msgid "Proxy"
 msgstr "Posrednik"
 
 #: plugins/spice/spice_plugin.c:728 plugins/rdp/rdp_plugin.c:3290
-#, fuzzy
 msgid "USB device redirection"
-msgstr "Preusmeritev naprave USB"
+msgstr ""
 
 #: plugins/spice/spice_plugin.c:745
-#, fuzzy
-#| msgid "Prefered video codec"
 msgid "Preferred video codec"
-msgstr "Lastnost"
+msgstr ""
 
 #: plugins/spice/spice_plugin.c:746
 msgid "Turn off GStreamer overlay"
 msgstr "Onemogoči vnos strežnika"
 
 #: plugins/spice/spice_plugin.c:749
-#, fuzzy
 msgid "Preferred image compression"
-msgstr "Prednostno stiskanje slik"
+msgstr ""
 
 #: plugins/spice/spice_plugin.c:752 plugins/spice/spice_plugin.c:765
 #: plugins/gvnc/gvnc_plugin.c:843 plugins/gvnc/gvnc_plugin.c:857
@@ -2390,14 +2194,12 @@ msgid "Forget passwords after use"
 msgstr "%s geslo"
 
 #: plugins/spice/spice_plugin.c:754 plugins/gvnc/gvnc_plugin.c:846
-#, fuzzy
 msgid "Enable audio channel"
-msgstr "Omogočanje zvočnega kanala"
+msgstr ""
 
 #: plugins/spice/spice_plugin.c:755
-#, fuzzy
 msgid "Share smart card"
-msgstr "Pametna kartica v skupni rabi"
+msgstr ""
 
 #: plugins/spice/spice_plugin.c:756 plugins/spice/spice_plugin.c:764
 #: plugins/rdp/rdp_plugin.c:3342 plugins/gvnc/gvnc_plugin.c:847
@@ -2408,33 +2210,27 @@ msgstr "Samo za ogled"
 
 #: plugins/spice/spice_plugin.c:766 plugins/rdp/rdp_plugin.c:3347
 #: plugins/vnc/vnc_plugin.c:2208
-#, fuzzy
 msgid "Send Ctrl+Alt+Delete"
-msgstr "Pošlji Ctrl+Alt+Delete"
+msgstr ""
 
 #: plugins/spice/spice_plugin.c:778
-#, fuzzy
 msgid "SPICE - Simple Protocol for Independent Computing Environments"
-msgstr "SPICE - Enostavni protokol za neodvisna računalniška okolja"
+msgstr ""
 
 #: plugins/spice/spice_plugin.c:803
 msgid "SPICE vv file"
 msgstr "Datoteka SPICE vv"
 
 #: plugins/spice/spice_plugin.c:895
-#, fuzzy
-#| msgid "Export connection in Windows .rdp file format"
 msgid "Export connection in virt-viewer .vv file format"
-msgstr "Izvozi povezavo v vrsti datoteke Windows .rdp"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:71
-#, c-format, fuzzy
+#, c-format
 msgid ""
 "The command-line feature '%s' is not available! Attempting to start PyHoca-"
 "CLI without using this feature…"
 msgstr ""
-"Funkcija ukazne vrstice '%s' ni na voljo! Poskus zagona PyHoca-CLI brez "
-"uporabe te funkcije…"
 
 #: plugins/x2go/x2go_plugin.c:296 plugins/x2go/x2go_plugin.c:428
 #: plugins/x2go/x2go_plugin.c:515 plugins/x2go/x2go_plugin.c:621
@@ -2462,30 +2258,24 @@ msgid "Parameter 'custom_data' is not initialized!"
 msgstr "Parameter »custom_data« ni inicializiran!"
 
 #: plugins/x2go/x2go_plugin.c:310
-#, fuzzy
 msgid "Broken `DialogData`! Aborting…"
-msgstr "Poškodovan `DialogData`! Prekinitev…"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:314
-#, fuzzy
 msgid "Can't retrieve `DialogData`! Aborting…"
-msgstr "Ni mogoče pridobiti `DialogData`! Prekinitev…"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:474
-#, fuzzy
-#| msgid "Display"
 msgid "X Display"
-msgstr "Zaslon"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:475
 msgid "Status"
 msgstr "Stanje"
 
 #: plugins/x2go/x2go_plugin.c:476
-#, fuzzy
-#| msgid "Permission"
 msgid "Session ID"
-msgstr "Dovoljenje"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:477
 msgid "Create date"
@@ -2500,9 +2290,8 @@ msgid "Agent PID"
 msgstr "PID agenta"
 
 #: plugins/x2go/x2go_plugin.c:481
-#, fuzzy
 msgid "Hostname"
-msgstr "Uporabniško ime"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:482
 msgid "Cookie"
@@ -2517,33 +2306,26 @@ msgid "SND port"
 msgstr "SND priključek"
 
 #: plugins/x2go/x2go_plugin.c:485
-#, fuzzy
 msgid "SSHFS port"
-msgstr "Lokalna vrata SSH"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:486
-#, fuzzy
 msgid "Visible"
-msgstr "Vidno"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:525
-#, fuzzy
 msgid "Could not retrieve valid `DialogData` or `sessions_list`! Aborting…"
-msgstr "Ni mogoče pridobiti `DialogData`! Prekinitev…"
+msgstr ""
 
 #. TRANSLATORS: Stick to x2goclient's translation for terminate.
 #: plugins/x2go/x2go_plugin.c:534
-#, fuzzy
-#| msgid "Terminate"
 msgid "_Terminate"
-msgstr "Končaj"
+msgstr ""
 
 #. TRANSLATORS: Stick to x2goclient's translation for resume.
 #: plugins/x2go/x2go_plugin.c:537
-#, fuzzy
-#| msgid "Resume"
 msgid "_Resume"
-msgstr "Nadaljuj"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:539
 msgid "_New"
@@ -2552,9 +2334,8 @@ msgstr "_Nov"
 #. TRANSLATORS: Tooltip for terminating button inside Session-Chooser-Dialog.
 #. TRANSLATORS: Please stick to X2GoClient's way of translating.
 #: plugins/x2go/x2go_plugin.c:548
-#, fuzzy
 msgid "Terminating X2Go sessions can take a moment."
-msgstr "Prekinjanje sej X2Go lahko traja nekaj trenutkov."
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:622 plugins/x2go/x2go_plugin.c:624
 #, c-format
@@ -2562,74 +2343,57 @@ msgid "Unknown property '%i'"
 msgstr "Neznana lastnost »%i«"
 
 #: plugins/x2go/x2go_plugin.c:711 plugins/x2go/x2go_plugin.c:758
-#, fuzzy
 msgid "Could not find child GtkTreeView of session chooser dialog."
 msgstr ""
-"Ni bilo mogoče najti podrejenega elementa GtkTreeView v pogovornem oknu za "
-"izbiro seje."
 
 #: plugins/x2go/x2go_plugin.c:723
-#, fuzzy
 msgid ""
 "Neither the 'dialog' nor 'treeview' parameters are initialized! At least one "
 "of them must be given."
 msgstr ""
-"Niti parameter 'dialog' niti 'treeview' nista pripravljena! Navesti je treba "
-"vsaj enega od njiju."
 
 #: plugins/x2go/x2go_plugin.c:732
-#, fuzzy
 msgid ""
 "Could not obtain \"GtkTreeModelFilter*\" of the session chooser dialog, for "
 "unknown reason."
 msgstr ""
-"Iz neznanega razloga ni bilo mogoče pridobiti \"GtkTreeModelFilter*\" "
-"pogovornega okna za izbiro seje."
 
 #: plugins/x2go/x2go_plugin.c:767
 msgid "Could not get currently selected row (session)!"
 msgstr "Trenutno izbrane vrstice (seja) ni bilo mogoče pridobiti!"
 
 #: plugins/x2go/x2go_plugin.c:786
-#, c-format, fuzzy
+#, c-format
 msgid ""
 "Exactly one session should be selectable but '%i' rows (sessions) are "
 "selected."
 msgstr ""
-"Izbrati bi bilo mogoče natanko eno sejo, vendar je izbranih '%i' vrstic (sej)"
-"."
 
 #: plugins/x2go/x2go_plugin.c:835
-#, fuzzy
 msgid "Failed to fill 'GtkTreeIter'."
-msgstr "Polnjenje 'GtkTreeIter' ni uspelo."
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:868
-#, fuzzy
 msgid "parameter 'argv' is 'NULL'."
-msgstr "parameter 'argv' je 'NULL'."
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:879
-#, fuzzy
 msgid "parameter 'error' is 'NULL'."
-msgstr "parameter 'error' je 'NULL'."
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:887
-#, fuzzy
 msgid "parameter 'env' is either invalid or uninitialized."
-msgstr "parameter 'env' je neveljaven ali nepripravljen."
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:903 plugins/x2go/x2go_plugin.c:2480
-#, fuzzy
 msgid "Started PyHoca-CLI with the following arguments:"
-msgstr "Začel pyhoca-cli z naslednjimi argumenti:"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:927
-#, fuzzy
 msgid ""
 "The necessary PyHoca-CLI process has encountered a internet connection "
 "problem."
-msgstr "Potrebni proces PyHoca-CLI je naletel na težavo z internetno povezavo."
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:937
 #, c-format
@@ -2657,26 +2421,21 @@ msgstr ""
 "Napaka: »%s«"
 
 #: plugins/x2go/x2go_plugin.c:999
-#, fuzzy
 msgid "Neither the 'path' nor 'dialog' parameters are initialized."
-msgstr "Niti parameter 'path' niti 'dialog' nista pripravljena."
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:1015
-#, fuzzy
 msgid "GtkTreePath 'path' describes a non-existing row!"
-msgstr "GtkTreePath 'path' opisuje neobstoječo vrstico!"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:1060 plugins/x2go/x2go_plugin.c:1070
 #: plugins/x2go/x2go_plugin.c:2150
-#, fuzzy
-#| msgid "Per connection"
 msgid "'Invalid connection data.'"
-msgstr "Skupna povezava"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:1102
-#, fuzzy
 msgid "Parameter 'custom_data' is not fully initialized!"
-msgstr "Parameter 'custom_data' ni popolnoma pripravljen!"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:1223
 #, c-format
@@ -2692,63 +2451,53 @@ msgid "An error occurred."
 msgstr "Prišlo je do napake."
 
 #: plugins/x2go/x2go_plugin.c:1330 plugins/x2go/x2go_plugin.c:1345
-#, fuzzy
 msgid "Could not get session ID from session chooser dialog."
-msgstr "Iz pogovornega okna za izbiro seje ni bilo mogoče pridobiti ID-ja seje."
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:1337
-#, c-format, fuzzy
+#, c-format
 msgid "Resuming session: '%s'"
-msgstr "Nadaljevanje seje: '%s'"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:1352
-#, c-format, fuzzy
+#, c-format
 msgid "Terminating session: '%s'"
-msgstr "Prekinjanje seje: '%s'"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:1526
-#, c-format, fuzzy
+#, c-format
 msgid "Disconnected from %s:%d via X2Go"
-msgstr "Povezava z %s:%d prek X2Go je prekinjena"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:1598
-#, fuzzy
 msgid "PyHoca-CLI exited unexpectedly. This connection will now be closed."
-msgstr "pyhoca-cli se je nepričakovano končal. Ta povezava bo zdaj zaprta."
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:1606
 msgid "An error occured."
 msgstr "Prišlo je do napake."
 
 #: plugins/x2go/x2go_plugin.c:1607
-#, fuzzy
 msgid ""
 "The necessary child process 'pyhoca-cli' stopped unexpectedly.\n"
 "Please check your profile settings and PyHoca-CLI's output for possible "
 "errors. Also ensure the remote server is reachable and you're using the "
 "right credentials."
 msgstr ""
-"Potrebni podrejeni proces 'pyhoca-cli' se je nepričakovano ustavil.\n"
-"Prosimo, preverite nastavitve profila in izhodne podatke pyhoca-cli za "
-"morebitne napake ter se prepričajte, da je oddaljeni strežnik dosegljiv."
 
 #: plugins/x2go/x2go_plugin.c:1650
-#, fuzzy
 msgid "Can't save empty username!"
-msgstr "Praznega uporabniškega imena ni mogoče shraniti!"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:1664
 msgid "Could not save new credentials."
 msgstr "Novih poverilnic ni mogoče shraniti."
 
 #: plugins/x2go/x2go_plugin.c:1667
-#, fuzzy
 msgid ""
 "Could not save new credentials: 's_password' or 's_username' strings were "
 "not set."
 msgstr ""
-"Pri poskusu shranjevanja novih poverilnic je prišlo do napake: niza "
-"'s_password' ali 's_username' nista bila nastavljena."
 
 #: plugins/x2go/x2go_plugin.c:1699
 msgid "Enter password to unlock the SSH key:"
@@ -2759,69 +2508,53 @@ msgid "Password input cancelled. Aborting…"
 msgstr "Vnos gesla je bil preklican. Prekinjam …"
 
 #: plugins/x2go/x2go_plugin.c:1741
-#, fuzzy
 msgid ""
 "Tip: Check the 'Save password' checkbox or manually input your X2Go username "
 "and password in the profile settings to store them for faster logins."
 msgstr ""
-"Nasvet: Označite potrditveno polje 'Shrani geslo' ali ročno vnesite "
-"uporabniško ime in geslo za X2Go v nastavitvah profila, da jih shranite za "
-"hitrejšo prijavo."
 
 #: plugins/x2go/x2go_plugin.c:1772
-#, fuzzy
 msgid "Enter X2Go credentials"
-msgstr "Vnesite poverilnice X2Go"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:1801
 msgid "Authentication cancelled. Aborting…"
 msgstr "Preverjanje pristnosti je bilo preklican. Prekinjam …"
 
 #: plugins/x2go/x2go_plugin.c:1988
-#, fuzzy
 msgid ""
 "Could not parse the output of PyHoca-CLI's --list-sessions option. Creating "
 "a new session now."
 msgstr ""
-"Ni bilo mogoče razčleniti izhoda možnosti --list-sessions orodja PyHoca-CLI. "
-"Zdaj se ustvarja nova seja."
 
 #: plugins/x2go/x2go_plugin.c:2025
-#, fuzzy
 msgid "Could not allocate enough memory!"
-msgstr "Ni bilo mogoče dodeliti dovolj pomnilnika!"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:2035
-#, c-format, fuzzy
+#, c-format
 msgid "Found already existing X2Go session with ID: '%s'"
-msgstr "Najdena je že obstoječa seja X2Go z ID-jem: '%s'"
+msgstr ""
 
 #. TRANSLATORS: Please stick to X2GoClient's translation.
 #: plugins/x2go/x2go_plugin.c:2078
-#, fuzzy
 msgid "Suspended"
-msgstr "V mirovanju"
+msgstr ""
 
 #. TRANSLATORS: Please stick to X2GoClient's translation.
 #: plugins/x2go/x2go_plugin.c:2081
-#, fuzzy
 msgid "Running"
-msgstr "Se izvaja"
+msgstr ""
 
 #. TRANSLATORS: Please stick to X2GoClient's translation.
 #: plugins/x2go/x2go_plugin.c:2084
-#, fuzzy
-#| msgid "Terminate"
 msgid "Terminated"
-msgstr "Končaj"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:2117
-#, fuzzy
 msgid ""
 "Could not find any sessions on remote machine. Creating a new session now."
 msgstr ""
-"Na oddaljenem računalniku ni bilo mogoče najti nobene seje. Zdaj se ustvarja "
-"nova seja."
 
 #: plugins/x2go/x2go_plugin.c:2170
 msgid "Choose a session to resume:"
@@ -2832,76 +2565,63 @@ msgid "Waiting for user to select a session…"
 msgstr "Čakam, da uporabnik izbere sejo …"
 
 #: plugins/x2go/x2go_plugin.c:2221
-#, fuzzy
 msgid "No session was selected. Creating a new one."
-msgstr "Nobena seja ni bila izbrana. Ustvarjanje nove."
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:2293
-#, c-format, fuzzy
+#, c-format
 msgid "A non-critical error happened: %s"
-msgstr "Prišlo je do nekritične napake: %s"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:2298
-#, c-format, fuzzy
+#, c-format
 msgid "User chose to resume session with ID: '%s'"
-msgstr "Uporabnik se je odločil za nadaljevanje seje z ID-jem: '%s'"
+msgstr ""
 
 #. TRANSLATORS: Please stick to X2GoClient's way of translating.
 #: plugins/x2go/x2go_plugin.c:2319
-#, c-format, fuzzy
+#, c-format
 msgid "Resuming session '%s'…"
-msgstr "Nadaljevanje seje '%s'…"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:2440
-#, fuzzy
 msgid "DPI setting is out of bounds. Please adjust it in profile settings."
 msgstr ""
-"Nastavitev DPI je zunaj omejitev. Prilagodite jo v nastavitvah profila."
 
 #: plugins/x2go/x2go_plugin.c:2503
 msgid "Could not start X2Go session…"
 msgstr "Seje X2Go ni bilo mogoče zagnati …"
 
 #: plugins/x2go/x2go_plugin.c:2510
-#, fuzzy
-#| msgid "Could not start SSH session. %s"
 msgid "Could not start X2Go session."
-msgstr "Seje X2Go ni bilo mogoče zagnati."
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:2511
-#, fuzzy, c-format
+#, c-format
 msgid "Could not start PyHoca-CLI (%i): '%s'"
-msgstr "Ni bilo mogoče zagnati PyHoca-CLI (%i): '%s'"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:2626
-#, fuzzy
 msgid ""
 "Could not get PyHoca-CLI's command-line features. This indicates it is "
 "either too old, or not installed. An old limited set of features will be "
 "used for now."
 msgstr ""
-"Nisem mogel dobiti cmdline-funkcije pyhoca-cli. To pomeni, da je vaša "
-"različica pyhoca-cli prestara ali pa pyhoca-cli ni nameščen! Zdaj bo "
-"uporabljen star omejen nabor funkcij."
 
 #: plugins/x2go/x2go_plugin.c:2635
-#, fuzzy
 msgid ""
 "Could not parse PyHoca-CLI's command-line features. Using a limited feature-"
 "set for now."
 msgstr ""
-"Razčlenjevanje funkcionalnosti pyhoca-cli ni bilo mogoče! Za zdaj "
-"uporabljamo omejen nabor funkcij."
 
 #: plugins/x2go/x2go_plugin.c:2641
-#, fuzzy
 msgid "Retrieved the following PyHoca-CLI command-line features:"
-msgstr "Pridobljene naslednje funkcionalnosti pyhoca-cli:"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:2649
-#, fuzzy, c-format
+#, c-format
 msgid "Available feature[%i]: '%s'"
-msgstr "Razpoložljiva funkcija[%i]: '%s'"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:2674
 #, c-format
@@ -2909,10 +2629,8 @@ msgid "Connected to %s:%d via X2Go"
 msgstr "Povezan na %s:%d prek X2Go"
 
 #: plugins/x2go/x2go_plugin.c:2768
-#, fuzzy
-#| msgid "Could not open channel. %s"
 msgid "Could not open X11 DISPLAY."
-msgstr "Ni bilo mogoče odpreti prikazovalnika X11."
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:2808
 msgid "Waiting for window of X2Go Agent to appear…"
@@ -2923,24 +2641,21 @@ msgid "Waiting for PyHoca-CLI to show the session's window…"
 msgstr "Čakam, da PyHoca-CLI prikaže okno seje …"
 
 #: plugins/x2go/x2go_plugin.c:2885
-#, fuzzy
 msgid "No X2Go session window appeared. Something went wrong…"
-msgstr "Okno seje X2Go se ni pojavilo. Nekaj je šlo narobe…"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3004
-#, fuzzy
 msgid "RemminaProtocolWidget* gp is 'NULL'!"
-msgstr "Notranja napaka: RemminaProtocolWidget* gp je NULL!"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3025
-#, fuzzy, c-format
+#, c-format
 msgid "The %s protocol is unavailable because GtkSocket only works under X.org"
-msgstr "Protokol %s ni na voljo, ker GtkSocket deluje samo pod X.org"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3034
-#, fuzzy
 msgid "Could not initialize pthread. Falling back to non-threaded mode…"
-msgstr "Ni bilo mogoče inicializirati pthread. Vrača se v način brez vlaken…"
+msgstr ""
 
 #. TRANSLATORS: Presumably you just want to translate 'and' into
 #. your language.
@@ -2951,9 +2666,9 @@ msgstr "Ni bilo mogoče inicializirati pthread. Vrača se v način brez vlaken�
 #. (Except your listing-grammar differs from english.)
 #. 'value1' and 'value2'
 #: plugins/x2go/x2go_plugin.c:3077 plugins/x2go/x2go_plugin.c:3095
-#, fuzzy, c-format
+#, c-format
 msgid "%sand '%s'"
-msgstr "%s in \"%s"
+msgstr ""
 
 #. TRANSLATORS: Presumably you just want to leave it english.
 #. (Except your listing-grammar differs from english.)
@@ -2962,166 +2677,135 @@ msgstr "%s in \"%s"
 #. (Except your listing-grammar differs from english.)
 #. 'value1' and 'value2'
 #: plugins/x2go/x2go_plugin.c:3082 plugins/x2go/x2go_plugin.c:3100
-#, fuzzy, c-format
+#, c-format
 msgid "%s'%s' "
-msgstr "%s'%s' "
+msgstr ""
 
 #. TRANSLATORS: Presumably you just want to leave it english.
 #. (Except your listing-grammar differs from english.)
 #. 'value1', 'value2', 'valueN-1' and 'valueN'
 #: plugins/x2go/x2go_plugin.c:3087
-#, fuzzy, c-format
+#, c-format
 msgid "%s'%s', "
-msgstr "%s'%s', "
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3126
-#, fuzzy
 msgid "Invalid validation data in ProtocolSettings array!"
-msgstr "Podatki za preverjanje v polju ProtocolSettings so neveljavni!"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3141 plugins/x2go/x2go_plugin.c:3206
-#, fuzzy
 msgid "Validation data in ProtocolSettings array is invalid!"
-msgstr "Podatki za preverjanje v polju ProtocolSettings so neveljavni!"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3150
-#, fuzzy
 msgid "Parameters 'key' or 'value' are 'NULL'!"
-msgstr "Parametra 'key' ali 'value' sta 'NULL'!"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3168
-#, fuzzy, c-format
+#, c-format
 msgid "Allowed values are %s."
-msgstr "Dovoljene vrednosti so %s."
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3170
-#, fuzzy, c-format
+#, c-format
 msgid "The only allowed value is '%s'."
-msgstr "Edina dovoljena vrednost je \"%s\"."
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3217
-#, fuzzy
 msgid "The lower limit is not a valid integer!"
-msgstr "Omejitev minimum ni veljavno celo število!"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3222
-#, fuzzy
 msgid "The lower limit is too high!"
-msgstr "Spodnja meja je previsoka!"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3227
-#, fuzzy
 msgid "The lower limit is too low!"
-msgstr "Spodnja meja je prenizka!"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3232 plugins/x2go/x2go_plugin.c:3262
 #: plugins/x2go/x2go_plugin.c:3282
-#, fuzzy
 msgid "Something unknown went wrong."
-msgstr "Nekaj je šlo narobe."
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3237 plugins/x2go/x2go_plugin.c:3267
-#, fuzzy
 msgid "Please check the RemminaProtocolSetting array for possible errors."
-msgstr "Preverite polje RemminaProtocolSetting za morebitne napake."
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3247
-#, fuzzy
 msgid "The upper limit is not a valid integer!"
-msgstr "Vnos ni veljavno celo število!"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3252
-#, fuzzy
 msgid "The upper limit is too high!"
-msgstr "Zgornja meja je previsoka!"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3257
-#, fuzzy
 msgid "The upper limit is too low!"
-msgstr "Zgornja meja je prenizka!"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3277
-#, fuzzy
 msgid "The input is not a valid integer!"
-msgstr "Vnos ni veljavno celo število!"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3279 plugins/x2go/x2go_plugin.c:3296
-#, fuzzy, c-format
+#, c-format
 msgid "Input must be a number between %i and %i."
-msgstr "Vnesti morate številko med %i in %i."
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3325
-#, fuzzy
-#| msgid "Start-up program"
 msgid "Startup program"
-msgstr "Zagonski program"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3327
-#, fuzzy
 msgid "Which command should be executed after creating the X2Go session?"
-msgstr "Kateri ukaz je treba izvesti po ustvarjanju seje X2Go?"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3329
-#, fuzzy
-#| msgid "Keyboard layout"
 msgid "Keyboard Layout (auto)"
-msgstr "Postavitev tipkovnice (samodejno)"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3330
-#, fuzzy
-#| msgid "Keyboard layout"
 msgid "Keyboard type (auto)"
-msgstr "Vrsta tipkovnice (samodejno)"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3331
-#, fuzzy
 msgid "Audio support"
-msgstr "Zvočna podpora"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3333
-#, fuzzy
 msgid "The sound system of the X2Go server (default: 'pulse')."
-msgstr "Zvočni sistem strežnika X2Go (privzeto: 'pulse')."
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3336
-#, fuzzy
-#| msgid "Per connection"
 msgid "Clipboard direction"
-msgstr "Smer delovanja odložišča"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3338
-#, fuzzy
 msgid "Which direction should clipboard content be copied? (default: 'both')."
-msgstr "V katero smer je treba kopirati vsebino odložišča? (privzeto: 'obe')."
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3342
-#, fuzzy
-#| msgid "Resolution"
 msgid "DPI resolution"
-msgstr "Ločljivost DPI"
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.c:3343
-#, fuzzy
 msgid ""
 "Launch session with a specific resolution (in dots per inch). Must be "
 "between 20 and 400."
 msgstr ""
-"Zagon seje z določeno ločljivostjo (v točkah na palec). Ta mora biti med 20 "
-"in 400."
 
 #: plugins/x2go/x2go_plugin.c:3347
 msgid "Your private key"
 msgstr "Vaš zaseben ključ"
 
 #: plugins/x2go/x2go_plugin.c:3387
-#, fuzzy
 msgid "X2Go plugin loaded."
-msgstr "Vtičnik X2Go je naložen."
+msgstr ""
 
 #: plugins/x2go/x2go_plugin.h:43
-#, fuzzy
 msgid "X2Go - Launch an X2Go session"
-msgstr "X2Go - Začetek seje X2Go"
+msgstr ""
 
 #: plugins/telepathy/telepathy_plugin.c:57
 msgid "Telepathy - Desktop Sharing"
@@ -3142,25 +2826,22 @@ msgstr "Povabilo k souporabi namizja"
 
 #: plugins/rdp/rdp_plugin.c:861 plugins/rdp/rdp_plugin.c:926
 #: plugins/rdp/rdp_plugin.c:1016
-#, fuzzy
 msgid "Enter RDP authentication credentials"
-msgstr "Vnesite poverilnice za avtentikacijo RDP"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:934 plugins/rdp/rdp_plugin.c:1027
-#, fuzzy
 msgid "Enter RDP gateway authentication credentials"
-msgstr "Vnesite poverilnice za avtentikacijo prehoda RDP"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:1036
-#, fuzzy
 msgid "Enter RDP SmartCard PIN"
-msgstr "Vnesite kodo PIN za pametno kartico RDP"
+msgstr ""
 
 #. TRANSLATORS: the placeholder may be either an IP/FQDN or a server hostname
 #: plugins/rdp/rdp_plugin.c:1336
-#, c-format, fuzzy
+#, c-format
 msgid "Disconnected from %s via RDP"
-msgstr "Povezava z %s prek RDP je prekinjena"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:2556
 msgid "Could not authenticate using smartcard."
@@ -3240,26 +2921,19 @@ msgid "Could not find the address for the RDP server “%s”."
 msgstr "Naslova za strežnik RDP »%s«, ni bilo mogoče najti."
 
 #: plugins/rdp/rdp_plugin.c:2621
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "Could not connect to the RDP server “%s” via TLS. See the DEBUG traces from "
 "a terminal for more information."
 msgstr ""
-"Ni se mogel povezati s strežnikom RDP \"%s\" prek protokola TLS. Preverite, "
-"ali odjemalec in strežnik podpirata skupno različico TLS."
 
 #. TRANSLATORS: the placeholder may be either an IP/FQDN or a server hostname
 #: plugins/rdp/rdp_plugin.c:2625
-#, fuzzy, c-format
-#| msgid ""
-#| "Unable to establish a connection to the RDP server “%s”. Check \"Security "
-#| "protocol negotiation\"."
+#, c-format
 msgid ""
 "Unable to establish a connection to the RDP server “%s”. Check “Security "
 "protocol negotiation”."
 msgstr ""
-"Ni mogoče vzpostaviti povezave s strežnikom RDP \"%s\". Preverite "
-"\"Pogajanja o varnostnem protokolu\"."
 
 #: plugins/rdp/rdp_plugin.c:2633
 #, c-format
@@ -3267,32 +2941,27 @@ msgid "Cannot connect to the RDP server “%s”."
 msgstr "Povezava s strežnikom RDP »%s«ni mogoča."
 
 #: plugins/rdp/rdp_plugin.c:2636
-#, fuzzy
 msgid "Could not start libfreerdp-gdi."
-msgstr "Ni bilo mogoče zagnati programa libfreerdp-gdi."
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:2639
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "You requested a H.264 GFX mode for the server “%s”, but your libfreerdp does "
 "not support H.264. Please use a non-AVC colour depth setting."
 msgstr ""
-"Za strežnik \"%s\" ste zahtevali način H.264 GFX, vendar vaš libfreerdp ne "
-"podpira H.264. Uporabite nastavitev barvne globine, ki ni AVC."
 
 #: plugins/rdp/rdp_plugin.c:2646
-#, fuzzy, c-format
+#, c-format
 msgid "The “%s” server refused the connection."
-msgstr "Strežnik \"%s\" je zavrnil povezavo."
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:2651
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "The Remote Desktop Gateway “%s” denied the user “%s\\%s” access due to "
 "policy."
 msgstr ""
-"Vrata oddaljenega namizja \"%s\" so uporabniku \"%s\\%s\" zavrnila dostop "
-"zaradi pravilnika."
 
 #: plugins/rdp/rdp_plugin.c:2661
 #, c-format
@@ -3300,24 +2969,20 @@ msgid "Cannot connect to the “%s” RDP server."
 msgstr "Povezava z RDP strežnikom »%s« ni mogoča."
 
 #: plugins/rdp/rdp_plugin.c:3028
-#, fuzzy
 msgid "Automatic (32 bpp) (Server chooses its best format)"
-msgstr "Samodejno (32 bpp) (strežnik izbere najboljši format)"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3029
-#, fuzzy
 msgid "GFX AVC444 (32 bpp)"
-msgstr "GFX AVC444 (32 bpp)"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3030
-#, fuzzy
 msgid "GFX AVC420 (32 bpp)"
-msgstr "GFX AVC420 (32 bpp)"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3031
-#, fuzzy
 msgid "GFX RFX (32 bpp)"
-msgstr "GFX RFX (32 bpp)"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3032
 msgid "GFX RFX Progressive (32 bpp)"
@@ -3368,48 +3033,40 @@ msgid "Best (slowest)"
 msgstr "Najboljša (najpočasneje)"
 
 #: plugins/rdp/rdp_plugin.c:3069 data/ui/remmina_preferences.glade:724
-#, fuzzy
 msgid "None"
-msgstr "Prazno"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3070
 msgid "Auto-detect"
 msgstr "Samodejno zaznaj"
 
 #: plugins/rdp/rdp_plugin.c:3071
-#, fuzzy
 msgid "Modem"
-msgstr "Modem"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3072
-#, fuzzy
 msgid "Low performance broadband"
-msgstr "Nizka zmogljivost širokopasovnih povezav"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3073
-#, fuzzy
 msgid "Satellite"
-msgstr "Satelit"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3074
-#, fuzzy
 msgid "High performance broadband"
-msgstr "Visoko zmogljiva širokopasovna povezava"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3075
-#, fuzzy
 msgid "WAN"
-msgstr "WAN"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3076
-#, fuzzy
 msgid "LAN"
-msgstr "LAN"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3092
-#, fuzzy
 msgid "Automatic negotiation"
-msgstr "Samodejno pogajanje"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3093
 msgid "NLA protocol security"
@@ -3424,79 +3081,64 @@ msgid "RDP protocol security"
 msgstr "Protokol"
 
 #: plugins/rdp/rdp_plugin.c:3096
-#, fuzzy
 msgid "NLA extended protocol security"
-msgstr "Razširjena varnost protokola NLA"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3104 plugins/rdp/rdp_plugin.c:3115
-#, fuzzy
 msgid "Every 1 min"
-msgstr "Vsako 1 min"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3105 plugins/rdp/rdp_plugin.c:3116
-#, fuzzy
 msgid "Every 3 min"
-msgstr "Vsake 3 min"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3106 plugins/rdp/rdp_plugin.c:3117
-#, fuzzy
 msgid "Every 5 min"
-msgstr "Vsakih 5 min"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3107 plugins/rdp/rdp_plugin.c:3118
-#, fuzzy
 msgid "Every 10 min"
-msgstr "Vsakih 10 min"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3114
-#, fuzzy
 msgid "Every 30 sec"
-msgstr "Vsakih 30 s"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3124
-#, fuzzy
 msgid "ALT_L + Tab"
-msgstr "ALT_L + Tab"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3125
-#, fuzzy
 msgid "Win + Tab"
-msgstr "Win + Tab"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3140
-#, fuzzy
 msgid "0 — Windows 7 compatible"
-msgstr "0 — združljivo s sistemom Windows 7"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3141
-#, fuzzy
 msgid "1"
-msgstr "1"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3142
-#, fuzzy
 msgid "2"
-msgstr "2"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3143
-#, fuzzy
 msgid "3"
-msgstr "3"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3144
-#, fuzzy
 msgid "4"
-msgstr "4"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3145
-#, fuzzy
 msgid "5"
-msgstr "5"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3150
-#, fuzzy
 msgid "2600 (Windows XP), 7601 (Windows Vista/7), 9600 (Windows 8 and newer)"
-msgstr "2600 (Windows XP), 7601 (Windows Vista/7), 9600 (Windows 8 in novejši)"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3153
 msgid ""
@@ -3517,7 +3159,6 @@ msgstr ""
 "    SCardGetDeviceTypeId()"
 
 #: plugins/rdp/rdp_plugin.c:3161
-#, fuzzy
 msgid ""
 "Options for redirection of audio input:\n"
 "  • [sys:<sys>,][dev:<dev>,][format:<format>,][rate:<rate>,]\n"
@@ -3527,16 +3168,8 @@ msgid ""
 "  • sys:oss,dev:1,format:1\n"
 "  • sys:alsa"
 msgstr ""
-"Možnosti za preusmeritev zvočnega vhoda:\n"
-"  - [sys:<sys>,][dev:<dev>,][format:<format>,][rate:<rate>,]\n"
-"    [kanal:<kanal>] Zvočni vhod (mikrofon)\n"
-"  - sys:pulse\n"
-"  - format:1\n"
-"  - sys:oss,dev:1,format:1\n"
-"  - sys:alsa"
 
 #: plugins/rdp/rdp_plugin.c:3170
-#, fuzzy
 msgid ""
 "Options for redirection of audio output:\n"
 "  • [sys:<sys>,][dev:<dev>,][format:<format>,][rate:<rate>,]\n"
@@ -3546,52 +3179,30 @@ msgid ""
 "  • sys:oss,dev:1,format:1\n"
 "  • sys:alsa"
 msgstr ""
-"Možnosti za preusmeritev zvočnega izhoda:\n"
-"  - [sys:<sys>,][dev:<dev>,][format:<format>,][rate:<rate>,]\n"
-"    [kanal:<kanal>] Zvočni izhod\n"
-"  - sys:pulse\n"
-"  - format:1\n"
-"  - sys:oss,dev:1,format:1\n"
-"  - sys:alsa"
 
 #: plugins/rdp/rdp_plugin.c:3180
-#, fuzzy
 msgid ""
 "Options for redirection of USB device:\n"
 "  • [dbg,][id:<vid>:<pid>#…,][addr:<bus>:<addr>#…,][auto]\n"
 "  • auto\n"
 "  • id:054c:0268#4669:6e6b,addr:04:0c"
 msgstr ""
-"Možnosti za preusmeritev naprave USB:\n"
-"  - [dbg,][id:<vid>:<pid>#...,][addr:<bus>:<addr>#...,][auto]\n"
-"  - auto\n"
-"  • id:054c:0268#4669:6e6b,addr:04:0c"
 
 #: plugins/rdp/rdp_plugin.c:3186
-#, fuzzy
 msgid ""
 "Advanced setting for high latency links:\n"
 "Adjusts the connection timeout. Use if your connection times out.\n"
 "The highest possible value is 600000 ms (10 minutes).\n"
 msgstr ""
-"Napredna nastavitev za povezave z veliko zakasnitvijo:\n"
-"Prilagodi časovno omejitev povezave. Uporabite, če se povezava prekine.\n"
-"Najvišja možna vrednost je 600000 ms (10 minut).\n"
 
 #: plugins/rdp/rdp_plugin.c:3191
-#, fuzzy
 msgid ""
 "Performance optimisations based on the network connection type:\n"
 "Using auto-detection is advised.\n"
 "If “Auto-detect” fails, choose the most appropriate option in the list.\n"
 msgstr ""
-"Optimizacije zmogljivosti glede na vrsto omrežne povezave:\n"
-"Svetujemo uporabo samodejnega zaznavanja.\n"
-"Če \"Samodejno zaznavanje\" ne uspe, izberite najprimernejšo možnost s "
-"seznama.\n"
 
 #: plugins/rdp/rdp_plugin.c:3196
-#, fuzzy
 msgid ""
 "Comma-separated list of monitor IDs and desktop orientations:\n"
 "  • [<id>:<orientation-in-degrees>,]\n"
@@ -3604,19 +3215,8 @@ msgid ""
 "  • 270 (portrait flipped)\n"
 "\n"
 msgstr ""
-"Z vejico ločen seznam ID-jev monitorjev in usmeritev namizja:\n"
-"  - [<id>:<orientacija v stopinjah>,]\n"
-"  - 0,1,2,3\n"
-"  - 0:270,1:90\n"
-"Orientacije so določene v stopinjah, veljavne vrednosti so:\n"
-"  - 0 (pokrajina)\n"
-"  - 90 (pokončna)\n"
-"  - 180 (obrnjeno na levo)\n"
-"  - 270 (obrnjena pokončna stran)\n"
-"\n"
 
 #: plugins/rdp/rdp_plugin.c:3208
-#, fuzzy
 msgid ""
 "Redirect directory <path> as named share <name>.\n"
 "  • <name>,<fullpath>[;<name>,<fullpath>[;…]]\n"
@@ -3627,78 +3227,55 @@ msgid ""
 "  • hotplug,*\n"
 "\n"
 msgstr ""
-"Preusmeri imenik <pot> kot poimenovani delež <naslov>.\n"
-"  - <name>,<fullpath>[;<name>,<fullpath>[;...]]\n"
-"  - MyHome,/home/remminer\n"
-"  - /home/remminer\n"
-"  - MyHome,/home/remminer;SomePath,/path/to/somepath\n"
-"Podpora Hotplug je omogočena z:\n"
-"  - hotplug,*\n"
-"\n"
 
 #: plugins/rdp/rdp_plugin.c:3241
-#, fuzzy
 msgid "Restricted admin mode"
-msgstr "Omejeni način upravljanja"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3242
-#, fuzzy
-#| msgid "Password"
 msgid "Password hash"
-msgstr "Geslo hash"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3242
-#, fuzzy
 msgid "Restricted admin mode password hash"
-msgstr "Omejeno geslo v načinu upravitelja hash"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3243
-#, fuzzy
 msgid "Use a smartcard for logon"
-msgstr "Skupna raba pametne kartice"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3244
-#, fuzzy
 msgid "Smartcard PIN"
-msgstr "Pametna kartica v skupni rabi"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3245
-#, fuzzy
 msgid "Left-handed mouse support"
-msgstr "Podpora za miško za levičarje"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3245
-#, fuzzy
 msgid "Swap left and right mouse buttons for left-handed mouse support"
-msgstr "Zamenjava levega in desnega gumba miške za podporo za levičarje"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3246 plugins/rdp/rdp_settings.c:684
 #: plugins/vnc/vnc_plugin.c:2187
-#, fuzzy
-#| msgid "Turn on smooth scrolling"
 msgid "Disable smooth scrolling"
-msgstr "Izklopi gladko drsenje"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3247
-#, fuzzy
 msgid "Enable multi monitor"
-msgstr "Omogočite več monitorjev"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3248
-#, fuzzy
 msgid "Force multi monitor when toggled"
-msgstr "Vsili več monitorjev ob preklopu"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3249
-#, fuzzy
 msgid "Span screen over multiple monitors"
-msgstr "Razporeditev zaslona na več monitorjev"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3250
-#, fuzzy
-#| msgid "Listen on port"
 msgid "List monitor IDs"
-msgstr "Seznam identifikatorjev monitorjev"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3252 plugins/gvnc/gvnc_plugin.c:826
 #: plugins/vnc/vnc_plugin.c:2152 plugins/vnc/vnc_plugin.c:2164
@@ -3715,50 +3292,40 @@ msgid "Quality"
 msgstr "Kakovost"
 
 #: plugins/rdp/rdp_plugin.c:3270
-#, fuzzy
 msgid "Security protocol negotiation"
-msgstr "Pogajanja o varnostnem protokolu"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3271
-#, fuzzy
 msgid "Gateway transport type"
-msgstr "Vrsta prevoza prek vrat"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3272
-#, fuzzy
-#| msgid "Security"
 msgid "TLS Security Level"
-msgstr "Varnost"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3273
-#, fuzzy
 msgid "FreeRDP log level"
-msgstr "Raven dnevnika FreeRDP"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3274
-#, fuzzy
 msgid "FreeRDP log filters"
-msgstr "Filtri dnevnika FreeRDP"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3274
-#, fuzzy
 msgid "tag:level[,tag:level[,…]]"
-msgstr "tag:level[,tag:level[,...]]"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3275
-#, fuzzy
 msgid "Audio output mode"
-msgstr "Način izhoda zvoka"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3276
-#, fuzzy
 msgid "Redirect local audio output"
-msgstr "Preusmerjanje lokalnega zvočnega izhoda"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3277
-#, fuzzy
 msgid "Redirect local microphone"
-msgstr "Preusmeritev lokalnega mikrofona"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3278
 msgid "Connection timeout in ms"
@@ -3793,109 +3360,84 @@ msgid "Start-up program"
 msgstr "Zagonski program"
 
 #: plugins/rdp/rdp_plugin.c:3287
-#, fuzzy
 msgid "Load balance info"
-msgstr "Informacije o ravnovesju obremenitve"
+msgstr ""
 
 #. TRANSLATORS: Do not use typographic quotation marks, these must stay as "double quote", also know as “Typewriter ("programmer's") quote, ambidextrous.”
 #: plugins/rdp/rdp_plugin.c:3289
-#, fuzzy
 msgid "Override printer drivers"
-msgstr "Prekrivanje gonilnikov tiskalnikov"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3289
-#, fuzzy
 msgid ""
 "\"Samsung_CLX-3300_Series\":\"Samsung CLX-3300 Series PS\";\"Canon MF410\":"
 "\"Canon MF410 Series UFR II\""
 msgstr ""
-"\"Samsung_CLX-3300_Series\": \"Samsung CLX-3300 Series PS\"; \"Canon "
-"MF410\": \"Canon MF410 Series UFR II\""
 
 #: plugins/rdp/rdp_plugin.c:3291
-#, fuzzy
 msgid "Local serial name"
-msgstr "Lokalno serijsko ime"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3291
-#, fuzzy
 msgid "COM1, COM2, etc."
-msgstr "COM1, COM2 itd."
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3292
-#, fuzzy
 msgid "Local serial driver"
-msgstr "Lokalni serijski gonilnik"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3292
-#, fuzzy
 msgid "Serial"
-msgstr "Serijska"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3293
-#, fuzzy
 msgid "Local serial path"
-msgstr "Lokalna serijska pot"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3293
-#, fuzzy
 msgid "/dev/ttyS0, /dev/ttyS1, etc."
-msgstr "/dev/ttyS0, /dev/ttyS1 itd."
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3294
-#, fuzzy
 msgid "Local parallel name"
-msgstr "Lokalno vzporedno ime"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3295
-#, fuzzy
 msgid "Local parallel device"
-msgstr "Lokalna vzporedna naprava"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3296
-#, fuzzy
 msgid "Name of smart card"
-msgstr "Ime pametne kartice"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3297
-#, fuzzy
 msgid "Dynamic virtual channel"
-msgstr "Dinamični virtualni kanal"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3297 plugins/rdp/rdp_plugin.c:3298
-#, fuzzy
 msgid "<channel>[,<options>]"
-msgstr "<kanal>[,<možnosti>]"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3298
-#, fuzzy
 msgid "Static virtual channel"
-msgstr "Statični virtualni kanal"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3299
-#, fuzzy
-#| msgid "Per connection"
 msgid "TCP redirection"
-msgstr "Preusmeritev TCP"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3299
-#, fuzzy
 msgid "/PATH/TO/rdp2tcp"
-msgstr "/PATH/TO/rdp2tcp"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3300 plugins/rdp/rdp_settings.c:702
-#, fuzzy
-#| msgid "Reconnection attempt %d of %d…"
 msgid "Reconnect attempts number"
-msgstr "Število poskusov ponovne povezave"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3300 plugins/rdp/rdp_settings.c:715
-#, fuzzy
 msgid ""
 "The maximum number of reconnect attempts upon an RDP disconnect (default: 20)"
 msgstr ""
-"Največje število poskusov ponovne povezave ob prekinitvi povezave RDP "
-"(privzeto: 20)"
 
 #: plugins/rdp/rdp_plugin.c:3301
 msgid "Move mouse when connection is idle"
@@ -3906,132 +3448,108 @@ msgid "Press keys when connection is idle"
 msgstr "Pritisnite tipke, ko je povezava v mirovanju"
 
 #: plugins/rdp/rdp_plugin.c:3303
-#, fuzzy
 msgid "Keys combination"
-msgstr "Usmeritev namizja"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3305
-#, fuzzy
 msgid "Attempt to connect in assistance mode"
-msgstr "Poskusi se povezati v načinu pomoči"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3306
-#, fuzzy
 msgid "Prefer IPv6 AAAA record over IPv4 A record"
-msgstr "Prednost zapisa IPv6 AAAA pred zapisom IPv4 A"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3308
-#, fuzzy
 msgid "Force preferred IPv4 A record or IPv6 AAAA record"
-msgstr "Prednost zapisa IPv6 AAAA pred zapisom IPv4 A"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3310
-#, fuzzy
 msgid "Share printers"
-msgstr "Delite tiskalnike"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3311
-#, fuzzy
 msgid "Share serial ports"
-msgstr "Skupna raba zaporednih vrat"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3312
-#, fuzzy
 msgid "(SELinux) permissive mode for serial ports"
-msgstr "(SELinux) dovoljeni način za zaporedna vrata"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3313
-#, fuzzy
 msgid "Share parallel ports"
-msgstr "Skupna raba vzporednih vrat"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3314
-#, fuzzy
 msgid "Share a smart card"
-msgstr "Skupna raba pametne kartice"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3315 plugins/vnc/vnc_plugin.c:2192
 msgid "Turn off clipboard sync"
 msgstr "Onemogoči usklajevanje odložišča"
 
 #: plugins/rdp/rdp_plugin.c:3316
-#, fuzzy
 msgid "Ignore certificate"
-msgstr "Ignoriranje certifikata"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3317
-#, fuzzy
 msgid "Use the old license workflow"
-msgstr "Uporabite stari potek dela z licenco"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3317
-#, fuzzy
 msgid "It disables CAL and hwId is set to 0"
-msgstr "Onemogoči CAL in hwId je nastavljen na 0"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3319
 msgid "Attach to console (2003/2003 R2)"
 msgstr "Pripni na konzolo (Windows 2003 / 2003 R2)"
 
 #: plugins/rdp/rdp_plugin.c:3320
-#, fuzzy
 msgid "Turn off fast-path"
-msgstr "Izklop hitre poti"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3321
-#, fuzzy
 msgid "Server detection using Remote Desktop Gateway"
-msgstr "Zaznavanje strežnika z uporabo portala oddaljenega namizja"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3323
-#, fuzzy
 msgid "Use system proxy settings"
-msgstr "Uporaba sistemskih nastavitev posredniškega strežnika"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3325
-#, fuzzy
 msgid "Turn off automatic reconnection"
-msgstr "Izklop samodejne ponovne povezave"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3326
-#, fuzzy
 msgid "Relax order checks"
-msgstr "Preverjanja naročil Relax"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3327
-#, fuzzy
 msgid "Glyph cache"
-msgstr "Predpomnilnik glifov"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3328
-#, fuzzy
 msgid "Enable multitransport protocol (UDP)"
-msgstr "Omogočite večpredstavnostni protokol (UDP)"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3328
-#, fuzzy
 msgid "Using the UDP protocol may improve performance"
-msgstr "Uporaba protokola UDP lahko izboljša zmogljivost"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3329
-#, fuzzy
 msgid "Use base credentials for gateway too"
-msgstr "Uporabite osnovne poverilnice tudi za prehod"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3331
-#, fuzzy
 msgid "Enable Gateway websockets support"
-msgstr "Omogočite podporo za spletne vtičnice Gateway"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3333
-#, fuzzy
 msgid "Update framebuffer even when not visible"
-msgstr "Posodobi pomnilnik sličic, tudi ko ni viden"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3334
-#, fuzzy
 msgid "Allow sending empty password"
-msgstr "Dovoli pošiljanje praznega gesla"
+msgstr ""
 
 #: plugins/rdp/rdp_plugin.c:3360
 msgid "RDP - Remote Desktop Protocol"
@@ -4065,14 +3583,12 @@ msgid "<Auto-detect>"
 msgstr "<Samodejno zaznaj>"
 
 #: plugins/rdp/rdp_settings.c:276
-#, fuzzy
 msgid "<Not set>"
-msgstr "<ne je nastavljeno>"
+msgstr ""
 
 #: plugins/rdp/rdp_settings.c:307
-#, fuzzy
 msgid "<Choose a quality level to edit…>"
-msgstr "<Izberite raven kakovosti za urejanje...>"
+msgstr ""
 
 #: plugins/rdp/rdp_settings.c:453
 msgid "Keyboard layout"
@@ -4083,27 +3599,20 @@ msgid "Use client keyboard mapping"
 msgstr "Uporabi odjemalčevo preslikavo tipkovnice"
 
 #: plugins/rdp/rdp_settings.c:494
-#, fuzzy
-#| msgid "Keyboard mapping"
 msgid "Keyboard scancode remapping"
-msgstr "Preoblikovanje kode za tipkovnico"
+msgstr ""
 
 #: plugins/rdp/rdp_settings.c:509
-#, fuzzy
 msgid "List of key=value,… pairs to remap scancodes. E.g. 0x56=0x29,0x29=0x56"
 msgstr ""
-"Seznam parov ključ=vrednost,... za preusmeritev scancodes. Npr. "
-"0x56=0x29,0x29=0x56"
 
 #: plugins/rdp/rdp_settings.c:512
-#, fuzzy
 msgid "FreeRDP > 2.3.0 is required to map scancodes"
-msgstr "FreeRDP > 2.3.0 je potreben za kartiranje scancodes"
+msgstr ""
 
 #: plugins/rdp/rdp_settings.c:520
-#, fuzzy
 msgid "Quality settings"
-msgstr "Nastavitve kakovosti"
+msgstr ""
 
 #: plugins/rdp/rdp_settings.c:543
 msgid "Wallpaper"
@@ -4138,41 +3647,32 @@ msgid "Composition"
 msgstr "Sestava"
 
 #: plugins/rdp/rdp_settings.c:606
-#, fuzzy
 msgid "Remote scale factor"
-msgstr "Faktor daljinskega skaliranja"
+msgstr ""
 
 #: plugins/rdp/rdp_settings.c:621
-#, fuzzy
 msgid "Desktop scale factor %"
-msgstr "Dejavnik merila namizja %"
+msgstr ""
 
 #: plugins/rdp/rdp_settings.c:633
-#, fuzzy
 msgid "Device scale factor %"
-msgstr "Faktor merila naprave %"
+msgstr ""
 
 #: plugins/rdp/rdp_settings.c:656
-#, fuzzy
 msgid "Desktop orientation"
-msgstr "Usmeritev namizja"
+msgstr ""
 
 #: plugins/rdp/rdp_settings.c:676
-#, fuzzy
-#| msgid "Disable server input"
 msgid "Input device settings"
-msgstr "Nastavitve vhodne naprave"
+msgstr ""
 
 #: plugins/rdp/rdp_settings.c:695
-#, fuzzy
-#| msgid "Disable server input"
 msgid "General settings"
-msgstr "Splošne nastavitve"
+msgstr ""
 
 #: plugins/rdp/rdp_settings.c:723
-#, fuzzy
 msgid "Auth settings"
-msgstr "Spreminjanje nastavitev"
+msgstr ""
 
 #: plugins/rdp/rdp_settings.c:730
 msgid "FreeRDP auth-pkg-list"
@@ -4183,9 +3683,8 @@ msgid "Authentication package filter(comma-separated list, use '!' to exclude)"
 msgstr ""
 
 #: plugins/tool_hello_world/plugin_config.h:40
-#, fuzzy
 msgid "Hello, World!"
-msgstr "Pozdravljen, svet!"
+msgstr ""
 
 #: plugins/secret/src/glibsecret_plugin.c:188
 msgid "Secured password storage in the GNOME keyring"
@@ -4196,305 +3695,238 @@ msgid "Secured password storage in KWallet"
 msgstr "%s geslo"
 
 #: plugins/exec/exec_plugin_config.h:41
-#, fuzzy
 msgid "Execute a command"
-msgstr "Izvedba ukaza"
+msgstr ""
 
 #: plugins/exec/exec_plugin.c:168
 msgid "You did not set any command to be executed"
 msgstr "Niste nastavili nobenega ukaza, ki naj se izvede"
 
 #: plugins/exec/exec_plugin.c:223
-#, fuzzy
 msgid ""
 "Warning: Running a command synchronously may cause Remmina not to respond.\n"
 "Do you really want to continue?"
 msgstr ""
-"Opozorilo: Sinhrono izvajanje ukaza lahko povzroči, da se Remmina ne bo "
-"odzvala.\n"
-"Ali res želite nadaljevati?"
 
 #: plugins/exec/exec_plugin.c:307
-#, fuzzy
 msgid "Command"
-msgstr "Ukaz"
+msgstr ""
 
 #: plugins/exec/exec_plugin.c:308
-#, fuzzy
 msgid "Asynchronous execution"
-msgstr "Asinhrono izvajanje"
+msgstr ""
 
 #: plugins/exec/exec_plugin.c:309
-#, fuzzy
 msgid "Kill process on disconnect"
-msgstr "Končaj proces ob prekinitvi povezave"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin_config.h:40
-#, fuzzy
 msgid "Remmina VNC plugin for GNOME and KVM"
-msgstr "Remmina VNC vtičnik za GNOME in KVM"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:461
-#, fuzzy, c-format
+#, c-format
 msgid "Unsupported authentication type %u"
-msgstr "Nepodprta vrsta avtentikacije %u"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:473
-#, fuzzy, c-format
-#| msgid "SSH Authentication"
+#, c-format
 msgid "Authentication failure: %s"
-msgstr "Neuspešno preverjanje pristnosti: %s"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:523 plugins/vnc/vnc_plugin.c:849
-#, fuzzy
 msgid "Enter VNC authentication credentials"
-msgstr "Vnesite poverilnice za preverjanje pristnosti VNC"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:797
-#, fuzzy
-#| msgid "Disable server input"
 msgid "Use server settings"
-msgstr "Uporaba nastavitev strežnika"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:798
-#, fuzzy
-#| msgid "True colour (24 bit)"
 msgid "True colour (24 bits)"
-msgstr "Resnične barve (24 bitov)"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:799
-#, fuzzy
-#| msgid "High colour (16 bit)"
 msgid "High colour (16 bits)"
-msgstr "Visoko barvno (16 bitov)"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:800
-#, fuzzy
-#| msgid "High colour (16 bit)"
 msgid "Low colour (8 bits)"
-msgstr "Nizkobarvno (8 bitov)"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:801
-#, fuzzy
-#| msgid "True colour (24 bit)"
 msgid "Ultra low colour (3 bits)"
-msgstr "Izjemno nizka barvna vrednost (3 biti)"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:825
-#, fuzzy
-#| msgid "Enter VNC password"
 msgid "VNC password"
-msgstr "Geslo VNC"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:827
-#, fuzzy
 msgid "Use JPEG Compression"
-msgstr "Uporaba stiskanja JPEG"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:827
-#, fuzzy
-#| msgid "Browse the network to find a %s server"
 msgid "This might not work on all VNC servers"
-msgstr "To morda ne bo delovalo na vseh strežnikih VNC"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:828
-#, fuzzy
 msgid "Enable GTK-VNC debug"
-msgstr "Omogočite razhroščevanje GTK-VNC"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:845 plugins/vnc/vnc_plugin.c:2189
-#, fuzzy
 msgid "Ignore remote bell messages"
-msgstr "Ignoriranje sporočil oddaljenega zvonca"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:848
-#, fuzzy
-#| msgid "Per connection"
 msgid "Shared connection"
-msgstr "Skupna povezava"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:848
-#, fuzzy
 msgid ""
 "If the server should try to share the desktop by leaving other clients "
 "connected"
 msgstr ""
-"Če strežnik poskuša deliti namizje tako, da pusti druge odjemalce priključene"
 
 #: plugins/gvnc/gvnc_plugin.c:858
-#, fuzzy
 msgid "Send Ctrl+Alt+_Del"
-msgstr "Pošlji Ctrl+Alt+_Del"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:859
-#, fuzzy
 msgid "Send Ctrl+Alt+_Backspace"
-msgstr "Pošlji Ctrl+Alt+_Backspace"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:860
-#, fuzzy
 msgid "Send Ctrl+Alt+_F1"
-msgstr "Pošlji Ctrl+Alt+_F1"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:861
-#, fuzzy
 msgid "Send Ctrl+Alt+_F2"
-msgstr "Pošlji Ctrl+Alt+_F2"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:862
-#, fuzzy
 msgid "Send Ctrl+Alt+_F3"
-msgstr "Pošlji Ctrl+Alt+_F3"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:863
-#, fuzzy
 msgid "Send Ctrl+Alt+_F4"
-msgstr "Pošlji Ctrl+Alt+_F4"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:864
-#, fuzzy
 msgid "Send Ctrl+Alt+_F5"
-msgstr "Pošlji Ctrl+Alt+_F5"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:865
-#, fuzzy
 msgid "Send Ctrl+Alt+_F6"
-msgstr "Pošlji Ctrl+Alt+_F6"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:866
-#, fuzzy
 msgid "Send Ctrl+Alt+_F7"
-msgstr "Pošlji Ctrl+Alt+_F7"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:867
-#, fuzzy
 msgid "Send Ctrl+Alt+_F8"
-msgstr "Pošlji Ctrl+Alt+_F8"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:868
-#, fuzzy
 msgid "Send Ctrl+Alt+_F9"
-msgstr "Pošlji Ctrl+Alt+_F9"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:869
-#, fuzzy
 msgid "Send Ctrl+Alt+_F10"
-msgstr "Pošlji Ctrl+Alt+_F10"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:870
-#, fuzzy
 msgid "Send Ctrl+Alt+_F11"
-msgstr "Pošlji Ctrl+Alt+_F11"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:871
-#, fuzzy
 msgid "Send Ctrl+Alt+_F12"
-msgstr "Pošlji Ctrl+Alt+_F12"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:873
-#, fuzzy
 msgid "Reboot remote host"
-msgstr "Ponovni zagon oddaljenega gostitelja"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:874
-#, fuzzy
 msgid "Reset remote host (hard reboot)"
-msgstr "Ponastavitev oddaljenega gostitelja (trdi ponovni zagon)"
+msgstr ""
 
 #: plugins/gvnc/gvnc_plugin.c:875
-#, fuzzy
-#| msgid "Show remote cursor"
 msgid "Shutdown remote host"
-msgstr "Izklop oddaljenega gostitelja"
+msgstr ""
 
 #: plugins/www/www_config.h:43
-#, fuzzy
 msgid "Remmina web-browser plugin"
-msgstr "Vtičnik spletnega brskalnika Remmina"
+msgstr ""
 
 #: plugins/www/www_plugin.c:99
-#, fuzzy
 msgid "File downloaded"
-msgstr "Prenesena datoteka"
+msgstr ""
 
 #: plugins/www/www_plugin.c:588
-#, fuzzy
 msgid "Enter WWW authentication credentials"
-msgstr "Vnesite poverilnice za preverjanje pristnosti WWW"
+msgstr ""
 
 #: plugins/www/www_plugin.c:898
-#, fuzzy
 msgid "URL"
-msgstr "URL"
+msgstr ""
 
 #: plugins/www/www_plugin.c:898
-#, fuzzy
 msgid "http://address or https://address"
-msgstr "http://address ali https://address"
+msgstr ""
 
 #: plugins/www/www_plugin.c:915
-#, fuzzy
 msgid "User agent"
-msgstr "Uporabniški posrednik"
+msgstr ""
 
 #: plugins/www/www_plugin.c:916
-#, fuzzy
 msgid "Proxy URL"
-msgstr "URL proxyja"
+msgstr ""
 
 #: plugins/www/www_plugin.c:916
-#, fuzzy
 msgid "E.g. https://example.org, socks://mysocks:1080"
-msgstr "Npr. https://example.org, nogavice://mysocks:1080"
+msgstr ""
 
 #: plugins/www/www_plugin.c:917
-#, fuzzy
 msgid "Turn on Java support"
-msgstr "Vključite podporo za Javo"
+msgstr ""
 
 #: plugins/www/www_plugin.c:918
 msgid "Turn on smooth scrolling"
 msgstr "Glajenje pisave"
 
 #: plugins/www/www_plugin.c:919
-#, fuzzy
 msgid "Turn on spatial navigation"
-msgstr "Vklop prostorske navigacije"
+msgstr ""
 
 #: plugins/www/www_plugin.c:922
-#, fuzzy
 msgid "Turn on plugin support"
-msgstr "Vklopite podporo za vtičnike"
+msgstr ""
 
 #: plugins/www/www_plugin.c:923
-#, fuzzy
 msgid "Turn on WebGL support"
-msgstr "Vklopite podporo WebGL"
+msgstr ""
 
 #: plugins/www/www_plugin.c:925
-#, fuzzy
 msgid "Turn on HTML5 audio support"
-msgstr "Vklop podpore za zvok HTML5"
+msgstr ""
 
 #: plugins/www/www_plugin.c:926
-#, fuzzy
 msgid "Ignore TLS errors"
-msgstr "Ignoriranje napak TLS"
+msgstr ""
 
 #: plugins/www/www_plugin.c:929
-#, fuzzy
 msgid "Turn on Web Inspector"
-msgstr "Vklopite Spletni inšpektor"
+msgstr ""
 
 #: plugins/vnc/vnc_plugin.h:42
-#, fuzzy
 msgid "Remmina VNC Plugin"
-msgstr "Remmina VNC vtičnik"
+msgstr ""
 
 #: plugins/vnc/vnc_plugin.h:47
-#, fuzzy
 msgid "Remmina VNC listener Plugin"
-msgstr "Remmina VNC poslušalec Vtičnik"
+msgstr ""
 
 #: plugins/vnc/vnc_plugin.c:796
 msgid "Enter VNC password"
@@ -4519,14 +3951,13 @@ msgid "Your connection has been rejected."
 msgstr "Vaša povezava je bila zavrnjena."
 
 #: plugins/vnc/vnc_plugin.c:987
-#, fuzzy, c-format
+#, c-format
 msgid "The VNC server requested an unknown authentication method. %s"
-msgstr "Strežnik VNC je zahteval neznano metodo avtentikacije. %s"
+msgstr ""
 
 #: plugins/vnc/vnc_plugin.c:989
-#, fuzzy
 msgid "Please retry after turning on encryption for this profile."
-msgstr "Po vklopu šifriranja za ta profil poskusite znova."
+msgstr ""
 
 #: plugins/vnc/vnc_plugin.c:1765
 #, c-format
@@ -4539,12 +3970,11 @@ msgid "Connected to %s:%d via VNC"
 msgstr "Povezan na %s:%d prek VNC"
 
 #: plugins/vnc/vnc_plugin.c:1795
-#, c-format, fuzzy
+#, c-format
 msgid "Disconnected from %s:%d via VNC"
-msgstr "Povezava z %s:%d prek VNC je prekinjena"
+msgstr ""
 
 #: plugins/vnc/vnc_plugin.c:2092
-#, fuzzy
 msgid ""
 "Connect to VNC using a repeater:\n"
 "  • The server field must contain the repeater ID, e.g. ID:123456789\n"
@@ -4554,16 +3984,8 @@ msgid ""
 "    the repeater, e.g. with x11vnc:\n"
 "    x11vnc -connect repeater=ID:123456789+10.10.10.12:5500"
 msgstr ""
-"Povežite se z VNC s pomočjo repetitorja:\n"
-"  - ID:123456789\n"
-"  - Polje repeater mora biti nastavljeno na IP in vrata repeaterja, npr:\n"
-"    10.10.10.12:5901\n"
-"  - Iz oddaljenega strežnika VNC se boste povezali na\n"
-"    z repetitorjem, npr. z x11vnc:\n"
-"    x11vnc -connect repeater=ID:123456789+10.10.10.10.12:5500"
 
 #: plugins/vnc/vnc_plugin.c:2101
-#, fuzzy
 msgid ""
 "Listening for remote VNC connection:\n"
 "  • The “Listen on port” field is the port Remmina will listen to,\n"
@@ -4572,16 +3994,8 @@ msgid ""
 "    Remmina, e.g. with x11vnc:\n"
 "    x11vnc -display :0 -connect 192.168.1.36:8888"
 msgstr ""
-"Poslušanje za oddaljeno povezavo VNC:\n"
-"  - V polju \"Poslušaj na vratih\" so navedena vrata, ki jih bo Remmina "
-"poslušala,\n"
-"    npr. 8888\n"
-"  - Iz oddaljenega strežnika VNC se boste povezali na\n"
-"    Remmina, npr. z x11vnc:\n"
-"    x11vnc -display :0 -connect 192.168.1.36:8888"
 
 #: plugins/vnc/vnc_plugin.c:2109
-#, fuzzy
 msgid ""
 "Lock the aspect ratio when dynamic resolution is enabled:\n"
 "\n"
@@ -4589,13 +4003,8 @@ msgid ""
 "  • 16:9 corresponds roughly to 1.7777, 4:3 corresponds roughly to 1.333\n"
 "  • The default value of 0 does not enforce any aspect ratio"
 msgstr ""
-"Zakleni razmerje stranic, ko je omogočena dinamična ločljivost: • Razmerje "
-"stranic je treba vnesti kot decimalno število, npr. 1.777 • 16:9 ustreza "
-"približno 1.7777, 4:3 ustreza približno 1.333 • Privzeta vrednost 0 ne "
-"uveljavlja nobenega razmerja stranic"
 
 #: plugins/vnc/vnc_plugin.c:2116
-#, fuzzy
 msgid ""
 "Overriding the pre-set VNC encoding quality:\n"
 "\n"
@@ -4607,12 +4016,6 @@ msgid ""
 "  • “Best (slowest)” sets encoding to “copyrect zrle ultra zlib hextile "
 "corre rre raw”"
 msgstr ""
-"Prepisovanje vnaprej nastavljene kakovosti kodiranja VNC: • „Slaba "
-"(najhitrejša)“ nastavi kodiranje na „copyrect zlib hextile raw“ • „Srednja“ "
-"nastavi kodiranje na „tight zrle ultra copyrect hextile zlib corre rre raw“ "
-"• „Dobra“ nastavi kodiranje na „tight zrle ultra copyrect hextile zlib corre "
-"rre raw“ • „Najboljša (najpočasnejša)“ nastavi kodiranje na „copyrect zrle "
-"ultra zlib hextile corre rre raw“"
 
 #: plugins/vnc/vnc_plugin.c:2125
 msgid ""
@@ -4630,9 +4033,8 @@ msgid "Listen on port"
 msgstr "Poslušaj na vratih"
 
 #: plugins/vnc/vnc_plugin.c:2181
-#, fuzzy
 msgid "Override pre-set VNC encodings"
-msgstr "Prepiši vnaprej nastavljena kodiranja VNC"
+msgstr ""
 
 #: plugins/vnc/vnc_plugin.c:2182
 msgid "Dynamic resolution enforced aspect ratio"
@@ -4643,19 +4045,16 @@ msgid "TCP_USER_TIMEOUT length (seconds)"
 msgstr ""
 
 #: plugins/vnc/vnc_plugin.c:2186
-#, fuzzy
 msgid "Force tight encoding"
-msgstr "Vsili kodiranje tight"
+msgstr ""
 
 #: plugins/vnc/vnc_plugin.c:2186
-#, fuzzy
 msgid "Enabling this may help when the remote desktop looks scrambled"
-msgstr "Omogočanje tega lahko pomaga, če je oddaljeno namizje videti popačeno"
+msgstr ""
 
 #: plugins/vnc/vnc_plugin.c:2190 plugins/vnc/vnc_plugin.c:2205
-#, fuzzy
 msgid "Prevent local interaction on the server"
-msgstr "Preprečevanje lokalne interakcije v strežniku"
+msgstr ""
 
 #: plugins/vnc/vnc_plugin.c:2191
 msgid "Show remote cursor"
@@ -4678,40 +4077,33 @@ msgid "Set new password"
 msgstr "Shrani geslo"
 
 #: data/ui/remmina_passwd.glade:35
-#, fuzzy
 msgid "OK"
-msgstr "V _redu"
+msgstr ""
 
 #: data/ui/remmina_passwd.glade:85
-#, fuzzy
 msgid "Verify password"
-msgstr "uporabniško geslo"
+msgstr ""
 
 #: data/ui/remmina_spinner.glade:54
-#, fuzzy
 msgid "Please wait…"
-msgstr "Počakajte …"
+msgstr ""
 
 #: data/ui/remmina_key_chooser.glade:14 data/ui/remmina_key_chooser.glade:15
 #: data/ui/remmina_string_list.glade:20 data/ui/remmina_string_list.glade:137
-#, fuzzy
 msgid "_Remove"
-msgstr "Odst_rani"
+msgstr ""
 
 #: data/ui/remmina_key_chooser.glade:23
-#, fuzzy
 msgid "Choose a new key"
-msgstr "Izberite nov ključ"
+msgstr ""
 
 #: data/ui/remmina_key_chooser.glade:84 data/ui/remmina_key_chooser.glade:88
-#, fuzzy
 msgid "Allow key modifiers"
-msgstr "Dovoli spremenilne tipke"
+msgstr ""
 
 #: data/ui/remmina_key_chooser.glade:121
-#, fuzzy
 msgid "Please press the new key…"
-msgstr "Pritisnite novo tipko…"
+msgstr ""
 
 #: data/ui/remmina_info.glade:90
 msgid ""
@@ -4731,9 +4123,8 @@ msgstr ""
 "</span>"
 
 #: data/ui/remmina_about.glade:32 data/ui/remmina_main.glade:429
-#, fuzzy
 msgid "About"
-msgstr "O programu"
+msgstr ""
 
 #: data/ui/remmina_about.glade:36
 msgid ""
@@ -4752,117 +4143,96 @@ msgid "https://www.remmina.org/"
 msgstr "https://www.remmina.org/"
 
 #: data/ui/remmina_search_popover.glade:56 data/ui/remmina_search.glade:61
-#, fuzzy
 msgid "Search"
-msgstr "Iskanje"
+msgstr ""
 
 #: data/ui/remmina_search_popover.glade:70 data/ui/remmina_search.glade:75
-#, fuzzy
 msgid "Search for previous occurrence"
-msgstr "Iskanje prejšnjega pojava"
+msgstr ""
 
 #: data/ui/remmina_search_popover.glade:93 data/ui/remmina_search.glade:98
-#, fuzzy
 msgid "Search for next occurrence"
-msgstr "Iskanje naslednjega dogodka"
+msgstr ""
 
 #: data/ui/remmina_search_popover.glade:125 data/ui/remmina_search.glade:130
-#, fuzzy
 msgid "Toggle search options"
-msgstr "Preklopite možnosti iskanja"
+msgstr ""
 
 #: data/ui/remmina_search_popover.glade:186 data/ui/remmina_search.glade:191
-#, fuzzy
 msgid "_Match case"
-msgstr "Primer ujemanja"
+msgstr ""
 
 #: data/ui/remmina_search_popover.glade:203 data/ui/remmina_search.glade:208
-#, fuzzy
 msgid "Match _entire word only"
-msgstr "Ujemanje _celotna beseda samo"
+msgstr ""
 
 #: data/ui/remmina_search_popover.glade:220 data/ui/remmina_search.glade:225
-#, fuzzy
 msgid "Match as _regular expression"
-msgstr "Ujemanje kot _regularni izraz"
+msgstr ""
 
 #: data/ui/remmina_search_popover.glade:237 data/ui/remmina_search.glade:242
-#, fuzzy
 msgid "_Wrap around"
-msgstr "_Ovijanje okoli"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:63
-#, fuzzy
 msgid "Double-click action"
-msgstr "Akcija z dvojnim klikom"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:79
-#, fuzzy
 msgid "Open connection"
-msgstr "Odprta povezava"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:80
-#, fuzzy
 msgid "Edit settings"
-msgstr "Spreminjanje nastavitev"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:96
 msgid "Scaling quality"
 msgstr "Kakovost povečave"
 
 #: data/ui/remmina_preferences.glade:112
-#, fuzzy
 msgid "Nearest"
-msgstr "Najbližje"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:113
-#, fuzzy
 msgid "Tiles"
-msgstr "Ploščice"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:114
-#, fuzzy
 msgid "Bilinear"
-msgstr "Bilinearni"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:115
-#, fuzzy
 msgid "Hyper"
-msgstr "Hiper"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:131
-#, fuzzy
 msgid "Step size for auto-scroll"
-msgstr "Velikost koraka za samodejno pomikanje"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:160
-#, fuzzy
 msgid "Maximal amount of recent items"
-msgstr "Največja količina nedavnih elementov"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:175
-#, fuzzy
 msgid "Screen resolutions"
-msgstr "Ločljivosti zaslona"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:221
 msgid "Folder for screenshots"
 msgstr "Mapa za posnetke zaslona"
 
 #: data/ui/remmina_preferences.glade:233
-#, fuzzy
 msgid "Choose a folder to save screenshots from Remmina in."
 msgstr ""
-"Izberite mapo, v katero želite shraniti posnetke zaslona iz programa Remmina."
 
 #: data/ui/remmina_preferences.glade:237 data/ui/remmina_preferences.glade:322
 msgid "Select a folder"
 msgstr "Souporaba mape"
 
 #: data/ui/remmina_preferences.glade:248
-#, fuzzy
 msgid "Set up"
-msgstr "Nastavitev"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:270
 msgid "Screenshot filenames"
@@ -4879,47 +4249,36 @@ msgstr ""
 "%Y Leto, %m Mesec, %d Dan, %H Ura, %M Minuta, %S Sekunde (čas UTC)"
 
 #: data/ui/remmina_preferences.glade:300
-#, fuzzy
 msgid ""
 "The folder connection profiles are saved in, it defaults to the XDG_USER_DATA"
 msgstr ""
-"mapa, v katero so shranjeni profili povezave, privzeto je XDG_USER_DATA"
 
 #. The folder where profiles are saved
 #: data/ui/remmina_preferences.glade:305
-#, fuzzy
 msgid "Remmina data folder"
-msgstr "Podatkovna mapa Remmina"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:317
-#, fuzzy
 msgid "Choose a folder to save connection profiles from Remmina in."
 msgstr ""
-"Izberite mapo, v katero želite shraniti profile povezav iz programa Remmina."
 
 #: data/ui/remmina_preferences.glade:335
-#, fuzzy
 msgid "Remember last view for each connection"
-msgstr "Zapomni si zadnji pogled za vsako povezavo"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:339
-#, fuzzy
 msgid "Remember last view mode"
-msgstr "Zapomni si zadnji način pogleda"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:365
-#, fuzzy
 msgid ""
 "Set a custom filename for your Remmina connection profiles, using a "
 "formatting string."
 msgstr ""
-"Nastavite ime datoteke po meri za profile povezav Remmina z uporabo "
-"oblikovnega niza."
 
 #: data/ui/remmina_preferences.glade:369
-#, fuzzy
 msgid "Template for profile filenames"
-msgstr "Predloga za imena datotek profila"
+msgstr ""
 
 #. Placeholders used to name a Remmina connection profile
 #: data/ui/remmina_preferences.glade:381
@@ -4935,87 +4294,69 @@ msgstr ""
 "%h Ime gostitelja/IP "
 
 #: data/ui/remmina_preferences.glade:400
-#, fuzzy
 msgid "Only save generated screenshots, don't copy them to clipboard."
 msgstr ""
-"Shranite samo ustvarjene posnetke zaslona, ne kopirajte jih v odložišče."
 
 #: data/ui/remmina_preferences.glade:404
-#, fuzzy
 msgid "Prevent screenshots from entering clipboard"
-msgstr "Preprečevanje vnosa posnetkov zaslona v odložišče"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:443 data/ui/remmina_main.glade:103
 #: data/ui/remmina_main.glade:105
-#, fuzzy
 msgid "Clear"
-msgstr "Počisti"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:465
-#, fuzzy
 msgid "Confirm before closing multiple tabs"
-msgstr "Potrdi pred zapiranjem več zavihkov"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:497
-#, fuzzy
 msgid "Disable anonymous statistics"
-msgstr "Pošiljanje anonimnih statističnih podatkov"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:529
-#, fuzzy
 msgid ""
 "Disable news from <a href=\"https://remmina.org\" title=\"Remmina news "
 "site\">remmina.org</a>"
 msgstr ""
-"Pridobi novice iz <a href=\"https://remmina.org\" title=\"Remmina news "
-"site\">remmina.org</a> (*)"
 
 #: data/ui/remmina_preferences.glade:562
-#, fuzzy
 msgid "Disable tip of the day"
-msgstr "Onemogoči nasvet dneva"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:614
-#, fuzzy
-#| msgid "Disable server input"
 msgid "General"
-msgstr "Splošne nastavitve"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:639
-#, fuzzy
 msgid "Always show tabs"
-msgstr "Vedno prikaži zavihke"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:655
-#, fuzzy
 msgid "Hide the toolbar shown in the tabbed interface"
-msgstr "Skrijte orodno vrstico, prikazano v vmesniku z zavihki"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:676
 msgid "Default view"
 msgstr "Privzeto"
 
 #: data/ui/remmina_preferences.glade:690
-#, fuzzy
 msgid "Automatic"
-msgstr "Samodejno"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:691
-#, fuzzy
 msgid "Scrolled window"
-msgstr "Premaknjeno okno"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:693
-#, fuzzy
 msgid "Viewport fullscreen"
-msgstr "Celozaslonsko prikazno okno"
+msgstr ""
 
 #. How tabs are grouped in the Remmina connection window
 #: data/ui/remmina_preferences.glade:709
-#, fuzzy
 msgctxt "Appearance preferences"
 msgid "Tabs grouping"
-msgstr "Združevanje zavihkov"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:721
 msgid "By group"
@@ -5030,38 +4371,32 @@ msgid "Per connection"
 msgstr "Nova povezava"
 
 #: data/ui/remmina_preferences.glade:735
-#, fuzzy
 msgid "Fullscreen on the same screen as the connection window"
-msgstr "Celozaslonsko okno na istem zaslonu kot okno povezave"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:758
-#, fuzzy
 msgid "Peeking"
-msgstr "Pogled na"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:759
-#, fuzzy
 msgid "Hidden"
-msgstr "Skrito"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:761
 msgid "Minimal"
 msgstr ""
 
 #: data/ui/remmina_preferences.glade:777
-#, fuzzy
 msgid "Fullscreen toolbar visibility"
-msgstr "Vidnost orodne vrstice za celozaslonsko prikazovanje"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:792
-#, fuzzy
 msgid "Fullscreen toolbar delay (in seconds)"
-msgstr "Vidnost orodne vrstice za celozaslonsko prikazovanje"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:816
-#, fuzzy
 msgid "Hide the search bar shown in the main window"
-msgstr "Skrijte iskalno vrstico, ki je prikazana v glavnem oknu"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:832
 msgid "Follow system light/dark theme"
@@ -5074,28 +4409,22 @@ msgid ""
 msgstr ""
 
 #: data/ui/remmina_preferences.glade:850
-#, fuzzy
 msgid "Prefer dark theme"
-msgstr "Prednost temni temi"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:854
-#, fuzzy
 msgid ""
 "If a GTK theme includes a dark variant, it will be used instead of the "
 "configured theme."
 msgstr ""
-"Če tema GTK vključuje temno različico, bo uporabljena namesto konfigurirane "
-"teme."
 
 #: data/ui/remmina_preferences.glade:849
-#, fuzzy
 msgid "Always show notes"
-msgstr "Vedno prikaži zavihke"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:853
-#, fuzzy
 msgid "Add a column displaying any notes associated with a connection."
-msgstr "Dodaj stolpec, ki prikazuje morebitne opombe, povezane s povezavo."
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:866
 msgid "Display message prompts on the left side of the screen"
@@ -5114,268 +4443,206 @@ msgid "Multimonitor: performs adjustments on the toolbar position"
 msgstr ""
 
 #: data/ui/remmina_preferences.glade:941
-#, fuzzy
-#| msgid "Grab all keyboard events"
 msgid "“Grab all keyboard events” status colour"
-msgstr "\"Zgrabi vse dogodke na tipkovnici\" barva stanja"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:952
-#, fuzzy
 msgid ""
 "Hexadecimal- or colour names (red, #ff0000).\n"
 "It changes the background colour of connection names in the Remmina "
 "connection toolbar (when in fullscreen)."
 msgstr ""
-"Šestnajstiška ali barvna imena (rdeča, #ff0000).\n"
-"Spremeni barvo ozadja imen povezav v orodni vrstici za povezave Remmina (v "
-"celozaslonskem načinu)."
 
 #: data/ui/remmina_preferences.glade:969
-#, fuzzy
-#| msgid "Grab all keyboard events"
 msgid "Enable/Disable “Grab all keyboard events” status colour"
-msgstr "Omogoči/izključi barvo stanja \"Zgrabi vse dogodke tipkovnice\""
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1032
-#, fuzzy
 msgid "Appearance"
-msgstr "Videz"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1058
-#, fuzzy
 msgid "Show new connection on top of the menu"
-msgstr "Prikaz nove povezave na vrhu menija"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1077
-#, fuzzy
 msgid "Hide total count shown in the group menu"
-msgstr "Skrij skupno število, prikazano v meniju skupine"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1095
-#, fuzzy
 msgid "No tray icon"
-msgstr "Ni ikone pladnja"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1114
-#, fuzzy
 msgid "Start in tray upon user login"
-msgstr "Začetek v pladnju ob prijavi uporabnika"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1145
-#, fuzzy
 msgid "Applet"
-msgstr "Applet"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1177
-#, fuzzy
 msgid "Host key"
-msgstr "Ključ gostitelja"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1209
 msgid "Show/hide fullscreen"
 msgstr "Vključi celozaslonski način"
 
 #: data/ui/remmina_preferences.glade:1240
-#, fuzzy
 msgid "Auto-fit window"
-msgstr "Samodejno prilagajanje okna"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1317
-#, fuzzy
 msgid "Apply/remove scaling"
-msgstr "Uporaba/odstranitev skaliranja"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1348
-#, fuzzy
 msgid "Grab keyboard"
-msgstr "Zgrabi tipkovnico"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1441
-#, fuzzy
 msgid "Show/hide toolbar"
-msgstr "Prikaži/skrij orodno vrstico"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1504
 #: data/ui/remmina_preferences.glade:1514
-#, fuzzy
 msgid "View-only mode"
-msgstr "Način samo za ogled"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1571
-#, fuzzy
 msgid "Send clipboard as keystrokes"
-msgstr "Pošiljanje vsebine odložišča kot pritiskov tipk"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1581
-#, fuzzy
 msgid "Send-clipboard"
-msgstr "Pošlji odložišče"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1611
-#, fuzzy
 msgid "Keyboard"
-msgstr "Tipkovnica"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1642
-#, fuzzy
 msgid "Local SSH port"
-msgstr "Lokalna vrata SSH"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1666
-#, fuzzy
 msgid "Parse ~/.ssh/config"
-msgstr "Razčlenjevanje ~/.ssh/config"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1690
-#, fuzzy
 msgid "No logging at all"
-msgstr "Brez beleženja"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1691
-#, fuzzy
 msgid "Rare conditions or warnings"
-msgstr "Redki pogoji ali opozorila"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1692
-#, fuzzy
 msgid "API-accessible entrypoints"
-msgstr "Vstopne točke, dostopne prek API"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1693
-#, fuzzy
 msgid "Lower level protocol info, packet level"
-msgstr "Informacije o protokolu na nižji ravni, raven paketa"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1694
-#, fuzzy
 msgid "Function entering and leaving"
-msgstr "Funkcija vstopa in izstopa"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1711
-#, fuzzy
 msgid "SSH log level"
-msgstr "Raven dnevnika SSH"
+msgstr ""
 
 #. http://man7.org/linux/man-pages/man7/tcp.7.html
 #: data/ui/remmina_preferences.glade:1782
-#, fuzzy
 msgid "Seconds of connection idleness before TCP keepalive probes are sent."
-msgstr "Sekunde mirovanja povezave, preden se pošljejo sondi TCP keepalive."
+msgstr ""
 
 #. http://man7.org/linux/man-pages/man7/tcp.7.html
 #: data/ui/remmina_preferences.glade:1798
-#, fuzzy
 msgid "Seconds between each keepalive probe."
-msgstr "Sekunde med posameznimi vzdrževalnimi sondami."
+msgstr ""
 
 #. http://man7.org/linux/man-pages/man7/tcp.7.html
 #: data/ui/remmina_preferences.glade:1814
-#, fuzzy
 msgid ""
 "Number of keepalive probes sent via TCP connection before it is dropped."
 msgstr ""
-"Število vzdrževalnih sond, poslanih prek povezave TCP, preden se ta prekine."
 
 #. http://man7.org/linux/man-pages/man7/tcp.7.html
 #: data/ui/remmina_preferences.glade:1830
-#, fuzzy
 msgid ""
 "Amount of milliseconds to attempt acknowledging data before closing the "
 "corresponding TCP connection forcibly."
 msgstr ""
-"Količina milisekund, v katerih se poskuša potrditi podatke, preden se "
-"nasilno zapre ustrezna povezava TCP."
 
 #: data/ui/remmina_preferences.glade:1856
-#, fuzzy
 msgid "SSH options"
-msgstr "Možnosti SSH"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1873
-#, fuzzy
 msgid ""
 "Time in seconds before Remmina will lock the session and asks for a password "
 "again. Default: 300 Seconds."
 msgstr ""
-"Čas v sekundah, preden bo Remmina zaklenila sejo in znova zahtevala geslo. "
-"Privzeto: 300 sekund."
 
 #: data/ui/remmina_preferences.glade:1885
-#, fuzzy
 msgid "Set and use a secret key to protect Remmina from unauthorized use."
 msgstr ""
-"Nastavite in uporabite tajni ključ za zaščito Remmine pred nepooblaščeno "
-"uporabo."
 
 #: data/ui/remmina_preferences.glade:1890
-#, fuzzy
 msgid "Remmina password"
-msgstr "uporabniško geslo"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1901
 msgid "Use secret key authentication for some widgets"
 msgstr "Za nekatere dodatke uporabi preverjanje pristnosti s skrivnim ključem"
 
 #: data/ui/remmina_preferences.glade:1921
-#, fuzzy
 msgid "Valid for"
-msgstr "Veljavno"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1932
-#, fuzzy
 msgid "Number of seconds to keep password valid for"
-msgstr "Število sekund, v katerih ostane geslo veljavno"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1937
-#, fuzzy
 msgid "timeout in seconds (default 300)"
-msgstr "časovna omejitev v sekundah (privzeto 300)"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1949
-#, fuzzy
-#| msgid "Secured password storage in KWallet"
 msgid "Enter your Remmina password to connect"
-msgstr "%s geslo"
+msgstr ""
 
 #. “Require to connect” is “Require the Remmina password before to connect”, the Remmina password is the Master/Principal Password, that is used to protect Remmina from unauthorized use.
 #: data/ui/remmina_preferences.glade:1953
-#, fuzzy
-#| msgid "Secured password storage in KWallet"
 msgid "Require to connect"
-msgstr "%s geslo"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1964
-#, fuzzy
 msgid "Creation, editing, copying, and deletions require the Remmina password"
-msgstr "Ustvarjanje, urejanje, kopiranje in brisanje zahtevajo geslo za Remmino"
+msgstr ""
 
 #. Creation, editing, copying, and deletions require the primary password
 #: data/ui/remmina_preferences.glade:1968
-#, fuzzy
 msgid "Require to modify"
-msgstr "Zahtevaj za spreminjanje"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:1979
-#, fuzzy
-#| msgid "Secured password storage in KWallet"
 msgid "Enter your Remmina password to view passwords"
-msgstr "%s geslo"
+msgstr ""
 
 #. “Require to view passwords” is “Require the Remmina password before to connect”, the Remmina password is the Master/Principal Password, that is used to protect Remmina from unauthorized use.
 #: data/ui/remmina_preferences.glade:1983
-#, fuzzy
-#| msgid "Set new password"
 msgid "Require to view passwords"
-msgstr "Shrani geslo"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2039
-#, fuzzy
-#| msgid "Description"
 msgid "Encryption"
-msgstr "Opis"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2050
-#, fuzzy
 msgid ""
 "These are the encryption methods used by Remmina to store passwords.\n"
 "\n"
@@ -5385,31 +4652,22 @@ msgid ""
 "\"Intermediate\" doesn't use as much memory or processing power, and "
 "\"Sensitive\" is more secure, but uses +1 GiB of RAM and many CPU cycles. "
 msgstr ""
-"To so metode šifriranja, ki jih Remmina uporablja za shranjevanje gesel. "
-"Razen metode \"Šibka\" so priporočljive vse ostale, \"Zbirka ključev\" pa je "
-"privzeta, saj se integrira s KDE/Plasma in GNOME. \"Vmesna\" ne porabi "
-"toliko pomnilnika ali procesorske moči, \"Občutljiva\" pa je bolj varna, "
-"vendar porabi +1 GiB RAM-a in veliko procesorskih ciklov. "
 
 #: data/ui/remmina_preferences.glade:2059
-#, fuzzy
 msgid "Intermediate (+64 MiB RAM)"
-msgstr "Vmesna (+64 MiB RAM)"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2060
-#, fuzzy
 msgid "Strong (+256 MiB, ~2009 CPU)"
-msgstr "Močna (+256 MiB, ~2009 procesor)"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2061
-#, fuzzy
 msgid "Sensitive (+1 GiB, ~2014 CPU)"
-msgstr "Občutljiva (+1 GiB, ~2014 procesor)"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2077
-#, fuzzy
 msgid "Auditing log"
-msgstr "Spreminjanje nastavitev"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2102
 msgid "Automatically accept all fingerprints and certificates"
@@ -5424,24 +4682,20 @@ msgid "Security"
 msgstr "Varnost"
 
 #: data/ui/remmina_preferences.glade:2173
-#, fuzzy
 msgid "Terminal font"
-msgstr "Pisava terminala"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2186
-#, fuzzy
 msgid "Scrollback lines"
-msgstr "Vrstice za pomikanje nazaj"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2234
-#, fuzzy
 msgid "Shortcuts for copying and pasting"
-msgstr "Bližnjice za kopiranje in lepljenje"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2247
-#, fuzzy
 msgid "Select all shortcuts"
-msgstr "Izberite vse bližnjice"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2260
 #: data/ui/remmina_preferences.glade:2277
@@ -5449,147 +4703,116 @@ msgstr "Izberite vse bližnjice"
 #: data/ui/remmina_preferences.glade:2791
 #: data/ui/remmina_preferences.glade:2925
 #: data/ui/remmina_preferences.glade:2942
-#, fuzzy
 msgid "(Host key+)"
-msgstr "(tipka gostitelja+)"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2295
-#, fuzzy
 msgid "Use default system font"
-msgstr "Uporaba privzete sistemske pisave"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2320
-#, fuzzy
 msgid ""
 "Selecting “SGR 1” also switches to the bright counterparts of the first 8 "
 "palette colours (in addition to making text bold)."
 msgstr ""
-"Če izberete \"SGR 1\", preklopite tudi na svetle ustreznike prvih 8 barv "
-"palete (poleg tega, da besedilo postane krepko)."
 
 #: data/ui/remmina_preferences.glade:2336
-#, fuzzy
 msgid "Show bold text in bright colors"
-msgstr "Prikaži krepko besedilo v svetlih barvah"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2350
 msgid "Colour theme"
 msgstr "Barvna globina"
 
 #: data/ui/remmina_preferences.glade:2361
-#, fuzzy
 msgid ""
 "Choose a colour scheme file. Usually available in /usr/share/remmina/theme. "
 "https://github.com/mbadolato/iTerm2-Color-Schemes has more details."
 msgstr ""
-"Izberite datoteko z barvno shemo. Običajno je na voljo v /usr/share/remmina/"
-"theme. https://github.com/mbadolato/iTerm2-Color-Schemes ima več podrobnosti."
 
 #: data/ui/remmina_preferences.glade:2365
-#, fuzzy
 msgid "Pick a terminal colouring file"
-msgstr "Izberite datoteko za barvanje terminala"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2382
-#, fuzzy
-#| msgid "Colour theme"
 msgid "Remove colour theme"
-msgstr "Barvna globina"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2396
-#, fuzzy
 msgid "Remove"
-msgstr "Odst_rani"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2411
-#, fuzzy
 msgid "Bright colours"
-msgstr "Svetle barve"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2425
-#, fuzzy
 msgid "Pick a light black colour"
-msgstr "Izberite svetlo črno barvo"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2439
-#, fuzzy
 msgid "Pick a light red colour"
-msgstr "Izberite svetlo rdečo barvo"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2453
-#, fuzzy
 msgid "Pick a bright green colour"
-msgstr "Izberite svetlo zeleno barvo"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2467
-#, fuzzy
 msgid "Pick a bright yellow colour"
-msgstr "Izberite svetlo rumeno barvo"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2481
-#, fuzzy
 msgid "Pick a bright blue colour"
-msgstr "Izberite svetlo modro barvo"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2495
-#, fuzzy
 msgid "Pick a light magenta colour"
-msgstr "Izberite svetlo magenta barvo"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2509
-#, fuzzy
 msgid "Pick a light cyan colour"
-msgstr "Izberite svetlo cian barvo"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2523
-#, fuzzy
 msgid "Pick a light white colour"
-msgstr "Izberite svetlo belo barvo"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2537
-#, fuzzy
 msgid "Pick a black colour"
-msgstr "Izberite črno barvo"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2551
-#, fuzzy
 msgid "Pick a red colour"
-msgstr "Izberite rdečo barvo"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2565
-#, fuzzy
 msgid "Pick a green colour"
-msgstr "Izberite zeleno barvo"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2579
-#, fuzzy
 msgid "Pick a yellow colour"
-msgstr "Izberite rumeno barvo"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2593
-#, fuzzy
 msgid "Pick a blue colour"
-msgstr "Izberite modro barvo"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2607
-#, fuzzy
 msgid "Pick a magenta colour"
-msgstr "Izberite barvo magenta"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2621
-#, fuzzy
 msgid "Pick a cyan colour"
-msgstr "Izberite cian barvo"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2635
-#, fuzzy
 msgid "Pick a white colour"
-msgstr "Izberite belo barvo"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2648
-#, fuzzy
 msgid "Normal colours"
-msgstr "Običajne barve"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2661
 #: data/ui/remmina_preferences.glade:2676
@@ -5598,269 +4821,218 @@ msgstr "Senca kazalke"
 
 #: data/ui/remmina_preferences.glade:2690
 #: data/ui/remmina_preferences.glade:2705
-#, fuzzy
 msgid "Background colour"
-msgstr "Barva ozadja"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2721
 #: data/ui/remmina_preferences.glade:2735
-#, fuzzy
 msgid "Foreground colour"
-msgstr "Barva novega ozadja"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2748
-#, fuzzy
 msgid "Increase and decrease font size"
-msgstr "Povečanje in zmanjšanje velikosti pisave"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2778
-#, fuzzy
 msgid "Search text shortcut"
-msgstr "Bližnjica za iskanje besedila"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2809
 #: data/ui/remmina_preferences.glade:2824
-#, fuzzy
 msgid "Bold colour"
-msgstr "Senca kazalke"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2838
 #: data/ui/remmina_preferences.glade:2879
-#, fuzzy
-#| msgid "High colour (16 bpp)"
 msgid "Highlight colour"
-msgstr "Barva poudarka"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2851
 #: data/ui/remmina_preferences.glade:2895
-#, fuzzy
 msgid "Highlight foreground colour"
-msgstr "Barva poudarjenega ospredja"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2864
 #: data/ui/remmina_preferences.glade:2911
-#, fuzzy
-#| msgid "Cursor colour"
 msgid "Cursor foreground colour"
-msgstr "Barva ospredja kurzorja"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2967
-#, fuzzy
 msgid "Terminal"
-msgstr "Terminal"
+msgstr ""
 
 #: data/ui/remmina_preferences.glade:2981
-#, fuzzy
 msgid "Remmina Preferences"
-msgstr "Prednostne nastavitve programa Remmina"
+msgstr ""
 
 #: data/ui/remmina_bug_report.glade:43
-#, fuzzy
 msgid "Include System Info"
-msgstr "Vključi podatke o sistemu"
+msgstr ""
 
 #: data/ui/remmina_bug_report.glade:59
-#, fuzzy
 msgid "Include Debug Data"
-msgstr "Vključi podatke za iskanje napak"
+msgstr ""
 
 #: data/ui/remmina_bug_report.glade:75
-#, fuzzy
 msgid "Submit"
-msgstr "Pošlji"
+msgstr ""
 
 #: data/ui/remmina_bug_report.glade:114
 msgid "Name/Username:"
 msgstr "Ime/Uporabniško ime:"
 
 #: data/ui/remmina_bug_report.glade:141
-#, fuzzy
 msgid "E-mail:"
-msgstr "E-pošta:"
+msgstr ""
 
 #: data/ui/remmina_bug_report.glade:154
-#, fuzzy
 msgid "Email"
-msgstr "E-pošta"
+msgstr ""
 
 #: data/ui/remmina_bug_report.glade:173 data/ui/remmina_bug_report.glade:188
-#, fuzzy
 msgid "Bug Title"
-msgstr "Naslov napake"
+msgstr ""
 
 #: data/ui/remmina_bug_report.glade:200
-#, fuzzy
-#| msgid "Description"
 msgid "Bug Description"
-msgstr "Opis"
+msgstr ""
 
 #: data/ui/remmina_bug_report.glade:245
-#, fuzzy
 msgid ""
 "Clicking \"Submit\" will send this to Remmina's GitLab page and "
 "automatically create a new issue on the issue tracker."
 msgstr ""
-"S klikom na \"Pošlji\" boste to poslali na GitLab stran Remmine in samodejno "
-"ustvarili novo zadevo v sledilniku zadev."
 
 #: data/ui/remmina_bug_report.glade:296
-#, fuzzy
 msgid "Remmina Report Bug"
-msgstr "uporabniško geslo"
+msgstr ""
 
 #: data/ui/remmina_unlock.glade:30
-#, fuzzy
 msgid "Unlock Remmina"
-msgstr "Odklepanje Remmine"
+msgstr ""
 
 #: data/ui/remmina_unlock.glade:57
-#, fuzzy
 msgid "Unlock"
-msgstr "Odkleni"
+msgstr ""
 
 #: data/ui/remmina_unlock.glade:109
-#, fuzzy
 msgid "Master password"
-msgstr "Glavno geslo"
+msgstr ""
 
 #: data/ui/remmina_main.glade:36
-#, fuzzy
 msgid "Hide or show the search bar"
-msgstr "Skrijte ali prikažite vrstico za iskanje"
+msgstr ""
 
 #: data/ui/remmina_main.glade:42
 msgid "Add a new connection profile"
 msgstr "Dodaj nov profil povezave"
 
 #: data/ui/remmina_main.glade:48
-#, fuzzy
 msgid "Switch from grouped to list view"
-msgstr "Preklop iz skupinskega pogleda na seznam"
+msgstr ""
 
 #: data/ui/remmina_main.glade:80
-#, fuzzy
 msgid "Select the protocol to use with the quick connect bar."
-msgstr "Izberite protokol, ki ga želite uporabiti v vrstici za hitro povezavo."
+msgstr ""
 
 #: data/ui/remmina_main.glade:98
-#, fuzzy
 msgid "Search string or server name/IP address for “Quick Connect”"
-msgstr "Iskalni niz ali ime strežnika/IP naslov za \"Hitro povezovanje\""
+msgstr ""
 
 #: data/ui/remmina_main.glade:102 data/ui/remmina_main.glade:104
-#, fuzzy
 msgid "Server name or IP address"
-msgstr "Ime strežnika ali naslov IP"
+msgstr ""
 
 #: data/ui/remmina_main.glade:188
-#, fuzzy
 msgid "Edit"
-msgstr "Uredi"
+msgstr ""
 
 #: data/ui/remmina_main.glade:218
-#, fuzzy
 msgid "Collapse all"
-msgstr "Skrči vse"
+msgstr ""
 
 #: data/ui/remmina_main.glade:228
-#, fuzzy
 msgid "Expand all"
-msgstr "Razširi vse"
+msgstr ""
 
 #: data/ui/remmina_main.glade:300
-#, fuzzy
 msgid "Multi password changer"
-msgstr "Več menjalnikov gesel"
+msgstr ""
 
 #: data/ui/remmina_main.glade:310
-#, fuzzy
 msgid "Debugging"
-msgstr "Odpravljanje napak"
+msgstr ""
 
 #: data/ui/remmina_main.glade:330
-#, fuzzy
 msgid "Export"
-msgstr "Izvozi"
+msgstr ""
 
 #: data/ui/remmina_main.glade:349
-#, fuzzy
 msgid "Report Bug"
-msgstr "Prijavi napako"
+msgstr ""
 
 #: data/ui/remmina_main.glade:366
 msgid "Make Remmina your default remote desktop client"
 msgstr "Odjemalec oddaljenih namizij Remmina"
 
 #: data/ui/remmina_main.glade:382
-#, fuzzy
 msgid "Homepage"
-msgstr "Domača stran"
+msgstr ""
 
 #: data/ui/remmina_main.glade:392
-#, fuzzy
 msgid "Donations"
-msgstr "Donacije"
+msgstr ""
 
 #: data/ui/remmina_main.glade:402
-#, fuzzy
 msgid "Wiki"
-msgstr "Wiki"
+msgstr ""
 
 #. Remmina community website
 #: data/ui/remmina_main.glade:412
-#, fuzzy
 msgid "Community"
-msgstr "Skupnost"
+msgstr ""
 
 #: data/ui/remmina_main.glade:556
-#, fuzzy
 msgid "Plugin"
-msgstr "Vtičnik"
+msgstr ""
 
 #: data/ui/remmina_main.glade:570
-#, fuzzy
 msgid "Last used"
-msgstr "Nazadnje uporabljeno"
+msgstr ""
 
 #: data/ui/remmina_main.glade:627
 msgid "New connection profile"
 msgstr "Nov profil povezave"
 
 #: data/ui/remmina_main.glade:639
-#, fuzzy
 msgid "Show search bar"
-msgstr "Prikaži vrstico za iskanje"
+msgstr ""
 
 #: data/ui/remmina_main.glade:659
 msgid "Remmina main menu"
 msgstr "Remmina gradnik"
 
 #: data/ui/remmina_main.glade:666
-#, fuzzy
 msgid "Actions"
-msgstr "Dejanja"
+msgstr ""
 
 #: data/ui/remmina_main.glade:681
-#, fuzzy
 msgid "Toggle view"
-msgstr "Preklopni pogled"
+msgstr ""
 
 #: data/ui/remmina_string_list.glade:14 data/ui/remmina_string_list.glade:158
 msgid "Add"
 msgstr "Dodaj"
 
 #: data/ui/remmina_string_list.glade:26 data/ui/remmina_string_list.glade:116
-#, fuzzy
 msgid "Move up"
-msgstr "Pomakni se navzgor"
+msgstr ""
 
 #: data/ui/remmina_string_list.glade:32 data/ui/remmina_string_list.glade:95
-#, fuzzy
 msgid "Move down"
-msgstr "Premik navzdol"
+msgstr ""
 
 #: data/ui/remmina_snap_info_dialog.glade:67
-#, fuzzy
 msgid ""
 "<big><b>Remmina Snap package</b></big>\n"
 "\n"
@@ -5869,98 +5041,71 @@ msgid ""
 "Some Remmina functions need to be set up to work properly.\n"
 "</span>\n"
 msgstr ""
-"<big><b>Remmina Snap paket</b></big>\n"
-"\n"
-"<span>\n"
-"Remmina se v vašem sistemu izvaja kot paket Snap.\n"
-"Nekatere funkcije Remmine je treba nastaviti, da pravilno delujejo.\n"
-"</span>\n"
 
 #: data/ui/remmina_snap_info_dialog.glade:112
-#, fuzzy
 msgid ""
 "To enable access to some important features, like password saving in your "
 "keyring and RDP printer sharing, please open your software center and give "
 "the appropriate permissions to Remmina. As an alternative you can enter the "
 "following commands in a terminal window:"
 msgstr ""
-"Če želite omogočiti dostop do nekaterih pomembnih funkcij, kot sta "
-"shranjevanje gesla v obesek za ključe in souporaba tiskalnika RDP, odprite "
-"središče za programsko opremo in družbi Remmina dodelite ustrezna "
-"dovoljenja. Druga možnost je, da v terminalskem oknu vnesete naslednje ukaze:"
 
 #: data/ui/remmina_snap_info_dialog.glade:157
 msgid "<big>Permissions</big>"
 msgstr "<big>Dovoljenje</big>"
 
 #: data/ui/remmina_snap_info_dialog.glade:193
-#, fuzzy
 msgid ""
 "Since Snap packages run confined from the rest of the system, Remmina "
 "profiles are saved inside the Snap file system by default. You can change "
 "the location in the Remmina preferences."
 msgstr ""
-"Ker se paketi Snap izvajajo ločeno od preostalega sistema, so profili "
-"Remmina privzeto shranjeni znotraj datotečnega sistema Snap. Lokacijo lahko "
-"spremenite v nastavitvah programa Remmina."
 
 #: data/ui/remmina_snap_info_dialog.glade:213
-#, fuzzy
 msgid "Change where Remmina profiles are stored"
-msgstr "Sprememba kraja shranjevanja profilov Remmina"
+msgstr ""
 
 #: data/ui/remmina_snap_info_dialog.glade:252
-#, fuzzy
 msgid "<big>Snap settings</big>"
-msgstr "<big>Nastavitve za hiter dostop</big>"
+msgstr ""
 
 #: data/ui/remmina_snap_info_dialog.glade:265
-#, fuzzy
 msgid "Do not show this message again"
-msgstr "Ne pokaži več tega sporočila"
+msgstr ""
 
 #: data/ui/remmina_mpc.glade:19
-#, fuzzy
 msgid "Change"
-msgstr "Spremeni"
+msgstr ""
 
 #: data/ui/remmina_mpc.glade:180
-#, fuzzy
 msgid "Selection criteria"
-msgstr "Merila za izbor"
+msgstr ""
 
 #: data/ui/remmina_mpc.glade:244
-#, fuzzy
 msgid "Confirm password"
-msgstr "Potrdi geslo"
+msgstr ""
 
 #: data/ui/remmina_mpc.glade:320
-#, fuzzy
 msgid "Gateway Username"
-msgstr "Uporabniško ime"
+msgstr ""
 
 #: data/ui/remmina_mpc.glade:349
-#, fuzzy
-#| msgid "Remote Desktop Gateway domain"
 msgid "Gateway Domain"
-msgstr "Lastnosti oddaljenega namizja"
+msgstr ""
 
 #: data/ui/remmina_mpc.glade:415
-#, fuzzy
 msgid "Gateway Password"
-msgstr "Glavno geslo"
+msgstr ""
 
 #: data/ui/remmina_mpc.glade:440
-#, fuzzy
 msgid "Confirm Gateway Password"
-msgstr "Potrdi geslo"
+msgstr ""
 
 #. A column table with multiple check-boxes
 #: data/ui/remmina_mpc.glade:503
-#, fuzzy
 msgctxt "Multi password changer"
 msgid "Select"
-msgstr "Izberi"
+msgstr ""
 
 #: data/ui/remmina_mpc.glade:515
 msgctxt "Multi password changer table"
@@ -5973,16 +5118,14 @@ msgid "Group"
 msgstr "Skupina"
 
 #: data/ui/remmina_mpc.glade:537
-#, fuzzy
 msgctxt "Multi password changer table"
 msgid "Domain\\Username"
-msgstr "Domena\\Username"
+msgstr ""
 
 #: data/ui/remmina_mpc.glade:548
-#, fuzzy
 msgctxt "Multi password changer table"
 msgid "Gateway Domain\\Username"
-msgstr "Domena\\Username"
+msgstr ""
 
 #: data/ui/remmina_mpc.glade:588
 msgid "<span weight='bold' size='larger'>Multi Password Changer</span>"
