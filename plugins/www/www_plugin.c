@@ -400,14 +400,39 @@ static gboolean remmina_plugin_www_load_failed_tls_cb(WebKitWebView *webview,
 	return TRUE;
 }
 
+static gchar *remmina_plugin_www_get_data_path(RemminaFile *remminafile)
+{
+	TRACE_CALL(__func__);
+
+	if (remmina_plugin_service->file_get_int(remminafile, "no-persistent-data", FALSE)) {
+		return NULL;
+	}
+
+	const gchar *filepath = remmina_plugin_service->file_get_path(remminafile);
+	if (!filepath || filepath[0] == '\0') {
+		return NULL;
+	}
+
+	g_autofree gchar *dirname = g_path_get_dirname(filepath);
+	g_autofree gchar *basename = g_path_get_basename(filepath);
+
+	if (g_str_has_suffix(basename, ".remmina")) {
+		basename[strlen(basename) - strlen(".remmina")] = '\0';
+	}
+
+	if (basename[0] == '\0') {
+		return NULL;
+	}
+
+	return g_build_filename(dirname, PLUGIN_NAME, basename, NULL);
+}
+
 static void remmina_plugin_www_init(RemminaProtocolWidget *gp)
 {
 	TRACE_CALL(__func__);
 
 	RemminaPluginWWWData *gpdata;
 	RemminaFile *remminafile;
-	gchar *datapath;
-	gchar *cache_dir;
 
 	gpdata = g_new0(RemminaPluginWWWData, 1);
 	g_object_set_data_full(G_OBJECT(gp), "plugin-data", gpdata, g_free);
@@ -420,18 +445,15 @@ static void remmina_plugin_www_init(RemminaProtocolWidget *gp)
 	gpdata->formauthenticated = FALSE;
 	gpdata->document_type = WWW_WEB_VIEW_DOCUMENT_HTML;
 
-	datapath = g_build_path("/",
-				g_path_get_dirname(remmina_plugin_service->file_get_path(remminafile)),
-				PLUGIN_NAME,
-				NULL);
-	cache_dir = g_build_path("/", datapath, "cache", NULL);
-	REMMINA_PLUGIN_DEBUG("WWW data path is %s", datapath);
+	g_autofree gchar *datapath = remmina_plugin_www_get_data_path(remminafile);
 
-	if (datapath && datapath[0 != '\0']) {
-		gchar *indexeddb_dir = g_build_filename(datapath, "indexeddb", NULL);
-		gchar *local_storage_dir = g_build_filename(datapath, "local_storage", NULL);
-		gchar *applications_dir = g_build_filename(datapath, "applications", NULL);
-		gchar *websql_dir = g_build_filename(datapath, "websql", NULL);
+	if (datapath != NULL) {
+		REMMINA_PLUGIN_DEBUG("WWW data path is %s", datapath);
+		g_autofree gchar *cache_dir = g_build_filename(datapath, "cache", NULL);
+		g_autofree gchar *indexeddb_dir = g_build_filename(datapath, "indexeddb", NULL);
+		g_autofree gchar *local_storage_dir = g_build_filename(datapath, "local_storage", NULL);
+		g_autofree gchar *applications_dir = g_build_filename(datapath, "applications", NULL);
+		g_autofree gchar *websql_dir = g_build_filename(datapath, "websql", NULL);
 		gpdata->data_mgr = webkit_website_data_manager_new(
 			"disk-cache-directory", cache_dir,
 			"indexeddb-directory", indexeddb_dir,
@@ -440,12 +462,8 @@ static void remmina_plugin_www_init(RemminaProtocolWidget *gp)
 			"websql-directory", websql_dir,
 			NULL
 			);
-		g_free(indexeddb_dir);
-		g_free(local_storage_dir);
-		g_free(applications_dir);
-		g_free(websql_dir);
-		g_free(datapath);
 	} else {
+		REMMINA_PLUGIN_DEBUG("Using ephemeral WWW data manager");
 		gpdata->data_mgr = webkit_website_data_manager_new_ephemeral();
 	}
 
@@ -925,6 +943,7 @@ static const RemminaProtocolSetting remmina_plugin_www_advanced_settings[] =
 	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK, "enable-webaudio",	    N_("Turn on HTML5 audio support"), TRUE,  NULL, NULL						 },
 	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK, "ignore-tls-errors",	    N_("Ignore TLS errors"),	       TRUE,  NULL, NULL						 },
 	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK, "disablepasswordstoring",    N_("Forget passwords after use"),  TRUE,  NULL, NULL						 },
+	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK, "no-persistent-data",	    N_("Do not keep website data"),    TRUE,  NULL, N_("Use an ephemeral session without saving cache or local storage to disk") },
 #ifdef DEBUG
 	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK, "enable-webinspector",	    N_("Turn on Web Inspector"),       TRUE,  NULL, NULL						 },
 #endif
