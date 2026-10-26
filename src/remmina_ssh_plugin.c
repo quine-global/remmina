@@ -306,9 +306,13 @@ remmina_plugin_ssh_main_thread(gpointer data)
 	if (ssh) {
 		REMMINA_DEBUG("Creating SSH shell based on existing SSH session");
 		shell = remmina_ssh_shell_new_from_ssh(ssh);
-		REMMINA_DEBUG("Calling remmina_public_get_server_port");
-		remmina_plugin_service->get_server_port(hostport, 22, &ssh->tunnel_entrance_host, &ssh->tunnel_entrance_port);
-		REMMINA_DEBUG("tunnel_entrance_host: %s, tunnel_entrance_port: %d", ssh->tunnel_entrance_host, ssh->tunnel_entrance_port);
+		ssh = REMMINA_SSH(shell);
+		if (!ssh->is_tunnel) {
+			g_free(ssh->tunnel_entrance_host);
+			REMMINA_DEBUG("Calling remmina_public_get_server_port");
+			remmina_plugin_service->get_server_port(hostport, 22, &ssh->tunnel_entrance_host, &ssh->tunnel_entrance_port);
+			REMMINA_DEBUG("tunnel_entrance_host: %s, tunnel_entrance_port: %d", ssh->tunnel_entrance_host, ssh->tunnel_entrance_port);
+		}
 
 		if (remmina_ssh_init_session(REMMINA_SSH(shell)) &&
 		    remmina_ssh_auth(REMMINA_SSH(shell), NULL, gp, remminafile) == REMMINA_SSH_AUTH_SUCCESS &&

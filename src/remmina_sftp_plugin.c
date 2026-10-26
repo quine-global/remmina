@@ -111,8 +111,14 @@ remmina_plugin_sftp_main_thread(gpointer data)
 	if (ssh) {
 		/* Create SFTP connection based on existing SSH session */
 		sftp = remmina_sftp_new_from_ssh(ssh);
-		ssh->tunnel_entrance_host = host;
-		ssh->tunnel_entrance_port = port;
+		ssh = REMMINA_SSH(sftp);
+		if (!ssh->is_tunnel) {
+			g_free(ssh->tunnel_entrance_host);
+			ssh->tunnel_entrance_host = host;
+			ssh->tunnel_entrance_port = port;
+		} else {
+			g_free(host);
+		}
 		if (remmina_ssh_init_session(REMMINA_SSH(sftp)) &&
 		    remmina_ssh_auth(REMMINA_SSH(sftp), NULL, gp, remminafile) == REMMINA_SSH_AUTH_SUCCESS &&
 		    remmina_sftp_open(sftp))
