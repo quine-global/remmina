@@ -14,7 +14,7 @@ msgstr ""
 "Project-Id-Version: remmina\n"
 "Report-Msgid-Bugs-To: l10n@lists.remmina.org\n"
 "POT-Creation-Date: 2025-12-10 23:08+0900\n"
-"PO-Revision-Date: 2026-10-26 14:51+0000\n"
+"PO-Revision-Date: 2026-10-26 21:51+0000\n"
 "Last-Translator: jernejp21 <jernejp21@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/remmina/"
 "remmina/sl/>\n"
@@ -4169,7 +4169,6 @@ msgstr ""
 "    x11vnc -display :0 -connect 192.168.1.36:8888"
 
 #: plugins/vnc/vnc_plugin.c:2109
-#, fuzzy
 msgid ""
 "Lock the aspect ratio when dynamic resolution is enabled:\n"
 "\n"
@@ -4177,13 +4176,13 @@ msgid ""
 "  • 16:9 corresponds roughly to 1.7777, 4:3 corresponds roughly to 1.333\n"
 "  • The default value of 0 does not enforce any aspect ratio"
 msgstr ""
-"Zakleni razmerje stranic, ko je omogočena dinamična ločljivost: • Razmerje "
-"stranic vnesite kot decimalno število, npr. 1,777 • 16 : 9 ustreza približno "
-"1,7777, 4 : 3 ustreza približno 1,333 • Privzeta vrednost 0 ne uveljavlja "
-"nobenega razmerja stranic"
+"Zakleni razmerje stranic, ko je omogočena dinamična ločljivost:\n"
+"\n"
+"  • Razmerje stranic vnesite kot decimalno število, npr. 1,777\n"
+"  • 16 : 9 ustreza približno 1,7777, 4 : 3 ustreza približno 1,333\n"
+"  • Privzeta vrednost 0 ne uveljavlja nobenega razmerja stranic"
 
 #: plugins/vnc/vnc_plugin.c:2116
-#, fuzzy
 msgid ""
 "Overriding the pre-set VNC encoding quality:\n"
 "\n"
@@ -4195,22 +4194,25 @@ msgid ""
 "  • “Best (slowest)” sets encoding to “copyrect zrle ultra zlib hextile "
 "corre rre raw”"
 msgstr ""
-"Prepisovanje vnaprej nastavljene kakovosti kodiranja VNC: • »Slaba "
-"(najhitreje)« nastavi kodiranje na »copyrect zlib hextile raw« • »Srednja« "
-"nastavi kodiranje na »tight zrle ultra copyrect hextile zlib corre rre raw« "
-"• »Dobra« nastavi kodiranje na »tight zrle ultra copyrect hextile zlib corre "
-"rre raw« • »Najboljša (najpočasneje)« nastavi kodiranje na »copyrect zrle "
-"ultra zlib hextile corre rre raw«"
+"Prepisovanje vnaprej nastavljene kakovosti kodiranja VNC:\n"
+"\n"
+"  • »Slaba (najhitreje)« nastavi kodiranje na »copyrect zlib hextile raw«\n"
+"  • »Srednja« nastavi kodiranje na »tight zrle ultra copyrect hextile zlib "
+"corre rre raw«\n"
+"  • »Dobra« nastavi kodiranje na »tight zrle ultra copyrect hextile zlib "
+"corre rre raw«\n"
+"  • »Najboljša (najpočasneje)« nastavi kodiranje na »copyrect zrle ultra "
+"zlib hextile corre rre raw«"
 
 #: plugins/vnc/vnc_plugin.c:2125
-#, fuzzy
 msgid ""
 "VNC timeout length in seconds\n"
 "  • This timeout controls how long the client will try to contact the server "
 "before dropping the connection"
 msgstr ""
-"Časovna omejitev VNC v sekundah • Ta časovna omejitev določa, kako dolgo bo "
-"odjemalec poskušal vzpostaviti stik s strežnikom, preden prekine povezavo"
+"Časovna omejitev VNC v sekundah\n"
+"  • Ta časovna omejitev določa, kako dolgo bo odjemalec poskušal vzpostaviti "
+"stik s strežnikom, preden prekine povezavo"
 
 #: plugins/vnc/vnc_plugin.c:2149
 msgid "Repeater"
@@ -4507,7 +4509,6 @@ msgid "Disable anonymous statistics"
 msgstr "Onemogoči anonimno statistiko"
 
 #: data/ui/remmina_preferences.glade:529
-#, fuzzy
 msgid ""
 "Disable news from <a href=\"https://remmina.org\" title=\"Remmina news "
 "site\">remmina.org</a>"
@@ -4516,12 +4517,10 @@ msgstr ""
 "title=\"Remmina news site\">remmina.org</a>"
 
 #: data/ui/remmina_preferences.glade:562
-#, fuzzy
 msgid "Disable tip of the day"
 msgstr "Onemogoči nasvet dneva"
 
 #: data/ui/remmina_preferences.glade:614
-#, fuzzy
 msgid "General"
 msgstr "Splošno"
 
@@ -4580,7 +4579,6 @@ msgid "Hidden"
 msgstr "Skrito"
 
 #: data/ui/remmina_preferences.glade:761
-#, fuzzy
 msgid "Minimal"
 msgstr "Minimalno"
 
@@ -4589,7 +4587,6 @@ msgid "Fullscreen toolbar visibility"
 msgstr "Vidnost orodne vrstice v celozaslonskem načinu"
 
 #: data/ui/remmina_preferences.glade:792
-#, fuzzy
 msgid "Fullscreen toolbar delay (in seconds)"
 msgstr "Zakasnitev orodne vrstice v celozaslonskem načinu (v sekundah)"
 
@@ -4598,12 +4595,10 @@ msgid "Hide the search bar shown in the main window"
 msgstr "Skrij iskalno vrstico v glavnem oknu"
 
 #: data/ui/remmina_preferences.glade:832
-#, fuzzy
 msgid "Follow system light/dark theme"
 msgstr "Upoštevaj sistemsko svetlo/temno temo"
 
 #: data/ui/remmina_preferences.glade:836
-#, fuzzy
 msgid ""
 "Automatically switch between the light and dark theme to match the desktop "
 "setting, and keep in sync when it changes."
@@ -4624,32 +4619,26 @@ msgstr ""
 "teme."
 
 #: data/ui/remmina_preferences.glade:849
-#, fuzzy
 msgid "Always show notes"
 msgstr "Vedno pokaži opombe"
 
 #: data/ui/remmina_preferences.glade:853
-#, fuzzy
 msgid "Add a column displaying any notes associated with a connection."
 msgstr "Dodaj stolpec, ki prikazuje vse opombe, povezane s povezavo."
 
 #: data/ui/remmina_preferences.glade:866
-#, fuzzy
 msgid "Display message prompts on the left side of the screen"
 msgstr "Prikaži pozive s sporočili na levi strani zaslona"
 
 #: data/ui/remmina_preferences.glade:883
-#, fuzzy
 msgid "If supported, launch in fullscreen by default"
 msgstr "Če je podprto, privzeto zaženi v celozaslonskem načinu"
 
 #: data/ui/remmina_preferences.glade:900
-#, fuzzy
 msgid "If supported, launch with dynamic resolution by default"
 msgstr "Če je podprto, privzeto zaženi z dinamično ločljivostjo"
 
 #: data/ui/remmina_preferences.glade:917
-#, fuzzy
 msgid "Multimonitor: performs adjustments on the toolbar position"
 msgstr "Več zaslonov: prilagodi položaj orodne vrstice"
 
@@ -4725,12 +4714,10 @@ msgid "View-only mode"
 msgstr "Način samo za ogled"
 
 #: data/ui/remmina_preferences.glade:1571
-#, fuzzy
 msgid "Send clipboard as keystrokes"
 msgstr "Pošlji odložišče kot pritiske tipk"
 
 #: data/ui/remmina_preferences.glade:1581
-#, fuzzy
 msgid "Send-clipboard"
 msgstr "Pošlji-odložišče"
 
@@ -4804,7 +4791,6 @@ msgid "SSH options"
 msgstr "Možnosti SSH"
 
 #: data/ui/remmina_preferences.glade:1873
-#, fuzzy
 msgid ""
 "Time in seconds before Remmina will lock the session and asks for a password "
 "again. Default: 300 Seconds."
@@ -4813,14 +4799,12 @@ msgstr ""
 "geslo. Privzeto: 300 sekund."
 
 #: data/ui/remmina_preferences.glade:1885
-#, fuzzy
 msgid "Set and use a secret key to protect Remmina from unauthorized use."
 msgstr ""
-"Nastavite in uporabite tajni ključ za zaščito Remmine pred nepooblaščeno "
+"Nastavite in uporabite skrivni ključ za zaščito Remmine pred nepooblaščeno "
 "uporabo."
 
 #: data/ui/remmina_preferences.glade:1890
-#, fuzzy
 msgid "Remmina password"
 msgstr "Geslo Remmina"
 
@@ -4829,61 +4813,50 @@ msgid "Use secret key authentication for some widgets"
 msgstr "Za nekatere dodatke uporabi preverjanje pristnosti s skrivnim ključem"
 
 #: data/ui/remmina_preferences.glade:1921
-#, fuzzy
 msgid "Valid for"
 msgstr "Velja še"
 
 #: data/ui/remmina_preferences.glade:1932
-#, fuzzy
 msgid "Number of seconds to keep password valid for"
 msgstr "Število sekund veljavnosti gesla"
 
 #: data/ui/remmina_preferences.glade:1937
-#, fuzzy
 msgid "timeout in seconds (default 300)"
 msgstr "časovna omejitev v sekundah (privzeto 300)"
 
 #: data/ui/remmina_preferences.glade:1949
-#, fuzzy
 msgid "Enter your Remmina password to connect"
 msgstr "Za povezavo vnesite geslo Remmina"
 
 #. “Require to connect” is “Require the Remmina password before to connect”, the Remmina password is the Master/Principal Password, that is used to protect Remmina from unauthorized use.
 #: data/ui/remmina_preferences.glade:1953
-#, fuzzy
 msgid "Require to connect"
 msgstr "Zahtevaj za povezavo"
 
 #: data/ui/remmina_preferences.glade:1964
-#, fuzzy
 msgid "Creation, editing, copying, and deletions require the Remmina password"
 msgstr ""
 "Za ustvarjanje, urejanje, kopiranje in brisanje je potrebno geslo Remmina"
 
 #. Creation, editing, copying, and deletions require the primary password
 #: data/ui/remmina_preferences.glade:1968
-#, fuzzy
 msgid "Require to modify"
 msgstr "Zahtevaj za spreminjanje"
 
 #: data/ui/remmina_preferences.glade:1979
-#, fuzzy
 msgid "Enter your Remmina password to view passwords"
 msgstr "Za ogled gesel vnesite geslo Remmina"
 
 #. “Require to view passwords” is “Require the Remmina password before to connect”, the Remmina password is the Master/Principal Password, that is used to protect Remmina from unauthorized use.
 #: data/ui/remmina_preferences.glade:1983
-#, fuzzy
 msgid "Require to view passwords"
 msgstr "Zahtevaj ogled gesel"
 
 #: data/ui/remmina_preferences.glade:2039
-#, fuzzy
 msgid "Encryption"
 msgstr "Šifriranje"
 
 #: data/ui/remmina_preferences.glade:2050
-#, fuzzy
 msgid ""
 "These are the encryption methods used by Remmina to store passwords.\n"
 "\n"
@@ -4893,29 +4866,27 @@ msgid ""
 "\"Intermediate\" doesn't use as much memory or processing power, and "
 "\"Sensitive\" is more secure, but uses +1 GiB of RAM and many CPU cycles. "
 msgstr ""
-"To so načini šifriranja, ki jih Remmina uporablja za shranjevanje gesel. "
+"To so načini šifriranja, ki jih Remmina uporablja za shranjevanje gesel.\n"
+"\n"
 "Razen metode »Šibko« so priporočljive vse ostale; »Shramba ključev« je "
-"privzeta, saj se integrira s KDE/Plasmo in GNOME. »Vmesno« ne porabi toliko "
-"pomnilnika ali procesorske moči, »Občutljivo« pa je varnejše, vendar porabi "
-"+1 GiB RAM-a in veliko ciklov procesorja. "
+"privzeta, saj se integrira s KDE/Plasmo in GNOME.\n"
+"\n"
+"»Vmesno« ne porabi toliko pomnilnika ali procesorske moči, »Občutljivo« pa "
+"je varnejše, vendar porabi +1 GiB RAM-a in veliko ciklov procesorja. "
 
 #: data/ui/remmina_preferences.glade:2059
-#, fuzzy
 msgid "Intermediate (+64 MiB RAM)"
 msgstr "Vmesno (+64 MiB RAM)"
 
 #: data/ui/remmina_preferences.glade:2060
-#, fuzzy
 msgid "Strong (+256 MiB, ~2009 CPU)"
 msgstr "Močno (+256 MiB, ~2009 CPU)"
 
 #: data/ui/remmina_preferences.glade:2061
-#, fuzzy
 msgid "Sensitive (+1 GiB, ~2014 CPU)"
 msgstr "Občutljivo (+1 GiB, ~2014 CPU)"
 
 #: data/ui/remmina_preferences.glade:2077
-#, fuzzy
 msgid "Auditing log"
 msgstr "Revizijski dnevnik"
 
@@ -4969,7 +4940,6 @@ msgstr ""
 "tega, da postane besedilo krepko)."
 
 #: data/ui/remmina_preferences.glade:2336
-#, fuzzy
 msgid "Show bold text in bright colors"
 msgstr "Prikaži krepko besedilo v svetlih barvah"
 
@@ -4990,12 +4960,10 @@ msgid "Pick a terminal colouring file"
 msgstr "Izberite datoteko z barvami terminala"
 
 #: data/ui/remmina_preferences.glade:2382
-#, fuzzy
 msgid "Remove colour theme"
 msgstr "Odstrani barvno temo"
 
 #: data/ui/remmina_preferences.glade:2396
-#, fuzzy
 msgid "Remove"
 msgstr "Odstrani"
 
@@ -5123,17 +5091,14 @@ msgid "Remmina Preferences"
 msgstr "Nastavitve Remmine"
 
 #: data/ui/remmina_bug_report.glade:43
-#, fuzzy
 msgid "Include System Info"
 msgstr "Vključi sistemske informacije"
 
 #: data/ui/remmina_bug_report.glade:59
-#, fuzzy
 msgid "Include Debug Data"
 msgstr "Vključi podatke za razhroščevanje"
 
 #: data/ui/remmina_bug_report.glade:75
-#, fuzzy
 msgid "Submit"
 msgstr "Pošlji"
 
@@ -5142,36 +5107,30 @@ msgid "Name/Username:"
 msgstr "Ime/Uporabniško ime:"
 
 #: data/ui/remmina_bug_report.glade:141
-#, fuzzy
 msgid "E-mail:"
 msgstr "E-pošta:"
 
 #: data/ui/remmina_bug_report.glade:154
-#, fuzzy
 msgid "Email"
 msgstr "E-pošta"
 
 #: data/ui/remmina_bug_report.glade:173 data/ui/remmina_bug_report.glade:188
-#, fuzzy
 msgid "Bug Title"
 msgstr "Naslov napake"
 
 #: data/ui/remmina_bug_report.glade:200
-#, fuzzy
 msgid "Bug Description"
 msgstr "Opis napake"
 
 #: data/ui/remmina_bug_report.glade:245
-#, fuzzy
 msgid ""
 "Clicking \"Submit\" will send this to Remmina's GitLab page and "
 "automatically create a new issue on the issue tracker."
 msgstr ""
-"S klikom na \"Pošlji\" boste to poslali na Remminino stran GitLab in "
-"samodejno ustvarili nov zahtevek v sledilniku težav."
+"S klikom na »Pošlji« boste to poslali na Remminino stran GitLab in samodejno "
+"ustvarili nov zahtevek v sledilniku težav."
 
 #: data/ui/remmina_bug_report.glade:296
-#, fuzzy
 msgid "Remmina Report Bug"
 msgstr "Remmina – prijava napake"
 
@@ -5236,7 +5195,6 @@ msgid "Export"
 msgstr "Izvozi"
 
 #: data/ui/remmina_main.glade:349
-#, fuzzy
 msgid "Report Bug"
 msgstr "Prijavi napako"
 
@@ -5369,22 +5327,18 @@ msgid "Confirm password"
 msgstr "Potrdi geslo"
 
 #: data/ui/remmina_mpc.glade:320
-#, fuzzy
 msgid "Gateway Username"
 msgstr "Uporabniško ime prehodnega strežnika"
 
 #: data/ui/remmina_mpc.glade:349
-#, fuzzy
 msgid "Gateway Domain"
 msgstr "Domena prehodnega strežnika"
 
 #: data/ui/remmina_mpc.glade:415
-#, fuzzy
 msgid "Gateway Password"
 msgstr "Geslo prehodnega strežnika"
 
 #: data/ui/remmina_mpc.glade:440
-#, fuzzy
 msgid "Confirm Gateway Password"
 msgstr "Potrdi geslo prehodnega strežnika"
 
@@ -5410,7 +5364,6 @@ msgid "Domain\\Username"
 msgstr "Domena\\Uporabniško ime"
 
 #: data/ui/remmina_mpc.glade:548
-#, fuzzy
 msgctxt "Multi password changer table"
 msgid "Gateway Domain\\Username"
 msgstr "Domena\\Uporabniško ime prehodnega strežnika"
