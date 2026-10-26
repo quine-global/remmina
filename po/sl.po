@@ -14,7 +14,7 @@ msgstr ""
 "Project-Id-Version: remmina\n"
 "Report-Msgid-Bugs-To: l10n@lists.remmina.org\n"
 "POT-Creation-Date: 2025-12-10 23:08+0900\n"
-"PO-Revision-Date: 2026-10-26 12:51+0000\n"
+"PO-Revision-Date: 2026-10-26 14:51+0000\n"
 "Last-Translator: jernejp21 <jernejp21@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/remmina/"
 "remmina/sl/>\n"
@@ -4221,27 +4221,22 @@ msgid "Listen on port"
 msgstr "Poslušaj na vratih"
 
 #: plugins/vnc/vnc_plugin.c:2181
-#, fuzzy
 msgid "Override pre-set VNC encodings"
-msgstr "Prepiši vnaprej nastavljena kodiranja VNC"
+msgstr "Preglasi vnaprej nastavljena kodiranja VNC"
 
 #: plugins/vnc/vnc_plugin.c:2182
-#, fuzzy
 msgid "Dynamic resolution enforced aspect ratio"
 msgstr "Uveljavljeno razmerje stranic pri dinamični ločljivosti"
 
 #: plugins/vnc/vnc_plugin.c:2184
-#, fuzzy
 msgid "TCP_USER_TIMEOUT length (seconds)"
 msgstr "Dolžina TCP_USER_TIMEOUT (sekunde)"
 
 #: plugins/vnc/vnc_plugin.c:2186
-#, fuzzy
 msgid "Force tight encoding"
-msgstr "Vsili kodiranje tight"
+msgstr "Vsili ozko kodiranje"
 
 #: plugins/vnc/vnc_plugin.c:2186
-#, fuzzy
 msgid "Enabling this may help when the remote desktop looks scrambled"
 msgstr ""
 "Omogočanje te možnosti lahko pomaga, če je oddaljeno namizje videti popačeno"
@@ -4271,12 +4266,10 @@ msgid "Set new password"
 msgstr "Nastavi novo geslo"
 
 #: data/ui/remmina_passwd.glade:35
-#, fuzzy
 msgid "OK"
 msgstr "V redu"
 
 #: data/ui/remmina_passwd.glade:85
-#, fuzzy
 msgid "Verify password"
 msgstr "Preveri geslo"
 
@@ -4294,7 +4287,6 @@ msgid "Choose a new key"
 msgstr "Izberite novo tipko"
 
 #: data/ui/remmina_key_chooser.glade:84 data/ui/remmina_key_chooser.glade:88
-#, fuzzy
 msgid "Allow key modifiers"
 msgstr "Dovoli modifikacijske tipke"
 
@@ -4507,12 +4499,10 @@ msgid "Clear"
 msgstr "Počisti"
 
 #: data/ui/remmina_preferences.glade:465
-#, fuzzy
 msgid "Confirm before closing multiple tabs"
 msgstr "Potrdi pred zapiranjem več zavihkov"
 
 #: data/ui/remmina_preferences.glade:497
-#, fuzzy
 msgid "Disable anonymous statistics"
 msgstr "Onemogoči anonimno statistiko"
 
