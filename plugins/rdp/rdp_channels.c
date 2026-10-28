@@ -84,10 +84,15 @@ void remmina_rdp_OnChannelDisconnectedEventHandler(void *context, CONST_ARG Chan
 	rfContext* rfi = (rfContext*)context;
 
 	if (strcmp(e->name, RDPGFX_DVC_CHANNEL_NAME) == 0) {
-		if (freerdp_settings_get_bool(rfi->clientContext.context.settings, FreeRDP_SoftwareGdi))
+		if (freerdp_settings_get_bool(rfi->clientContext.context.settings, FreeRDP_SoftwareGdi)) {
 			gdi_graphics_pipeline_uninit(rfi->clientContext.context.gdi, (RdpgfxClientContext*) e->pInterface);
+		}
+		rfi->rdpgfxchan = FALSE;
 	} else if (strcmp(e->name, CLIPRDR_SVC_CHANNEL_NAME) == 0) {
 		remmina_rdp_cliprdr_uninit(rfi, (CliprdrClientContext*)e->pInterface);
+	} else if (strcmp(e->name, DISP_DVC_CHANNEL_NAME) == 0) {
+		rfi->dispcontext = NULL;
+		remmina_plugin_service->protocol_plugin_lock_dynres(rfi->protocol_widget);
 	}
 	REMMINA_PLUGIN_DEBUG("Channel %s has been closed", e->name);
 

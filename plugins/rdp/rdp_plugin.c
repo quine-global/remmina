@@ -339,6 +339,9 @@ static BOOL rf_process_event_queue(RemminaProtocolWidget *gp)
 			break;
 
 		case REMMINA_RDP_EVENT_TYPE_SEND_MONITOR_LAYOUT:
+			if (!rfi->dispcontext || !rfi->dispcontext->SendMonitorLayout) {
+				break;
+			}
 			if (remmina_plugin_service->file_get_int(remminafile, "multimon", FALSE)) {
 				freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_UseMultimon, TRUE);
 				if (remmina_plugin_service->file_get_int(remminafile, "force_multimon", FALSE)) {
