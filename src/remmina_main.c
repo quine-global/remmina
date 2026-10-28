@@ -770,6 +770,15 @@ static void remmina_main_load_files(void)
 		connection_tooltip = g_strdup(_("Network status: offline"));
 	}
 
+	if (GTK_IS_WIDGET(remminamain->available_plugins_label)) {
+		gtk_widget_destroy(remminamain->available_plugins_label);
+	}
+	remminamain->available_plugins_label = gtk_label_new("");
+	gtk_widget_set_tooltip_text(remminamain->available_plugins_label,
+				    _("Plugins available"));
+	gtk_box_pack_start(GTK_BOX(remminamain->statusbar_main), remminamain->available_plugins_label, FALSE, FALSE, 6);
+	remmina_main_update_available_plugins_count(remmina_plugin_manager_get_available_plugins_count());
+
 	if (GTK_IS_WIDGET(remminamain->network_icon))
 		gtk_widget_destroy(remminamain->network_icon);
 	GIcon *icon = g_themed_icon_new (neticon);
@@ -780,6 +789,14 @@ static void remmina_main_load_files(void)
 
 	gtk_box_pack_start (GTK_BOX(remminamain->statusbar_main), remminamain->network_icon, FALSE, FALSE, 0);
 	gtk_widget_show (remminamain->network_icon);
+
+	if (GTK_IS_WIDGET(remminamain->version_label)) {
+		gtk_widget_destroy(remminamain->version_label);
+	}
+	remminamain->version_label = gtk_label_new(VERSION);
+	gtk_widget_set_tooltip_text(remminamain->version_label, _("Remmina version"));
+	gtk_box_pack_start(GTK_BOX(remminamain->statusbar_main), remminamain->version_label, FALSE, FALSE, 6);
+	gtk_widget_show(remminamain->version_label);
 
 }
 
@@ -1889,6 +1906,22 @@ void remmina_main_add_network_status(gchar* key, gchar* value)
 	
 }
 
+void remmina_main_update_available_plugins_count(guint count)
+{
+	TRACE_CALL(__func__);
+	if (remminamain != NULL && GTK_IS_LABEL(remminamain->available_plugins_label)) {
+		if (count > 0) {
+			gchar *plugins_count_str = g_strdup_printf("%u", count);
+			gtk_label_set_text(GTK_LABEL(remminamain->available_plugins_label), plugins_count_str);
+			g_free(plugins_count_str);
+			gtk_widget_show(remminamain->available_plugins_label);
+		} else {
+			gtk_label_set_text(GTK_LABEL(remminamain->available_plugins_label), "");
+			gtk_widget_hide(remminamain->available_plugins_label);
+		}
+	}
+}
+
 /* RemminaMain instance */
 GtkWidget *remmina_main_new(void)
 {
@@ -1947,6 +1980,7 @@ GtkWidget *remmina_main_new(void)
 	remminamain->column_files_list_notes = GTK_TREE_VIEW_COLUMN(RM_GET_OBJECT("column_files_list_notes"));
 	gtk_tree_view_column_set_fixed_width(remminamain->column_files_list_notes, 100);
 	remminamain->statusbar_main = GTK_STATUSBAR(RM_GET_OBJECT("statusbar_main"));
+	remmina_plugin_manager_get_available_plugins();
 	/* signals */
 	g_signal_connect(remminamain->entry_quick_connect_server, "key-release-event", G_CALLBACK(remmina_main_search_key_event), NULL);
 	g_signal_connect(remminamain->tree_files_list, "row-activated", G_CALLBACK(remmina_main_tree_row_activated), NULL);

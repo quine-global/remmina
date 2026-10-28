@@ -1135,6 +1135,9 @@ gboolean remmina_plugin_manager_parse_plugin_list(gpointer user_data)
 			gtk_list_store_clear(remmina_plugin_signal_data->store);
 			g_ptr_array_foreach(remmina_available_plugin_table, (GFunc)remmina_plugin_manager_show_for_each_available, remmina_plugin_signal_data->store);
 		}
+		if (remmina_available_plugin_table != NULL) {
+			remmina_main_update_available_plugins_count(remmina_available_plugin_table->len);
+		}
 	}
 	json_reader_end_member(reader);
 	json_reader_end_element(reader);
@@ -1324,7 +1327,16 @@ void* remmina_plugin_manager_get_available_plugins(void)
 		json_node_free(n);
 	}
 	remmina_curl_compose_message(formdata, "POST", LIST_URL, NULL);
-	return NULL;
+	return remmina_available_plugin_table;
+}
+
+guint remmina_plugin_manager_get_available_plugins_count(void)
+{
+	TRACE_CALL(__func__);
+	if (remmina_available_plugin_table == NULL) {
+		return 0;
+	}
+	return remmina_available_plugin_table->len;
 }
 
 void remmina_plugin_manager_on_response(GtkDialog * dialog, gint response_id, gpointer user_data)

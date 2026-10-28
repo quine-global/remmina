@@ -81,6 +81,8 @@ typedef struct _RemminaMain {
 	GtkTreeViewColumn *	column_files_list_notes;
 	GtkStatusbar *		statusbar_main;
 	GtkWidget *		network_icon;
+	GtkWidget *		version_label;
+	GtkWidget *		available_plugins_label;
 	/* Non widget objects */
 	GtkAccelGroup *		accelgroup_shortcuts;
 	RemminaMainPriv *	priv;
@@ -111,6 +113,7 @@ GtkWindow *remmina_main_get_window(void);
 
 void remmina_main_update_file_datetime(RemminaFile *file);
 void remmina_main_add_network_status(gchar* key, gchar* value);
+void remmina_main_update_available_plugins_count(guint count);
 
 void remmina_main_destroy(void);
 void remmina_main_on_destroy_event(void);
