@@ -518,7 +518,7 @@ static gboolean remmina_rdp_event_delayed_monitor_layout(RemminaProtocolWidget *
 	remmina_events_multimonitor(gp);
 
 	REMMINA_PLUGIN_DEBUG("Sending preconfigured monitor layout");
-	if (rfi->dispcontext && rfi->dispcontext->SendMonitorLayout) {
+	if (rfi->dispcontext != NULL) {
 		remmina_rdp_settings_get_orientation_scale_prefs(&desktopOrientation, &desktopScaleFactor, &deviceScaleFactor);
 		gtk_widget_get_allocation(GTK_WIDGET(gp), &a);
 		gpwidth = a.width;
