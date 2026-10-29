@@ -244,6 +244,15 @@ void remmina_sftp_free(RemminaSFTP *sftp);
 *-----------------------------------------------------------------------------*/
 typedef void (*RemminaSSHExitFunc) (gpointer data);
 
+typedef struct _node_t {
+	ssh_channel channel;
+	gint fd_in;
+	gint fd_out;
+	gboolean protected;
+	pthread_t thread;
+	struct _node_t *next;
+} node_t;
+
 typedef struct _RemminaSSHShell {
 	RemminaSSH		ssh;
 
@@ -258,6 +267,9 @@ typedef struct _RemminaSSHShell {
 	gpointer		user_data;
 	ssh_event		event;
 	guint			exit_idle_source_id;
+	node_t			*node;
+	pthread_mutex_t		node_mutex;
+	struct ssh_channel_callbacks_struct channel_cb;
 } RemminaSSHShell;
 
 /* Create a new SSH Shell session object from RemminaFile */
