@@ -9,7 +9,7 @@
     <property name="title" translatable="yes">Choose a new key</property>
     <property name="resizable">False</property>
     <property name="modal">True</property>
-    <child>
+    <child internal-child="content_area">
       <object class="GtkBox" id="dialog-vbox1">
         <property name="can_focus">False</property>
         <property name="orientation">vertical</property>

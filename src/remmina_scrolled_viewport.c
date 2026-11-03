@@ -55,22 +55,20 @@ void remmina_scrolled_viewport_measure (GtkWidget* widget, GtkOrientation orient
 
 }
 
-static gboolean remmina_scrolled_viewport_enter(GtkWidget *self, gdouble x, gdouble y, gpointer data)
+static void remmina_scrolled_viewport_enter(GtkEventControllerMotion *self, gdouble x, gdouble y, gpointer data)
 {
 	TRACE_CALL(__func__);
 	remmina_scrolled_viewport_remove_motion(REMMINA_SCROLLED_VIEWPORT(data));
-	return FALSE;
 }
 
-static gboolean remmina_scrolled_viewport_leave(GtkWidget *self, gpointer data)
+static void remmina_scrolled_viewport_leave(GtkEventControllerMotion *self, gpointer data)
 {
 	TRACE_CALL(__func__);
 	RemminaScrolledViewport *gsv = REMMINA_SCROLLED_VIEWPORT(data);
-        if (gsv->viewport_motion_handler) {
-           REMMINA_DEBUG("cleaning motion ...");
-           remmina_scrolled_viewport_remove_motion(gsv);
-        }
-	return FALSE;
+	if (gsv->viewport_motion_handler) {
+		REMMINA_DEBUG("cleaning motion ...");
+		remmina_scrolled_viewport_remove_motion(gsv);
+	}
 }
 
 static void remmina_scrolled_viewport_destroy(GtkWidget *widget, gpointer data)

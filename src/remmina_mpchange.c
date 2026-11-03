@@ -332,7 +332,7 @@ static void remmina_mpchange_cleanup(GtkDialog *self, gpointer user_data)
 		GtkAlertDialog *dialog;
 		dialog = gtk_alert_dialog_new(ngettext("%d password changed.", "%d passwords changed.", mpcp->changed_passwords_count), mpcp->changed_passwords_count);
 		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
-		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), GTK_WINDOW(mpcp->dialog));
+		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), remmina_main_get_window());
 		g_object_unref(dialog);
 	}
 
@@ -345,8 +345,6 @@ static void remmina_mpchange_cleanup(GtkDialog *self, gpointer user_data)
 	g_free(mpcp->gatewaypassword);
 	g_free(mpcp->gatewaydomain);
 	g_free(mpcp);
-	gtk_window_destroy(GTK_WINDOW(self));
-
 }
 
 static gboolean remmina_mpchange_searchfield_changed_to(gpointer user_data)

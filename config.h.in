@@ -11,9 +11,19 @@
 #cmakedefine HAVE_UNISTD_H
 #cmakedefine HAVE_SYS_UN_H
 #cmakedefine HAVE_ERRNO_H
+#cmakedefine HAVE_MALLOC_TRIM
+#cmakedefine HAVE_MALLOPT
+#cmakedefine HAVE_KDE_OUTPUT_ORDER_V1
 
 #define remmina			"remmina"
-#define REMMINA_APP_ID		"${REMMINA_APP_ID}"
+
+#define REMMINA_APP_ID		 "${REMMINA_APP_ID}"
+#if defined(SNAP_BUILD)
+  #define REMMINA_CLASS_ID "${REMMINA_SNAP_APP_ID}"
+#else
+  #define REMMINA_CLASS_ID "${REMMINA_APP_ID}"
+#endif
+
 #define VERSION			"${Remmina_VERSION}"
 #define REMMINA_GIT_REVISION	"${REMMINA_GIT_REVISION}"
 

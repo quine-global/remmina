@@ -64,7 +64,6 @@ enum {
 enum {
 	UNDEFINED_MODE			= 0,
 	SCROLLED_WINDOW_MODE		= 1,
-	FULLSCREEN_MODE			= 2,
 	SCROLLED_FULLSCREEN_MODE	= 3,
 	VIEWPORT_FULLSCREEN_MODE	= 4
 };
@@ -153,6 +152,7 @@ typedef struct _RemminaPref {
 	gboolean		confirm_close;
 	/* In RemminaPrefDialog appearance tab */
 	gboolean		dark_theme;
+	gboolean		dark_theme_auto;
 	gboolean		list_refresh_workaround;
 	gboolean		fullscreen_on_auto;
 	gboolean		always_show_tab;
@@ -193,6 +193,7 @@ typedef struct _RemminaPref {
 	guint			shortcutkey_grab;
 	guint			shortcutkey_viewonly;
 	guint			shortcutkey_screenshot;
+	guint			shortcutkey_invert_scroll;
 	guint			shortcutkey_minimize;
 	guint			shortcutkey_disconnect;
 	guint			shortcutkey_toolbar;

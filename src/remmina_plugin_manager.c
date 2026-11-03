@@ -81,6 +81,7 @@ static GHashTable *encrypted_settings_cache = NULL;
 /* There can be only one secret plugin loaded */
 static RemminaSecretPlugin *remmina_secret_plugin = NULL;
 
+extern gboolean info_disable_stats;
 
 
 // TRANSLATORS: "Language Wrapper" is a wrapper for plugins written in other programmin languages (Python in this context)
@@ -303,17 +304,27 @@ RemminaPluginService remmina_plugin_manager_service =
 	remmina_protocol_widget_panel_show_listen,
 	remmina_widget_pool_register,
 	rcw_open_from_file_full,
+	multimon_get_monitor_count,
+	multimon_get_monitor_info,
+	multimon_get_monitor_drawing_area,
+	multimon_set_monitor_drawing_area,
+	multimon_get_main_monitor_index,
 	remmina_main_show_dialog,
 	remmina_main_get_window,
 	remmina_unlock_new,
 	remmina_main_add_network_status,
 };
 
-const char *get_filename_ext(const char *filename) {
+static const char *get_filename_ext(const char *filename) {
+	if (!filename) {
+		return "";
+	}
 	const char* last = strrchr(filename, '/');
-    const char *dot = strrchr(last, '.');
-    if(!dot || dot == filename) return "";
-    return dot + 1;
+	const char *dot = strrchr(last ? last : filename, '.');
+	if (!dot || dot == filename) {
+		return "";
+	}
+	return dot + 1;
 }
 
 static gint compare_secret_plugin_init_order(gconstpointer a, gconstpointer b)
@@ -330,7 +341,7 @@ static gint compare_secret_plugin_init_order(gconstpointer a, gconstpointer b)
 	return 0;
 }
 
-gchar* remmina_plugin_manager_create_alt_plugin_dir()
+static gchar* remmina_plugin_manager_create_alt_plugin_dir(void)
 {
 	gchar *plugin_dir;
 	plugin_dir = g_build_path("/", g_get_user_config_dir(), "remmina", "plugins", NULL);
@@ -343,6 +354,7 @@ gchar* remmina_plugin_manager_create_alt_plugin_dir()
 		gint result = g_mkdir_with_parents(plugin_dir, 0755);
 		if (result != 0)
 		{
+			g_free(plugin_dir);
 			plugin_dir = NULL;
 		}
 	}
@@ -350,7 +362,7 @@ gchar* remmina_plugin_manager_create_alt_plugin_dir()
 }
 
 
-void remmina_plugin_manager_load_plugins(GPtrArray *plugin_dirs, int array_size, gboolean reload)
+static void remmina_plugin_manager_load_plugins(GPtrArray *plugin_dirs, int array_size, gboolean reload)
 {
 	TRACE_CALL(__func__);
 	GDir *dir;
@@ -397,7 +409,7 @@ void remmina_plugin_manager_load_plugins(GPtrArray *plugin_dirs, int array_size,
 			g_dir_close(dir);
 		}
 	}
-	
+
 
 	while (alternative_language_plugins->len > 0) {
 		gboolean has_loaded = FALSE;
@@ -416,7 +428,7 @@ void remmina_plugin_manager_load_plugins(GPtrArray *plugin_dirs, int array_size,
 							has_loaded = wrapper_plugin->load(wrapper_plugin, name);
 							if (has_loaded) {
 								if (filename){
-									g_ptr_array_add(loaded_plugins, filename);
+									g_ptr_array_add(loaded_plugins, g_strdup(filename + 1));
 								}
 								break;
 							}
@@ -474,7 +486,7 @@ void remmina_plugin_manager_load_plugins(GPtrArray *plugin_dirs, int array_size,
 	g_ptr_array_free(alternative_language_plugins, TRUE);
 }
 
-void remmina_plugin_manager_init()
+void remmina_plugin_manager_init(void)
 {
 	TRACE_CALL(__func__);
 
@@ -484,7 +496,7 @@ void remmina_plugin_manager_init()
 	remmina_available_plugin_table = g_ptr_array_new();
 	GPtrArray *plugin_dirs = g_ptr_array_new();
 	int array_size = 1;
-	
+
 	if (!g_module_supported()) {
 		g_print("Dynamic loading of plugins is not supported on this platform!\n");
 		return;
@@ -515,7 +527,7 @@ void remmina_plugin_manager_init()
  * @returns NULL if there is an error creating the json builder object. Otherwise, return the JsonNode object with the plugin data.
  *
  */
-JsonNode *remmina_plugin_manager_get_installed_plugins()
+JsonNode *remmina_plugin_manager_get_installed_plugins(void)
 {
 	TRACE_CALL(__func__);
 	JsonBuilder *b;
@@ -545,7 +557,7 @@ JsonNode *remmina_plugin_manager_get_installed_plugins()
 	}
 }
 
-gboolean remmina_plugin_manager_is_python_wrapper_installed()
+static gboolean remmina_plugin_manager_is_python_wrapper_installed(void)
 {
 	gchar* name = "Python Wrapper";
 	RemminaPlugin *plugin;
@@ -566,7 +578,7 @@ gboolean remmina_plugin_manager_is_python_wrapper_installed()
  * @returns NULL if there is an error creating the json builder object. Otherwise, return the JsonNode object with the plugin data.
  *
  */
-JsonNode *remmina_plugin_manager_plugin_stats_get_all()
+JsonNode *remmina_plugin_manager_plugin_stats_get_all(void)
 {
 	JsonNode *n;
 	gchar *unenc_p, *enc_p, *uid;
@@ -586,9 +598,11 @@ JsonNode *remmina_plugin_manager_plugin_stats_get_all()
 		json_builder_begin_object(b_inner);
 
 		//get architecture and python version to determine what plugins are compatible 
-		n = remmina_info_stats_get_os_info();
-		json_builder_set_member_name(b_inner, "OS_INFO");
-		json_builder_add_value(b_inner, n);
+		if (!info_disable_stats) {
+			n = remmina_info_stats_get_os_info();
+			json_builder_set_member_name(b_inner, "OS_INFO");
+			json_builder_add_value(b_inner, n);
+		}
 
 		n = remmina_info_stats_get_python();
 		json_builder_set_member_name(b_inner, "PYTHON");
@@ -722,7 +736,7 @@ static gboolean remmina_plugin_manager_show_for_each_stdout(RemminaPlugin *plugi
 	return FALSE;
 }
 
-void remmina_plugin_manager_show_stdout()
+void remmina_plugin_manager_show_stdout(void)
 {
 	TRACE_CALL(__func__);
 	g_print("%-20s%-16s%-64s%-10s\n", "NAME", "TYPE", "DESCRIPTION", "PLUGIN AND LIBRARY VERSION");
@@ -737,7 +751,7 @@ static gboolean remmina_plugin_manager_show_for_each(RemminaPlugin *plugin, GtkL
 	gtk_list_store_append(store, &iter);
 	gtk_list_store_set(store, &iter, 0, FALSE, 1, plugin->name, 2, _(remmina_plugin_type_name[plugin->type]), 3,
 		g_dgettext(plugin->domain, plugin->description), 4, "Installed", 5, plugin->version, -1);
-	
+
 	return FALSE;
 }
 
@@ -754,17 +768,17 @@ static gboolean remmina_plugin_manager_show_for_each_available(RemminaPlugin *pl
 	return FALSE;
 }
 
-void result_dialog_cleanup(GtkDialog * dialog, gint response_id, gpointer user_data)
+static void result_dialog_cleanup(GtkDialog * dialog, gint response_id, gpointer user_data)
 {
 	TRACE_CALL(__func__);
 	gtk_window_destroy(GTK_WINDOW(dialog));
 
-	gtk_widget_hide(remmina_plugin_signal_data->label);
+	gtk_widget_set_visible(remmina_plugin_signal_data->label, FALSE);
 	gtk_spinner_stop(GTK_SPINNER(remmina_plugin_signal_data->spinner));
 	gtk_widget_set_visible(remmina_plugin_signal_data->spinner, FALSE);
 }
 
-void remmina_plugin_manager_download_result_dialog(GtkDialog * dialog, gchar * message)
+static void remmina_plugin_manager_download_result_dialog(GtkDialog * dialog, const gchar * message)
 {
 	TRACE_CALL(__func__);
 	GtkWidget *child_dialog, *content_area, *label;
@@ -843,19 +857,34 @@ void remmina_append_json_objects_from_response_str(JsonReader *reader, GArray* d
 
 		json_reader_read_member(reader, "data");
 		const gchar* data = json_reader_get_string_value(reader);
-
+		size_t data_len = data ? strlen(data) : 0;
+		if (data_len < 3) {
+			json_reader_end_member(reader);
+			json_reader_end_element(reader);
+			g_free(current_plugin->name);
+			g_free(current_plugin->version);
+			g_free(current_plugin->file_name);
+			g_free(current_plugin);
+			plugin_array_index += 1;
+			continue;
+		}
 
 		/* Because the data is in the form \'\bdata\' and we only want data, we must remove three characters
 		and then add one more character at the end for NULL, which is (1 + total_length - 3). */
-		current_plugin->data = g_malloc(1 + g_utf8_strlen(data, -1) - 3);
+		current_plugin->data = g_malloc(1 + data_len - 3);
 		if (current_plugin->data == NULL) {
+			json_reader_end_member(reader);
+			json_reader_end_element(reader);
+			g_free(current_plugin->name);
+			g_free(current_plugin->version);
+			g_free(current_plugin->file_name);
 			g_free(current_plugin);
 			plugin_array_index += 1;
 			continue;
 		}
 
 		/* remove \'\b and \' */
-		g_strlcpy((char*)current_plugin->data, data + 2, g_utf8_strlen(data, -1) - 2);
+		g_strlcpy((char*)current_plugin->data, data + 2, data_len - 2);
 		json_reader_end_member(reader);
 
 		json_reader_read_member(reader, "signature");
@@ -865,6 +894,12 @@ void remmina_append_json_objects_from_response_str(JsonReader *reader, GArray* d
 		}
 		else
 		{
+			json_reader_end_member(reader);
+			json_reader_end_element(reader);
+			g_free(current_plugin->name);
+			g_free(current_plugin->version);
+			g_free(current_plugin->file_name);
+			g_free(current_plugin->data);
 			g_free(current_plugin);
 			plugin_array_index += 1;
 			continue; // continue attempting to deserialize the rest of the server response.
@@ -883,30 +918,32 @@ GFile* remmina_create_plugin_file(const gchar* plugin_name, const gchar* plugin_
 {
 	gchar file_name[MAX_PLUGIN_NAME_SIZE];
 	gchar *plugin_dir;
+	gchar *base_name;
 
 	if (g_utf8_strlen(plugin_name, -1) > MAX_PLUGIN_NAME_SIZE) {
 		return NULL;
 	}
 
-
-	if (plugin_version != NULL){
-		plugin_dir = g_build_path("/", "/tmp", NULL);
-		snprintf(file_name, MAX_PLUGIN_NAME_SIZE, "%s/%s_%s", plugin_dir, g_path_get_basename(plugin_name), plugin_version);
-	}
-	else{
+	base_name = g_path_get_basename(plugin_name);
+	if (plugin_version != NULL) {
+		plugin_dir = g_build_path("/", g_get_user_cache_dir(), "remmina", "plugins_staging", NULL);
+		g_mkdir_with_parents(plugin_dir, 0700);
+		snprintf(file_name, MAX_PLUGIN_NAME_SIZE, "%s/%s_%s", plugin_dir, base_name, plugin_version);
+	} else {
 		plugin_dir = g_build_path("/", g_get_user_config_dir(), "remmina", "plugins", NULL);
-		snprintf(file_name, MAX_PLUGIN_NAME_SIZE, "%s/%s", plugin_dir, g_path_get_basename(plugin_name));
+		snprintf(file_name, MAX_PLUGIN_NAME_SIZE, "%s/%s", plugin_dir, base_name);
 	}
+	g_free(base_name);
 	GFile* plugin_file = g_file_new_for_path(file_name);
-	
+
 	if (plugin_dir != NULL) {
 		g_free(plugin_dir);
 	}
-	
+
 	return plugin_file;
 }
 
-gchar* remmina_plugin_manager_get_selected_plugin_list_str(GArray *selected_plugins)
+static gchar* remmina_plugin_manager_get_selected_plugin_list_str(GArray *selected_plugins)
 {
 	gchar *plugin_list = NULL;
 
@@ -920,7 +957,9 @@ gchar* remmina_plugin_manager_get_selected_plugin_list_str(GArray *selected_plug
 		}
 		else
 		{
-			plugin_list = g_strconcat(plugin_list, ", ", plugin, NULL);
+			gchar *tmp = g_strconcat(plugin_list, ", ", plugin, NULL);
+			g_free(plugin_list);
+			plugin_list = tmp;
 		}
 
 	}
@@ -975,7 +1014,7 @@ gboolean remmina_attempt_to_write_plugin_data_to_disk(RemminaServerPluginRespons
 
 	/* Create path to store plugin */
 	GFile* plugin_file_final = remmina_create_plugin_file(plugin->file_name, NULL);
-	if (plugin_file == NULL) {
+	if (plugin_file_final == NULL) {
 		g_free(decoded);
 		g_free(decoded_signature);
 		g_file_delete(plugin_file, NULL, NULL);
@@ -985,7 +1024,8 @@ gboolean remmina_attempt_to_write_plugin_data_to_disk(RemminaServerPluginRespons
 
 	GError *error = NULL; // Error for testing
 	GFileOutputStream *g_output_stream = g_file_replace(plugin_file_final, NULL, FALSE, G_FILE_CREATE_NONE, NULL, &error);
-	if (error !=NULL) {
+	if (error != NULL) {
+		g_error_free(error);
 		g_free(decoded);
 		g_free(decoded_signature);
 		g_file_delete(plugin_file, NULL, NULL);
@@ -995,18 +1035,25 @@ gboolean remmina_attempt_to_write_plugin_data_to_disk(RemminaServerPluginRespons
 		return FALSE;
 	}
 
-	GFileIOStream *tmp_file_stream = (GFileIOStream*)g_file_read(plugin_file, NULL, NULL);
-	g_output_stream_splice((GOutputStream*)g_output_stream, (GInputStream*)tmp_file_stream, G_OUTPUT_STREAM_SPLICE_CLOSE_SOURCE | G_OUTPUT_STREAM_SPLICE_CLOSE_TARGET, NULL, NULL);
+	GFileInputStream *tmp_file_stream = g_file_read(plugin_file, NULL, NULL);
+	if (tmp_file_stream != NULL) {
+		g_output_stream_splice(G_OUTPUT_STREAM(g_output_stream), G_INPUT_STREAM(tmp_file_stream), G_OUTPUT_STREAM_SPLICE_CLOSE_SOURCE | G_OUTPUT_STREAM_SPLICE_CLOSE_TARGET, NULL, NULL);
+		g_object_unref(tmp_file_stream);
+	}
 	GFileInfo* info = g_file_query_info(plugin_file_final, G_FILE_ATTRIBUTE_STANDARD_SIZE, G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, NULL, NULL);
-	gsize bytes_written = g_file_info_get_size(info);
+	gsize bytes_written = info ? g_file_info_get_size(info) : 0;
 
 	/* Delete temporary file */
 	g_file_delete(plugin_file, NULL, NULL);
 
 	if (bytes_written != bytes_converted) {
-		g_object_unref(info);
+		if (info != NULL) {
+			g_object_unref(info);
+		}
 		g_free(decoded);
 		g_free(decoded_signature);
+		g_object_unref(g_output_stream);
+		g_object_unref(plugin_file);
 		g_file_delete(plugin_file_final, NULL, NULL);
 		g_object_unref(plugin_file_final);
 		return FALSE;
@@ -1019,6 +1066,7 @@ gboolean remmina_attempt_to_write_plugin_data_to_disk(RemminaServerPluginRespons
 	g_free(decoded_signature);
 	g_object_unref(g_output_stream);
 	g_object_unref(plugin_file);
+	g_object_unref(plugin_file_final);
 	return TRUE;
 }
 
@@ -1101,8 +1149,15 @@ gboolean remmina_plugin_manager_parse_plugin_list(gpointer user_data)
 			json_reader_end_element(reader);
 
 			index = index + 1;
-
 		}
+		if (remmina_plugin_signal_data != NULL) {
+			gtk_widget_set_visible(remmina_plugin_signal_data->spinner, FALSE);
+			gtk_widget_set_visible(remmina_plugin_signal_data->label, FALSE);
+
+			gtk_list_store_clear(remmina_plugin_signal_data->store);
+			g_ptr_array_foreach(remmina_available_plugin_table, (GFunc)remmina_plugin_manager_show_for_each_available, remmina_plugin_signal_data->store);
+		}
+		remmina_main_update_available_plugins();
 	}
 	json_reader_end_member(reader);
 	json_reader_end_element(reader);
@@ -1110,7 +1165,12 @@ gboolean remmina_plugin_manager_parse_plugin_list(gpointer user_data)
 	return FALSE;
 }
 
-
+void remmina_plugin_manager_plugin_list_error() {
+	if (remmina_plugin_signal_data == NULL)
+		return;
+	gtk_widget_set_visible(remmina_plugin_signal_data->spinner, FALSE);
+	gtk_widget_set_visible(remmina_plugin_signal_data->label, FALSE);
+}
 
 gboolean remmina_plugin_manager_download_plugins(gpointer user_data)
 {
@@ -1140,6 +1200,7 @@ gboolean remmina_plugin_manager_download_plugins(gpointer user_data)
 			}
 			g_ptr_array_free(plugin_dirs, TRUE);
 			g_free(alternative_dir);
+			remmina_main_update_available_plugins();
 		}
 
 		if (remmina_plugin_window != NULL && remmina_plugin_signal_data != NULL && remmina_plugin_signal_data->downloading == TRUE){
@@ -1173,7 +1234,7 @@ gboolean remmina_plugin_manager_download_plugins(gpointer user_data)
  * Creates request to download selected plugins from the server
  *
  */
-void remmina_plugin_manager_plugin_request(GArray *selected_plugins)
+static void remmina_plugin_manager_plugin_request(GArray *selected_plugins)
 {
 	TRACE_CALL(__func__);
 	gchar *formdata, *encdata, *plugin_list, *uid;
@@ -1265,14 +1326,41 @@ gboolean remmina_plugin_manager_verify_duplicate_plugins(RemminaPlugin *availabl
 	return FALSE;
 }
 
+guint remmina_plugin_manager_get_available_plugins_count(void)
+{
+	TRACE_CALL(__func__);
+	if (remmina_available_plugin_table == NULL) {
+		return 0;
+	}
 
-void* remmina_plugin_manager_get_available_plugins()
+	guint count = 0;
+	for (gsize i = 0; i < remmina_available_plugin_table->len; i++) {
+		RemminaPlugin *available_plugin = (RemminaPlugin *)g_ptr_array_index(remmina_available_plugin_table, i);
+		gboolean is_installed = FALSE;
+		if (remmina_plugin_table != NULL) {
+			for (gsize j = 0; j < remmina_plugin_table->len; j++) {
+				RemminaPlugin *installed_plugin = (RemminaPlugin *)g_ptr_array_index(remmina_plugin_table, j);
+				if ((g_strcmp0(installed_plugin->name, available_plugin->name) == 0) &&
+				    (g_strcmp0(installed_plugin->version, available_plugin->version) == 0)) {
+					is_installed = TRUE;
+					break;
+				}
+			}
+		}
+		if (!is_installed) {
+			count++;
+		}
+	}
+	return count;
+}
+
+
+void* remmina_plugin_manager_get_available_plugins(void)
 {
 	TRACE_CALL(__func__);
 
 	gchar *formdata;
 	JsonGenerator *g;
-
 	JsonNode *n = remmina_plugin_manager_plugin_stats_get_all();
 
 	if (n == NULL)
@@ -1461,6 +1549,9 @@ void remmina_plugin_manager_show(GtkWindow *parent)
 		gtk_tree_view_column_set_sort_column_id(column, 4);
 		gtk_tree_view_append_column(GTK_TREE_VIEW(available_tree), column);
 
+		gtk_widget_set_visible(spinner, TRUE);
+		gtk_widget_set_visible(label, TRUE);
+
 		data->store = available_store;
 		data->label = label;
 		data->spinner = spinner;
@@ -1478,6 +1569,7 @@ void remmina_plugin_manager_show(GtkWindow *parent)
 	remmina_plugin_window = (GtkDialog*)dialog;
 	remmina_plugin_signal_data = data;
 
+	remmina_plugin_manager_get_available_plugins();
 	gtk_window_present(GTK_WINDOW(dialog));
 }
 

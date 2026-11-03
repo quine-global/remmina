@@ -264,7 +264,7 @@ gchar* remmina_public_dropdown_entry_get_active_text(GtkWidget *dropdown_entry)
 	}
 
 	buf = gtk_entry_get_buffer(GTK_ENTRY(entry));
-	active_text = (gchar*) gtk_entry_buffer_get_text(buf);
+	active_text = g_strdup(gtk_entry_buffer_get_text(buf));
 	return active_text;
 }
 
@@ -339,6 +339,7 @@ void remmina_public_load_dropdown_text_d(GtkWidget *dropdown, const gchar *text,
 	if (empty_choice) {
 		sobj = gtk_string_object_new(empty_choice);
 		g_list_store_append(store, G_OBJECT(sobj));
+		g_object_unref(sobj);
 		gtk_drop_down_set_selected(GTK_DROP_DOWN(dropdown), i);
 		i++;
 	}
@@ -355,6 +356,7 @@ void remmina_public_load_dropdown_text_d(GtkWidget *dropdown, const gchar *text,
 
 		sobj = gtk_string_object_new(ptr1);
 		g_list_store_append(store, G_OBJECT(sobj));
+		g_object_unref(sobj);
 
 		if (i == 0 || g_strcmp0(ptr1, def) == 0) {
 			gtk_drop_down_set_selected(GTK_DROP_DOWN(dropdown), i);
@@ -696,7 +698,6 @@ void remmina_public_get_server_port(const gchar *server, gint defaultport, gchar
 gboolean remmina_public_get_xauth_cookie(const gchar *display, gchar **msg)
 {
 	TRACE_CALL(__func__);
-	gchar buf[200];
 	gchar *out = NULL;
 	gchar *ptr;
 	GError *error = NULL;
@@ -705,23 +706,27 @@ gboolean remmina_public_get_xauth_cookie(const gchar *display, gchar **msg)
 	if (!display)
 		display = gdk_display_get_name(gdk_display_get_default());
 
-	g_snprintf(buf, sizeof(buf), "xauth list %s", display);
-	gchar* first_cmd = g_strdup(buf);
-	gchar* cmd = remmina_utils_get_flatpak_command(first_cmd);
+	gchar *quoted_display = g_shell_quote(display ? display : "");
+	gchar *first_cmd = g_strdup_printf("xauth list %s", quoted_display);
+	g_free(quoted_display);
+	gchar *cmd = remmina_utils_get_flatpak_command(first_cmd);
 	ret = g_spawn_command_line_sync(cmd, &out, NULL, NULL, &error);
 	if (ret) {
 		if ((ptr = g_strrstr(out, "MIT-MAGIC-COOKIE-1")) == NULL) {
 			*msg = g_strdup_printf("xauth returns %s", out);
 			ret = FALSE;
-		}else  {
+		}else{
 			ptr += 19;
 			while (*ptr == ' ')
 				ptr++;
 			*msg = g_strndup(ptr, 32);
 		}
 		g_free(out);
-	}else  {
-		*msg = g_strdup(error->message);
+	}else{
+		*msg = g_strdup(error ? error->message : "");
+		if (error) {
+			g_error_free(error);
+		}
 	}
 	g_free(cmd);
 	return ret;
@@ -856,22 +861,69 @@ void remmina_public_send_notification(const gchar *notification_id,
 
 	g_autoptr(GNotification) n = NULL;
 	gint priority = G_NOTIFICATION_PRIORITY_NORMAL;
+	guchar urgency = 1;
+	gboolean sent_via_dbus = FALSE;
 
 	n = g_notification_new(notification_title);
 	g_notification_set_body(n, notification_message);
-	if (g_strcmp0 (notification_id, "remmina-security-trust-all-id") == 0) {
-		g_debug ("remmina_public_send_notification: We got a remmina-security-trust-all-id notification");
+	if (g_strcmp0(notification_id, "remmina-security-trust-all-id") == 0) {
+		g_debug("remmina_public_send_notification: We got a remmina-security-trust-all-id notification");
 		priority = G_NOTIFICATION_PRIORITY_HIGH;
+		urgency = 2;
 		/** parameter 5 is the tab index for the security tab in the preferences
 		 * TODO: Do not hardcode the parameter
 		 * TODO: Do not hardcode implement DBus interface correctly of this won't work*/
-		g_notification_set_default_action_and_target (n, "app.preferences", "i", 5);
-		g_notification_add_button_with_target (n, _("Change security settings"), "app.preferences", "i", 5);
+		g_notification_set_default_action_and_target(n, "app.preferences", "i", 5);
+		g_notification_add_button_with_target(n, _("Change security settings"), "app.preferences", "i", 5);
 	}
 #if GLIB_CHECK_VERSION(2, 42, 0)
 	g_notification_set_priority(n, priority);
 #endif
-	g_application_send_notification(g_application_get_default(), notification_id, n);
+
+	// Send via org.freedesktop.Notifications so desktop notifications work even when
+	// Remmina is installed in a non-standard prefix where org.gtk.Notifications cannot
+	// resolve org.remmina.Remmina.desktop.
+	g_autoptr(GDBusConnection) bus = g_bus_get_sync(G_BUS_TYPE_SESSION, NULL, NULL);
+	if (bus != NULL) {
+		GVariantBuilder actions;
+		GVariantBuilder hints;
+
+		g_variant_builder_init(&actions, G_VARIANT_TYPE("as"));
+		g_variant_builder_init(&hints, G_VARIANT_TYPE("a{sv}"));
+		g_variant_builder_add(&hints, "{sv}", "urgency", g_variant_new_byte(urgency));
+		g_variant_builder_add(&hints, "{sv}", "desktop-entry", g_variant_new_string(REMMINA_APP_ID));
+
+		g_autoptr(GVariant) reply = g_dbus_connection_call_sync(
+			bus,
+			"org.freedesktop.Notifications",
+			"/org/freedesktop/Notifications",
+			"org.freedesktop.Notifications",
+			"Notify",
+			g_variant_new("(susssasa{sv}i)",
+				      "Remmina",
+				      (guint32)0,
+				      REMMINA_APP_ID,
+				      notification_title != NULL ? notification_title : "",
+				      notification_message != NULL ? notification_message : "",
+				      &actions,
+				      &hints,
+				      (gint32)-1),
+			G_VARIANT_TYPE("(u)"),
+			G_DBUS_CALL_FLAGS_NONE,
+			-1,
+			NULL,
+			NULL);
+		if (reply != NULL) {
+			sent_via_dbus = TRUE;
+		}
+	}
+
+	if (!sent_via_dbus) {
+		GApplication *app = g_application_get_default();
+		if (app != NULL) {
+			g_application_send_notification(app, notification_id, n);
+		}
+	}
 }
 
 /* Replaces all occurrences of search in a new copy of string by replacement. */

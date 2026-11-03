@@ -58,6 +58,12 @@
 
 G_DEFINE_TYPE(RemminaSFTPClient, remmina_sftp_client, REMMINA_TYPE_FTP_CLIENT)
 
+#define SET_CURSOR(cur) do { \
+	if (GDK_IS_WINDOW(gtk_widget_get_window(GTK_WIDGET(client)))) \
+	{ \
+		gdk_window_set_cursor(gtk_widget_get_window(GTK_WIDGET(client)), cur); \
+	} \
+	} while(0)
 
 static void
 remmina_sftp_client_class_init(RemminaSFTPClientClass *klass)
@@ -65,17 +71,23 @@ remmina_sftp_client_class_init(RemminaSFTPClientClass *klass)
 	TRACE_CALL(__func__);
 }
 
-#define GET_SFTPATTR_TYPE(a, type) \
+#define GET_SFTPATTR_TYPE(a, type) do { \
 	if (a->type == 0) \
 	{ \
-		type = ((a->permissions & 040000) ? REMMINA_FTP_FILE_TYPE_DIR : REMMINA_FTP_FILE_TYPE_FILE); \
-		type = ((a->permissions & 0120000) ? REMMINA_FTP_FILE_TYPE_LINK : REMMINA_FTP_FILE_TYPE_FILE); \
+		if (S_ISDIR(a->permissions)) { \
+			type = REMMINA_FTP_FILE_TYPE_DIR; \
+		} else if (S_ISLNK(a->permissions)) { \
+			type = REMMINA_FTP_FILE_TYPE_LINK; \
+		} else { \
+			type = REMMINA_FTP_FILE_TYPE_FILE; \
+		} \
 	} \
 	else \
 	{ \
 		type = (a->type == SSH_FILEXFER_TYPE_DIRECTORY ? REMMINA_FTP_FILE_TYPE_DIR : REMMINA_FTP_FILE_TYPE_FILE); \
 		if (a->type == SSH_FILEXFER_TYPE_SYMLINK ) type = REMMINA_FTP_FILE_TYPE_LINK; \
-	}
+	} \
+	} while(0)
 
 /* ------------------------ The Task Thread routines ----------------------------- */
 
@@ -534,21 +546,21 @@ remmina_sftp_client_thread_main(gpointer data)
 			g_debug("[SFTPCLI] %s opening ssh session to %s:%d", __func__, host, port);
 			if (!remmina_ssh_init_session(REMMINA_SSH(sftp))) {
 				g_debug("[SFTPCLI] remmina_ssh_init_session returned error %s\n", (REMMINA_SSH(sftp))->error);
-				remmina_sftp_client_thread_set_error(client, task, (REMMINA_SSH(sftp))->error);
+				remmina_sftp_client_thread_set_error(client, task, "%s", (REMMINA_SSH(sftp))->error);
 				remmina_ftp_task_free(task);
 				break;
 			}
 
 			if (remmina_ssh_auth(REMMINA_SSH(sftp), REMMINA_SSH(sftp)->password, client->gp, NULL) != REMMINA_SSH_AUTH_SUCCESS) {
 				g_debug("[SFTPCLI] remmina_ssh_auth returned error %s\n", (REMMINA_SSH(sftp))->error);
-				remmina_sftp_client_thread_set_error(client, task, (REMMINA_SSH(sftp))->error);
+				remmina_sftp_client_thread_set_error(client, task, "%s", (REMMINA_SSH(sftp))->error);
 				remmina_ftp_task_free(task);
 				break;
 			}
 
 			if (!remmina_sftp_open(sftp)) {
 				g_debug("[SFTPCLI] remmina_sftp_open returned error %s\n", (REMMINA_SSH(sftp))->error);
-				remmina_sftp_client_thread_set_error(client, task, (REMMINA_SSH(sftp))->error);
+				remmina_sftp_client_thread_set_error(client, task, "%s", (REMMINA_SSH(sftp))->error);
 				remmina_ftp_task_free(task);
 				break;
 			}
@@ -679,16 +691,16 @@ static void
 remmina_sftp_client_destroy(RemminaSFTPClient *client, gpointer data)
 {
 	TRACE_CALL(__func__);
-	if (client->sftp) {
-		remmina_sftp_free(client->sftp);
-		client->sftp = NULL;
-	}
 	client->thread_abort = TRUE;
 	/* We will wait for the thread to quit itself, and hopefully the thread is handling things correctly */
 	while (client->thread) {
 		/* gdk_threads_leave (); */
 		sleep(1);
 		/* gdk_threads_enter (); */
+	}
+	if (client->sftp) {
+		remmina_sftp_free(client->sftp);
+		client->sftp = NULL;
 	}
 }
 

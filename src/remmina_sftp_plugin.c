@@ -54,7 +54,7 @@
 #define REMMINA_PLUGIN_SFTP_FEATURE_PREF_OVERWRITE_ALL_KEY "overwrite_all"
 #define REMMINA_PLUGIN_SFTP_FEATURE_PREF_RESUME_ALL_KEY    "resume_all"
 
-#define GET_PLUGIN_DATA(gp) (RemminaPluginSftpData *)g_object_get_data(G_OBJECT(gp), "plugin-data");
+#define GET_PLUGIN_DATA(gp) (RemminaPluginSftpData *)g_object_get_data(G_OBJECT(gp), "plugin-data")
 
 typedef struct _RemminaPluginSftpData {
 	RemminaSFTPClient *	client;
@@ -295,6 +295,7 @@ remmina_plugin_sftp_call_feature(RemminaProtocolWidget *gp, const RemminaProtoco
 		remmina_ftp_client_set_overwrite_status(REMMINA_FTP_CLIENT(gpdata->client),
 							remmina_plugin_service->file_get_int(remminafile,
 											     REMMINA_PLUGIN_SFTP_FEATURE_PREF_OVERWRITE_ALL_KEY, FALSE));
+		return;
 	case REMMINA_PLUGIN_SFTP_FEATURE_PREF_RESUME_ALL:
 		remmina_ftp_client_set_resume_status(REMMINA_FTP_CLIENT(gpdata->client),
 						     remmina_plugin_service->file_get_int(remminafile,

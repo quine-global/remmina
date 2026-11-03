@@ -7,6 +7,7 @@
   </object>
   <object class="GtkWindow" id="RemminaMain">
     <property name="icon-name">org.remmina.Remmina</property>
+    <signal name="close-request" handler="remmina_main_on_delete_event" swapped="no"/>
     <signal name="destroy" handler="remmina_main_on_destroy_event" swapped="no"/>
     <signal name="show" handler="remmina_main_on_show" swapped="no"/>
     <property name="child">
@@ -412,20 +413,7 @@
             </child>
           </object>
         </child>
-        <child type="end">
-          <object class="GtkMenuButton" id="menu_header_button">
-            <property name="focusable">1</property>
-            <property name="receives-default">1</property>
-            <child>
-              <object class="GtkImage" id="image_menu">
-                <property name="tooltip-text" translatable="1">Remmina main menu</property>
-                <property name="icon-name">open-menu-symbolic</property>
-                <property name="icon_size">normal</property>
-              </object>
-            </child>
-          </object>
-        </child>
-        <child type="end">
+        <child type="start">
           <object class="GtkToggleButton" id="view_toggle_button">
             <property name="focusable">1</property>
             <property name="tooltip-text" translatable="1">Toggle view</property>
@@ -439,6 +427,20 @@
             </child>
           </object>
         </child>
+        <child type="end">
+          <object class="GtkMenuButton" id="menu_header_button">
+            <property name="focusable">1</property>
+            <property name="receives-default">1</property>
+            <child>
+              <object class="GtkImage" id="image_menu">
+                <property name="tooltip-text" translatable="1">Remmina main menu</property>
+                <property name="icon-name">open-menu-symbolic</property>
+                <property name="icon_size">normal</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        
       </object>
     </child>
   </object>

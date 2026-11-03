@@ -149,11 +149,12 @@ static gboolean remmina_external_tools_launcher(const gchar* filename, const gch
 		}
 	}
 
-	const size_t cmdlen = strlen(launcher) + strlen(scriptname) + 2;
-	gchar *cmd = (gchar*)malloc(cmdlen);
-	g_snprintf(cmd, cmdlen, "%s %s", launcher, scriptname);
-	system(cmd);
-	free(cmd);
+	gchar *argv[] = { launcher, (gchar *)scriptname, NULL };
+	GError *error = NULL;
+	if (!g_spawn_async(NULL, argv, NULL, G_SPAWN_SEARCH_PATH, NULL, NULL, NULL, &error)) {
+		g_warning("Failed to launch external tool '%s': %s", scriptname, error->message);
+		g_error_free(error);
+	}
 
 	remmina_file_free(remminafile);
 

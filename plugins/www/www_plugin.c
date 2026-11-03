@@ -74,7 +74,7 @@ typedef struct _RemminaPluginWWWData {
 
 RemminaPluginService *remmina_plugin_service = NULL;
 
-void remmina_plugin_www_download_started(WebKitWebContext *context,
+static void remmina_plugin_www_download_started(WebKitWebContext *context,
 					 WebKitDownload *download, RemminaProtocolWidget *gp)
 {
 	TRACE_CALL(__func__);
@@ -172,7 +172,7 @@ void remmina_plugin_www_decide_nav(WebKitPolicyDecision *decision, RemminaProtoc
 	}
 }
 
-void remmina_plugin_www_on_create(WebKitWebView *webview, WebKitNavigationAction *a, RemminaProtocolWidget *gp)
+static void remmina_plugin_www_on_create(WebKitWebView *webview, WebKitNavigationAction *a, RemminaProtocolWidget *gp)
 {
 	TRACE_CALL(__func__);
 	REMMINA_PLUGIN_DEBUG("New web-view");
@@ -297,7 +297,7 @@ gboolean remmina_plugin_www_decide_resource(WebKitPolicyDecision *decision, Remm
 	WebKitResponsePolicyDecision *response_decision =
 		WEBKIT_RESPONSE_POLICY_DECISION(decision);
 	WebKitURIResponse *response =
-		webkit_response_policy_decision_get_response(response_decision);;
+		webkit_response_policy_decision_get_response(response_decision);
 	const gchar *request_uri = webkit_uri_response_get_uri(response);
 
 	WebKitURIRequest *request;
@@ -433,10 +433,11 @@ static void remmina_plugin_www_init(RemminaProtocolWidget *gp)
 	}
 
 
-	if (remmina_plugin_service->file_get_string(remminafile, "server"))
+	if (remmina_plugin_service->file_get_string(remminafile, "server")) {
 		gpdata->url = g_strdup(remmina_plugin_service->file_get_string(remminafile, "server"));
-	else
-		gpdata->url = "https://remmina.org";
+	} else {
+		gpdata->url = g_strdup("https://remmina.org");
+	}
 	REMMINA_PLUGIN_DEBUG("URL is set to %s", gpdata->url);
 
 	gpdata->settings = webkit_settings_new();
@@ -804,34 +805,42 @@ static void remmina_plugin_www_save_snapshot(GObject *object, GAsyncResult *resu
 
 
 
-	pngstr = g_string_new(g_strdup_printf("%s/%s.png",
-					      remmina_plugin_service->pref_get_value("screenshot_path"),
-					      remmina_plugin_service->pref_get_value("screenshot_name")));
+	gchar *screenshot_path = remmina_plugin_service->pref_get_value("screenshot_path");
+	gchar *screenshot_name = remmina_plugin_service->pref_get_value("screenshot_name");
+	gchar *tmp_path = g_strdup_printf("%s/%s.png",
+					  screenshot_path ? screenshot_path : "",
+					  screenshot_name ? screenshot_name : "");
+	g_free(screenshot_path);
+	g_free(screenshot_name);
+	pngstr = g_string_new(tmp_path);
+	g_free(tmp_path);
+	gchar date_buf[32];
 	www_utils_string_replace_all(pngstr, "%p",
 				     remmina_plugin_service->file_get_string(remminafile, "name"));
 	www_utils_string_replace_all(pngstr, "%h", "URL");
-	www_utils_string_replace_all(pngstr, "%Y",
-				     g_strdup_printf("%d", g_date_time_get_year(date)));
-	www_utils_string_replace_all(pngstr, "%m", g_strdup_printf("%d",
-								   g_date_time_get_month(date)));
-	www_utils_string_replace_all(pngstr, "%d",
-				     g_strdup_printf("%d", g_date_time_get_day_of_month(date)));
-	www_utils_string_replace_all(pngstr, "%H",
-				     g_strdup_printf("%d", g_date_time_get_hour(date)));
-	www_utils_string_replace_all(pngstr, "%M",
-				     g_strdup_printf("%d", g_date_time_get_minute(date)));
-	www_utils_string_replace_all(pngstr, "%S",
-				     g_strdup_printf("%f", g_date_time_get_seconds(date)));
+	g_snprintf(date_buf, sizeof(date_buf), "%d", g_date_time_get_year(date));
+	www_utils_string_replace_all(pngstr, "%Y", date_buf);
+	g_snprintf(date_buf, sizeof(date_buf), "%d", g_date_time_get_month(date));
+	www_utils_string_replace_all(pngstr, "%m", date_buf);
+	g_snprintf(date_buf, sizeof(date_buf), "%d", g_date_time_get_day_of_month(date));
+	www_utils_string_replace_all(pngstr, "%d", date_buf);
+	g_snprintf(date_buf, sizeof(date_buf), "%d", g_date_time_get_hour(date));
+	www_utils_string_replace_all(pngstr, "%H", date_buf);
+	g_snprintf(date_buf, sizeof(date_buf), "%d", g_date_time_get_minute(date));
+	www_utils_string_replace_all(pngstr, "%M", date_buf);
+	g_snprintf(date_buf, sizeof(date_buf), "%f", g_date_time_get_seconds(date));
+	www_utils_string_replace_all(pngstr, "%S", date_buf);
 	g_date_time_unref(date);
 	pngname = g_string_free(pngstr, FALSE);
 	REMMINA_PLUGIN_DEBUG("Saving screenshot as %s", pngname);
 
 	gdk_texture_save_to_png(surface, pngname);
-	if (g_file_test(pngname, G_FILE_TEST_EXISTS))
+	if (g_file_test(pngname, G_FILE_TEST_EXISTS)) {
 		www_utils_send_notification("www-plugin-screenshot-is-ready-id", _("Screenshot taken"), pngname);
+	}
 
+	g_free(pngname);
 	g_object_unref(surface);
-
 }
 static gboolean remmina_plugin_www_get_snapshot(RemminaProtocolWidget *gp, RemminaPluginScreenshotData *rpsd)
 {
@@ -936,7 +945,9 @@ static RemminaProtocolPlugin remmina_plugin =
 	NULL                                    // RCW unmap event
 };
 
-G_MODULE_EXPORT gboolean remmina_plugin_entry(RemminaPluginService *service)
+G_MODULE_EXPORT gboolean remmina_plugin_entry(RemminaPluginService *service);
+
+gboolean remmina_plugin_entry(RemminaPluginService *service)
 {
 	TRACE_CALL(__func__);
 	remmina_plugin_service = service;

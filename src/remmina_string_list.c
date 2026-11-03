@@ -47,7 +47,7 @@ static RemminaStringList *string_list;
 #define GET_OBJECT(object_name) gtk_builder_get_object(string_list->builder, object_name)
 
 /* Update the buttons state on the items in the TreeModel */
-void remmina_string_list_update_buttons_state(void)
+static void remmina_string_list_update_buttons_state(void)
 {
 	gint items_count = gtk_tree_model_iter_n_children(
 		GTK_TREE_MODEL(string_list->liststore_items), NULL);
@@ -78,7 +78,7 @@ void remmina_string_list_on_cell_edited(GtkCellRendererText *cell, const gchar *
 				gtk_label_set_text(string_list->label_status, error);
 				g_free(error);
 			}else  {
-				gtk_widget_hide(GTK_WIDGET(string_list->label_status));
+				gtk_widget_set_visible(GTK_WIDGET(string_list->label_status), FALSE);
 			}
 		}
 		gtk_list_store_set(string_list->liststore_items, &iter, COLUMN_VALUE, text, -1);
@@ -162,7 +162,7 @@ void remmina_string_list_on_action_remove(GtkWidget *widget, gpointer user_data)
 	if (gtk_tree_selection_get_selected(string_list->treeview_selection, NULL, &iter)) {
 		gtk_list_store_remove(string_list->liststore_items, &iter);
 	}
-	gtk_widget_hide(GTK_WIDGET(string_list->label_status));
+	gtk_widget_set_visible(GTK_WIDGET(string_list->label_status), FALSE);
 	remmina_string_list_update_buttons_state();
 }
 
@@ -268,7 +268,7 @@ void remmina_string_list_set_titles(gchar *title1, gchar *title2)
 	if (title2 && strlen(title2) > 0) {
 		gtk_label_set_text(string_list->label_title, title2);
 	}else  {
-		gtk_widget_hide(GTK_WIDGET(string_list->label_title));
+		gtk_widget_set_visible(GTK_WIDGET(string_list->label_title), FALSE);
 	}
 }
 
@@ -320,7 +320,7 @@ GtkDialog* remmina_string_list_new(gboolean two_columns, const gchar *fields_sep
 	string_list->priv->two_columns = two_columns;
 	remmina_string_list_init();
 
-	g_signal_connect(G_OBJECT(string_list->dialog), "response", G_CALLBACK(gtk_window_destroy), NULL);
+	g_signal_connect_after(G_OBJECT(string_list->dialog), "response", G_CALLBACK(gtk_window_destroy), NULL);
 
 	return string_list->dialog;
 }

@@ -33,7 +33,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <property name="default-width">640</property>
     <property name="default-height">480</property>
     <property name="destroy-with-parent">True</property>
-    <child >
+    <child internal-child="content_area">
       <object class="GtkBox">
         <property name="can-focus">False</property>
         <property name="orientation">vertical</property>

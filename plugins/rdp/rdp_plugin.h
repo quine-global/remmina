@@ -110,10 +110,10 @@ typedef struct rf_context rfContext;
 extern RemminaPluginService *remmina_plugin_service;
 
 #define REMMINA_PLUGIN_INFO(fmt, ...) \
-		remmina_plugin_service->_remmina_info(__func__, fmt, ##__VA_ARGS__)
+		remmina_plugin_service->_remmina_info(fmt, ##__VA_ARGS__)
 
 #define REMMINA_PLUGIN_MESSAGE(fmt, ...) \
-		remmina_plugin_service->_remmina_message(__func, fmt, ##__VA_ARGS__)
+		remmina_plugin_service->_remmina_message(fmt, ##__VA_ARGS__)
 
 #define REMMINA_PLUGIN_DEBUG(fmt, ...) \
 		remmina_plugin_service->_remmina_debug(__func__, fmt, ##__VA_ARGS__)
@@ -158,23 +158,6 @@ struct rf_pointer {
 	GdkCursor *	cursor;
 };
 typedef struct rf_pointer rfPointer;
-
-#ifdef RF_BITMAP
-struct rf_bitmap {
-	rdpBitmap		bitmap;
-	Pixmap			pixmap;
-	cairo_surface_t *	surface;
-};
-typedef struct rf_bitmap rfBitmap;
-#endif
-
-#ifdef RF_GLYPH
-struct rf_glyph {
-	rdpGlyph	glyph;
-	Pixmap		pixmap;
-};
-typedef struct rf_glyph rfGlyph;
-#endif
 
 typedef enum {
 	REMMINA_RDP_EVENT_TYPE_SCANCODE,
@@ -351,6 +334,8 @@ struct rf_context {
 
 	gboolean		sw_gdi;
 	GtkWidget *		drawing_area;
+	GtkWidget *     motion_drawing_area;
+	gint			prev_num_monitors;
 	gint			scale_width;
 	gint			scale_height;
 	gdouble			scale_x;
@@ -362,9 +347,13 @@ struct rf_context {
 	guint			motion_handler;
 	gboolean		use_client_keymap;
 
+	gint			main_x;		// main monitor (toolbar/drawing_area) origin
+	gint			main_y;
+	gint			orig_shift_x;
+	gint			orig_shift_y;
+
 	gint			srcBpp;
 	GdkDisplay *		display;
-	//GdkVisual *		visual;
 	cairo_surface_t *	surface;
 	cairo_format_t		cairo_format;
 	gint			bpp;
@@ -390,11 +379,15 @@ struct rf_context {
 	GArray *		keymap; /* Array of RemminaPluginRdpKeymapEntry */
 
 	gboolean		attempt_interactive_authentication;
-	
+
 	// keep track of last interaction time for keep alive
 	time_t			last_time;
 	time_t			last_time_idle_keypress;
 	FREERDP_REMAP_TABLE* remap_table;
+
+#ifdef WITH_SSO_MIB
+	struct _RemminaSsoMib* sso_mib;
+#endif
 
 	enum { REMMINA_POSTCONNECT_ERROR_OK = 0, REMMINA_POSTCONNECT_ERROR_GDI_INIT = 1, REMMINA_POSTCONNECT_ERROR_NO_H264 } postconnect_error;
 };

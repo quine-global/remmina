@@ -36,6 +36,10 @@
 
 #include "rdp_settings.h"
 #include <freerdp/locale/keyboard.h>
+#include <gdk/gdk.h>
+#if defined(GDK_WINDOWING_WAYLAND)
+#include <gdk/wayland/gdkwayland.h>
+#endif
 
 static guint keyboard_layout = 0;
 static guint rdp_keyboard_layout = 0;
@@ -44,11 +48,23 @@ static gchar *rdp_keyboard_remapping_list = NULL;
 static void remmina_rdp_settings_kbd_init(void)
 {
 	TRACE_CALL(__func__);
+#if defined(GDK_WINDOWING_WAYLAND)
+	GdkDisplay* disp = gdk_display_get_default();
+	if (GDK_IS_WAYLAND_DISPLAY(disp)) {
+		keyboard_layout = 0;
+		return;
+	}
+#endif
+
 #if FREERDP_CHECK_VERSION(3, 0, 0)
+#if !defined(WITHOUT_FREERDP_3x_DEPRECATED)
 	keyboard_layout = freerdp_keyboard_init(rdp_keyboard_layout);
 #else
-	rdp_keyboard_remapping_list = g_strdup(
-			remmina_plugin_service->pref_get_value("rdp_kbd_remap"));
+#warning "TODO: freerdp_keyboard_init not implemented!"
+#endif
+#else
+	g_free(rdp_keyboard_remapping_list);
+	rdp_keyboard_remapping_list = remmina_plugin_service->pref_get_value("rdp_kbd_remap");
 	REMMINA_PLUGIN_DEBUG("rdp_keyboard_remapping_list: %s", rdp_keyboard_remapping_list);
 	keyboard_layout = freerdp_keyboard_init_ex(rdp_keyboard_layout, rdp_keyboard_remapping_list);
 #endif
@@ -66,13 +82,18 @@ void remmina_rdp_settings_init(void)
 
 	g_free(value);
 
-
+#if !defined(GDK_WINDOWING_WAYLAND)
 	remmina_rdp_settings_kbd_init();
+#endif
 }
 
 guint remmina_rdp_settings_get_keyboard_layout(void)
 {
 	TRACE_CALL(__func__);
+#if defined(GDK_WINDOWING_WAYLAND)
+	if (keyboard_layout == 0)
+		remmina_rdp_settings_kbd_init();
+#endif
 	return keyboard_layout;
 }
 
@@ -97,10 +118,11 @@ static void remmina_rdp_settings_grid_class_init(RemminaPluginRdpsetGridClass *k
 	TRACE_CALL(__func__);
 }
 
-static void remmina_rdp_settings_render_destroy(GtkWidget *widget, gpointer data)
+static void remmina_rdp_settings_store_append_string(GListStore *store, const gchar *str)
 {
-	TRACE_CALL(__func__);
-	gtk_widget_unparent(widget);
+	GtkStringObject *sobj = gtk_string_object_new(str);
+	g_list_store_append(store, sobj);
+	g_object_unref(sobj);
 }
 
 guint remmina_rdp_get_guint_from_keyboard_layout(const gchar* keyboard_layout_str)
@@ -142,7 +164,7 @@ static void remmina_rdp_settings_grid_destroy(GtkWidget *widget, gpointer data)
 	}
 	g_object_unref(grid->keyboard_layout_dropdown);
 	g_object_unref(grid->keyboard_layout_store);
-	
+	g_object_unref(grid->quality_store);
 
 	remmina_plugin_service->pref_set_value("rdp_use_client_keymap",
 					       gtk_check_button_get_active(GTK_CHECK_BUTTON(grid->use_client_keymap_check)) ? "1" : "0");
@@ -213,7 +235,7 @@ static void remmina_rdp_settings_grid_load_layout(RemminaPluginRdpsetGrid *grid)
 	gchar *s;
 	RDP_KEYBOARD_LAYOUT *layouts;
 
-	g_list_store_append(grid->keyboard_layout_store, gtk_string_object_new(_("<Auto-detect>")));
+	remmina_rdp_settings_store_append_string(grid->keyboard_layout_store, _("<Auto-detect>"));
 
 	if (rdp_keyboard_layout == 0) {
 		gtk_drop_down_set_selected(GTK_DROP_DOWN(grid->keyboard_layout_dropdown), 0);
@@ -227,7 +249,7 @@ static void remmina_rdp_settings_grid_load_layout(RemminaPluginRdpsetGrid *grid)
 
 	for (DWORD i = 0; i < layout_count; i++) {
 		s = g_strdup_printf("%08X - %s", layouts[i].code, layouts[i].name);
-		g_list_store_append(grid->keyboard_layout_store, gtk_string_object_new(s));
+		remmina_rdp_settings_store_append_string(grid->keyboard_layout_store, s);
 
 		if (rdp_keyboard_layout == layouts[i].code) {
 			gtk_drop_down_set_selected(GTK_DROP_DOWN(grid->keyboard_layout_dropdown), i + 1);
@@ -245,7 +267,7 @@ static void remmina_rdp_settings_grid_load_layout(RemminaPluginRdpsetGrid *grid)
 
 	for (DWORD i = 0; layouts[i].code; i++) {
 		s = g_strdup_printf("%08X - %s", layouts[i].code, layouts[i].name);
-		g_list_store_append(grid->keyboard_layout_store, gtk_string_object_new(s));
+		remmina_rdp_settings_store_append_string(grid->keyboard_layout_store, s);
 
 		if (rdp_keyboard_layout == layouts[i].code) {
 			gtk_drop_down_set_selected(GTK_DROP_DOWN(grid->keyboard_layout_dropdown), i + 1);
@@ -265,20 +287,20 @@ static void remmina_rdp_settings_grid_load_devicescalefactor_dropdown(RemminaPlu
 {
 	TRACE_CALL(__func__);
 
-	g_list_store_append(grid->device_scale_factor_store, gtk_string_object_new("<Not set>"));
-	g_list_store_append(grid->device_scale_factor_store, gtk_string_object_new("100%"));
-	g_list_store_append(grid->device_scale_factor_store, gtk_string_object_new("140%"));
-	g_list_store_append(grid->device_scale_factor_store, gtk_string_object_new("180%"));
+	remmina_rdp_settings_store_append_string(grid->device_scale_factor_store, "<Not set>");
+	remmina_rdp_settings_store_append_string(grid->device_scale_factor_store, "100%");
+	remmina_rdp_settings_store_append_string(grid->device_scale_factor_store, "140%");
+	remmina_rdp_settings_store_append_string(grid->device_scale_factor_store, "180%");
 }
 
 static void remmina_rdp_settings_grid_load_desktoporientation_dropdown(RemminaPluginRdpsetGrid *grid)
 {
 	TRACE_CALL(__func__);
 
-	g_list_store_append(grid->desktop_orientation_store, gtk_string_object_new("0°"));
-	g_list_store_append(grid->desktop_orientation_store, gtk_string_object_new("90°"));
-	g_list_store_append(grid->desktop_orientation_store, gtk_string_object_new("180°"));
-	g_list_store_append(grid->desktop_orientation_store, gtk_string_object_new("270°"));
+	remmina_rdp_settings_store_append_string(grid->desktop_orientation_store, "0°");
+	remmina_rdp_settings_store_append_string(grid->desktop_orientation_store, "90°");
+	remmina_rdp_settings_store_append_string(grid->desktop_orientation_store, "180°");
+	remmina_rdp_settings_store_append_string(grid->desktop_orientation_store, "270°");
 }
 
 static void remmina_rdp_settings_grid_load_quality(RemminaPluginRdpsetGrid *grid)
@@ -286,11 +308,11 @@ static void remmina_rdp_settings_grid_load_quality(RemminaPluginRdpsetGrid *grid
 	TRACE_CALL(__func__);
 	gchar *value;
 
-	g_list_store_append(grid->quality_store, gtk_string_object_new(_("<Choose a quality level to edit…>")));
-	g_list_store_append(grid->quality_store, gtk_string_object_new(_("Poor (fastest)")));
-	g_list_store_append(grid->quality_store, gtk_string_object_new(_("Medium")));
-	g_list_store_append(grid->quality_store, gtk_string_object_new(_("Good")));
-	g_list_store_append(grid->quality_store, gtk_string_object_new(_("Best (slowest)")));
+	remmina_rdp_settings_store_append_string(grid->quality_store, _("<Choose a quality level to edit…>"));
+	remmina_rdp_settings_store_append_string(grid->quality_store, _("Poor (fastest)"));
+	remmina_rdp_settings_store_append_string(grid->quality_store, _("Medium"));
+	remmina_rdp_settings_store_append_string(grid->quality_store, _("Good"));
+	remmina_rdp_settings_store_append_string(grid->quality_store, _("Best (slowest)"));
 
 	memset(grid->quality_values, 0, sizeof(grid->quality_values));
 
@@ -536,10 +558,8 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 	widget = gtk_drop_down_new(G_LIST_MODEL(grid->keyboard_layout_store), NULL);
 	gtk_widget_set_margin_start(GTK_WIDGET(widget), 6);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, 0, 2, 1);
-	g_object_ref(widget);
 
 	grid->keyboard_layout_dropdown = widget;
-	g_signal_connect(G_OBJECT(widget), "destroy", G_CALLBACK(remmina_rdp_settings_render_destroy), NULL);
 	g_object_ref(widget);
 
 	widget = gtk_label_new("-");
@@ -599,7 +619,7 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 	gtk_widget_set_margin_start(GTK_WIDGET(widget), 6);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, 4, 2, 1);
 
-	g_signal_connect(G_OBJECT(widget), "notify",
+	g_signal_connect(G_OBJECT(widget), "notify::selected",
 			 G_CALLBACK(remmina_rdp_settings_quality_on_changed), grid);
 	grid->quality_dropdown = widget;
 
@@ -691,7 +711,6 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 
 	widget = gtk_drop_down_new(G_LIST_MODEL(grid->device_scale_factor_store), NULL);
 	gtk_grid_attach(GTK_GRID(grid), widget, 2, 10, 1, 1);
-	g_object_ref(widget);
 
 	grid->device_scale_factor_dropdown = widget;
 	g_object_ref(widget);
@@ -701,7 +720,7 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 	gtk_spin_button_set_value(GTK_SPIN_BUTTON(grid->desktop_scale_factor_spin), (gdouble)desktopScaleFactor);
 	g_object_ref(grid->desktop_scale_factor_spin);
 
-	g_signal_connect(G_OBJECT(widget), "notify",
+	g_signal_connect(G_OBJECT(widget), "notify::selected",
 			 G_CALLBACK(remmina_rdp_settings_appscale_on_changed), grid);
 	remmina_rdp_settings_appscale_on_selected(GTK_DROP_DOWN(grid->device_scale_factor_dropdown), grid);
 
@@ -715,7 +734,6 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 	widget = gtk_drop_down_new(G_LIST_MODEL(grid->desktop_orientation_store), NULL);
 	gtk_widget_set_margin_start(GTK_WIDGET(widget), 6);
 	gtk_grid_attach(GTK_GRID(grid), widget, 1, 11, 2, 1);
-	g_object_ref(widget);
 
 	grid->desktop_orientation_dropdown = widget;
 	g_object_ref(widget);
@@ -786,8 +804,9 @@ static void remmina_rdp_settings_grid_init(RemminaPluginRdpsetGrid *grid)
 	gtk_entry_set_input_hints(GTK_ENTRY(widget), GTK_INPUT_HINT_NONE);
 	gtk_widget_set_tooltip_text(widget, _("Authentication package filter(comma-separated list, use '!' to exclude)"));
 	s = remmina_plugin_service->pref_get_value("rdp_auth_filter");
-	if (s && s[0])
-		gtk_entry_set_buffer(GTK_ENTRY(widget), gtk_entry_buffer_new(s, strlen(s)));
+	if (s && s[0]) {
+		gtk_editable_set_text(GTK_EDITABLE(widget), s);
+	}
 	g_free(s);
 	grid->auth_filter = widget;
 	g_object_ref(grid->auth_filter);

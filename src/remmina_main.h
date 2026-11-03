@@ -82,7 +82,9 @@ typedef struct _RemminaMain {
 	GtkTreeViewColumn *	column_files_list_notes;
 	GtkBox *			statusbar_main;
 	GtkLabel *			statusbar_label;
+	GtkLabel *			available_plugins_label;
 	GtkWidget *		network_icon;
+	GtkLabel *			version_label;
 	/* Non widget objects */
 	GtkShortcutController *		accelgroup_shortcuts;
 	RemminaMainPriv *	priv;
@@ -99,6 +101,7 @@ struct _RemminaMainPriv {
 
 	gchar *			selected_filename;
 	gchar *			selected_name;
+	gchar *			selected_group;
 	gboolean		override_view_file_mode_to_list;
 	RemminaStringArray *	expanded_group;
 };
@@ -112,9 +115,11 @@ GtkWindow *remmina_main_get_window(void);
 
 void remmina_main_update_file_datetime(RemminaFile *file);
 void remmina_main_add_network_status(gchar* key, gchar* value);
+void remmina_main_update_available_plugins(void);
 
 void remmina_main_destroy(void);
 void remmina_main_on_destroy_event(void);
+gboolean remmina_main_on_delete_event(GtkWindow *window, gpointer user_data);
 void remmina_main_save_before_destroy(void);
 
 void remmina_main_show_dialog(GtkMessageType msg, GtkButtonsType buttons, const gchar* message);
@@ -145,7 +150,19 @@ void remmina_main_on_action_tools_import(GSimpleAction *action, GVariant *param,
 void remmina_main_on_action_expand(GSimpleAction *action, GVariant *param, gpointer data);
 void remmina_main_on_action_collapse(GSimpleAction *action, GVariant *param, gpointer data);
 void remmina_main_on_action_search_toggle(GSimpleAction *action, GVariant *param, gpointer data);
-void remmina_main_toggle_password_view(GtkWidget *widget, gpointer data);
-void remmina_main_reload_preferences();
+void remmina_main_toggle_password_view(GtkEntry *entry, GtkEntryIconPosition icon_pos, gpointer data);
+void remmina_main_reload_preferences(void);
+
+void remmina_main_quick_search_enter(GtkWidget *widget, gpointer user_data);
+void remmina_main_quick_search_on_icon_press(GtkEntry *entry, GtkEntryIconPosition icon_pos, gpointer user_data);
+void remmina_main_quick_search_on_changed(GtkEditable *editable, gpointer user_data);
+void remmina_main_on_view_toggle(void);
+void remmina_main_on_date_column_sort_clicked(void);
+void remmina_main_file_list_on_row_activated(GtkTreeView *tree, GtkTreePath *path, GtkTreeViewColumn *column, gpointer user_data);
+void remmina_main_file_list_on_button_press(GtkGestureClick* self, gint n_press, gdouble x, gdouble y, gpointer user_data);
+void remmina_main_load_files_cb(GtkEntry *entry, char *string, gpointer user_data);
+gboolean remmina_main_quickconnect_on_click(GtkWidget *widget, gpointer user_data);
+void remmina_main_on_show(GtkWidget *w, gpointer user_data);
+void remmina_entry_live_strip_value_from_clipboard(GtkEntry*entry);
 
 G_END_DECLS

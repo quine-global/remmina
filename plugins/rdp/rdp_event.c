@@ -303,6 +303,19 @@ static void remmina_rdp_event_scale_area(RemminaProtocolWidget *gp, gint *x, gin
 	*h = sh;
 }
 
+/* Always pad: GTK3's integer-only scale factor can't detect fractional HiDPI scales (#3556). */
+static void remmina_rdp_event_pad_redraw_area(RemminaProtocolWidget *gp, gint *x, gint *y, gint *w, gint *h)
+{
+	TRACE_CALL(__func__);
+	rfContext *rfi = GET_PLUGIN_DATA(gp);
+	rdpGdi *gdi = ((rdpContext *)rfi)->gdi;
+
+	*x = MAX(0, *x - 1);
+	*y = MAX(0, *y - 1);
+	*w = MIN(gdi->width - *x, *w + 2);
+	*h = MIN(gdi->height - *y, *h + 2);
+}
+
 void remmina_rdp_event_update_regions(RemminaProtocolWidget *gp, RemminaPluginRdpUiObject *ui)
 {
 	TRACE_CALL(__func__);
@@ -317,24 +330,79 @@ void remmina_rdp_event_update_regions(RemminaProtocolWidget *gp, RemminaPluginRd
 
 		if (rfi->scale == REMMINA_PROTOCOL_WIDGET_SCALE_MODE_SCALED)
 			remmina_rdp_event_scale_area(gp, &x, &y, &w, &h);
+		else
+			remmina_rdp_event_pad_redraw_area(gp, &x, &y, &w, &h);
 
-		gtk_widget_queue_draw(rfi->drawing_area);
+		gint n_monitors = remmina_plugin_service->plugin_multimon_monitor_count(gp);
+		if (n_monitors == 0) {
+			gtk_widget_queue_draw(rfi->drawing_area);
+		} else {
+			for (gint j = 0; j < n_monitors; j++) {
+				GtkWidget* monitor_drawing_area = remmina_plugin_service->plugin_multimon_monitor_drawing_area(gp, j);
+				if (monitor_drawing_area == NULL) {
+					monitor_drawing_area = rfi->drawing_area;
+				}
+
+				gint org_x, org_y, mon_w, mon_h;
+				remmina_plugin_service->plugin_multimon_monitor_info(gp, j, NULL, &org_x, &org_y, &mon_w, &mon_h, NULL, NULL);
+
+				GdkRectangle dest_draw = {x-org_x+rfi->orig_shift_x, y-org_y+rfi->orig_shift_y, w, h };
+				GdkRectangle dest_mon_position = {0, 0, mon_w, mon_h };
+
+				if (gdk_rectangle_intersect(&dest_draw, &dest_mon_position, NULL)) {
+					gtk_widget_queue_draw(monitor_drawing_area);
+				}
+			}
+		}
 	}
 	g_free(ui->reg.ureg);
 }
 
-void remmina_rdp_event_update_rect(RemminaProtocolWidget *gp, gint x, gint y, gint w, gint h)
+static void remmina_rdp_event_on_draw_other_monitors(GtkDrawingArea *widget, cairo_t *context, int width, int height, gpointer user_data)
 {
 	TRACE_CALL(__func__);
+	RemminaProtocolWidget *gp = (RemminaProtocolWidget*)user_data;
 	rfContext *rfi = GET_PLUGIN_DATA(gp);
 
-	if (rfi->scale == REMMINA_PROTOCOL_WIDGET_SCALE_MODE_SCALED)
-		remmina_rdp_event_scale_area(gp, &x, &y, &w, &h);
+	if (!rfi || !rfi->connected) {
+		return;
+	}
 
-	gtk_widget_queue_draw(rfi->drawing_area);
+	if (rfi->is_reconnecting) {
+		return;
+	}
+
+	if (!rfi->surface) {
+		return;
+	}
+
+	if (rfi->scale == REMMINA_PROTOCOL_WIDGET_SCALE_MODE_SCALED) {
+		cairo_scale(context, rfi->scale_x, rfi->scale_y);
+	}
+
+	gint n_monitors = remmina_plugin_service->plugin_multimon_monitor_count(gp);
+	gint monitor = -1;
+	for (gint i = 0; i < n_monitors; i++) {
+		GtkWidget* drawing_area = remmina_plugin_service->plugin_multimon_monitor_drawing_area(gp, i);
+		if (drawing_area == GTK_WIDGET(widget)) {
+			monitor = i;
+			break;
+		}
+	}
+	if (monitor == -1) {
+		return;
+	}
+	gint x, y, mon_w, mon_h;
+	remmina_plugin_service->plugin_multimon_monitor_info(gp, monitor, NULL, &x, &y, &mon_w, &mon_h, NULL, NULL);
+
+	cairo_surface_flush(rfi->surface);
+	cairo_translate(context, -x+rfi->orig_shift_x, -y+rfi->orig_shift_y);
+	cairo_set_source_surface(context, rfi->surface, 0, 0);
+	cairo_surface_mark_dirty(rfi->surface);
+
+	cairo_set_operator(context, CAIRO_OPERATOR_SOURCE); // Ignore alpha channel from FreeRDP
+	cairo_paint(context);
 }
-
-
 
 static void remmina_rdp_event_on_draw(GtkDrawingArea *widget, cairo_t *context, int width, int height, gpointer gp)
 {
@@ -374,6 +442,8 @@ static void remmina_rdp_event_on_draw(GtkDrawingArea *widget, cairo_t *context, 
 			cairo_scale(context, rfi->scale_x, rfi->scale_y);
 
 		cairo_surface_flush(rfi->surface);
+
+		cairo_translate(context, -rfi->main_x+rfi->orig_shift_x, -rfi->main_y+rfi->orig_shift_y);
 		cairo_set_source_surface(context, rfi->surface, 0, 0);
 		cairo_surface_mark_dirty(rfi->surface);
 
@@ -397,18 +467,20 @@ static gboolean remmina_rdp_event_delayed_monitor_layout(RemminaProtocolWidget *
 		return FALSE;
 
 	remminafile = remmina_plugin_service->protocol_plugin_get_file(gp);
+	gboolean is_multimon = remmina_plugin_service->file_get_int(remminafile, "multimon", FALSE);
 
-	if (rfi->scale != REMMINA_PROTOCOL_WIDGET_SCALE_MODE_DYNRES)
+	if (rfi->scale != REMMINA_PROTOCOL_WIDGET_SCALE_MODE_DYNRES && !is_multimon) {
 		return FALSE;
+	}
 
 	rfi->delayed_monitor_layout_handler = 0;
 	gint gpwidth, gpheight, prevwidth, prevheight;
 
-	gchar *monitorids = NULL;
 	guint32 maxwidth = 0;
 	guint32 maxheight = 0;
 
-	remmina_rdp_monitor_get(rfi, &monitorids, &maxwidth, &maxheight);
+	remmina_rdp_monitor_define(rfi, &maxwidth, &maxheight);
+	remmina_events_multimonitor(gp);
 
 	REMMINA_PLUGIN_DEBUG("Sending preconfigured monitor layout");
 	if (rfi->dispcontext && rfi->dispcontext->SendMonitorLayout) {
@@ -417,18 +489,25 @@ static gboolean remmina_rdp_event_delayed_monitor_layout(RemminaProtocolWidget *
 		gpheight = gtk_widget_get_height(GTK_WIDGET(gp));
 		prevwidth = remmina_plugin_service->protocol_plugin_get_width(gp);
 		prevheight = remmina_plugin_service->protocol_plugin_get_height(gp);
+		gint num_monitors = freerdp_settings_get_uint32(rfi->clientContext.context.settings, FreeRDP_MonitorCount);
 
-		if ((gpwidth != prevwidth || gpheight != prevheight) && gpwidth >= 200 && gpheight >= 200) {
+		if ((gpwidth != prevwidth || gpheight != prevheight || num_monitors != rfi->prev_num_monitors) && gpwidth >= 200 && gpheight >= 200) {
+			rfi->prev_num_monitors = num_monitors;
 			if (rfi->rdpgfxchan) {
 				/* Workaround for FreeRDP issue #5417 */
-				if (gpwidth < AVC_MIN_DESKTOP_WIDTH)
+				if (gpwidth < AVC_MIN_DESKTOP_WIDTH) {
 					gpwidth = AVC_MIN_DESKTOP_WIDTH;
-				if (gpheight < AVC_MIN_DESKTOP_HEIGHT)
+				}
+				if (gpheight < AVC_MIN_DESKTOP_HEIGHT) {
 					gpheight = AVC_MIN_DESKTOP_HEIGHT;
+				}
 			}
 			rdp_event.type = REMMINA_RDP_EVENT_TYPE_SEND_MONITOR_LAYOUT;
-			if (remmina_plugin_service->file_get_int(remminafile, "multimon", FALSE)) {
+			if (is_multimon) {
 				const rdpMonitor *base = freerdp_settings_get_pointer(rfi->clientContext.context.settings, FreeRDP_MonitorDefArray);
+				if (!base) {
+					return FALSE;
+				}
 				for (gint i = 0; i < freerdp_settings_get_uint32(rfi->clientContext.context.settings, FreeRDP_MonitorCount); ++i) {
 					const rdpMonitor *current = &base[i];
 					REMMINA_PLUGIN_DEBUG("Sending display layout n° %d", i);
@@ -446,14 +525,15 @@ static gboolean remmina_rdp_event_delayed_monitor_layout(RemminaProtocolWidget *
 					REMMINA_PLUGIN_DEBUG("EVNT MON LAYOUT - physicalWidth: %i", rdp_event.monitor_layout.physicalWidth);
 					rdp_event.monitor_layout.physicalHeight = current->attributes.physicalHeight;
 					REMMINA_PLUGIN_DEBUG("EVNT MON LAYOUT - PhysicalHeight: %i", rdp_event.monitor_layout.physicalHeight);
-					if (current->attributes.orientation)
+					if (current->attributes.orientation) {
 						rdp_event.monitor_layout.desktopOrientation = current->attributes.orientation;
-					else
-						rdp_event.monitor_layout.desktopOrientation = rdp_event.monitor_layout.desktopOrientation;
+					} else {
+						rdp_event.monitor_layout.desktopOrientation = desktopOrientation;
+					}
 					REMMINA_PLUGIN_DEBUG("EVNT MON LAYOUT - desktopOrientation: %i", rdp_event.monitor_layout.desktopOrientation);
-					rdp_event.monitor_layout.desktopScaleFactor = rdp_event.monitor_layout.desktopScaleFactor;
+					rdp_event.monitor_layout.desktopScaleFactor = desktopScaleFactor;
 					REMMINA_PLUGIN_DEBUG("EVNT MON LAYOUT - ScaleFactorflag: %i", rdp_event.monitor_layout.desktopScaleFactor);
-					rdp_event.monitor_layout.deviceScaleFactor = rdp_event.monitor_layout.deviceScaleFactor;
+					rdp_event.monitor_layout.deviceScaleFactor = deviceScaleFactor;
 				}
 				remmina_rdp_event_event_push(gp, &rdp_event);
 			} else {
@@ -467,8 +547,6 @@ static gboolean remmina_rdp_event_delayed_monitor_layout(RemminaProtocolWidget *
 		}
 	}
 
-	g_free(monitorids);
-
 	return FALSE;
 }
 
@@ -477,14 +555,18 @@ void remmina_rdp_event_send_delayed_monitor_layout(RemminaProtocolWidget *gp)
 	TRACE_CALL(__func__);
 	rfContext *rfi = GET_PLUGIN_DATA(gp);
 
-	if (!rfi || !rfi->connected || rfi->is_reconnecting)
+	if (!rfi || !rfi->connected || rfi->is_reconnecting) {
 		return;
+	}
 	if (rfi->delayed_monitor_layout_handler) {
 		g_source_remove(rfi->delayed_monitor_layout_handler);
 		rfi->delayed_monitor_layout_handler = 0;
 	}
-	if (rfi->scale == REMMINA_PROTOCOL_WIDGET_SCALE_MODE_DYNRES)
+	RemminaFile *remminafile = remmina_plugin_service->protocol_plugin_get_file(gp);
+	gboolean is_multimon = remmina_plugin_service->file_get_int(remminafile, "multimon", FALSE);
+	if (rfi->scale == REMMINA_PROTOCOL_WIDGET_SCALE_MODE_DYNRES || is_multimon) {
 		rfi->delayed_monitor_layout_handler = g_timeout_add(500, (GSourceFunc)remmina_rdp_event_delayed_monitor_layout, gp);
+	}
 }
 
 static gboolean remmina_rdp_event_on_resize(GtkWidget *widget, gint width, gint height, RemminaProtocolWidget *gp)
@@ -502,11 +584,10 @@ static gboolean remmina_rdp_event_on_resize(GtkWidget *widget, gint width, gint 
 	/* If the scaler is not active, schedule a delayed remote resolution change */
 	remmina_rdp_event_send_delayed_monitor_layout(gp);
 
-
 	return FALSE;
 }
 
-static void remmina_rdp_event_translate_pos(RemminaProtocolWidget *gp, int ix, int iy, UINT16 *ox, UINT16 *oy)
+static void remmina_rdp_event_translate_pos(RemminaProtocolWidget *gp, GtkWidget* w, int ix, int iy, UINT16 *ox, UINT16 *oy)
 {
 	TRACE_CALL(__func__);
 	rfContext *rfi = GET_PLUGIN_DATA(gp);
@@ -519,12 +600,24 @@ static void remmina_rdp_event_translate_pos(RemminaProtocolWidget *gp, int ix, i
 	if (!rfi || !rfi->connected || rfi->is_reconnecting)
 		return;
 
+	gint delta_x = rfi->main_x;
+	gint delta_y = rfi->main_y;
+
+	gint n_monitors = remmina_plugin_service->plugin_multimon_monitor_count(gp);
+	for (gint i = 0 ; i < n_monitors ; i++) {
+		GtkWidget*other_monitor_drawing_area = remmina_plugin_service->plugin_multimon_monitor_drawing_area(gp, i);
+		if (other_monitor_drawing_area == w) {
+			remmina_plugin_service->plugin_multimon_monitor_info(gp, i, NULL, &delta_x, &delta_y, NULL, NULL, NULL, NULL);
+		}
+	}
+	rfi->motion_drawing_area = w;
+
 	if ((rfi->scale == REMMINA_PROTOCOL_WIDGET_SCALE_MODE_SCALED) && (rfi->scale_width >= 1) && (rfi->scale_height >= 1)) {
-		*ox = (UINT16)(ix * remmina_plugin_service->protocol_plugin_get_width(gp) / rfi->scale_width);
-		*oy = (UINT16)(iy * remmina_plugin_service->protocol_plugin_get_height(gp) / rfi->scale_height);
+		*ox = (UINT16)(ix * remmina_plugin_service->protocol_plugin_get_width(gp) / rfi->scale_width) + delta_x - rfi->orig_shift_x;
+		*oy = (UINT16)(iy * remmina_plugin_service->protocol_plugin_get_height(gp) / rfi->scale_height) + delta_y - rfi->orig_shift_y;
 	} else {
-		*ox = (UINT16)ix;
-		*oy = (UINT16)iy;
+		*ox = (UINT16)ix + delta_x - rfi->orig_shift_x;
+		*oy = (UINT16)iy + delta_y - rfi->orig_shift_y;
 	}
 }
 
@@ -552,11 +645,11 @@ void remmina_rdp_idle_keypress(RemminaProtocolWidget *gp, int *keypress_opts){
 	guint keys[2] = { 0, 0 };
 	RemminaFile *remminafile;
 	rfContext *rfi = GET_PLUGIN_DATA(gp);
-	
+
 	remminafile = remmina_plugin_service->protocol_plugin_get_file(gp);
 	if (remmina_plugin_service->file_get_int(remminafile, "viewonly", FALSE))
 		return;
-	
+
 	if (*keypress_opts == 0)
 		return;
 
@@ -565,7 +658,7 @@ void remmina_rdp_idle_keypress(RemminaProtocolWidget *gp, int *keypress_opts){
 			keys[0] = 0xffe9; // Alt_L 
 			keys[1] = 0xff09; // Tab
 			break;
-		
+
 		case 2:
 			keys[0] = 0xffeb; // Option key
 			keys[1] = 0xff09; // Tab
@@ -577,7 +670,7 @@ void remmina_rdp_idle_keypress(RemminaProtocolWidget *gp, int *keypress_opts){
 								  keys, G_N_ELEMENTS(keys), GDK_KEY_PRESS | GDK_KEY_RELEASE);
 }
 
-static gboolean remmina_rdp_event_on_motion(GtkWidget *widget, gdouble x, gdouble y, RemminaProtocolWidget *gp)
+static gboolean remmina_rdp_event_on_motion(GtkEventControllerMotion *controller, gdouble x, gdouble y, RemminaProtocolWidget *gp)
 {
 	TRACE_CALL(__func__);
 	RemminaPluginRdpEvent rdp_event = { 0 };
@@ -585,8 +678,11 @@ static gboolean remmina_rdp_event_on_motion(GtkWidget *widget, gdouble x, gdoubl
 	rfContext *rfi = GET_PLUGIN_DATA(gp);
 
 	remminafile = remmina_plugin_service->protocol_plugin_get_file(gp);
-	if (remmina_plugin_service->file_get_int(remminafile, "viewonly", FALSE))
+	if (remmina_plugin_service->file_get_int(remminafile, "viewonly", FALSE)) {
 		return FALSE;
+	}
+
+	GtkWidget *widget = gtk_event_controller_get_widget(GTK_EVENT_CONTROLLER(controller));
 
 	rdp_event.type = REMMINA_RDP_EVENT_TYPE_MOUSE;
 	rdp_event.mouse_event.flags = PTR_FLAGS_MOVE;
@@ -594,7 +690,12 @@ static gboolean remmina_rdp_event_on_motion(GtkWidget *widget, gdouble x, gdoubl
 
 	rfi->cur_pos_x = x;
 	rfi->cur_pos_y = y;
-	remmina_rdp_event_translate_pos(gp, x, y, &rdp_event.mouse_event.x, &rdp_event.mouse_event.y);
+	remmina_rdp_event_translate_pos(gp, widget, x, y, &rdp_event.mouse_event.x, &rdp_event.mouse_event.y);
+	if (rfi != NULL) {
+		rfi->last_x = rdp_event.mouse_event.x;
+		rfi->last_y = rdp_event.mouse_event.y;
+	}
+
 	remmina_rdp_event_event_push(gp, &rdp_event);
 
 	return TRUE;
@@ -655,9 +756,10 @@ static gboolean remmina_rdp_event_on_button_press(GtkGestureClick *self, gint n_
 	else
 		flag |= PTR_FLAGS_DOWN;
 
-	gtk_widget_grab_focus(rfi->drawing_area);
+	GtkWidget *widget = gtk_event_controller_get_widget(GTK_EVENT_CONTROLLER(self));
+	gtk_widget_grab_focus(widget ? widget : rfi->drawing_area);
 	rdp_event.type = REMMINA_RDP_EVENT_TYPE_MOUSE;
-	remmina_rdp_event_translate_pos(gp, x, y, &rdp_event.mouse_event.x, &rdp_event.mouse_event.y);
+	remmina_rdp_event_translate_pos(gp, widget, x, y, &rdp_event.mouse_event.x, &rdp_event.mouse_event.y);
 
 	if (flag != 0) {
 		rdp_event.mouse_event.flags = flag;
@@ -721,8 +823,9 @@ static gboolean remmina_rdp_event_on_button_release(GtkGestureClick *self,  gint
 
 
 
+	GtkWidget *widget = gtk_event_controller_get_widget(GTK_EVENT_CONTROLLER(self));
 	rdp_event.type = REMMINA_RDP_EVENT_TYPE_MOUSE;
-	remmina_rdp_event_translate_pos(gp, x, y, &rdp_event.mouse_event.x, &rdp_event.mouse_event.y);
+	remmina_rdp_event_translate_pos(gp, widget, x, y, &rdp_event.mouse_event.x, &rdp_event.mouse_event.y);
 
 	if (flag != 0) {
 		rdp_event.mouse_event.flags = flag;
@@ -744,8 +847,6 @@ static gboolean remmina_rdp_event_on_scroll(GtkWidget *widget, gdouble x, gdoubl
 	float windows_delta;
 	RemminaFile *remminafile;
 	rfContext *rfi = GET_PLUGIN_DATA(gp);
-	double dx = 0;
-	double dy = 0;
 
 	remminafile = remmina_plugin_service->protocol_plugin_get_file(gp);
 	if (remmina_plugin_service->file_get_int(remminafile, "viewonly", FALSE))
@@ -757,7 +858,23 @@ static gboolean remmina_rdp_event_on_scroll(GtkWidget *widget, gdouble x, gdoubl
 
 	/* See [MS-RDPBCGR] TS_POINTER_EVENT and WM_MOUSEWHEEL message */
 
-	switch (gdk_scroll_event_get_direction(event)) {
+	GdkScrollDirection direction = gdk_scroll_event_get_direction(event);
+	double delta_y = 0.0;
+	double delta_x = 0.0;
+	gdk_scroll_event_get_deltas(event, &delta_x, &delta_y);
+
+
+	if (remmina_plugin_service->file_get_int(remminafile, "invert_scroll", FALSE)) {
+		if (direction == GDK_SCROLL_UP) direction = GDK_SCROLL_DOWN;
+		else if (direction == GDK_SCROLL_DOWN) direction = GDK_SCROLL_UP;
+		else if (direction == GDK_SCROLL_LEFT) direction = GDK_SCROLL_RIGHT;
+		else if (direction == GDK_SCROLL_RIGHT) direction = GDK_SCROLL_LEFT;
+		
+		delta_y = -delta_y;
+		delta_x = -delta_x;
+	}
+
+	switch (direction) {
 	case GDK_SCROLL_UP:
 		flag = PTR_FLAGS_WHEEL | 0x0078;  // 120 is one scroll unit defined in WM_MOUSEWHEEL
 		break;
@@ -774,15 +891,13 @@ static gboolean remmina_rdp_event_on_scroll(GtkWidget *widget, gdouble x, gdoubl
 		flag = PTR_FLAGS_HWHEEL | 0x0188; // -120 (one scroll unit) in 9 bits two's complement
 		break;
 
-
 	case GDK_SCROLL_SMOOTH:
-		gdk_scroll_event_get_deltas(event, &dx, &dy);
-		if (dy != 0.0) {
+		if (delta_y != 0.0) {
 			flag = PTR_FLAGS_WHEEL;
-			windows_delta = dy * -120;
-		} else if (dx != 0.0) {
+			windows_delta = delta_y * -120;
+		} else if (delta_x != 0.0) {
 			flag = PTR_FLAGS_HWHEEL;
-			windows_delta = dx * 120;
+			windows_delta = delta_x * 120;
 		} else {
 			return FALSE;
 		}
@@ -792,7 +907,7 @@ static gboolean remmina_rdp_event_on_scroll(GtkWidget *widget, gdouble x, gdoubl
 		if (windows_delta < -256)
 			windows_delta = -256;
 
-		flag = PTR_FLAGS_WHEEL | ((short)windows_delta & WheelRotationMask);
+		flag |= ((short)windows_delta & WheelRotationMask);
 
 		break;
 
@@ -808,9 +923,10 @@ static gboolean remmina_rdp_event_on_scroll(GtkWidget *widget, gdouble x, gdoubl
 
 	rdp_event.mouse_event.flags = flag;
 	rdp_event.mouse_event.extended = FALSE;
+	GtkWidget *controller_widget = gtk_event_controller_get_widget((GtkEventController*)widget);
 	x = rfi->cur_pos_x;
 	y = rfi->cur_pos_y;
-	remmina_rdp_event_translate_pos(gp, x, y, &rdp_event.mouse_event.x, &rdp_event.mouse_event.y);
+	remmina_rdp_event_translate_pos(gp, controller_widget ? controller_widget : rfi->drawing_area, x, y, &rdp_event.mouse_event.x, &rdp_event.mouse_event.y);
 	remmina_rdp_event_event_push(gp, &rdp_event);
 
 	return TRUE;
@@ -942,7 +1058,7 @@ static gboolean remmina_rdp_event_on_key_real(GtkWidget *widget, guint keyval, g
 			DWORD vc = GetVirtualKeyCodeFromKeycode(hardware_keycode, WINPR_KEYCODE_TYPE_EVDEV);
 #endif
 			const DWORD sc = GetVirtualScanCodeFromVirtualKeyCode(vc, keyboard_type); 
-			DWORD scancode = freerdp_keyboard_remap_key(rfi->remap_table, sc);
+			scancode = freerdp_keyboard_remap_key(rfi->remap_table, sc);
 #else
 			scancode = freerdp_keyboard_get_rdp_scancode_from_x11_keycode(hardware_keycode);
 #endif
@@ -1075,12 +1191,12 @@ void remmina_rdp_event_init(RemminaProtocolWidget *gp)
 	REMMINA_PLUGIN_DEBUG("Disable smooth scrolling is set to %d", disable_smooth_scrolling);
 
 	rfi->drawing_area = gtk_drawing_area_new();
+	rfi->motion_drawing_area = rfi->drawing_area;
 	gtk_widget_set_visible(rfi->drawing_area, TRUE);
 	gtk_widget_set_hexpand(rfi->drawing_area, TRUE);
 	gtk_widget_set_vexpand(rfi->drawing_area, TRUE);
 	gtk_box_append(GTK_BOX(gp), rfi->drawing_area);
-	g_object_set_data_full(G_OBJECT(gp), "child_plugin", rfi->drawing_area, g_free);
-	//gtk_container_add(GTK_CONTAINER(gp), rfi->drawing_area);
+	g_object_set_data(G_OBJECT(gp), "child_plugin", rfi->drawing_area);
 
 	// gtk_widget_add_events(rfi->drawing_area, GDK_POINTER_MOTION_MASK
 	// 		      | GDK_BUTTON_PRESS_MASK | GDK_BUTTON_RELEASE_MASK
@@ -1189,6 +1305,63 @@ void remmina_rdp_event_init(RemminaProtocolWidget *gp)
 
 }
 
+void remmina_events_multimonitor(RemminaProtocolWidget* gp)
+{
+	TRACE_CALL(__func__);
+	rfContext *rfi = GET_PLUGIN_DATA(gp);
+
+	gint n_monitors = remmina_plugin_service->plugin_multimon_monitor_count(gp);
+	rfi->main_x = 0;
+	rfi->main_y = 0;
+	for (gint i = 0 ; i < n_monitors ; i++) {
+		GtkWidget*other_monitor_drawing_area = remmina_plugin_service->plugin_multimon_monitor_drawing_area(gp, i);
+		if (other_monitor_drawing_area != NULL) {
+			gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(other_monitor_drawing_area), remmina_rdp_event_on_draw_other_monitors, gp, NULL);
+			if (!g_object_get_data(G_OBJECT(other_monitor_drawing_area), "rdp-controllers-initialized")) {
+				g_object_set_data(G_OBJECT(other_monitor_drawing_area), "rdp-controllers-initialized", GINT_TO_POINTER(1));
+				remmina_plugin_service->protocol_plugin_register_hostkey(gp, other_monitor_drawing_area);
+				GtkEventControllerMotion* motion_controller = (GtkEventControllerMotion*)gtk_event_controller_motion_new();
+				gtk_widget_add_controller(other_monitor_drawing_area, GTK_EVENT_CONTROLLER(motion_controller));
+				g_signal_connect(motion_controller, "motion", G_CALLBACK(remmina_rdp_event_on_motion), gp);
+
+				gtk_widget_set_focusable(other_monitor_drawing_area, TRUE);
+
+				GtkGesture *gesture = gtk_gesture_click_new();
+				gtk_gesture_single_set_button((GtkGestureSingle*)gesture, 0);
+				g_signal_connect(gesture, "pressed", G_CALLBACK(remmina_rdp_event_on_button_press), gp);
+				g_signal_connect(gesture, "released", G_CALLBACK(remmina_rdp_event_on_button_release), gp);
+				gtk_widget_add_controller(other_monitor_drawing_area, GTK_EVENT_CONTROLLER(gesture));
+
+				GtkEventControllerScroll* scroll_controller = (GtkEventControllerScroll*)gtk_event_controller_scroll_new(GTK_EVENT_CONTROLLER_SCROLL_BOTH_AXES);
+				gtk_widget_add_controller(other_monitor_drawing_area, GTK_EVENT_CONTROLLER(scroll_controller));
+				g_signal_connect(scroll_controller, "scroll", G_CALLBACK(remmina_rdp_event_on_scroll), gp);
+
+				GtkEventControllerKey* key_controller = (GtkEventControllerKey*)gtk_event_controller_key_new();
+				gtk_widget_add_controller(other_monitor_drawing_area, GTK_EVENT_CONTROLLER(key_controller));
+				g_signal_connect(key_controller, "key-pressed", G_CALLBACK(remmina_rdp_event_on_key_press), gp);
+				g_signal_connect(key_controller, "key-released", G_CALLBACK(remmina_rdp_event_on_key_release), gp);
+
+				GtkEventControllerFocus* focus_controller = (GtkEventControllerFocus*)gtk_event_controller_focus_new();
+				gtk_widget_add_controller(other_monitor_drawing_area, GTK_EVENT_CONTROLLER(focus_controller));
+				g_signal_connect(focus_controller, "enter", G_CALLBACK(remmina_rdp_event_on_focus_in), gp);
+			}
+
+			// gtk_widget_add_events(other_monitor_drawing_area, GDK_POINTER_MOTION_MASK
+			//       | GDK_BUTTON_PRESS_MASK | GDK_BUTTON_RELEASE_MASK
+			//       | GDK_KEY_PRESS_MASK | GDK_KEY_RELEASE_MASK
+			//       | GDK_SCROLL_MASK | GDK_FOCUS_CHANGE_MASK);
+			// gtk_widget_set_can_focus(other_monitor_drawing_area, TRUE);
+			// gtk_widget_set_sensitive(other_monitor_drawing_area, TRUE);
+			// gtk_widget_set_app_paintable(other_monitor_drawing_area, TRUE);
+			gtk_widget_grab_focus(other_monitor_drawing_area);
+			gtk_widget_set_visible(other_monitor_drawing_area, TRUE);
+		} else {
+			// this monitor is for main, so get it's origin
+			remmina_plugin_service->plugin_multimon_monitor_info(gp, i, NULL, &rfi->main_x, &rfi->main_y, NULL, NULL, NULL, NULL);
+		}
+	}
+}
+
 void remmina_rdp_event_free_event(RemminaPluginRdpUiObject *obj)
 {
 	TRACE_CALL(__func__);
@@ -1295,7 +1468,7 @@ void remmina_rdp_event_update_scale(RemminaProtocolWidget *gp)
 	width = remmina_plugin_service->protocol_plugin_get_width(gp);
 	height = remmina_plugin_service->protocol_plugin_get_height(gp);
 
-	gdi = ((rdpContext *)rfi)->gdi;
+	gdi = rfi->clientContext.context.gdi;
 
 	rfi->scale = remmina_plugin_service->remmina_protocol_widget_get_current_scale_mode(gp);
 
@@ -1344,6 +1517,11 @@ static void remmina_rdp_event_connected(RemminaProtocolWidget *gp, RemminaPlugin
 	gtk_widget_queue_draw(rfi->drawing_area);
 
 	remmina_rdp_event_update_scale(gp);
+
+	RemminaFile *remminafile = remmina_plugin_service->protocol_plugin_get_file(gp);
+	if (remmina_plugin_service->file_get_int(remminafile, "multimon", FALSE)) {
+		remmina_events_multimonitor(gp);
+	}
 
 	remmina_plugin_service->protocol_plugin_signal_connection_opened(gp);
 	const gchar *host = freerdp_settings_get_string (rfi->clientContext.context.settings, FreeRDP_ServerHostname);
@@ -1422,18 +1600,52 @@ static void remmina_rdp_event_cursor(RemminaProtocolWidget *gp, RemminaPluginRdp
 		break;
 
 	case REMMINA_RDP_POINTER_SET:
-		gtk_widget_set_cursor((rfi->drawing_area), ui->cursor.pointer->cursor);
+		if (rfi->drawing_area) {
+			gtk_widget_set_cursor(rfi->drawing_area, ui->cursor.pointer->cursor);
+		}
+		{
+			gint n_monitors = remmina_plugin_service->plugin_multimon_monitor_count(gp);
+			for (gint i = 0; i < n_monitors; i++) {
+				GtkWidget* monitor_da = remmina_plugin_service->plugin_multimon_monitor_drawing_area(gp, i);
+				if (monitor_da) {
+					gtk_widget_set_cursor(monitor_da, ui->cursor.pointer->cursor);
+				}
+			}
+		}
 		ui->retval = 1;
 		break;
 
 	case REMMINA_RDP_POINTER_NULL:
-		gtk_widget_set_cursor((rfi->drawing_area),
-				      gdk_cursor_new_from_name("none", NULL));
+		{
+			GdkCursor* cursor = gdk_cursor_new_from_name("none", NULL);
+			if (rfi->drawing_area) {
+				gtk_widget_set_cursor(rfi->drawing_area, cursor);
+			}
+			gint n_monitors = remmina_plugin_service->plugin_multimon_monitor_count(gp);
+			for (gint i = 0; i < n_monitors; i++) {
+				GtkWidget* monitor_da = remmina_plugin_service->plugin_multimon_monitor_drawing_area(gp, i);
+				if (monitor_da) {
+					gtk_widget_set_cursor(monitor_da, cursor);
+				}
+			}
+			g_object_unref(cursor);
+		}
 		ui->retval = 1;
 		break;
 
 	case REMMINA_RDP_POINTER_DEFAULT:
-		gtk_widget_set_cursor((rfi->drawing_area), NULL);
+		if (rfi->drawing_area) {
+			gtk_widget_set_cursor(rfi->drawing_area, NULL);
+		}
+		{
+			gint n_monitors = remmina_plugin_service->plugin_multimon_monitor_count(gp);
+			for (gint i = 0; i < n_monitors; i++) {
+				GtkWidget* monitor_da = remmina_plugin_service->plugin_multimon_monitor_drawing_area(gp, i);
+				if (monitor_da) {
+					gtk_widget_set_cursor(monitor_da, NULL);
+				}
+			}
+		}
 		ui->retval = 1;
 		break;
 	}

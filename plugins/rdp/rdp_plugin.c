@@ -47,8 +47,11 @@
 #include "rdp_cliprdr.h"
 #include "rdp_monitor.h"
 #include "rdp_channels.h"
+#include "rdp_web_auth.h"
+#ifdef WITH_SSO_MIB
+#include "rdp_sso_mib.h"
+#endif
 
-#include <errno.h>
 #include <pthread.h>
 #include <time.h>
 #include <sys/time.h>
@@ -82,6 +85,9 @@
 
 #include <unistd.h>
 #include <string.h>
+#ifdef HAVE_MALLOC_TRIM
+#include <malloc.h>
+#endif
 
 // #ifdef GDK_WINDOWING_X11
 // #include <X11/Xlib.h>
@@ -104,6 +110,7 @@
 #define REMMINA_RDP_FEATURE_DYNRESUPDATE         5
 #define REMMINA_RDP_FEATURE_MULTIMON             6
 #define REMMINA_RDP_FEATURE_VIEWONLY             7
+#define REMMINA_RDP_FEATURE_INVERT_SCROLL        8
 
 #define REMMINA_CONNECTION_TYPE_NONE             0
 
@@ -270,7 +277,7 @@ static BOOL rf_process_event_queue(RemminaProtocolWidget *gp)
 		time(&(rfi->last_time_idle_keypress));
 		switch (event->type) {
 		case REMMINA_RDP_EVENT_TYPE_SCANCODE:
-			
+
 			if (event->key_event.extended1){
 				flags = KBD_FLAGS_EXTENDED1;
 			}
@@ -302,7 +309,7 @@ static BOOL rf_process_event_queue(RemminaProtocolWidget *gp)
 			if(rfi->clipboard.context != NULL){
 				rfi->clipboard.context->ClientFormatList(rfi->clipboard.context, event->clipboard_formatlist.pFormatList);
 			}
-			
+
 			free(event->clipboard_formatlist.pFormatList);
 			break;
 
@@ -334,15 +341,20 @@ static BOOL rf_process_event_queue(RemminaProtocolWidget *gp)
 				freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_UseMultimon, TRUE);
 				if (remmina_plugin_service->file_get_int(remminafile, "force_multimon", FALSE)) {
 					freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_ForceMultimon, TRUE);
-				}	
+				}
 				freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_Fullscreen, TRUE);
 				/* got some crashes with g_malloc0, to be investigated */
 				dcml = calloc(freerdp_settings_get_uint32(rfi->clientContext.context.settings, FreeRDP_MonitorCount), sizeof(DISPLAY_CONTROL_MONITOR_LAYOUT));
 				REMMINA_PLUGIN_DEBUG("REMMINA_RDP_EVENT_TYPE_SEND_MONITOR_LAYOUT:");
-				if (!dcml)
+				if (!dcml) {
 					break;
+				}
 
 				const rdpMonitor *base = freerdp_settings_get_pointer(rfi->clientContext.context.settings, FreeRDP_MonitorDefArray);
+				if (!base) {
+					free(dcml);
+					break;
+				}
 				for (gint i = 0; i < freerdp_settings_get_uint32(rfi->clientContext.context.settings, FreeRDP_MonitorCount); ++i) {
 					const rdpMonitor *current = &base[i];
 					REMMINA_PLUGIN_DEBUG("Sending display layout for monitor n° %d", i);
@@ -360,16 +372,17 @@ static BOOL rf_process_event_queue(RemminaProtocolWidget *gp)
 					REMMINA_PLUGIN_DEBUG("Monitor %d physical width: %d", i, dcml[i].PhysicalWidth);
 					dcml[i].PhysicalHeight = current->attributes.physicalHeight;
 					REMMINA_PLUGIN_DEBUG("Monitor %d physical height: %d", i, dcml[i].PhysicalHeight);
-					if (current->attributes.orientation)
+					if (current->attributes.orientation) {
 						dcml[i].Orientation = current->attributes.orientation;
-					else
+					} else {
 						dcml[i].Orientation = event->monitor_layout.desktopOrientation;
+					}
 					REMMINA_PLUGIN_DEBUG("Monitor %d orientation: %d", i, dcml[i].Orientation);
 					dcml[i].DesktopScaleFactor = event->monitor_layout.desktopScaleFactor;
 					dcml[i].DeviceScaleFactor = event->monitor_layout.deviceScaleFactor;
 				}
 				rfi->dispcontext->SendMonitorLayout(rfi->dispcontext, freerdp_settings_get_uint32(rfi->clientContext.context.settings, FreeRDP_MonitorCount), dcml);
-				g_free(dcml);
+				free(dcml);
 			} else {
 				dcml = g_malloc0(sizeof(DISPLAY_CONTROL_MONITOR_LAYOUT));
 				if (dcml) {
@@ -380,7 +393,7 @@ static BOOL rf_process_event_queue(RemminaProtocolWidget *gp)
 					dcml->DesktopScaleFactor = event->monitor_layout.desktopScaleFactor;
 					dcml->DeviceScaleFactor = event->monitor_layout.deviceScaleFactor;
 					rfi->dispcontext->SendMonitorLayout(rfi->dispcontext, 1, dcml);
-					g_free(dcml); \
+					g_free(dcml);
 				}
 			}
 			break;
@@ -465,7 +478,15 @@ static BOOL rf_auto_reconnect(rfContext *rfi)
 	gint maxattempts;
 
 	RemminaProtocolWidget *gp = rfi->protocol_widget;
+	if (!gp) {
+		rfi->is_reconnecting = FALSE;
+		return FALSE;
+	}
 	RemminaFile *remminafile = remmina_plugin_service->protocol_plugin_get_file(gp);
+	if (!remminafile) {
+		rfi->is_reconnecting = FALSE;
+		return FALSE;
+	}
 
 	rfi->is_reconnecting = TRUE;
 	rfi->stop_reconnecting_requested = FALSE;
@@ -732,6 +753,24 @@ static BOOL rf_keyboard_set_ime_status(rdpContext *context, UINT16 imeId, UINT32
 	return TRUE;
 }
 
+#if FREERDP_CHECK_VERSION(3, 25, 0)
+static void remmina_rdp_OnUserNotificationEventHandler(void *context,
+                                                        const UserNotificationEventArgs *e)
+{
+	rfContext *rfi = (rfContext *)context;
+	RemminaProtocolWidget *gp;
+
+	if (!rfi || !e || !e->message)
+		return;
+
+	gp = rfi->protocol_widget;
+	if (!gp)
+		return;
+
+	remmina_plugin_service->protocol_widget_panel_accept(gp, e->message);
+}
+#endif
+
 static BOOL remmina_rdp_pre_connect(freerdp *instance)
 {
 	TRACE_CALL(__func__);
@@ -750,6 +789,10 @@ static BOOL remmina_rdp_pre_connect(freerdp *instance)
 					 remmina_rdp_OnChannelConnectedEventHandler);
 	PubSub_SubscribeChannelDisconnected(instance->context->pubSub,
 						remmina_rdp_OnChannelDisconnectedEventHandler);
+#if FREERDP_CHECK_VERSION(3, 25, 0)
+	PubSub_SubscribeUserNotification(instance->context->pubSub,
+					 remmina_rdp_OnUserNotificationEventHandler);
+#endif
 
 	if (!freerdp_client_load_addins(channels, settings))
 		return FALSE;
@@ -987,7 +1030,9 @@ static BOOL remmina_rdp_authenticate_ex(freerdp* instance, char** username, char
                                 char** domain, rdp_auth_reason reason)
 {
 	TRACE_CALL(__func__);
-	gchar *s_username = NULL, *s_password = NULL, *s_domain = NULL;
+	const gchar *s_username = NULL;
+	const gchar *s_password = NULL;
+	const gchar *s_domain = NULL;
 	const gchar* key_user = NULL;
 	const gchar* key_domain = NULL;
 	const gchar* key_password = NULL;
@@ -998,7 +1043,7 @@ static BOOL remmina_rdp_authenticate_ex(freerdp* instance, char** username, char
 	gboolean save;
 	gboolean disablepasswordstoring;
 	RemminaFile *remminafile;
-	RemminaMessagePanelFlags flags = REMMINA_MESSAGE_PANEL_FLAG_SAVEPASSWORD | REMMINA_MESSAGE_PANEL_FLAG_USERNAME | REMMINA_MESSAGE_PANEL_FLAG_DOMAIN;
+	RemminaMessagePanelFlags flags =  REMMINA_MESSAGE_PANEL_FLAG_USERNAME | REMMINA_MESSAGE_PANEL_FLAG_DOMAIN;
 
 	rfi = (rfContext *)instance->context;
 	gp = rfi->protocol_widget;
@@ -1012,6 +1057,9 @@ static BOOL remmina_rdp_authenticate_ex(freerdp* instance, char** username, char
 		case AUTH_NLA:
 		case AUTH_TLS:
 		case AUTH_RDP:
+#if FREERDP_CHECK_VERSION(3, 18, 0)
+		case AUTH_RDSTLS:
+#endif
 			if ((*username) && (*password)){
 				return true;
 			}
@@ -1040,6 +1088,16 @@ static BOOL remmina_rdp_authenticate_ex(freerdp* instance, char** username, char
 			cfg_key_password = FreeRDP_Password;
 			flags = 0;
 			break;
+#if FREERDP_CHECK_VERSION(3, 25, 0)
+		case AUTH_FIDO_PIN:
+			if ((*password))
+				return TRUE;
+			key_title = _("Enter FIDO2 authenticator PIN");
+			key_password = "password";
+			cfg_key_password = FreeRDP_Password;
+			flags = 0;
+			break;
+#endif
 		default:
 			// TODO: Display an error dialog informing the user that the remote requires some mechanism FreeRDP or Remmina currently do not support
 			g_fprintf(stderr, "[authentication] unsupported type %d, access denied", reason);
@@ -1064,50 +1122,63 @@ static BOOL remmina_rdp_authenticate_ex(freerdp* instance, char** username, char
 								s_password,
 								s_domain,
 								NULL);
+	BOOL rc = FALSE;
 	if (ret == GTK_RESPONSE_OK) {
 		if (cfg_key_user != FreeRDP_STRING_UNUSED)
 		{
-			s_username = remmina_plugin_service->protocol_plugin_init_get_username(gp);
+			gchar* s_username = remmina_plugin_service->protocol_plugin_init_get_username(gp);
 			if (s_username)
 				freerdp_settings_set_string(rfi->clientContext.context.settings, cfg_key_user, s_username);
 			remmina_plugin_service->file_set_string(remminafile, key_user, s_username);
+			if (username)
+				*username = s_username;
+			else
+				g_free(s_username);
 		}
 
+		gchar* s_pwd_copy = NULL;
+		if (s_password)
+			s_pwd_copy= strdup(s_password);
 		if (cfg_key_password != FreeRDP_STRING_UNUSED)
 		{
-			s_password = remmina_plugin_service->protocol_plugin_init_get_password(gp);
-			if (s_password)
-				freerdp_settings_set_string(rfi->clientContext.context.settings, cfg_key_password, s_password);
+			g_free(s_pwd_copy);
+			s_pwd_copy = remmina_plugin_service->protocol_plugin_init_get_password(gp);
+			if (s_pwd_copy)
+				freerdp_settings_set_string(rfi->clientContext.context.settings, cfg_key_password, s_pwd_copy);
 		}
 
 		if (cfg_key_domain != FreeRDP_STRING_UNUSED) {
-			s_domain = remmina_plugin_service->protocol_plugin_init_get_domain(gp);
+			gchar* s_domain = remmina_plugin_service->protocol_plugin_init_get_domain(gp);
 			if (s_domain)
 				freerdp_settings_set_string(rfi->clientContext.context.settings, cfg_key_domain, s_domain);
 			remmina_plugin_service->file_set_string(remminafile, key_domain, s_domain);
+			if (domain)
+				*domain = s_domain;
+			else
+				g_free(s_domain);
 		}
 
 		save = remmina_plugin_service->protocol_plugin_init_get_savepassword(gp);
-		if (save) {
-			// User has requested to save credentials. We put the password
-			// into remminafile->settings. It will be saved later, on successful connection, by
-			// rcw.c
-			remmina_plugin_service->file_set_string(remminafile, key_password, s_password);
-		} else {
-			remmina_plugin_service->file_set_string(remminafile, key_password, NULL);
+		if (key_password) {
+			if (save) {
+				// User has requested to save credentials. We put the password
+				// into remminafile->settings. It will be saved later, on successful connection, by
+				// rcw.c
+				remmina_plugin_service->file_set_string(remminafile, key_password, s_pwd_copy);
+			} else {
+				remmina_plugin_service->file_set_string(remminafile, key_password, NULL);
+			}
 		}
 
+		if (password)
+			*password = s_pwd_copy;
+		else
+			g_free(s_pwd_copy);
 
-		if (s_username) g_free(s_username);
-		if (s_password) g_free(s_password);
-		if (s_domain) g_free(s_domain);
-
-		return TRUE;
-	} else {
-		return FALSE;
+		rc = TRUE;
 	}
 
-	return TRUE;
+	return rc;
 }
 
 static BOOL remmina_rdp_choose_smartcard(freerdp* instance, SmartcardCertInfo** cert_list, DWORD count,
@@ -1118,13 +1189,6 @@ static BOOL remmina_rdp_choose_smartcard(freerdp* instance, SmartcardCertInfo** 
 	return client_cli_choose_smartcard(instance, cert_list, count, choice, gateway);
 }
 
-static BOOL remmina_rdp_get_access_token(freerdp* instance, AccessTokenType tokenType, char** token,
-                                    size_t count, ...)
-{
-	// TODO: Open a (currently hard coded) URL, authenticate in a webview/browser, return the access token.
-	// See client_cli_get_access_token or sdl_webview_get_access_token for implementations
-	return client_cli_get_access_token(instance, tokenType, token, count);
-}
 
 static BOOL remmina_rdp_present_gateway_message(freerdp* instance, UINT32 type, BOOL isDisplayMandatory,
                                            BOOL isConsentMandatory, size_t length,
@@ -1165,6 +1229,13 @@ static SSIZE_T remmina_rdp_retry_dialog(freerdp* instance, const char* what, siz
 static void remmina_rdp_post_final_disconnect(freerdp* instance)
 {
 	// Clean up resources allocated in PreConnect
+#ifdef WITH_SSO_MIB
+	rfContext *rfi = (rfContext *)instance->context;
+	if (rfi) {
+		remmina_sso_mib_free(rfi->sso_mib);
+		rfi->sso_mib = NULL;
+	}
+#endif
 }
 #endif
 
@@ -1249,7 +1320,10 @@ static void remmina_rdp_post_disconnect(freerdp *instance)
 	/* The remaining cleanup will be continued on main thread by complete_cleanup_on_main_thread() */
 
 	// With FreeRDP3 only resources allocated in PostConnect and later are cleaned up here.
-
+#if FREERDP_CHECK_VERSION(3, 11, 0)
+	freerdp_keyboard_remap_free(rfi->remap_table);
+	rfi->remap_table = NULL;
+#endif
 }
 
 static void remmina_rdp_main_loop(RemminaProtocolWidget *gp)
@@ -1280,7 +1354,7 @@ static void remmina_rdp_main_loop(RemminaProtocolWidget *gp)
 		}
 		// press key(s) if we've been idle and option is selected
 		time(&cur_time);
-		time_diff_keypress = cur_time - rfi->last_time_idle_keypress;		
+		time_diff_keypress = cur_time - rfi->last_time_idle_keypress;
 		if (keypress_time > 0 && time_diff_keypress > keypress_time){
 			rfi->last_time_idle_keypress = cur_time;
 			remmina_rdp_idle_keypress(gp, &keypress_opts);
@@ -1461,22 +1535,53 @@ static int remmina_rdp_set_printers(void *user_data, unsigned flags, cups_dest_t
 	RemminaFile *remminafile = remmina_plugin_service->protocol_plugin_get_file(gp);
 	const gchar *s = remmina_plugin_service->file_get_string(remminafile, "printer_overrides");
 
-	RDPDR_PRINTER *printer;
-	printer = (RDPDR_PRINTER *)calloc(1, sizeof(RDPDR_PRINTER));
-
-#if FREERDP_VERSION_MAJOR >= 3
-	RDPDR_DEVICE *pdev;
-	pdev = &(printer->device);
-#else
-	RDPDR_PRINTER *pdev;
-	pdev = printer;
-#endif
-
-	pdev->Type = RDPDR_DTYP_PRINT;
-	REMMINA_PLUGIN_DEBUG("Printer Type: %d", pdev->Type);
-
 	freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_RedirectPrinters, TRUE);
 	freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_DeviceRedirection, TRUE);
+
+#if FREERDP_VERSION_MAJOR >= 3
+	gchar *d = NULL;
+	const char *args[4] = { 0 };
+	size_t count = 0;
+	args[count++] = dest->name;
+
+	REMMINA_PLUGIN_DEBUG("Destination: %s", dest->name);
+
+	if (s) {
+		d = remmina_rdp_find_prdriver(strdup(s), dest->name);
+		if (d) {
+			args[count++] = d;
+			REMMINA_PLUGIN_DEBUG("Printer DriverName set to: %s", d);
+		} else {
+		/**
+		 * When remmina_rdp_find_prdriver doesn't return a DriverName
+		 * it means that we don't want to share that printer
+		 *
+		 */
+		return 1;
+		}
+	}
+
+	RDPDR_DEVICE *printer = freerdp_device_new(RDPDR_DTYP_PRINT, count, args);
+	g_free(d);
+	if (!printer)
+		return 1;
+
+	REMMINA_PLUGIN_DEBUG("Printer Name: %s", printer->Name);
+	const RDPDR_PRINTER *p = (const RDPDR_PRINTER *)printer;
+	REMMINA_PLUGIN_DEBUG("Printer Driver: %s", p->DriverName);
+	if (!freerdp_device_collection_add(rfi->clientContext.context.settings, printer)) {
+		freerdp_device_free(printer);
+		return 1;
+	}
+
+#else
+	RDPDR_PRINTER *printer;
+	printer = (RDPDR_PRINTER *)calloc(1, sizeof(RDPDR_PRINTER));
+	RDPDR_PRINTER *pdev;
+	pdev = printer;
+	pdev->Type = RDPDR_DTYP_PRINT;
+
+	REMMINA_PLUGIN_DEBUG("Printer Type: %d", pdev->Type);
 
 	REMMINA_PLUGIN_DEBUG("Destination: %s", dest->name);
 	if (!(pdev->Name = _strdup(dest->name))) {
@@ -1515,6 +1620,7 @@ static int remmina_rdp_set_printers(void *user_data, unsigned flags, cups_dest_t
 		return 1;
 	}
 
+#endif
 	return 1;
 }
 #endif /* HAVE_CUPS */
@@ -1618,9 +1724,17 @@ static gchar *remmina_get_rdp_kbd_remap(const gchar *keymap)
 		return rdp_kbd_remap;
 	rdp_kbd_remap = g_malloc0(512);
 	display = XOpenDisplay(0);
+	if (!display) {
+		g_free(rdp_kbd_remap);
+		return NULL;
+	}
 	for (i = 0; table[i] > 0; i += 2) {
+#if !defined(WITHOUT_FREERDP_3x_DEPRECATED)
 		g_snprintf(keys, sizeof(keys), "0x%02x=0x%02x", freerdp_keyboard_get_rdp_scancode_from_x11_keycode(XKeysymToKeycode(display, table[i])),
 			freerdp_keyboard_get_rdp_scancode_from_x11_keycode(XKeysymToKeycode(display, table[i + 1])));
+#else
+#warning "TODO: freerdp_keyboard_get_rdp_scancode_from_x11_keycode not implemented!"
+#endif
 		if (i > 0)
 			g_strlcat(rdp_kbd_remap, ",", 512);
 		g_strlcat(rdp_kbd_remap, keys, 512);
@@ -1657,10 +1771,13 @@ static gboolean remmina_rdp_main(RemminaProtocolWidget *gp)
 
 	remminafile = remmina_plugin_service->protocol_plugin_get_file(gp);
 
+	gchar* ddir = remmina_plugin_service->file_get_user_datadir();
 	datapath = g_build_path("/",
-				remmina_plugin_service->file_get_user_datadir(),
+				ddir,
 				"RDP",
 				NULL);
+	g_free(ddir);
+
 	REMMINA_PLUGIN_DEBUG("RDP data path is %s", datapath);
 
 	if ((datapath != NULL) && (datapath[0] != '\0'))
@@ -1674,28 +1791,28 @@ static gboolean remmina_rdp_main(RemminaProtocolWidget *gp)
 			REMMINA_PLUGIN_DEBUG("Could not allocate assistance file structure");
 			return FALSE;
 		}
-		
-		if (remmina_plugin_service->file_get_string(remminafile, "assistance_file") == NULL || 
+
+		if (remmina_plugin_service->file_get_string(remminafile, "assistance_file") == NULL ||
 				remmina_plugin_service->file_get_string(remminafile, "assistance_pass") == NULL ){
 
 			REMMINA_PLUGIN_DEBUG("Assistance file and password are not set while assistance mode is on");
 			return FALSE;
 		}
 
-		status = freerdp_assistance_parse_file(file, 
-			remmina_plugin_service->file_get_string(remminafile, "assistance_file"), 
+		status = freerdp_assistance_parse_file(file,
+			remmina_plugin_service->file_get_string(remminafile, "assistance_file"),
 			remmina_plugin_service->file_get_string(remminafile, "assistance_pass"));
 
 		if (status < 0){
 			REMMINA_PLUGIN_DEBUG("Could not parse assistance file");
 			return FALSE;
 		}
-			
+
 
 		if (!freerdp_assistance_populate_settings_from_assistance_file(file, rfi->clientContext.context.settings)){
 			REMMINA_PLUGIN_DEBUG("Could not populate settings from assistance file");
 			return FALSE;
-		}		
+		}
 	}
 
 
@@ -1819,10 +1936,21 @@ static gboolean remmina_rdp_main(RemminaProtocolWidget *gp)
 	if (remmina_plugin_service->file_get_string(remminafile, "domain"))
 		freerdp_settings_set_string(rfi->clientContext.context.settings, FreeRDP_Domain, remmina_plugin_service->file_get_string(remminafile, "domain"));
 
-	s = remmina_plugin_service->file_get_string(remminafile, "password");
+	/* Smartcard logon: when smartcard logon is active and a PIN is stored in the
+	 * dedicated smartcard_pin field, use it as the password so the card
+	 * middleware receives the saved PIN instead of an empty string. Only
+	 * override when a non-empty PIN exists - otherwise keep the ordinary
+	 * password, so the passwordispin (PIN in the password field) and gateway
+	 * same-credentials paths are unaffected. */
+	s = remmina_plugin_service->file_get_string(remminafile, "smartcard_pin");
+	const gboolean sc_logon =
+	    remmina_plugin_service->file_get_int(remminafile, "smartcard-logon", FALSE) ||
+	    remmina_plugin_service->file_get_int(remminafile, "passwordispin", FALSE);
+	if (!sc_logon || !s || !s[0])
+		s = remmina_plugin_service->file_get_string(remminafile, "password");
 	if (s){
 		freerdp_settings_set_string(rfi->clientContext.context.settings, FreeRDP_Password, s);
-	} 
+	}
 	else {
 		i = remmina_plugin_service->file_get_int(remminafile, "allow_empty_pass", 0);
 		if (i){
@@ -1831,7 +1959,7 @@ static gboolean remmina_rdp_main(RemminaProtocolWidget *gp)
 		else{
 			freerdp_settings_set_string(rfi->clientContext.context.settings, FreeRDP_Password, s);
 		}
-		
+
 	}
 
 	freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_AutoLogonEnabled, TRUE);
@@ -1894,12 +2022,29 @@ static gboolean remmina_rdp_main(RemminaProtocolWidget *gp)
 		if (g_strcmp0(cs, "http") == 0) {
 			freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_GatewayRpcTransport, FALSE);
 			freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_GatewayHttpTransport, TRUE);
+#ifdef WITH_RDP_AUTH_AAD
+			freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_GatewayArmTransport, FALSE);
+#endif
 		} else if (g_strcmp0(cs, "rpc") == 0) {
 			freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_GatewayRpcTransport, TRUE);
 			freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_GatewayHttpTransport, FALSE);
+#ifdef WITH_RDP_AUTH_AAD
+			freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_GatewayHttpUseWebsockets, FALSE);
+			freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_GatewayArmTransport, FALSE);
+#endif
 		} else if (g_strcmp0(cs, "auto") == 0) {
 			freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_GatewayRpcTransport, TRUE);
 			freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_GatewayHttpTransport, TRUE);
+#ifdef WITH_RDP_AUTH_AAD
+			freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_GatewayArmTransport, FALSE);
+
+		} else if (g_strcmp0(cs, "arm") == 0) {
+			freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_GatewayRpcTransport, FALSE);
+			freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_GatewayHttpTransport, FALSE);
+			freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_GatewayHttpUseWebsockets, FALSE);
+			freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_GatewayArmTransport, TRUE);
+			freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_AadSecurity, TRUE);
+#endif
 		}
 		remmina_plugin_service->get_server_port(s, 443, &gateway_host, &gateway_port);
 		freerdp_settings_set_string(rfi->clientContext.context.settings, FreeRDP_GatewayHostname, gateway_host);
@@ -1964,6 +2109,10 @@ static gboolean remmina_rdp_main(RemminaProtocolWidget *gp)
 	if (remmina_plugin_service->file_get_string(remminafile, "loadbalanceinfo")) {
 		const gchar *tmp = strdup(remmina_plugin_service->file_get_string(remminafile, "loadbalanceinfo"));
 		freerdp_settings_set_pointer_len(rfi->clientContext.context.settings, FreeRDP_LoadBalanceInfo, tmp, strlen(tmp));
+	}
+
+	if (remmina_plugin_service->file_get_string(remminafile, "remoteapplicationprogram")) {
+		freerdp_settings_set_string(rfi->clientContext.context.settings, FreeRDP_RemoteApplicationProgram, remmina_plugin_service->file_get_string(remminafile, "remoteapplicationprogram"));
 	}
 
 	if (remmina_plugin_service->file_get_string(remminafile, "exec"))
@@ -2077,21 +2226,39 @@ static gboolean remmina_rdp_main(RemminaProtocolWidget *gp)
 		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_NlaSecurity, FALSE);
 		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_ExtSecurity, FALSE);
 		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_UseRdpSecurityLayer, TRUE);
+#ifdef WITH_RDP_AUTH_AAD
+		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_AadSecurity, FALSE);
+#endif
 	} else if (g_strcmp0(cs, "tls") == 0) {
 		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_RdpSecurity, FALSE);
 		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_TlsSecurity, TRUE);
 		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_NlaSecurity, FALSE);
 		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_ExtSecurity, FALSE);
+#ifdef WITH_RDP_AUTH_AAD
+		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_AadSecurity, FALSE);
+#endif
 	} else if (g_strcmp0(cs, "nla") == 0) {
 		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_RdpSecurity, FALSE);
 		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_TlsSecurity, FALSE);
 		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_NlaSecurity, TRUE);
 		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_ExtSecurity, FALSE);
+#ifdef WITH_RDP_AUTH_AAD
+		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_AadSecurity, FALSE);
+#endif
 	} else if (g_strcmp0(cs, "ext") == 0) {
 		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_RdpSecurity, FALSE);
 		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_TlsSecurity, FALSE);
 		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_NlaSecurity, FALSE);
 		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_ExtSecurity, TRUE);
+#ifdef WITH_RDP_AUTH_AAD
+		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_AadSecurity, FALSE);
+	} else if (g_strcmp0(cs, "aad") == 0) {
+		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_RdpSecurity, FALSE);
+		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_TlsSecurity, FALSE);
+		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_NlaSecurity, FALSE);
+		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_ExtSecurity, FALSE);
+		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_AadSecurity, TRUE);
+#endif
 	} else {
 		/* This is "-nego" switch of xfreerdp */
 		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_NegotiateSecurityLayer, TRUE);
@@ -2205,9 +2372,8 @@ static gboolean remmina_rdp_main(RemminaProtocolWidget *gp)
 	cs = remmina_plugin_service->file_get_string(remminafile, "freerdp_log_level");
 	if (cs != NULL && cs[0] != '\0')
 		REMMINA_PLUGIN_DEBUG("Log level set to to %s", cs);
-	else{
-		cs = g_strdup("INFO");
-	}
+	else
+		cs = "INFO";
 	wLog *root = WLog_GetRoot();
 	WLog_SetStringLogLevel(root, cs);
 	
@@ -2345,74 +2511,16 @@ static gboolean remmina_rdp_main(RemminaProtocolWidget *gp)
 #endif /* HAVE_CUPS */
 	}
 
-	if (remmina_plugin_service->file_get_int(remminafile, "span", FALSE)) {
-		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_SpanMonitors, TRUE);
-		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_UseMultimon, TRUE);
-		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_Fullscreen, TRUE);
-		remmina_plugin_service->file_set_int(remminafile, "multimon", 1);
-	}
-
 	if (remmina_plugin_service->file_get_int(remminafile, "multimon", FALSE)) {
 		guint32 maxwidth = 0;
 		guint32 maxheight = 0;
-		gchar *monitorids;
-		guint32 i;
-		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_UseMultimon, TRUE);
-		if (remmina_plugin_service->file_get_int(remminafile, "force_multimon", FALSE)) {
-			freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_ForceMultimon, TRUE);
-		}	
-		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_Fullscreen, TRUE);
 
-		gchar *monitorids_string = g_strdup(remmina_plugin_service->file_get_string(remminafile, "monitorids"));
-		/* Otherwise we get all the attached monitors
-		 * monitorids may contains desktop orientation values.
-		 * But before we check if there are orientation attributes
-		 */
-		if (monitorids_string != NULL && monitorids_string[0] != '\0') {
-			if (g_strstr_len(monitorids_string, -1, ",") != NULL) {
-				if (g_strstr_len(monitorids_string, -1, ":") != NULL) {
-					rdpMonitor *base = (rdpMonitor *)freerdp_settings_get_pointer(rfi->clientContext.context.settings, FreeRDP_MonitorDefArray);
-					/* We have an ID and an orientation degree */
-					gchar **temp_items;
-					gchar **rot_items;
-					temp_items = g_strsplit(monitorids_string, ",", -1);
-					for (i = 0; i < g_strv_length(temp_items); i++) {
-						rot_items = g_strsplit(temp_items[i], ":", -1);
-						rdpMonitor *current = &base[atoi(rot_items[0])];
-						if (i == 0)
-							monitorids = g_strdup(rot_items[0]);
-						else
-							monitorids = g_strdup_printf("%s,%s", monitorids, rot_items[0]);
-						current->attributes.orientation = atoi(rot_items[1]);
-						REMMINA_PLUGIN_DEBUG("Monitor n %d orientation: %d", i, current->attributes.orientation);
-					}
-				} else {
-					monitorids = g_strdup(monitorids_string);
-				}
-			} else {
-				monitorids = g_strdup(monitorids_string);
-			}
-		} else {
-			monitorids = g_strdup(monitorids_string);
-		}
-		g_free(monitorids_string);
-		remmina_rdp_monitor_get(rfi, &monitorids, &maxwidth, &maxheight);
-		if (monitorids != NULL && monitorids[0] != '\0') {
-			UINT32 *base = (UINT32 *)freerdp_settings_get_pointer(rfi->clientContext.context.settings, FreeRDP_MonitorIds);
-			gchar **items;
-			items = g_strsplit(monitorids, ",", -1);
-			freerdp_settings_set_uint32(rfi->clientContext.context.settings, FreeRDP_NumMonitorIds, g_strv_length(items));
-			REMMINA_PLUGIN_DEBUG("NumMonitorIds: %d", freerdp_settings_get_uint32(rfi->clientContext.context.settings, FreeRDP_NumMonitorIds));
-			for (i = 0; i < g_strv_length(items); i++) {
-				if (base != NULL){
-					UINT32 *current = &base[i];
-					*current = atoi(items[i]);
-					REMMINA_PLUGIN_DEBUG("Added monitor with ID %" PRIu32, *current);
-				}
-			}
-			g_free(monitorids);
-			g_strfreev(items);
-		}
+		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_SpanMonitors, FALSE);
+		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_UseMultimon, TRUE);
+		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_Fullscreen, TRUE);
+		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_ForceMultimon, TRUE);
+
+		remmina_rdp_monitor_define(rfi, &maxwidth, &maxheight);
 		if (maxwidth && maxheight && remmina_plugin_service->file_get_int(remminafile, "multimon", FALSE)) {
 			REMMINA_PLUGIN_DEBUG("Setting DesktopWidth and DesktopHeight to: %dx%d", maxwidth, maxheight);
 			freerdp_settings_set_uint32(rfi->clientContext.context.settings, FreeRDP_DesktopWidth, maxwidth);
@@ -2426,29 +2534,37 @@ static gboolean remmina_rdp_main(RemminaProtocolWidget *gp)
 	}
 
 	const gchar *sn = remmina_plugin_service->file_get_string(remminafile, "smartcardname");
-	if (remmina_plugin_service->file_get_int(remminafile, "sharesmartcard", FALSE) ||
-			(sn != NULL && sn[0] != '\0')) {
+	if (remmina_plugin_service->file_get_int(remminafile, "sharesmartcard", FALSE) || (sn != NULL && sn[0] != '\0')) {
+#if FREERDP_VERSION_MAJOR >= 3
+		CLPARAM *args[2];
+		size_t acount = 1;
+
+		/* Use the same helper as drive/printer sharing. calloc(sizeof(RDPDR_SMARTCARD))
+		 * is too small for FreeRDP 3's RDPDR_DEVICE_EX; clone then SIGSEGVs (#3572). */
+		args[0] = "smartcard";
+		if (sn != NULL && sn[0] != '\0') {
+			args[1] = (CLPARAM *)sn;
+			acount = 2;
+		}
+		if (!freerdp_client_add_device_channel(rfi->clientContext.context.settings, acount, args))
+			REMMINA_PLUGIN_DEBUG("freerdp_client_add_device_channel(smartcard) failed");
+#else
 		RDPDR_SMARTCARD *smartcard;
 		smartcard = (RDPDR_SMARTCARD *)calloc(1, sizeof(RDPDR_SMARTCARD));
-
-#if FREERDP_VERSION_MAJOR >= 3
-		RDPDR_DEVICE *sdev;
-		sdev = &(smartcard->device);
-#else
 		RDPDR_SMARTCARD *sdev;
 		sdev = smartcard;
-#endif
 
 		sdev->Type = RDPDR_DTYP_SMARTCARD;
-
-		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_DeviceRedirection, TRUE);
 
 		if (sn != NULL && sn[0] != '\0')
 			sdev->Name = _strdup(sn);
 
-		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_RedirectSmartCards, TRUE);
-
 		freerdp_device_collection_add(rfi->clientContext.context.settings, (RDPDR_DEVICE *)smartcard);
+
+#endif
+
+		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_DeviceRedirection, TRUE);
+		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_RedirectSmartCards, TRUE);
 	}
 
 	if (remmina_plugin_service->file_get_int(remminafile, "passwordispin", FALSE))
@@ -2456,22 +2572,40 @@ static gboolean remmina_rdp_main(RemminaProtocolWidget *gp)
 		 * doesn’t know anything about info on smart card */
 		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_PasswordIsSmartcardPin, TRUE);
 
-	/* /serial[:<name>[,<path>[,<driver>[,permissive]]]] */
-	if (remmina_plugin_service->file_get_int(remminafile, "shareserial", FALSE)) {
-		RDPDR_SERIAL *serial;
-		serial = (RDPDR_SERIAL *)calloc(1, sizeof(RDPDR_SERIAL));
-
-#if FREERDP_VERSION_MAJOR >= 3
-		RDPDR_DEVICE *sdev;
-		sdev = &(serial->device);
-#else
-		RDPDR_SERIAL *sdev;
-		sdev = serial;
+#if FREERDP_CHECK_VERSION(3, 25, 0)
+	if (remmina_plugin_service->file_get_int(remminafile, "sharewebauthn", FALSE))
+		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_RedirectWebAuthN, TRUE);
 #endif
 
-		sdev->Type = RDPDR_DTYP_SERIAL;
+	/* /serial[:<name>[,<path>[,<driver>[,permissive]]]] */
+	if (remmina_plugin_service->file_get_int(remminafile, "shareserial", FALSE)) {
+#if FREERDP_VERSION_MAJOR >= 3
+		const char *args[4] = { 0 };
+		size_t count = 0;
 
-		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_DeviceRedirection, TRUE);
+		const gchar *sn = remmina_plugin_service->file_get_string(remminafile, "serialname");
+		if (sn != NULL && sn[0] != '\0')
+			args[count++] = sn;
+
+		const gchar *sd = remmina_plugin_service->file_get_string(remminafile, "serialdriver");
+		if (sd != NULL && sd[0] != '\0')
+			args[count++] = sd;
+
+		const gchar *sp = remmina_plugin_service->file_get_string(remminafile, "serialpath");
+		if (sp != NULL && sp[0] != '\0')
+			args[count++] = sp;
+
+		if (remmina_plugin_service->file_get_int(remminafile, "serialpermissive", FALSE))
+			args[count++] = "permissive";
+
+		RDPDR_DEVICE *serial = freerdp_device_new(RDPDR_DTYP_SERIAL, count, args);
+		freerdp_device_collection_add(rfi->clientContext.context.settings, (RDPDR_DEVICE *)serial);
+#else
+		RDPDR_SERIAL *serial;
+		serial = (RDPDR_SERIAL *)calloc(1, sizeof(RDPDR_SERIAL));
+		RDPDR_SERIAL *sdev;
+		sdev = serial;
+		sdev->Type = RDPDR_DTYP_SERIAL;
 
 		const gchar *sn = remmina_plugin_service->file_get_string(remminafile, "serialname");
 		if (sn != NULL && sn[0] != '\0')
@@ -2487,23 +2621,35 @@ static gboolean remmina_rdp_main(RemminaProtocolWidget *gp)
 
 		if (remmina_plugin_service->file_get_int(remminafile, "serialpermissive", FALSE))
 			serial->Permissive = _strdup("permissive");
-
-		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_RedirectSerialPorts, TRUE);
-
 		freerdp_device_collection_add(rfi->clientContext.context.settings, (RDPDR_DEVICE *)serial);
+#endif
+		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_DeviceRedirection, TRUE);
+		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_RedirectSerialPorts, TRUE);
 	}
 
 	if (remmina_plugin_service->file_get_int(remminafile, "shareparallel", FALSE)) {
+#if FREERDP_VERSION_MAJOR >= 3
+		const gchar *pn = remmina_plugin_service->file_get_string(remminafile, "parallelname");
+		const gchar *dp = remmina_plugin_service->file_get_string(remminafile, "parallelpath");
+		const char *args[2] = { 0 };
+		size_t count = 0;
+		if (pn != NULL && pn[0] != '\0')
+			args[count++] = pn;
+		if (dp != NULL && dp[0] != '\0')
+			args[count++] = dp;
+
+		RDPDR_DEVICE *parallel = freerdp_device_new(RDPDR_DTYP_PARALLEL, count, args);
+
+		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_DeviceRedirection, TRUE);
+
+		freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_RedirectParallelPorts, TRUE);
+
+		freerdp_device_collection_add(rfi->clientContext.context.settings, parallel);
+#else
 		RDPDR_PARALLEL *parallel;
 		parallel = (RDPDR_PARALLEL *)calloc(1, sizeof(RDPDR_PARALLEL));
-
-#if FREERDP_VERSION_MAJOR >= 3
-		RDPDR_DEVICE *pdev;
-		pdev = &(parallel->device);
-#else
 		RDPDR_PARALLEL *pdev;
 		pdev = parallel;
-#endif
 
 		pdev->Type = RDPDR_DTYP_PARALLEL;
 
@@ -2519,6 +2665,7 @@ static gboolean remmina_rdp_main(RemminaProtocolWidget *gp)
 			parallel->Path = _strdup(dp);
 
 		freerdp_device_collection_add(rfi->clientContext.context.settings, (RDPDR_DEVICE *)parallel);
+#endif
 	}
 
 	/**
@@ -2690,18 +2837,18 @@ static void rfi_uninit(rfContext *rfi)
 
 	instance = rfi->clientContext.context.instance;
 
-	if (rfi->remmina_plugin_thread) {
-		rfi->thread_cancelled = TRUE;   // Avoid all rf_queue function to run
-		pthread_cancel(rfi->remmina_plugin_thread);
-		if (rfi->remmina_plugin_thread)
-			pthread_join(rfi->remmina_plugin_thread, NULL);
-	}
-
 	if (instance) {
 		if (rfi->connected) {
 			freerdp_abort_connect_context(&rfi->clientContext.context);
 			rfi->connected = false;
 		}
+	}
+
+	if (rfi->remmina_plugin_thread) {
+		rfi->thread_cancelled = TRUE;   // Avoid all rf_queue function to run
+		pthread_cancel(rfi->remmina_plugin_thread);
+		if (rfi->remmina_plugin_thread)
+			pthread_join(rfi->remmina_plugin_thread, NULL);
 	}
 
 	if (instance) {
@@ -2742,8 +2889,18 @@ static gboolean complete_cleanup_on_main_thread(gpointer data)
 
 	/* Notify the RemminaProtocolWidget that we closed our connection, and the GUI interface
 	 * can be removed */
-	if (!orphaned)
+	if (!orphaned) {
 		remmina_plugin_service->protocol_plugin_signal_connection_closed(gp);
+	}
+
+	if (gp) {
+		g_object_unref(gp);
+	}
+
+#ifdef HAVE_MALLOC_TRIM
+	/* there is a large amount in glibc arenas; won't be freed for OS otherwise */
+	malloc_trim(0);
+#endif
 
 	return G_SOURCE_REMOVE;
 }
@@ -2755,7 +2912,7 @@ static gpointer remmina_rdp_main_thread(gpointer data)
 	rfContext *rfi;
 
 	pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL);
-	CANCEL_ASYNC
+	CANCEL_DEFER
 
 		gp = (RemminaProtocolWidget *)data;
 
@@ -2824,7 +2981,7 @@ static void remmina_rdp_init(RemminaProtocolWidget *gp)
 		freerdp_settings_set_string(rfi->clientContext.context.settings, FreeRDP_AuthenticationPackageList, auth_list);
 	}
 	g_free(auth_list);
-	
+
 #endif
 	remmina_rdp_event_init(gp);
 }
@@ -2843,11 +3000,13 @@ static gboolean remmina_rdp_open_connection(RemminaProtocolWidget *gp)
 	remminafile = remmina_plugin_service->protocol_plugin_get_file(gp);
 
 
+	g_object_ref(gp);
 	if (pthread_create(&rfi->remmina_plugin_thread, NULL, remmina_rdp_main_thread, gp)) {
 		remmina_plugin_service->protocol_plugin_set_error(gp, "%s",
 								  "Could not start pthread.");
 
 		rfi->remmina_plugin_thread = 0;
+		g_object_unref(gp);
 
 		return FALSE;
 	}
@@ -2907,7 +3066,7 @@ static gboolean remmina_rdp_close_connection(RemminaProtocolWidget *gp)
 		usleep(100000);
 	}
 
-	if (rfi->is_reconnecting) {
+	if (rfi && rfi->is_reconnecting) {
 		/* Special case: window closed when attempting to reconnect */
 		rfi->stop_reconnecting_requested = TRUE;
 		return FALSE;
@@ -2952,11 +3111,13 @@ static void remmina_rdp_call_feature(RemminaProtocolWidget *gp, const RemminaPro
 			if (remmina_plugin_service->file_get_int(remminafile, "multimon", FALSE)) {
 				freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_UseMultimon, TRUE);
 				freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_Fullscreen, TRUE);
-				remmina_rdp_event_send_delayed_monitor_layout(gp);
+			} else {
+				freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_UseMultimon, FALSE);
 			}
+			remmina_rdp_event_send_delayed_monitor_layout(gp);
 			if (remmina_plugin_service->file_get_int(remminafile, "force_multimon", FALSE)) {
 				freerdp_settings_set_bool(rfi->clientContext.context.settings, FreeRDP_ForceMultimon, TRUE);
-			}				
+			}
 		} else {
 			REMMINA_PLUGIN_DEBUG("Remmina RDP plugin warning: Null value for rfi by REMMINA_RDP_FEATURE_MULTIMON");
 		}
@@ -3114,6 +3275,9 @@ static gpointer security_list[] =
 	"tls", N_("TLS protocol security"),
 	"rdp", N_("RDP protocol security"),
 	"ext", N_("NLA extended protocol security"),
+#ifdef WITH_RDP_AUTH_AAD
+	"aad", N_("AAD protocol security"),
+#endif
 	NULL
 };
 
@@ -3150,6 +3314,9 @@ static gpointer gwtransp_list[] =
 {
 	"http", "HTTP",
 	"rpc",	"RPC",
+#ifdef WITH_RDP_AUTH_AAD
+	"arm", "ARM",
+#endif
 	"auto", "Auto",
 	NULL
 };
@@ -3213,15 +3380,14 @@ static gchar network_tooltip[] =
 	   "If “Auto-detect” fails, choose the most appropriate option in the list.\n");
 
 static gchar monitorids_tooltip[] =
-	N_("Comma-separated list of monitor IDs and desktop orientations:\n"
-	   "  • [<id>:<orientation-in-degrees>,]\n"
-	   "  • 0,1,2,3\n"
-	   "  • 0:270,1:90\n"
-	   "Orientations are specified in degrees, valid values are:\n"
-	   "  •   0 (landscape)\n"
-	   "  •  90 (portrait)\n"
-	   "  • 180 (landscape flipped)\n"
-	   "  • 270 (portrait flipped)\n"
+	N_("Comma-separated list of monitors using index, model name, or manufacturer code:\n"
+	   "  • Index (0-based): 1,0,2\n"
+	   "  • Manufacturer: LEN,BOE,\n"
+	   "  • Model name: Model abc,BOE\n"
+	   "  • Mixed: 1,LEN,Model abc\n"
+	   "\n"
+	   "• First entry = main monitor (login box, toolbar)\n"
+	   "• Monitors must be contiguous - cannot skip monitors in the layout\n"
 	   "\n");
 
 static gchar drive_tooltip[] =
@@ -3266,8 +3432,7 @@ static const RemminaProtocolSetting remmina_rdp_basic_settings[] =
 	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK,	    "disable-smooth-scrolling", N_("Disable smooth scrolling"),		  TRUE,	 NULL,		  NULL,										NULL, NULL },
 	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK,	    "multimon",			N_("Enable multi monitor"),		  TRUE,	 NULL,		  NULL,										NULL, NULL },
 	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK,	    "force_multimon",			N_("Force multi monitor when toggled"),		  TRUE,	 NULL,		  NULL,										NULL, NULL },
-	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK,	    "span",			N_("Span screen over multiple monitors"), FALSE,	 NULL,		  NULL,										NULL, NULL },
-	{ REMMINA_PROTOCOL_SETTING_TYPE_TEXT,	    "monitorids",		N_("List monitor IDs"),			  TRUE, NULL,		  monitorids_tooltip,								NULL, NULL },
+	{ REMMINA_PROTOCOL_SETTING_TYPE_MONITOR_LIST,	    "monitorids",		N_("List monitor IDs"),			  TRUE, NULL,		  monitorids_tooltip,								NULL, NULL },
 	{ REMMINA_PROTOCOL_SETTING_TYPE_RESOLUTION, "resolution",		NULL,					  FALSE, NULL,		  NULL,										NULL, NULL },
 	{ REMMINA_PROTOCOL_SETTING_TYPE_SELECT,	    "colordepth",		N_("Colour depth"),			  FALSE, colordepth_list, NULL,										NULL, NULL },
 	{ REMMINA_PROTOCOL_SETTING_TYPE_SELECT,	    "network",			N_("Network connection type"),		  FALSE, network_list,	  network_tooltip,								NULL, NULL },
@@ -3305,6 +3470,7 @@ static const RemminaProtocolSetting remmina_rdp_advanced_settings[] =
 	{ REMMINA_PROTOCOL_SETTING_TYPE_TEXT,	  "exec",		    N_("Start-up program"),				 FALSE, NULL,		  NULL														 },
 	{ REMMINA_PROTOCOL_SETTING_TYPE_TEXT,	  "execpath",		    N_("Start-up path"),				 FALSE, NULL,		  NULL														 },
 	{ REMMINA_PROTOCOL_SETTING_TYPE_TEXT,	  "loadbalanceinfo",	    N_("Load balance info"),				 FALSE, NULL,		  NULL														 },
+	{ REMMINA_PROTOCOL_SETTING_TYPE_TEXT,	  "remoteapplicationprogram", N_("Remote Application Program"), 		 FALSE, NULL,		  NULL														 },
 	// TRANSLATORS: Do not use typographic quotation marks, these must stay as "double quote", also know as “Typewriter ("programmer's") quote, ambidextrous.”
 	{ REMMINA_PROTOCOL_SETTING_TYPE_TEXT,	  "printer_overrides",	    N_("Override printer drivers"),			 FALSE, NULL,		  N_("\"Samsung_CLX-3300_Series\":\"Samsung CLX-3300 Series PS\";\"Canon MF410\":\"Canon MF410 Series UFR II\"") },
 	{ REMMINA_PROTOCOL_SETTING_TYPE_TEXT,	  "usb",		    N_("USB device redirection"),			 TRUE,	NULL,		  usb_tooltip													 },
@@ -3332,6 +3498,9 @@ static const RemminaProtocolSetting remmina_rdp_advanced_settings[] =
 	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK,	  "serialpermissive",	    N_("(SELinux) permissive mode for serial ports"),	 TRUE,	NULL,		  NULL														 },
 	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK,	  "shareparallel",	    N_("Share parallel ports"),				 TRUE,	NULL,		  NULL														 },
 	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK,	  "sharesmartcard",	    N_("Share a smart card"),				 TRUE,	NULL,		  NULL														 },
+#if FREERDP_CHECK_VERSION(3, 25, 0)
+	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK,	  "sharewebauthn",	    N_("Share WebAuthn (FIDO2) credentials"),		 TRUE,	NULL,		  NULL														 },
+#endif
 	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK,	  "disableclipboard",	    N_("Turn off clipboard sync"),			 TRUE,	NULL,		  NULL														 },
 	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK,	  "cert_ignore",	    N_("Ignore certificate"),				 TRUE,	NULL,		  NULL														 },
 	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK,	  "old-license",	    N_("Use the old license workflow"),			 TRUE,	NULL,		  N_("It disables CAL and hwId is set to 0")									 },
@@ -3359,15 +3528,15 @@ static const RemminaProtocolSetting remmina_rdp_advanced_settings[] =
  * The last element of the array must be REMMINA_PROTOCOL_FEATURE_TYPE_END. */
 static const RemminaProtocolFeature remmina_rdp_features[] =
 {
-	{ REMMINA_PROTOCOL_FEATURE_TYPE_PREF,	 	  REMMINA_RDP_FEATURE_VIEWONLY,	     GINT_TO_POINTER(REMMINA_PROTOCOL_FEATURE_PREF_CHECK), "viewonly",
-	  N_("View only") },
-	{ REMMINA_PROTOCOL_FEATURE_TYPE_TOOL,	      REMMINA_RDP_FEATURE_TOOL_REFRESH,	       N_("Refresh"),		   NULL, NULL },
-	{ REMMINA_PROTOCOL_FEATURE_TYPE_SCALE,	      REMMINA_RDP_FEATURE_SCALE,	       NULL,			   NULL, NULL },
-	{ REMMINA_PROTOCOL_FEATURE_TYPE_DYNRESUPDATE, REMMINA_RDP_FEATURE_DYNRESUPDATE,	       NULL,			   NULL, NULL },
-	{ REMMINA_PROTOCOL_FEATURE_TYPE_MULTIMON,     REMMINA_RDP_FEATURE_MULTIMON,	       NULL,			   NULL, NULL },
-	{ REMMINA_PROTOCOL_FEATURE_TYPE_TOOL,	      REMMINA_RDP_FEATURE_TOOL_SENDCTRLALTDEL, N_("Send Ctrl+Alt+Delete"), NULL, NULL },
-	{ REMMINA_PROTOCOL_FEATURE_TYPE_UNFOCUS,      REMMINA_RDP_FEATURE_UNFOCUS,	       NULL,			   NULL, NULL },
-	{ REMMINA_PROTOCOL_FEATURE_TYPE_END,	      0,				       NULL,			   NULL, NULL }
+	{ REMMINA_PROTOCOL_FEATURE_TYPE_VIEWONLY,	  REMMINA_RDP_FEATURE_VIEWONLY,	           GINT_TO_POINTER(REMMINA_PROTOCOL_FEATURE_PREF_CHECK), "viewonly", N_("View only") },
+	{ REMMINA_PROTOCOL_FEATURE_TYPE_TOOL,	      REMMINA_RDP_FEATURE_TOOL_REFRESH,	       N_("Refresh"),		                                 NULL,       NULL },
+	{ REMMINA_PROTOCOL_FEATURE_TYPE_SCALE,	      REMMINA_RDP_FEATURE_SCALE,	           NULL,			                                     NULL,       NULL },
+	{ REMMINA_PROTOCOL_FEATURE_TYPE_DYNRESUPDATE, REMMINA_RDP_FEATURE_DYNRESUPDATE,	       NULL,			                                     NULL,       NULL },
+	{ REMMINA_PROTOCOL_FEATURE_TYPE_MULTIMON,     REMMINA_RDP_FEATURE_MULTIMON,	           NULL,			                                     NULL,       NULL },
+	{ REMMINA_PROTOCOL_FEATURE_TYPE_TOOL,	      REMMINA_RDP_FEATURE_TOOL_SENDCTRLALTDEL, N_("Send Ctrl+Alt+Delete"),                           NULL,       NULL },
+	{ REMMINA_PROTOCOL_FEATURE_TYPE_UNFOCUS,      REMMINA_RDP_FEATURE_UNFOCUS,	           NULL,			                                     NULL,       NULL },
+	{ REMMINA_PROTOCOL_FEATURE_TYPE_INVERT_SCROLL,REMMINA_RDP_FEATURE_INVERT_SCROLL,       NULL,			                                     NULL,       NULL },
+	{ REMMINA_PROTOCOL_FEATURE_TYPE_END,	      0,				                       NULL,			                                     NULL,       NULL }
 };
 
 /* This will be filled with version info string */
@@ -3480,6 +3649,13 @@ G_MODULE_EXPORT gboolean remmina_plugin_entry(RemminaPluginService *service)
 
 	if (!service->register_plugin((RemminaPlugin *)&remmina_rdps))
 		return FALSE;
+
+#ifdef WITH_RDP_AUTH_AAD
+	if (!buildconfig_strstr(freerdp_get_build_config(), "WITH_AAD=ON")) {
+		REMMINA_PLUGIN_ERROR("FreeRDP is compiled without AAD authentication support");
+		return FALSE;
+	}
+#endif
 
 	if (buildconfig_strstr(freerdp_get_build_config(), "WITH_GFX_H264=ON")) {
 		gfx_h264_available = TRUE;

@@ -411,7 +411,9 @@ static void remmina_ftp_client_dir_on_changed(GtkWidget *widget, RemminaFTPClien
 		// If new directory is not in the dropdown menu options, add it
 		dir_index = remmina_public_dropdown_get_index_from_string(GTK_DROP_DOWN(dropdown), (gchar*) dir_selection);
 		if (dir_index == -1) {
-			g_list_store_append(G_LIST_STORE(model), gtk_string_object_new(dir_selection));
+			GtkStringObject *sobj = gtk_string_object_new(dir_selection);
+			g_list_store_append(G_LIST_STORE(model), sobj);
+			g_object_unref(sobj);
 			gtk_drop_down_set_selected(GTK_DROP_DOWN(dropdown),
 							remmina_public_dropdown_get_index_from_string(GTK_DROP_DOWN(dropdown), (gchar*) dir_selection));
 		}
@@ -458,6 +460,9 @@ static void remmina_ftp_dropdown_entry_on_changed(GObject* self, GParamSpec* psp
 		gtk_editable_set_text(GTK_EDITABLE(entry), dropdown_string);
 		remmina_ftp_client_open_dir(client, dropdown_string);
 	}
+	if (item) {
+		g_object_unref(item);
+	}
 }
 
 GtkWidget* remmina_ftp_create_dropdown_entry(RemminaFTPClient *client, gchar* default_text)
@@ -469,10 +474,13 @@ GtkWidget* remmina_ftp_create_dropdown_entry(RemminaFTPClient *client, gchar* de
 	GtkWidget *dropdown_entry;
 	GtkEntryBuffer *buf;
 	GListStore *store;
+	GtkStringObject *sobj;
 	RemminaFTPDropdownCallbackData *data;
 
 	store = g_list_store_new(GTK_TYPE_STRING_OBJECT);
-	g_list_store_append(store, gtk_string_object_new(default_text));
+	sobj = gtk_string_object_new(default_text);
+	g_list_store_append(store, sobj);
+	g_object_unref(sobj);
 
 	dropdown = gtk_drop_down_new(G_LIST_MODEL(store), NULL);
 
@@ -488,6 +496,7 @@ GtkWidget* remmina_ftp_create_dropdown_entry(RemminaFTPClient *client, gchar* de
 
 	buf = gtk_entry_buffer_new(default_text, -1);
 	gtk_entry_set_buffer(GTK_ENTRY(entry), buf);
+	g_object_unref(buf);
 
 	gtk_box_append(GTK_BOX(dropdown_entry), entry);
 	gtk_box_append(GTK_BOX(dropdown_entry), dropdown);
@@ -497,7 +506,9 @@ GtkWidget* remmina_ftp_create_dropdown_entry(RemminaFTPClient *client, gchar* de
 	data->client = client;
 
 	// Get handler_id for this signal to be blocked in remmina_ftp_client_dir_on_changed
-	guint handler_id = g_signal_connect(dropdown, "notify::selected", G_CALLBACK(remmina_ftp_dropdown_entry_on_changed), data);
+	guint handler_id = g_signal_connect_data(dropdown, "notify::selected",
+		G_CALLBACK(remmina_ftp_dropdown_entry_on_changed), data,
+		(GClosureNotify)g_free, 0);
 	g_object_set_data(G_OBJECT(dropdown), "handler_id", GUINT_TO_POINTER(handler_id));
 
 	return dropdown_entry;
@@ -949,16 +960,6 @@ static GMenu* remmina_ftp_client_popup_menu(RemminaFTPClient *client)
 
 
 
-static void
-remmina_ftp_client_popover_closed(GtkPopover *popover, gpointer user_data)
-{
-	RemminaFTPClientPriv *priv = (RemminaFTPClientPriv *)user_data;
-	if (priv && priv->popover_menu == GTK_WIDGET(popover)) {
-		gtk_widget_unparent(priv->popover_menu);
-		priv->popover_menu = NULL;
-	}
-}
-
 void remmina_ftp_client_file_list_on_button_press(GtkGestureClick* self, gint n_press, gdouble x, gdouble y, gpointer user_data)
 {
 	TRACE_CALL(__func__);
@@ -981,7 +982,6 @@ void remmina_ftp_client_file_list_on_button_press(GtkGestureClick* self, gint n_
 		g_object_unref(menu);
 		gtk_widget_set_parent(priv->popover_menu, client->priv->file_list_view);
 		gtk_popover_set_pointing_to(GTK_POPOVER(priv->popover_menu), &coords);
-		g_signal_connect(priv->popover_menu, "closed", G_CALLBACK(remmina_ftp_client_popover_closed), priv);
 		gtk_popover_popup(GTK_POPOVER(priv->popover_menu));
 	}
 	else if (n_press > 1){
@@ -1447,7 +1447,9 @@ void remmina_ftp_client_set_dir(RemminaFTPClient *client, const gchar *dir)
 	// If new directory is not in the dropdown menu options, add it
 	dir_index = remmina_public_dropdown_get_index_from_string(GTK_DROP_DOWN(dropdown), priv->current_directory);
 	if (dir_index == -1) {
-		g_list_store_append(G_LIST_STORE(model), gtk_string_object_new(priv->current_directory));
+		GtkStringObject *sobj = gtk_string_object_new(priv->current_directory);
+		g_list_store_append(G_LIST_STORE(model), sobj);
+		g_object_unref(sobj);
 		gtk_drop_down_set_selected(GTK_DROP_DOWN(dropdown),
 							remmina_public_dropdown_get_index_from_string(GTK_DROP_DOWN(dropdown), priv->current_directory));
 	}

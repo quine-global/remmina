@@ -46,6 +46,7 @@
 // #endif
 #include <gio/gio.h>
 #include <glib/gi18n.h>
+#include <glib-unix.h>
 #include <stdlib.h>
 
 #include "config.h"
@@ -63,6 +64,7 @@
 #include "remmina_plugin_python.h"
 #endif
 #include "remmina_pref.h"
+#include "remmina_theme.h"
 #include "remmina_public.h"
 #include "remmina_sftp_plugin.h"
 #include "remmina_ssh_plugin.h"
@@ -74,6 +76,9 @@
 #include <errno.h>
 #endif
 #include <pthread.h>
+#ifdef HAVE_MALLOPT
+#include <malloc.h>
+#endif
 #ifdef HAVE_LIBGCRYPT
 #include <gcrypt.h>
 # if GCRYPT_VERSION_NUMBER < 0x010600
@@ -289,6 +294,12 @@ static gint remmina_on_command_line(GApplication *app, GApplicationCommandLine *
 	return status;
 }
 
+static gboolean remmina_sigint_cb(gpointer data)
+{
+	remmina_application_condexit(REMMINA_CONDEXIT_ONQUIT);
+	return G_SOURCE_REMOVE;
+}
+
 static void remmina_on_startup(GApplication *app)
 {
 	TRACE_CALL(__func__);
@@ -296,18 +307,25 @@ static void remmina_on_startup(GApplication *app)
 	RemminaSecretPlugin *secret_plugin;
 
 	remmina_widget_pool_init();
+	/* Start following the desktop light/dark preference (if enabled in prefs) and
+	 * subscribe to live changes, before any window is shown. */
+	remmina_theme_init();
 	remmina_sftp_plugin_register();
 	remmina_ssh_plugin_register();
 	remmina_icon_init();
 	g_set_application_name("Remmina");
-	gtk_window_set_default_icon_name(REMMINA_APP_ID);
+
+	gtk_window_set_default_icon_name(REMMINA_CLASS_ID);
+
+	g_unix_signal_add(SIGINT, remmina_sigint_cb, NULL);
+	g_unix_signal_add(SIGTERM, remmina_sigint_cb, NULL);
 
 	gtk_icon_theme_add_search_path(gtk_icon_theme_get_for_display(gdk_display_get_default()),
 				       REMMINA_RUNTIME_DATADIR G_DIR_SEPARATOR_S "icons");
 	g_application_hold(app);
 	remmina_info_schedule();
 
-	gchar *log_filename = g_build_filename(g_get_tmp_dir(), LOG_FILE_NAME, NULL);
+	gchar *log_filename = g_build_filename(g_get_user_runtime_dir(), LOG_FILE_NAME, NULL);
 	FILE *log_file = fopen(log_filename, "w"); // Flush log file
 	g_free(log_filename);
 
@@ -316,7 +334,7 @@ static void remmina_on_startup(GApplication *app)
 	}
 
 	/* Check for secret plugin and service initialization and show console warnings if
-	 * something is missing */
+	 * something is missing */	
 	remmina_plugin_manager_get_available_plugins();
 	secret_plugin = remmina_plugin_manager_get_secret_plugin();
 	if (!secret_plugin)
@@ -374,6 +392,13 @@ int main(int argc, char *argv[])
 	const gchar *app_id;
 	int status;
 	gtk_init();
+
+	// Remmina does not need the default arena number (CPU cores x 8), 2 seem optimal for us
+#ifdef HAVE_MALLOPT
+	if (!g_getenv("MALLOC_ARENA_MAX"))
+		mallopt(M_ARENA_MAX, 2);
+#endif
+
 	g_unsetenv("GDK_CORE_DEVICE_EVENTS");
 
 	// Checking for environment variable "G_MESSAGES_DEBUG"
@@ -420,8 +445,6 @@ int main(int argc, char *argv[])
 	remmina_file_manager_init();
 	remmina_plugin_manager_init();
 
-
-
 	app_id = g_application_id_is_valid(REMMINA_APP_ID) ? REMMINA_APP_ID : NULL;
 	app = gtk_application_new(app_id, G_APPLICATION_HANDLES_COMMAND_LINE | G_APPLICATION_CAN_OVERRIDE_APP_ID);
 	g_application_add_main_option_entries(G_APPLICATION(app), remmina_options);
@@ -433,6 +456,7 @@ int main(int argc, char *argv[])
 	g_application_set_option_context_parameter_string (G_APPLICATION(app), _("- or protocol://username:encryptedpassword@host:port"));
 	// TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 	g_application_set_option_context_description (G_APPLICATION(app),
+			// xgettext:no-c-format
 			_("Examples:\n"
 				"To connect using an existing connection profile, use:\n"
 				"\n"

@@ -146,8 +146,7 @@ void remmina_file_generate_filename(RemminaFile *remminafile)
 	 */
 
 
-	filenamestr = g_string_new(g_strdup_printf("%s",
-						   remmina_pref.remmina_file_name));
+	filenamestr = g_string_new(remmina_pref.remmina_file_name ? remmina_pref.remmina_file_name : "%G_%P_%N_%h");
 	if ((s = remmina_file_get_string(remminafile, "name")) == NULL) s = "name";
 	if (g_strstr_len(filenamestr->str, -1, "%N") != NULL)
 		remmina_utils_string_replace_all(filenamestr, "%N", s);
@@ -166,17 +165,20 @@ void remmina_file_generate_filename(RemminaFile *remminafile)
 
 	s = NULL;
 
-	g_autofree gchar *filename = g_strdelimit(g_ascii_strdown(g_strstrip(g_string_free(filenamestr, FALSE)), -1),
+	g_autofree gchar *raw = g_string_free(filenamestr, FALSE);
+	g_autofree gchar *filename = g_strdelimit(g_ascii_strdown(g_strstrip(raw), -1),
 						  invalid_chars, '-');
 
 	GDir *dir = g_dir_open(remmina_file_get_datadir(), 0, NULL);
 
-	if (dir != NULL)
+	g_free(remminafile->filename);
+	if (dir != NULL) {
 		remminafile->filename = g_strdup_printf("%s/%s.remmina", remmina_file_get_datadir(), filename);
-	else
+		remmina_file_set_statefile(remminafile);
+		g_dir_close(dir);
+	} else {
 		remminafile->filename = NULL;
-	g_dir_close(dir);
-
+	}
 }
 
 void remmina_file_set_filename(RemminaFile *remminafile, const gchar *filename)
@@ -184,6 +186,9 @@ void remmina_file_set_filename(RemminaFile *remminafile, const gchar *filename)
 	TRACE_CALL(__func__);
 	g_free(remminafile->filename);
 	remminafile->filename = g_strdup(filename);
+	if (remminafile->filename) {
+		remmina_file_set_statefile(remminafile);
+	}
 }
 
 void remmina_file_set_statefile(RemminaFile *remminafile)
@@ -221,18 +226,20 @@ remmina_file_copy(const gchar *filename)
 	gchar *buf;
 
 	remminafile = remmina_file_load(filename);
+	if (!remminafile) {
+		return NULL;
+	}
 	buf = g_strdup_printf( "COPY %s",
 			remmina_file_get_string(remminafile, "name"));
 	remmina_file_set_string(remminafile, "name", buf);
 	g_free(buf);
 
-	if (remminafile)
-		remmina_file_generate_filename(remminafile);
+	remmina_file_generate_filename(remminafile);
 
 	return remminafile;
 }
 
-const RemminaProtocolSetting *find_protocol_setting(const gchar *name, RemminaProtocolPlugin *protocol_plugin)
+static const RemminaProtocolSetting *find_protocol_setting(const gchar *name, RemminaProtocolPlugin *protocol_plugin)
 {
 	TRACE_CALL(__func__);
 	const RemminaProtocolSetting *setting_iter;
@@ -301,7 +308,7 @@ static void upgrade_sshkeys_202001(RemminaFile *remminafile)
 
 		ssh_enabled = remmina_file_get_int(remminafile, "ssh_enabled", 0);
 		val = remmina_file_get_string(remminafile, "protocol");
-		protocol_is_ssh = (strcmp(val, "SSH") == 0);
+		protocol_is_ssh = (g_strcmp0(val, "SSH") == 0);
 
 		upgrade_sshkeys_202001_mig_common_setting(remminafile, protocol_is_ssh, ssh_enabled, "stricthostkeycheck");
 		upgrade_sshkeys_202001_mig_common_setting(remminafile, protocol_is_ssh, ssh_enabled, "kex_algorithms");
@@ -492,7 +499,7 @@ void remmina_file_set_string(RemminaFile *remminafile, const gchar *setting, con
 		if (strcmp(setting, "resolution") == 0) {
 			// TRANSLATORS: This is a message that pops up when an external Remmina plugin tries to set the window resolution using a legacy parameter.
 			const gchar *message = _("Using the «resolution» parameter in the Remmina preferences file is deprecated.\n");
-			REMMINA_CRITICAL(message);
+			REMMINA_CRITICAL("%s", message);
 			remmina_main_show_warning_dialog(message);
 			return;
 		}
@@ -517,6 +524,9 @@ remmina_file_get_string(RemminaFile *remminafile, const gchar *setting)
 {
 	TRACE_CALL(__func__);
 	gchar *value;
+
+	if (!remminafile || !setting)
+		return NULL;
 
 	/* Returned value is a pointer to the string stored on the hash table,
 	 * please do not free it or the hash table will contain invalid pointer */
@@ -596,6 +606,9 @@ gint remmina_file_get_int(RemminaFile *remminafile, const gchar *setting, gint d
 	TRACE_CALL(__func__);
 	gchar *value;
 	gint r;
+
+	if (!remminafile || !setting)
+		return default_value;
 
 	value = g_hash_table_lookup(remminafile->settings, setting);
 
@@ -734,8 +747,14 @@ void remmina_file_save(RemminaFile *remminafile)
 	if ((gkeyfile = remmina_file_get_keyfile(remminafile)) == NULL)
 		return;
 
-	if ((gkeystate = remmina_file_get_keystate(remminafile)) == NULL)
+	if (remminafile->statefile == NULL && remminafile->filename != NULL) {
+		remmina_file_set_statefile(remminafile);
+	}
+
+	if ((gkeystate = remmina_file_get_keystate(remminafile)) == NULL) {
+		g_key_file_free(gkeyfile);
 		return;
+	}
 
 	REMMINA_DEBUG("Saving profile");
 	/* get disablepasswordstoring */
@@ -806,14 +825,17 @@ void remmina_file_save(RemminaFile *remminafile)
 		REMMINA_DEBUG("Profile saved");
 	else
 		REMMINA_WARNING("Remmina connection profile cannot be saved, with error %d (%s)", err->code, err->message);
-	if (err != NULL)
+	if (err != NULL) {
 		g_error_free(err);
+		err = NULL;
+	}
 
 	g_free(content), content = NULL;
 	/* Saving states */
 	g_hash_table_iter_init(&iter, remminafile->states);
-	while (g_hash_table_iter_next(&iter, (gpointer *)&key, (gpointer *)&value))
-		g_key_file_set_string(gkeyfile, KEYFILE_GROUP_STATE, key, value);
+	while (g_hash_table_iter_next(&iter, (gpointer *)&key, (gpointer *)&value)) {
+		g_key_file_set_string(gkeystate, KEYFILE_GROUP_STATE, key, value);
+	}
 	content = g_key_file_to_data(gkeystate, &length, NULL);
 	if (g_file_set_contents(remminafile->statefile, content, length, &err))
 		REMMINA_DEBUG("Connection profile states saved");
@@ -875,8 +897,9 @@ remmina_file_get_icon_name(RemminaFile *remminafile)
 
 	plugin = (RemminaProtocolPlugin *)remmina_plugin_manager_get_plugin(REMMINA_PLUGIN_TYPE_PROTOCOL,
 									    remmina_file_get_string(remminafile, "protocol"));
-	if (!plugin)
-		return g_strconcat(REMMINA_APP_ID, "-symbolic", NULL);
+	if (!plugin) {
+		return REMMINA_APP_ID "-symbolic";
+	}
 
 	return remmina_file_get_int(remminafile, "ssh_tunnel_enabled", FALSE) ? plugin->icon_name_ssh : plugin->icon_name;
 }
@@ -920,7 +943,7 @@ remmina_file_get_state(RemminaFile *remminafile, const gchar *setting)
 		return NULL;
 	}
 
-	g_autofree gchar *val = g_key_file_get_string(key_file, KEYFILE_GROUP_STATE, setting, &error);
+	gchar *val = g_key_file_get_string(key_file, KEYFILE_GROUP_STATE, setting, &error);
 
 	if (val == NULL &&
 	    !g_error_matches(error, G_KEY_FILE_ERROR, G_KEY_FILE_ERROR_KEY_NOT_FOUND)) {
@@ -928,21 +951,30 @@ remmina_file_get_state(RemminaFile *remminafile, const gchar *setting)
 				 setting, remminafile->statefile, error->message);
 		return NULL;
 	}
-	return val && val[0] ? val : NULL;
+	if (val && val[0]) {
+		return val;
+	}
+	g_free(val);
+	return NULL;
 }
 
 void remmina_file_state_last_success(RemminaFile *remminafile)
 {
 	TRACE_CALL(__func__);
 
+	if (!remminafile || !remminafile->statefile) {
+		return;
+	}
+
 	g_autoptr(GKeyFile) key_statefile = g_key_file_new();
-	g_autoptr(GKeyFile) key_remminafile = g_key_file_new();
 	GError *error = NULL;
 
-	const gchar *date = NULL;
-	GDateTime *d = g_date_time_new_now_utc();
+	// Preserve existing state keys (such as saved window geometry) when updating last_success.
+	g_key_file_load_from_file(key_statefile, remminafile->statefile, G_KEY_FILE_NONE, NULL);
 
-	date = g_strdup_printf("%d%02d%02d",
+	g_autoptr(GDateTime) d = g_date_time_new_now_utc();
+
+	gchar* date = g_strdup_printf("%d%02d%02d",
 			       g_date_time_get_year(d),
 			       g_date_time_get_month(d),
 			       g_date_time_get_day_of_month(d));
@@ -953,12 +985,12 @@ void remmina_file_state_last_success(RemminaFile *remminafile)
 	if (!g_key_file_save_to_file(key_statefile, remminafile->statefile, &error)) {
 		REMMINA_CRITICAL("Could not save the key file. %s", error->message);
 		g_error_free(error);
+		g_free(date);
 		error = NULL;
 		return;
 	}
-	/* Delete old pre-1.5 keys */
-	g_key_file_remove_key(key_remminafile, KEYFILE_GROUP_REMMINA, "last_success", NULL);
 	REMMINA_DEBUG("Last connection made on %s.", date);
+	g_free(date);
 }
 
 void remmina_file_unsave_passwords(RemminaFile *remminafile)
@@ -1089,25 +1121,25 @@ remmina_file_touch(RemminaFile *remminafile)
 	struct stat st;
 	int r;
 
-	if ((r = stat(remminafile->statefile, &st)) < 0) {
-		if (errno != ENOENT)
-			REMMINA_DEBUG("stat %s:", remminafile->statefile);
-	} else if (!r) {
-#ifdef __APPLE__
-		times[0] = st.st_atimespec;
-		times[1] = st.st_mtimespec;
-#else
-		times[0] = st.st_atim;
-		times[1] = st.st_mtim;
-#endif
-		if (utimensat(AT_FDCWD, remminafile->statefile, times, 0) < 0)
-			REMMINA_DEBUG("utimensat %s:", remminafile->statefile);
+	if (!remminafile || !remminafile->statefile) {
 		return;
 	}
 
-	if ((fd = open(remminafile->statefile, O_CREAT | O_EXCL, 0644)) < 0)
-		REMMINA_DEBUG("open %s:", remminafile->statefile);
-	close(fd);
+	if ((r = stat(remminafile->statefile, &st)) < 0) {
+		if (errno != ENOENT) {
+			REMMINA_DEBUG("stat %s:", remminafile->statefile);
+			return;
+		}
+	} else if (!r) {
+		if (utimensat(AT_FDCWD, remminafile->statefile, NULL, 0) < 0) {
+			REMMINA_DEBUG("utimensat %s:", remminafile->statefile);
+		}
+		return;
+	}
 
-	remmina_file_touch(remminafile);
+	if ((fd = open(remminafile->statefile, O_CREAT | O_EXCL, 0644)) < 0) {
+		REMMINA_DEBUG("open %s:", remminafile->statefile);
+		return;
+	}
+	close(fd);
 }

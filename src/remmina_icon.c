@@ -387,15 +387,17 @@ void remmina_icon_init(void)
 		app_indicator_set_icon(remmina_icon.icon, remmina_panel, NULL);
 	}
 
-	if (g_getenv("SNAP") != NULL) {
-		gchar *snap_icons_path = g_strdup_printf("%s/usr/share/icons", g_getenv("SNAP"));
-		app_indicator_set_icon_theme_path(remmina_icon.icon, snap_icons_path);
-		g_free(snap_icons_path);
-	} else {
-		app_indicator_set_icon_theme_path(remmina_icon.icon,
-			REMMINA_RUNTIME_DATADIR G_DIR_SEPARATOR_S "icons");
+	if (remmina_icon.icon) {
+		if (g_getenv("SNAP") != NULL) {
+			gchar *snap_icons_path = g_strdup_printf("%s/usr/share/icons", g_getenv("SNAP"));
+			app_indicator_set_icon_theme_path(remmina_icon.icon, snap_icons_path);
+			g_free(snap_icons_path);
+		} else {
+			app_indicator_set_icon_theme_path(remmina_icon.icon,
+				REMMINA_RUNTIME_DATADIR G_DIR_SEPARATOR_S "icons");
+		}
+		remmina_icon.indicator_connected = TRUE;
 	}
-	remmina_icon.indicator_connected = TRUE;
 #ifdef HAVE_LIBAVAHI_CLIENT
 	if (!remmina_icon.avahi){
 		remmina_icon.avahi = remmina_avahi_new();
@@ -463,7 +465,7 @@ static void remmina_icon_create_autostart_file(void)
 	g_key_file_set_string(gkeyfile, "Desktop Entry", "Version", "1.0");
 	g_key_file_set_string(gkeyfile, "Desktop Entry", "Name", _("Remmina Applet"));
 	g_key_file_set_string(gkeyfile, "Desktop Entry", "Comment", _("Connect to remote desktops through the applet menu"));
-	g_key_file_set_string(gkeyfile, "Desktop Entry", "Icon", REMMINA_APP_ID);
+	g_key_file_set_string(gkeyfile, "Desktop Entry", "Icon", REMMINA_CLASS_ID);
 	if (getenv("FLATPAK_ID")){
 		g_key_file_set_string(gkeyfile, "Desktop Entry", "Exec", "flatpak run org.remmina.Remmina -i");
 	}

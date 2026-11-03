@@ -57,6 +57,9 @@
 #include "remmina_pref_dialog.h"
 #include "remmina_icon.h"
 #include "remmina/remmina_trace_calls.h"
+#ifdef GDK_WINDOWING_WAYLAND
+	#include <gdk/wayland/gdkwayland.h>
+#endif
 
 static RemminaPrefDialog *remmina_pref_dialog;
 
@@ -95,7 +98,7 @@ void remmina_pref_on_button_resolutions_clicked(GtkWidget *widget, gpointer user
 	remmina_string_list_set_titles(_("Resolutions"), _("Configure the available resolutions"));
 	gtk_window_set_transient_for(GTK_WINDOW(dialog), GTK_WINDOW(remmina_pref_dialog->dialog));
 	gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
-	g_signal_connect(dialog, "destroy", G_CALLBACK(remmina_pref_on_button_resolutions_clicked_callback), NULL);
+	g_signal_connect(dialog, "response", G_CALLBACK(remmina_pref_on_button_resolutions_clicked_callback), NULL);
 	gtk_window_present(GTK_WINDOW(dialog));
 }
 
@@ -289,25 +292,47 @@ void remmina_prefdiag_on_grab_color_activated(GtkSwitch *widget, gpointer user_d
 	gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->entry_grab_color), gtk_switch_get_active(widget));
 }
 
-/* connect to notify::active or toggled (in this case ::toggled */
-void remmina_prefdiag_on_use_password_activated(GtkSwitch *sw, gpointer user_data)
+static gboolean remmina_prefdiag_prompt_password_idle(gpointer user_data)
 {
 	TRACE_CALL(__func__);
+	gchar *unlock_password = NULL;
+
+	if (!remmina_pref_dialog || !remmina_pref_dialog->dialog) {
+		return G_SOURCE_REMOVE;
+	}
+
+	remmina_passwd(GTK_WINDOW(remmina_pref_dialog->dialog), &unlock_password);
+	if (unlock_password == NULL || unlock_password[0] == '\0') {
+		gtk_switch_set_active(GTK_SWITCH(remmina_pref_dialog->switch_security_use_primary_password), FALSE);
+	}
+	g_free(unlock_password);
+	return G_SOURCE_REMOVE;
+}
+
+/* connect to notify::active or toggled (in this case ::toggled */
+void remmina_prefdiag_on_use_password_activated(GtkSwitch *sw, GParamSpec *pspec, gpointer user_data)
+{
+	TRACE_CALL(__func__);
+	if (!remmina_pref_dialog) {
+		return;
+	}
 	if (gtk_switch_get_active(sw)) {
-		gchar *unlock_password = NULL;
-		unlock_password = g_strdup(remmina_pref_get_value("unlock_password"));
+		gchar *unlock_password = remmina_pref_get_value("unlock_password");
 		gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->switch_security_lock_connect), TRUE);
 		gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->switch_security_lock_edit), TRUE);
 		gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->switch_security_lock_view_passwords), TRUE);
 		if (unlock_password == NULL || unlock_password[0] == '\0') {
-			remmina_passwd(GTK_WINDOW(remmina_pref_dialog->dialog), &unlock_password);
+			// Defer opening the modal password dialog until the current GtkSwitch click
+			// gesture and button-release event finish releasing their implicit pointer grab.
+			g_idle_add(remmina_prefdiag_prompt_password_idle, NULL);
 		}
-		
+		g_free(unlock_password);
 	} else {
 		gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->switch_security_lock_connect), FALSE);
 		gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->switch_security_lock_edit), FALSE);
-				gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->switch_security_lock_view_passwords), FALSE);
-		remmina_pref.unlock_password = "";
+		gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->switch_security_lock_view_passwords), FALSE);
+		g_free(remmina_pref.unlock_password);
+		remmina_pref.unlock_password = g_strdup("");
 		remmina_pref_set_value("unlock_password", "");
 	}
 }
@@ -315,43 +340,49 @@ void remmina_prefdiag_on_use_password_activated(GtkSwitch *sw, gpointer user_dat
 void remmina_pref_dialog_on_action_close(GSimpleAction *action, GVariant *param, gpointer data)
 {
 	TRACE_CALL(__func__);
-	gtk_window_set_transient_for(GTK_WINDOW(remmina_pref_dialog->dialog), NULL);
-	
-	int page_count = gtk_notebook_get_n_pages(remmina_pref_dialog->notebook_preferences);
-
-
-
-	for (int i = 0; i < page_count; i++ ){
-		gtk_notebook_remove_page(remmina_pref_dialog->notebook_preferences, -1);
+	if (!remmina_pref_dialog || !remmina_pref_dialog->dialog) {
+		return;
 	}
-		g_object_unref(remmina_pref_dialog->notebook_preferences);
-
-
-
-
-	gtk_window_destroy(GTK_WINDOW(remmina_pref_dialog->dialog));
-	g_signal_emit_by_name(G_OBJECT(remmina_pref_dialog->dialog), "destroy");
-
-	/* Reload to use new preferences */
-	remmina_main_reload_preferences();
+	GtkWidget *dialog = remmina_pref_dialog->dialog;
+	remmina_pref_on_dialog_destroy(dialog, NULL);
+	gtk_window_set_transient_for(GTK_WINDOW(dialog), NULL);
+	gtk_window_destroy(GTK_WINDOW(dialog));
 }
 
+static gboolean remmina_pref_on_dialog_close_request(GtkWindow *window, gpointer user_data)
+{
+	TRACE_CALL(__func__);
+	remmina_pref_on_dialog_destroy(GTK_WIDGET(window), user_data);
+	return FALSE;
+}
 
 void remmina_pref_on_dialog_destroy(GtkWidget *widget, gpointer user_data)
 {
 	TRACE_CALL(__func__);
 	gboolean b;
 	GdkRGBA color;
-	//TODO store paths differently so they're not the label as it causes very large buttons with long paths
-	remmina_pref.datadir_path = gtk_button_get_label(remmina_pref_dialog->filechooserbutton_options_datadir_path);
-	if (remmina_pref.datadir_path == NULL)
-		remmina_pref.datadir_path = g_strdup("");
-	remmina_pref.remmina_file_name = gtk_editable_get_text(GTK_EDITABLE(remmina_pref_dialog->entry_options_file_name));
-	if (strcmp(remmina_pref.remmina_file_name, "") == 0) {
-		remmina_pref.remmina_file_name = g_strdup("%G_%P_%N_%h");
+
+	if (!remmina_pref_dialog || !remmina_pref_dialog->dialog) {
+		return;
 	}
-	remmina_pref.screenshot_path = gtk_button_get_label(remmina_pref_dialog->filechooserbutton_options_screenshots_path);
-	remmina_pref.screenshot_name = gtk_editable_get_text(GTK_EDITABLE(remmina_pref_dialog->entry_options_screenshot_name));
+	//TODO store paths differently so they're not the label as it causes very large buttons with long paths
+	g_free((gchar *)remmina_pref.datadir_path);
+	const gchar *datadir_label = gtk_button_get_label(remmina_pref_dialog->filechooserbutton_options_datadir_path);
+	remmina_pref.datadir_path = g_strdup(datadir_label ? datadir_label : "");
+
+	g_free((gchar *)remmina_pref.remmina_file_name);
+	const gchar *file_name_text = gtk_editable_get_text(GTK_EDITABLE(remmina_pref_dialog->entry_options_file_name));
+	if (!file_name_text || strcmp(file_name_text, "") == 0) {
+		remmina_pref.remmina_file_name = g_strdup("%G_%P_%N_%h");
+	} else {
+		remmina_pref.remmina_file_name = g_strdup(file_name_text);
+	}
+
+	g_free((gchar *)remmina_pref.screenshot_path);
+	remmina_pref.screenshot_path = g_strdup(gtk_button_get_label(remmina_pref_dialog->filechooserbutton_options_screenshots_path));
+
+	g_free((gchar *)remmina_pref.screenshot_name);
+	remmina_pref.screenshot_name = g_strdup(gtk_editable_get_text(GTK_EDITABLE(remmina_pref_dialog->entry_options_screenshot_name)));
 	remmina_pref.save_view_mode = gtk_switch_get_active(GTK_SWITCH(remmina_pref_dialog->switch_options_remember_last_view_mode));
 	remmina_pref.confirm_close = gtk_switch_get_active(GTK_SWITCH(remmina_pref_dialog->switch_options_confirm_close));
 	remmina_pref.use_primary_password = gtk_switch_get_active(GTK_SWITCH(remmina_pref_dialog->switch_security_use_primary_password));
@@ -361,7 +392,6 @@ void remmina_pref_on_dialog_destroy(GtkWidget *widget, gpointer user_data)
 	remmina_pref.enc_mode = gtk_drop_down_get_selected(remmina_pref_dialog->dropdown_security_enc_method);
 	remmina_pref.audit = gtk_switch_get_active(GTK_SWITCH(remmina_pref_dialog->switch_security_audit));
 	remmina_pref.trust_all = gtk_switch_get_active(GTK_SWITCH(remmina_pref_dialog->switch_security_trust_all));
-	remmina_pref.screenshot_path = gtk_button_get_label(remmina_pref_dialog->filechooserbutton_options_screenshots_path);
 	remmina_pref.fullscreen_on_auto = gtk_check_button_get_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_appearance_fullscreen_on_auto));
 	remmina_pref.always_show_tab = gtk_check_button_get_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_appearance_show_tabs));
 	remmina_pref.always_show_notes = gtk_check_button_get_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_appearance_show_notes));
@@ -431,8 +461,14 @@ void remmina_pref_on_dialog_destroy(GtkWidget *widget, gpointer user_data)
 		remmina_pref.dark_theme = b;
 	}
 
+	b = gtk_check_button_get_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_theme_auto));
+	if (remmina_pref.dark_theme_auto != b) {
+		remmina_pref.dark_theme_auto = b;
+	}
+
 	remmina_pref.grab_color_switch = gtk_switch_get_active(remmina_pref_dialog->switch_appearance_grab_color);
-	remmina_pref.grab_color = gtk_editable_get_text(GTK_EDITABLE(remmina_pref_dialog->entry_grab_color));
+	g_free((gchar *)remmina_pref.grab_color);
+	remmina_pref.grab_color = g_strdup(gtk_editable_get_text(GTK_EDITABLE(remmina_pref_dialog->entry_grab_color)));
 
 
 
@@ -445,6 +481,7 @@ void remmina_pref_on_dialog_destroy(GtkWidget *widget, gpointer user_data)
 	remmina_pref.shortcutkey_clipboard = remmina_key_chooser_get_keyval(gtk_button_get_label(remmina_pref_dialog->button_keyboard_clipboard));
 	remmina_pref.shortcutkey_multimon = remmina_key_chooser_get_keyval(gtk_button_get_label(remmina_pref_dialog->button_keyboard_multimon));
 	remmina_pref.shortcutkey_grab = remmina_key_chooser_get_keyval(gtk_button_get_label(remmina_pref_dialog->button_keyboard_grab_keyboard));
+	remmina_pref.shortcutkey_invert_scroll = remmina_key_chooser_get_keyval(gtk_button_get_label(remmina_pref_dialog->button_keyboard_invert_scroll));
 	remmina_pref.shortcutkey_screenshot = remmina_key_chooser_get_keyval(gtk_button_get_label(remmina_pref_dialog->button_keyboard_screenshot));
 	remmina_pref.shortcutkey_viewonly = remmina_key_chooser_get_keyval(gtk_button_get_label(remmina_pref_dialog->button_keyboard_viewonly));
 	remmina_pref.shortcutkey_minimize = remmina_key_chooser_get_keyval(gtk_button_get_label(remmina_pref_dialog->button_keyboard_minimize));
@@ -521,6 +558,8 @@ void remmina_pref_on_dialog_destroy(GtkWidget *widget, gpointer user_data)
 	remmina_pref_init();
 
 	remmina_pref_dialog->dialog = NULL;
+	g_clear_object(&remmina_pref_dialog->builder);
+	remmina_main_reload_preferences();
 }
 
 static gboolean remmina_pref_dialog_add_pref_plugin(gchar *name, RemminaPlugin *plugin, gpointer user_data)
@@ -551,6 +590,26 @@ void remmina_pref_dialog_vte_font_on_toggled(GtkSwitch *widget, RemminaPrefDialo
 	gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->fontbutton_terminal_font), !gtk_switch_get_active(widget));
 }
 
+void remmina_pref_dialog_disable_tray_icon_on_toggled(GtkWidget *widget, RemminaPrefDialog *dialog)
+{
+	TRACE_CALL(__func__);
+	gboolean b;
+
+	b = !gtk_check_button_get_active(GTK_CHECK_BUTTON(widget));
+
+	gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->checkbutton_applet_start_in_tray), b);
+}
+
+void remmina_pref_dialog_theme_auto_on_toggled(GtkWidget *widget, RemminaPrefDialog *dialog)
+{
+	TRACE_CALL(__func__);
+	gboolean b;
+
+	/* The manual "Prefer dark theme" choice is irrelevant while we follow the system. */
+	b = !gtk_check_button_get_active(GTK_CHECK_BUTTON(widget));
+
+	gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->checkbutton_dark_theme), b);
+}
 
 /* Helper function for remmina_pref_dialog_init() */
 static void remmina_pref_dialog_set_button_label(GtkButton *button, guint keyval)
@@ -591,6 +650,9 @@ static void remmina_pref_dialog_init(gboolean load_plugins)
 	gtk_switch_set_active(GTK_SWITCH(remmina_pref_dialog->switch_security_lock_connect), remmina_pref.lock_connect);
 	gtk_switch_set_active(GTK_SWITCH(remmina_pref_dialog->switch_security_lock_edit), remmina_pref.lock_edit);
 	gtk_switch_set_active(GTK_SWITCH(remmina_pref_dialog->switch_security_lock_view_passwords), remmina_pref.lock_view_passwords);
+	gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->switch_security_lock_connect), remmina_pref.use_primary_password);
+	gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->switch_security_lock_edit), remmina_pref.use_primary_password);
+	gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->switch_security_lock_view_passwords), remmina_pref.use_primary_password);
 	gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->unlock_timeout), TRUE);
 #else
 	gtk_switch_set_active(GTK_SWITCH(remmina_pref_dialog->switch_security_use_primary_password), FALSE);
@@ -612,28 +674,28 @@ static void remmina_pref_dialog_init(gboolean load_plugins)
 
 	gtk_check_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_appearance_fullscreen_on_auto), remmina_pref.fullscreen_on_auto);
 	gtk_check_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_appearance_show_tabs), remmina_pref.always_show_tab);
-	gtk_check_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_appearance_mp_left), remmina_pref.mp_left);
 	gtk_check_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_appearance_show_notes), remmina_pref.always_show_notes);
-	gtk_check_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_appearance_hide_toolbar), remmina_pref.hide_connection_toolbar);
-	gtk_check_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_appearance_hide_searchbar), remmina_pref.hide_searchbar);
+	gtk_check_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_appearance_mp_left), remmina_pref.mp_left);
 	gtk_check_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_appearance_start_fullscreen), remmina_pref.start_fullscreen);
 	gtk_check_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_appearance_start_dynres), remmina_pref.start_dynres);
+	gtk_check_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_appearance_hide_toolbar), remmina_pref.hide_connection_toolbar);
+	gtk_check_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_appearance_hide_searchbar), remmina_pref.hide_searchbar);
 
 	gtk_switch_set_active(GTK_SWITCH(remmina_pref_dialog->switch_disable_news), remmina_pref.disable_news);
 #ifdef DISABLE_NEWS
-	gtk_widget_hide(GTK_WIDGET(remmina_pref_dialog->switch_disable_news));
-	gtk_widget_hide(GTK_WIDGET(remmina_pref_dialog->label_disable_news));
+	gtk_widget_set_visible(GTK_WIDGET(remmina_pref_dialog->switch_disable_news), FALSE);
+	gtk_widget_set_visible(GTK_WIDGET(remmina_pref_dialog->label_disable_news), FALSE);
 #endif
 
 	gtk_switch_set_active(GTK_SWITCH(remmina_pref_dialog->switch_disable_stats), remmina_pref.disable_stats);
 #ifdef DISABLE_STATS
-	gtk_widget_hide(GTK_WIDGET(remmina_pref_dialog->switch_disable_stats));
-	gtk_widget_hide(GTK_WIDGET(remmina_pref_dialog->label_disable_stats));
+	gtk_widget_set_visible(GTK_WIDGET(remmina_pref_dialog->switch_disable_stats), FALSE);
+	gtk_widget_set_visible(GTK_WIDGET(remmina_pref_dialog->label_disable_stats), FALSE);
 #endif
 
 #ifdef DISABLE_TIP
-	gtk_widget_hide(GTK_WIDGET(remmina_pref_dialog->switch_disable_tip));
-	gtk_widget_hide(GTK_WIDGET(remmina_pref_dialog->label_disable_tip));
+	gtk_widget_set_visible(GTK_WIDGET(remmina_pref_dialog->switch_disable_tip), FALSE);
+	gtk_widget_set_visible(GTK_WIDGET(remmina_pref_dialog->label_disable_tip), FALSE);
 #endif
 	gtk_switch_set_active(GTK_SWITCH(remmina_pref_dialog->switch_disable_tip), remmina_pref.disable_tip);
 
@@ -669,6 +731,10 @@ static void remmina_pref_dialog_init(gboolean load_plugins)
 	gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->checkbutton_applet_start_in_tray), FALSE);
 #endif
 
+	gtk_check_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_theme_auto), remmina_pref.dark_theme_auto);
+	/* When following the system theme, the manual dark-theme toggle has no effect. */
+	gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->checkbutton_dark_theme), !remmina_pref.dark_theme_auto);
+
 	remmina_pref_dialog_set_button_label(remmina_pref_dialog->button_keyboard_host_key, remmina_pref.hostkey);
 	remmina_pref_dialog_set_button_label(remmina_pref_dialog->button_keyboard_fullscreen, remmina_pref.shortcutkey_fullscreen);
 	remmina_pref_dialog_set_button_label(remmina_pref_dialog->button_keyboard_auto_fit, remmina_pref.shortcutkey_autofit);
@@ -678,6 +744,7 @@ static void remmina_pref_dialog_init(gboolean load_plugins)
 	remmina_pref_dialog_set_button_label(remmina_pref_dialog->button_keyboard_clipboard, remmina_pref.shortcutkey_clipboard);
 	remmina_pref_dialog_set_button_label(remmina_pref_dialog->button_keyboard_multimon, remmina_pref.shortcutkey_multimon);
 	remmina_pref_dialog_set_button_label(remmina_pref_dialog->button_keyboard_grab_keyboard, remmina_pref.shortcutkey_grab);
+	remmina_pref_dialog_set_button_label(remmina_pref_dialog->button_keyboard_invert_scroll, remmina_pref.shortcutkey_invert_scroll);
 	remmina_pref_dialog_set_button_label(remmina_pref_dialog->button_keyboard_screenshot, remmina_pref.shortcutkey_screenshot);
 	remmina_pref_dialog_set_button_label(remmina_pref_dialog->button_keyboard_viewonly, remmina_pref.shortcutkey_viewonly);
 	remmina_pref_dialog_set_button_label(remmina_pref_dialog->button_keyboard_minimize, remmina_pref.shortcutkey_minimize);
@@ -831,7 +898,7 @@ static void remmina_pref_dialog_init(gboolean load_plugins)
 	if (remmina_pref.grab_color != NULL)
 		gtk_editable_set_text(GTK_EDITABLE(remmina_pref_dialog->entry_grab_color), remmina_pref.grab_color);
 	else
-		gtk_editable_set_text(GTK_EDITABLE(remmina_pref_dialog->entry_options_file_name), "#00FF00");
+		gtk_editable_set_text(GTK_EDITABLE(remmina_pref_dialog->entry_grab_color), "#00FF00");
 
 	gtk_check_button_set_active(GTK_CHECK_BUTTON(remmina_pref_dialog->checkbutton_options_ssh_parseconfig), remmina_pref.ssh_parseconfig);
 
@@ -842,15 +909,13 @@ static void remmina_pref_dialog_init(gboolean load_plugins)
 	remmina_pref_dialog_set_button_label(remmina_pref_dialog->button_keyboard_decrease_font, remmina_pref.vte_shortcutkey_decrease_font);
 	remmina_pref_dialog_set_button_label(remmina_pref_dialog->button_keyboard_search_text, remmina_pref.vte_shortcutkey_search_text);
 
-	if (load_plugins){
-	remmina_plugin_manager_for_each_plugin(REMMINA_PLUGIN_TYPE_PREF, remmina_pref_dialog_add_pref_plugin, remmina_pref_dialog->dialog);
+	if (load_plugins) {
+		remmina_plugin_manager_for_each_plugin(REMMINA_PLUGIN_TYPE_PREF, remmina_pref_dialog_add_pref_plugin, remmina_pref_dialog->dialog);
+		g_signal_connect(G_OBJECT(remmina_pref_dialog->dialog), "close-request", G_CALLBACK(remmina_pref_on_dialog_close_request), NULL);
+		g_signal_connect(G_OBJECT(remmina_pref_dialog->dialog), "destroy", G_CALLBACK(remmina_pref_on_dialog_destroy), NULL);
+		g_object_set_data(G_OBJECT(remmina_pref_dialog->dialog), "tag", "remmina-pref-dialog");
+		remmina_widget_pool_register(GTK_WIDGET(remmina_pref_dialog->dialog));
 	}
-	
-
-	g_signal_connect(G_OBJECT(remmina_pref_dialog->dialog), "destroy", G_CALLBACK(remmina_pref_on_dialog_destroy), NULL);
-
-	g_object_set_data(G_OBJECT(remmina_pref_dialog->dialog), "tag", "remmina-pref-dialog");
-	remmina_widget_pool_register(GTK_WIDGET(remmina_pref_dialog->dialog));
 }
 
 
@@ -892,7 +957,6 @@ void remmina_pref_on_color_scheme_selected(GtkWidget *widget, gpointer user_data
 	g_object_unref(source);
 	g_object_unref(destination);
 }
-
 
 void remmina_pref_on_color_scheme_removed(GtkWidget *widget, gpointer user_data)
 {
@@ -991,6 +1055,8 @@ GtkWidget *remmina_pref_dialog_new(gint default_tab, GtkWindow *parent)
 	remmina_pref_dialog->checkbutton_applet_new_connection_on_top = GTK_CHECK_BUTTON(GET_OBJECT("checkbutton_applet_new_connection_on_top"));
 	remmina_pref_dialog->checkbutton_applet_hide_totals = GTK_CHECK_BUTTON(GET_OBJECT("checkbutton_applet_hide_totals"));
 	remmina_pref_dialog->checkbutton_applet_disable_tray = GTK_CHECK_BUTTON(GET_OBJECT("checkbutton_applet_disable_tray"));
+	remmina_pref_dialog->checkbutton_dark_theme = GTK_CHECK_BUTTON(GET_OBJECT("checkbutton_dark_theme"));
+	remmina_pref_dialog->checkbutton_theme_auto = GTK_CHECK_BUTTON(GET_OBJECT("checkbutton_theme_auto"));
 	remmina_pref_dialog->checkbutton_applet_start_in_tray = GTK_CHECK_BUTTON(GET_OBJECT("checkbutton_applet_start_in_tray"));
 
 	remmina_pref_dialog->button_keyboard_host_key = GTK_BUTTON(GET_OBJECT("button_keyboard_host_key"));
@@ -1001,6 +1067,7 @@ GtkWidget *remmina_pref_dialog_new(gint default_tab, GtkWindow *parent)
 	remmina_pref_dialog->button_keyboard_scaled = GTK_BUTTON(GET_OBJECT("button_keyboard_scaled"));
 	remmina_pref_dialog->button_keyboard_clipboard = GTK_BUTTON(GET_OBJECT("button_keyboard_clipboard"));
 	remmina_pref_dialog->button_keyboard_grab_keyboard = GTK_BUTTON(GET_OBJECT("button_keyboard_grab_keyboard"));
+	remmina_pref_dialog->button_keyboard_invert_scroll = GTK_BUTTON(GET_OBJECT("button_keyboard_invert_scroll"));
 	remmina_pref_dialog->button_keyboard_multimon = GTK_BUTTON(GET_OBJECT("button_keyboard_multimon"));
 	remmina_pref_dialog->button_keyboard_screenshot = GTK_BUTTON(GET_OBJECT("button_keyboard_screenshot"));
 	remmina_pref_dialog->button_keyboard_viewonly = GTK_BUTTON(GET_OBJECT("button_keyboard_viewonly"));
@@ -1054,7 +1121,7 @@ GtkWidget *remmina_pref_dialog_new(gint default_tab, GtkWindow *parent)
 	remmina_dir = g_build_path("/", g_get_user_config_dir(), "remmina", NULL);
 	destpath = g_strdup_printf("%s/remmina.colors", remmina_dir);
 	remmina_pref_dialog->button_term_cs = GTK_BUTTON(GET_OBJECT("button_term_cs"));
-	g_object_set_data(G_OBJECT(remmina_pref_dialog->filechooserbutton_options_screenshots_path), "dir", "colour");
+	g_object_set_data(G_OBJECT(remmina_pref_dialog->button_term_cs), "dir", "colour");
 	const gchar *fc_tooltip_text = g_strconcat(_("Picking a terminal colouring file replaces the file: "),
 						   "\n",
 						   destpath,
@@ -1088,7 +1155,7 @@ GtkWidget *remmina_pref_dialog_new(gint default_tab, GtkWindow *parent)
 	return remmina_pref_dialog->dialog;
 }
 
-GtkWidget *remmina_pref_dialog_get_dialog()
+GtkWidget *remmina_pref_dialog_get_dialog(void)
 {
 	if (!remmina_pref_dialog)
 		return NULL;

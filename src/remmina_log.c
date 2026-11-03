@@ -70,7 +70,7 @@ G_GNUC_CONST;
 
 G_DEFINE_TYPE(RemminaLogWindow, remmina_log_window, GTK_TYPE_WINDOW)
 
-void remmina_log_stats()
+static void remmina_log_stats(void)
 {
 	TRACE_CALL(__func__);
 	JsonNode *n;
@@ -208,7 +208,7 @@ void remmina_log_print(const gchar *text)
 }
 
 void remmina_log_file_append(gchar *text) {
-	gchar *log_filename = g_build_filename(g_get_tmp_dir(), LOG_FILE_NAME, NULL);
+	gchar *log_filename = g_build_filename(g_get_user_runtime_dir(), LOG_FILE_NAME, NULL);
 	FILE *log_file = fopen(log_filename, "a");
 	g_free(log_filename);
 	
@@ -253,9 +253,8 @@ void _remmina_message(const gchar *fmt, ...)
 	TRACE_CALL(__func__);
 
 	va_list args;
-	g_autofree gchar *text;
 	va_start(args, fmt);
-	text = g_strdup_vprintf(fmt, args);
+	g_autofree gchar * text = g_strdup_vprintf(fmt, args);
 	va_end(args);
 
 	// Append text to remmina_log_file.log
@@ -361,10 +360,10 @@ void _remmina_audit(const gchar *fun, const gchar *fmt, ...)
 	gchar *isodate = g_time_val_to_iso8601(&tv);
 #endif
 
-	g_autofree gchar *buf = g_strdup("");
+	gchar *buf = g_strdup("");
 
 	if (isodate) {
-
+		g_free(buf);
 		buf = g_strconcat(
 				"[", isodate, "] - ",
 				g_get_host_name (),
@@ -377,10 +376,13 @@ void _remmina_audit(const gchar *fun, const gchar *fmt, ...)
 	}
 
 	g_free(text);
-	if (remmina_pref_get_boolean("audit"))
-		_remmina_message(buf);
-	else
-		_remmina_debug(fun, buf);
+	if (remmina_pref_get_boolean("audit")) {
+		_remmina_message("%s", buf);
+	} else {
+		_remmina_debug(fun, "%s", buf);
+	}
+	g_free(buf);
+	g_free(isodate);
 }
 
 // !!! Calling this function will crash Remmina !!!
@@ -472,8 +474,8 @@ static gboolean remmina_log_on_keypress(GtkWidget *widget, guint keyval, guint k
 	if ((state & GDK_CONTROL_MASK) == GDK_CONTROL_MASK) {
 		if (keyval == GDK_KEY_t) {
 			remmina_log_stats();
+			return TRUE;
 		}
-		return TRUE;
 	}
 
 	return FALSE;

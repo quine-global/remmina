@@ -158,7 +158,9 @@ void remmina_bug_report_dialog_on_action_submit(GSimpleAction *action, GVariant 
 		gchar *markup = RED_TEXT("Failure: Unable to generate bug report message. Please try again.");
 		gtk_label_set_markup(remmina_bug_report_dialog->bug_report_submit_status_label, markup);
 		g_free(markup);
-		json_node_unref(bug_report_data);
+		if (bug_report_data != NULL) {
+			json_node_unref(bug_report_data);
+		}
 		return;
 	} else if (strcmp(json_object_get_string_member(json_node_get_object(bug_report_data), "Name"), "") == 0) {
 		REMMINA_DEBUG("No text in name entry of bug report data, no request is sent");
@@ -228,7 +230,7 @@ void remmina_bug_report_dialog_on_action_submit(GSimpleAction *action, GVariant 
 	json_node_unref(bug_report_data);
 }
 
-JsonNode *remmina_bug_report_get_all()
+JsonNode *remmina_bug_report_get_all(void)
 {
 	TRACE_CALL(__func__);
 	JsonBuilder *b_inner, *b_outer; // holds entire JSON blob
@@ -240,18 +242,16 @@ JsonNode *remmina_bug_report_get_all()
 	// Initialize JSON blob
 	b_outer = json_builder_new();
 	if (b_outer == NULL) {
-		g_object_unref(b_outer);
 		return NULL;
 	}
 	json_builder_begin_object(b_outer);
 
-	gboolean include_debug_data = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(remmina_bug_report_dialog->bug_report_debug_data_check_button));
-	gboolean include_system_info = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(remmina_bug_report_dialog->bug_report_include_system_info_check_button));
+	gboolean include_debug_data = gtk_check_button_get_active(GTK_CHECK_BUTTON(remmina_bug_report_dialog->bug_report_debug_data_check_button));
+	gboolean include_system_info = gtk_check_button_get_active(GTK_CHECK_BUTTON(remmina_bug_report_dialog->bug_report_include_system_info_check_button));
 
 	if (include_debug_data || include_system_info) {
 		b_inner = json_builder_new();
 		if (b_inner == NULL) {
-			g_object_unref(b_inner);
 			g_object_unref(b_outer);
 			return NULL;
 		}
@@ -273,47 +273,56 @@ JsonNode *remmina_bug_report_get_all()
 
 		if (include_debug_data){
 			gboolean log_file_result;
-			gchar *log_text;
-			gsize log_length;
-			GError *log_read_error;
-			gchar *log_filename = g_build_filename(g_get_tmp_dir(), LOG_FILE_NAME, NULL);
+			gchar *log_text = NULL;
+			gsize log_length = 0;
+			GError *log_read_error = NULL;
+			gchar *log_filename = g_build_filename(g_get_user_runtime_dir(), LOG_FILE_NAME, NULL);
 			log_file_result = g_file_get_contents(log_filename, &log_text, &log_length, &log_read_error);
 			g_free(log_filename);
-			if (!log_file_result && log_read_error == NULL) {
-				REMMINA_DEBUG("Failed to grab entire log text, read error: %s", log_read_error->message);
+			if (!log_file_result) {
+				if (log_read_error != NULL) {
+					REMMINA_DEBUG("Failed to grab entire log text, read error: %s", log_read_error->message);
+					g_error_free(log_read_error);
+				}
 			}
-			gboolean shorter_logs_result;
-			gchar *temp_log_filename = g_build_filename(g_get_tmp_dir(), TEMP_LOG_TEXT_FILE_NAME, NULL);
-			gchar *recent_log_text;
-			if (log_length <= LOG_RECENT_WINDOW) {
-				recent_log_text = log_text;
-				shorter_logs_result = g_file_set_contents(temp_log_filename, recent_log_text, log_length, NULL);
-			}
-			else {
-				recent_log_text = log_text + (log_length - LOG_RECENT_WINDOW);
-				shorter_logs_result = g_file_set_contents(temp_log_filename, recent_log_text, LOG_RECENT_WINDOW, NULL);
+			gboolean shorter_logs_result = FALSE;
+			gchar *temp_log_filename = g_build_filename(g_get_user_runtime_dir(), TEMP_LOG_TEXT_FILE_NAME, NULL);
+			if (log_file_result && log_text != NULL) {
+				gchar *recent_log_text;
+				if (log_length <= LOG_RECENT_WINDOW) {
+					recent_log_text = log_text;
+					shorter_logs_result = g_file_set_contents(temp_log_filename, recent_log_text, log_length, NULL);
+				} else {
+					recent_log_text = log_text + (log_length - LOG_RECENT_WINDOW);
+					shorter_logs_result = g_file_set_contents(temp_log_filename, recent_log_text, LOG_RECENT_WINDOW, NULL);
+				}
 			}
 			g_free(log_text);
 			if (!shorter_logs_result) {
 				REMMINA_DEBUG("Failed to write recent window of logs to temp file.");
 			}
 
-			gchar *comp_log_filename = g_build_filename(g_get_tmp_dir(), COMPRESSED_LOG_FILE_NAME, NULL);
+			gchar *comp_log_filename = g_build_filename(g_get_user_runtime_dir(), COMPRESSED_LOG_FILE_NAME, NULL);
 			GFile *in = g_file_new_for_path(temp_log_filename);
 			GFile *out = g_file_new_for_path(comp_log_filename);
 			// Clear out old compressed log file to prevent appending
 			g_file_delete(out, NULL, NULL);
 			remmina_compress_from_file_to_file(in, out);
+			g_object_unref(in);
+			g_object_unref(out);
 			g_free(temp_log_filename);
 
 			gboolean com_log_file_result;
-			gchar *compressed_logs;
-			gsize com_log_length;
-			GError *com_log_read_error;
+			gchar *compressed_logs = NULL;
+			gsize com_log_length = 0;
+			GError *com_log_read_error = NULL;
 			com_log_file_result = g_file_get_contents(comp_log_filename, &compressed_logs, &com_log_length, &com_log_read_error);
 			n = json_node_alloc();
-			if (!com_log_file_result && com_log_read_error != NULL) {
-				REMMINA_DEBUG("Failed to grab entire compressed log text, read error: %s", com_log_read_error->message);
+			if (!com_log_file_result) {
+				if (com_log_read_error != NULL) {
+					REMMINA_DEBUG("Failed to grab entire compressed log text, read error: %s", com_log_read_error->message);
+					g_error_free(com_log_read_error);
+				}
 				json_node_init_string(n, "");
 			}
 			else {

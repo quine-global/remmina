@@ -55,6 +55,7 @@
 #include "rcw.h"
 #include "remmina_about.h"
 #include "remmina_pref.h"
+#include "remmina_theme.h"
 #include "remmina_pref_dialog.h"
 #include "remmina_widget_pool.h"
 #include "remmina_plugin_manager.h"
@@ -179,7 +180,7 @@ static void remmina_main_save_expanded_group(void)
  * Save the Remmina Main Window size and the expanded group before to close Remmina.
  * This function uses remmina_main_save_size and remmina_main_save_expanded_group.
  */
-void remmina_main_save_before_destroy()
+void remmina_main_save_before_destroy(void)
 {
 	TRACE_CALL(__func__);
 	if (!remminamain || !remminamain->window)
@@ -192,7 +193,7 @@ void remmina_main_save_before_destroy()
 	remmina_pref_save();
 }
 
-void remmina_main_destroy()
+void remmina_main_destroy(void)
 {
 	TRACE_CALL(__func__);
 
@@ -224,7 +225,7 @@ static gboolean remmina_main_dexit(gpointer data)
 	return FALSE;
 }
 
-gboolean remmina_main_on_delete_event(GtkWidget *widget, GdkEvent *event, gpointer user_data)
+gboolean remmina_main_on_delete_event(GtkWindow *window, gpointer user_data)
 {
 	TRACE_CALL(__func__);
 	remmina_main_save_before_destroy();
@@ -234,7 +235,7 @@ gboolean remmina_main_on_delete_event(GtkWidget *widget, GdkEvent *event, gpoint
 	return FALSE;
 }
 
-gboolean remmina_main_idle_destroy(gpointer data)
+static gboolean remmina_main_idle_destroy(gpointer data)
 {
 	TRACE_CALL(__func__);
 
@@ -247,7 +248,7 @@ gboolean remmina_main_idle_destroy(gpointer data)
 /**
  * Called when the remminamain->window widget is destroyed (glade event handler)
  */
-void remmina_main_on_destroy_event()
+void remmina_main_on_destroy_event(void)
 {
 	TRACE_CALL(__func__);
 
@@ -275,7 +276,7 @@ void remmina_main_on_snap_response(GtkDialog * dialog, gint response_id, gpointe
 {
 
 	if (response_id == 1) {
-		remmina_pref.prevent_snap_welcome_message = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(user_data));
+		remmina_pref.prevent_snap_welcome_message = gtk_check_button_get_active(GTK_CHECK_BUTTON(user_data));
 		remmina_pref_save();
 	}
 	gtk_window_destroy(GTK_WINDOW(dialog));
@@ -318,7 +319,7 @@ static void remmina_main_show_snap_welcome()
 			if (parent)
 				gtk_window_set_transient_for(GTK_WINDOW(dlg), parent);
 			g_signal_connect(G_OBJECT(dlg), "response", G_CALLBACK(remmina_main_on_snap_response), dsa);
-			
+			gtk_window_present(GTK_WINDOW(dlg));
 			g_object_unref(dlgbuilder);
 		}
 	}
@@ -333,8 +334,9 @@ static gboolean remmina_main_selection_func(GtkTreeSelection *selection, GtkTree
 	GtkTreeIter iter;
 	gchar buf[1000];
 
-	if (path_currently_selected)
+	if (path_currently_selected && (remminamain->priv->selected_filename || remminamain->priv->selected_group)) {
 		return TRUE;
+	}
 
 	if (!gtk_tree_model_get_iter(model, &iter, path))
 		return TRUE;
@@ -343,6 +345,7 @@ static gboolean remmina_main_selection_func(GtkTreeSelection *selection, GtkTree
 
 	gtk_tree_model_get(model, &iter,
 			   NAME_COLUMN, &remminamain->priv->selected_name,
+			   GROUP_COLUMN, &remminamain->priv->selected_group,
 			   FILENAME_COLUMN, &remminamain->priv->selected_filename,
 			   -1);
 
@@ -350,6 +353,7 @@ static gboolean remmina_main_selection_func(GtkTreeSelection *selection, GtkTree
 		g_snprintf(buf, sizeof(buf), "%s (%s)", remminamain->priv->selected_name, remminamain->priv->selected_filename);
 		gtk_label_set_label(remminamain->statusbar_label, buf);
 	} else {
+		buf[0] = '\0';
 		gtk_label_set_label(remminamain->statusbar_label, buf);
 	}
 
@@ -380,11 +384,12 @@ static void remmina_main_load_file_list_callback(RemminaFile *remminafile, gpoin
 	}
 	
 	datetime = remmina_file_get_datetime(remminafile);
+	gchar *notes = g_uri_unescape_string(remmina_file_get_string(remminafile, "notes_text"), NULL);
 	gtk_list_store_append(store, &iter);
 	gtk_list_store_set(store, &iter,
 			   PROTOCOL_COLUMN, remmina_file_get_icon_name(remminafile),
 			   NAME_COLUMN, remmina_file_get_string(remminafile, "name"),
-			   NOTES_COLUMN, g_uri_unescape_string(remmina_file_get_string(remminafile, "notes_text"), NULL),
+			   NOTES_COLUMN, notes,
 			   GROUP_COLUMN, remmina_file_get_string(remminafile, "group"),
 			   SERVER_COLUMN, remmina_file_get_string(remminafile, "server"),
 			   PLUGIN_COLUMN, remmina_file_get_string(remminafile, "protocol"),
@@ -393,6 +398,7 @@ static void remmina_main_load_file_list_callback(RemminaFile *remminafile, gpoin
 			   LABELS_COLUMN, remmina_file_get_string(remminafile, "labels"),
 			   STATUS_COLUMN, status_icon,
 			   -1);
+	g_free(notes);
 	g_free(datetime);
 }
 
@@ -530,11 +536,12 @@ static void remmina_main_load_file_tree_callback(RemminaFile *remminafile, gpoin
 							 remmina_file_get_string(remminafile, "group"));
 
 	datetime = remmina_file_get_datetime(remminafile);
+	gchar *notes = g_uri_unescape_string(remmina_file_get_string(remminafile, "notes_text"), NULL);
 	gtk_tree_store_append(store, &child, (found ? &iter : NULL));
 	gtk_tree_store_set(store, &child,
 			   PROTOCOL_COLUMN, remmina_file_get_icon_name(remminafile),
 			   NAME_COLUMN, remmina_file_get_string(remminafile, "name"),
-			   NOTES_COLUMN, g_uri_unescape_string(remmina_file_get_string(remminafile, "notes_text"), NULL),
+			   NOTES_COLUMN, notes,
 			   GROUP_COLUMN, remmina_file_get_string(remminafile, "group"),
 			   SERVER_COLUMN, remmina_file_get_string(remminafile, "server"),
 			   PLUGIN_COLUMN, remmina_file_get_string(remminafile, "protocol"),
@@ -543,6 +550,7 @@ static void remmina_main_load_file_tree_callback(RemminaFile *remminafile, gpoin
 			   LABELS_COLUMN, remmina_file_get_string(remminafile, "labels"),
 			   STATUS_COLUMN, status_icon,
 			   -1);
+	g_free(notes);
 	g_free(datetime);
 }
 
@@ -677,7 +685,7 @@ static void remmina_main_select_file(const gchar *filename)
 	}
 }
 
-static void remmina_main_load_files()
+static void remmina_main_load_files(void)
 {
 	TRACE_CALL(__func__);
 	gint items_count;
@@ -686,8 +694,8 @@ static void remmina_main_load_files()
 	gboolean always_show_notes;
 	char *save_selected_filename;
 	GtkTreeModel *newmodel;
-	const gchar *neticon;
-	const gchar *connection_tooltip;
+	gchar *neticon;
+	gchar *connection_tooltip;
 
 	save_selected_filename = g_strdup(remminamain->priv->selected_filename);
 	remmina_main_save_expanded_group();
@@ -739,6 +747,9 @@ static void remmina_main_load_files()
 	gtk_tree_view_set_model(remminamain->tree_files_list, NULL);
 
 	/* Destroy the old model and save the new one */
+	g_clear_object(&remminamain->priv->file_model_sort);
+	g_clear_object(&remminamain->priv->file_model_filter);
+	g_clear_object(&remminamain->priv->file_model);
 	remminamain->priv->file_model = newmodel;
 
 	/* Create a sorted filtered model based on newmodel and apply it to the TreeView */
@@ -777,6 +788,16 @@ static void remmina_main_load_files()
 		connection_tooltip = g_strdup(_("Network status: offline"));
 	}
 
+	if (GTK_IS_WIDGET(remminamain->available_plugins_label)) {
+		// do nothing
+	} else {
+		remminamain->available_plugins_label = GTK_LABEL(gtk_label_new(NULL));
+		gtk_widget_set_halign(GTK_WIDGET(remminamain->available_plugins_label), GTK_ALIGN_END);
+		gtk_widget_set_margin_end(GTK_WIDGET(remminamain->available_plugins_label), 6);
+		gtk_widget_set_visible(GTK_WIDGET(remminamain->available_plugins_label), FALSE);
+		gtk_box_append(GTK_BOX(remminamain->statusbar_main), GTK_WIDGET(remminamain->available_plugins_label));
+	}
+
 	if (GTK_IS_WIDGET(remminamain->network_icon)){
 		// do nothing
 	}
@@ -785,12 +806,46 @@ static void remmina_main_load_files()
 		remminamain->network_icon = gtk_image_new_from_gicon (icon);
 		gtk_widget_set_tooltip_text (remminamain->network_icon, connection_tooltip);
 		gtk_widget_set_halign(remminamain->network_icon, GTK_ALIGN_END);
-		gtk_widget_set_hexpand(remminamain->network_icon, TRUE);
 
 		g_object_unref (icon);
 		gtk_box_append(GTK_BOX(remminamain->statusbar_main), remminamain->network_icon); 
 	}
-		
+	g_free(neticon);
+	g_free(connection_tooltip);
+
+	if (GTK_IS_WIDGET(remminamain->version_label)) {
+		// do nothing
+	} else {
+		g_autofree gchar *version_str = g_strdup_printf("v%s", VERSION);
+		remminamain->version_label = GTK_LABEL(gtk_label_new(version_str));
+		gtk_widget_set_halign(GTK_WIDGET(remminamain->version_label), GTK_ALIGN_END);
+		gtk_widget_set_margin_start(GTK_WIDGET(remminamain->version_label), 6);
+		gtk_box_append(GTK_BOX(remminamain->statusbar_main), GTK_WIDGET(remminamain->version_label));
+	}
+
+	remmina_main_update_available_plugins();
+}
+
+void remmina_main_update_available_plugins(void)
+{
+	TRACE_CALL(__func__);
+	if (remminamain == NULL || !GTK_IS_WIDGET(remminamain->available_plugins_label)) {
+		return;
+	}
+
+	guint count = remmina_plugin_manager_get_available_plugins_count();
+	if (count > 0) {
+		g_autofree gchar *msg = g_strdup_printf("%u", count);
+		gtk_label_set_label(remminamain->available_plugins_label, msg);
+		msg = g_strdup_printf(
+			ngettext("%u plugin available", "%u plugins available", count),
+			count);
+		gtk_widget_set_tooltip_text(GTK_WIDGET(remminamain->available_plugins_label), msg);
+		gtk_widget_set_visible(GTK_WIDGET(remminamain->available_plugins_label), TRUE);
+	} else {
+		gtk_label_set_label(remminamain->available_plugins_label, "");
+		gtk_widget_set_visible(GTK_WIDGET(remminamain->available_plugins_label), FALSE);
+	}
 }
 
 void remmina_main_load_files_cb(GtkEntry *entry, char *string, gpointer user_data)
@@ -804,8 +859,11 @@ static void remmina_main_load_by_group_callback(RemminaFile *remminafile, gpoint
 {
 	
 	const gchar* group = remmina_file_get_string(remminafile, "group");
+	if (group == NULL){
+		return;
+	}
 
-	if (g_strcmp0(remminamain->priv->selected_name, group) == 0 ){
+	if (g_strcmp0(remminamain->priv->selected_group, group) == 0 || strncmp(remminamain->priv->selected_group, group, strlen(remminamain->priv->selected_group)) ==0 ){
 		if (remmina_pref_get_boolean("use_primary_password")
 			&& remmina_pref_get_boolean("lock_connect")
 			&& remmina_unlock_new(remminamain->window) == 0)
@@ -826,7 +884,7 @@ void remmina_main_on_action_connection_connect(GSimpleAction *action, GVariant *
 	RemminaFile *remminafile;
 
 	if (!remminamain->priv->selected_filename){
-		if (remminamain->priv->selected_name){
+		if (remminamain->priv->selected_group){
 			remmina_file_manager_iterate((GFunc)remmina_main_load_by_group_callback, NULL);
 		}
 		return;
@@ -913,7 +971,6 @@ void remmina_main_on_action_connection_new(GSimpleAction *action, GVariant *para
 		return;
 	GtkWidget *widget;
 
-	remmina_plugin_manager_get_available_plugins();
 	if (remmina_pref_get_boolean("use_primary_password")
 			&& remmina_pref_get_boolean("lock_edit")
 			&& remmina_unlock_new(remminamain->window) == 0)
@@ -941,17 +998,7 @@ static gboolean remmina_main_search_key_event(GtkEventControllerKey* self,
 	return FALSE;
 }
 
-static gboolean remmina_main_tree_row_activated(GtkTreeView *tree, GtkTreePath *path, GtkTreeViewColumn *column, gpointer user_data)
-{
-	TRACE_CALL(__func__);
-	if (gtk_tree_view_row_expanded(tree, path))
-		gtk_tree_view_collapse_row(tree, path);
-	else
-		gtk_tree_view_expand_row(tree, path, FALSE);
-	return TRUE;
-}
-
-void remmina_main_on_view_toggle()
+void remmina_main_on_view_toggle(void)
 {
 	if (gtk_toggle_button_get_active(remminamain->view_toggle_button)) {
 		if (remmina_pref.view_file_mode != REMMINA_VIEW_FILE_LIST) {
@@ -1029,6 +1076,7 @@ void remmina_main_on_action_connection_edit(GSimpleAction *action, GVariant *par
 
 	widget = remmina_file_editor_new_from_filename(remminamain->priv->selected_filename);
 	if (widget) {
+		g_signal_connect(G_OBJECT(widget), "destroy", G_CALLBACK(remmina_main_file_editor_destroy), remminamain);
 		gtk_window_set_transient_for(GTK_WINDOW(widget), remminamain->window);
 		gtk_window_present(GTK_WINDOW(widget));
 	}
@@ -1209,6 +1257,7 @@ void remmina_main_handle_delete_multiple(GObject *gobject, GAsyncResult *result,
 				&& remmina_unlock_new(remminamain->window) == 0) {
 				if (remminafile)
 					remmina_file_free(remminafile);
+				g_free(file_to_delete);
 				if (orig_list)
 					g_list_free_full(orig_list, (GDestroyNotify)gtk_tree_path_free);
 				return;
@@ -1219,13 +1268,13 @@ void remmina_main_handle_delete_multiple(GObject *gobject, GAsyncResult *result,
 				remminafile = NULL;
 			}
 
-			gchar *delfilename = g_strdup(file_to_delete);
-			remmina_file_delete(delfilename);
-			g_free(delfilename), delfilename = NULL;
-			remmina_icon_populate_menu();
-			remmina_main_load_files();
+			remmina_file_delete(file_to_delete);
+			g_free(file_to_delete);
+			file_to_delete = NULL;
 			list = g_list_next(list);
 		}
+		remmina_icon_populate_menu();
+		remmina_main_load_files();
 	}
 	remmina_main_clear_selection_data();
 	if (orig_list)
@@ -1257,11 +1306,9 @@ void remmina_main_on_accel_application_preferences(GSimpleAction *action, GVaria
 	remmina_main_on_action_application_preferences(NULL, v, NULL);
 }
 
-void remmina_main_reload_preferences()
+void remmina_main_reload_preferences(void)
 {
-	GtkSettings *settings;
-	settings = gtk_settings_get_default();
-	g_object_set(settings, "gtk-application-prefer-dark-theme", remmina_pref.dark_theme, NULL);
+	remmina_theme_apply();
 	if (remminamain) {
 		if(remmina_pref.hide_searchbar){
 			gtk_toggle_button_set_active(remminamain->search_toggle, FALSE);
@@ -1306,7 +1353,7 @@ void remmina_main_on_action_application_default(GSimpleAction *action, GVariant 
 	g_autoptr(GError) error = NULL;
 	GDesktopAppInfo *desktop_info;
 	GAppInfo *info = NULL;
-	g_autofree gchar *id = g_strconcat(REMMINA_APP_ID, ".desktop", NULL);
+	g_autofree gchar *id = g_strconcat(REMMINA_CLASS_ID, ".desktop", NULL);
 	int i;
 
 	desktop_info = g_desktop_app_info_new(id);
@@ -1335,7 +1382,7 @@ void remmina_main_on_action_application_quit(GSimpleAction *action, GVariant *pa
 	remmina_application_condexit(REMMINA_CONDEXIT_ONQUIT);
 }
 
-void remmina_main_on_date_column_sort_clicked()
+void remmina_main_on_date_column_sort_clicked(void)
 {
 	if (remmina_pref.view_file_mode != REMMINA_VIEW_FILE_LIST) {
 		remmina_pref.view_file_mode = REMMINA_VIEW_FILE_LIST;
@@ -1345,21 +1392,21 @@ void remmina_main_on_date_column_sort_clicked()
 	}
 }
 
-void remmina_main_toggle_password_view(GtkWidget *widget, gpointer data)
+void remmina_main_toggle_password_view(GtkEntry *entry, GtkEntryIconPosition icon_pos, gpointer data)
 {
 	GtkWindow *mainwindow;
-	gboolean visible = gtk_entry_get_visibility(GTK_ENTRY(widget));
+	gboolean visible = gtk_entry_get_visibility(entry);
 
 	mainwindow = remmina_main_get_window();
 	if (remmina_pref_get_boolean("use_primary_password") && remmina_pref_get_boolean("lock_view_passwords") && remmina_unlock_new(mainwindow) == 0)
 		return;
 
 	if (visible) {
-		gtk_entry_set_visibility(GTK_ENTRY(widget), FALSE);
-		gtk_entry_set_icon_from_icon_name(GTK_ENTRY(widget), GTK_ENTRY_ICON_SECONDARY, "org.remmina.Remmina-password-reveal-symbolic");
+		gtk_entry_set_visibility(entry, FALSE);
+		gtk_entry_set_icon_from_icon_name(entry, GTK_ENTRY_ICON_SECONDARY, "org.remmina.Remmina-password-reveal-symbolic");
 	} else {
-		gtk_entry_set_visibility(GTK_ENTRY(widget), TRUE);
-		gtk_entry_set_icon_from_icon_name(GTK_ENTRY(widget), GTK_ENTRY_ICON_SECONDARY, "org.remmina.Remmina-password-conceal-symbolic");
+		gtk_entry_set_visibility(entry, TRUE);
+		gtk_entry_set_icon_from_icon_name(entry, GTK_ENTRY_ICON_SECONDARY, "org.remmina.Remmina-password-conceal-symbolic");
 	}
 }
 
@@ -1446,8 +1493,10 @@ static void remmina_set_file_chooser_filters(GtkFileDialog *chooser, GListStore*
 	filter = gtk_file_filter_new();
 	gtk_file_filter_set_name(filter, _("RDP Files"));
 	gtk_file_filter_add_pattern(filter, "*.rdp");
+	gtk_file_filter_add_pattern(filter, "*.rdpw");
 	gtk_file_filter_add_pattern(filter, "*.rdpx");
 	gtk_file_filter_add_pattern(filter, "*.RDP");
+	gtk_file_filter_add_pattern(filter, "*.RDPW");
 	gtk_file_filter_add_pattern(filter, "*.RDPX");
 	gtk_file_dialog_set_default_filter(chooser, filter);
 	g_list_store_append(filter_list, filter);
@@ -1554,16 +1603,21 @@ void remmina_main_on_action_tools_export(GSimpleAction *action, GVariant *param,
 void remmina_main_on_action_application_plugins(GSimpleAction *action, GVariant *param, gpointer data)
 {
 	TRACE_CALL(__func__);
-	remmina_plugin_manager_get_available_plugins();
 	remmina_plugin_manager_show(remminamain->window);
 }
 
 void remmina_main_on_action_application_dark_theme(GSimpleAction *action, GVariant *param, gpointer data)
 {
 	TRACE_CALL(__func__);
-	GtkSettings *settings;
 
-	settings = gtk_settings_get_default();
+	/* This action is only meaningful when its toggle widget exists; the switch is
+	 * not present in every layout, so guard against a NULL dereference when the
+	 * action is activated (e.g. through the GApplication/D-Bus action interface). */
+	if (!remminamain || !remminamain->switch_dark_mode)
+		return;
+
+	/* Manually toggling the dark theme opts out of following the system theme. */
+	remmina_pref.dark_theme_auto = FALSE;
 
 	if (gtk_switch_get_active(remminamain->switch_dark_mode))
 		remmina_pref.dark_theme = 1;
@@ -1571,7 +1625,7 @@ void remmina_main_on_action_application_dark_theme(GSimpleAction *action, GVaria
 		remmina_pref.dark_theme = 0;
 	remmina_pref_save();
 
-	g_object_set(settings, "gtk-application-prefer-dark-theme", remmina_pref.dark_theme, NULL);
+	remmina_theme_apply();
 }
 
 void remmina_main_on_action_help_homepage(GSimpleAction *action, GVariant *param, gpointer data)
@@ -1608,13 +1662,13 @@ void remmina_main_on_action_application_about(GSimpleAction *action, GVariant *p
 {
 	TRACE_CALL(__func__);
 	remmina_about_open(remminamain->window);
-};
+}
 
 void remmina_main_on_action_application_bug_report(GSimpleAction *action, GVariant *param, gpointer data)
 {
 	TRACE_CALL(__func__);
 	remmina_bug_report_open(remminamain->window);
-};
+}
 
 static gboolean is_empty(const gchar *s)
 {
@@ -1633,13 +1687,12 @@ static gboolean remmina_main_quickconnect(void)
 	TRACE_CALL(__func__);
 	RemminaFile *remminafile;
 	gchar *server;
-	gchar *server_trimmed;
 	gchar *qcp;
 
 
 	/* Save quick connect protocol if different from the previous one */
 	qcp = remmina_public_dropdown_get_active_text(remminamain->dropdown_quick_connect_protocol);
-	if (qcp && strcmp(qcp, remmina_pref.last_quickconnect_protocol) != 0) {
+	if (qcp && g_strcmp0(qcp, remmina_pref.last_quickconnect_protocol) != 0) {
 		g_free(remmina_pref.last_quickconnect_protocol);
 		remmina_pref.last_quickconnect_protocol = g_strdup(qcp);
 		remmina_pref_save();
@@ -1647,7 +1700,8 @@ static gboolean remmina_main_quickconnect(void)
 
 	remminafile = remmina_file_new();
 	server = g_strdup(gtk_editable_get_text(GTK_EDITABLE(remminamain->entry_quick_connect_server)));
-	if (g_hostname_to_ascii(server) == NULL){
+	server = g_strstrip(server);
+	if (g_hostname_to_ascii(server) == NULL) {
 		g_free(server), server = NULL;
 		g_free(qcp);
 		remmina_file_free(remminafile);
@@ -1670,23 +1724,12 @@ static gboolean remmina_main_quickconnect(void)
 		return FALSE;
 	}
 
-	/* check if server is an IP address and trim whitespace if so */
-	server_trimmed = g_strdup(server);
-	g_strstrip(server_trimmed);
-	gchar **strings = g_strsplit(server_trimmed, ":", 2);
-
-	if (strings[0] != NULL)
-		if (g_hostname_is_ip_address(strings[0]))
-			g_stpcpy(server, server_trimmed);
-
-	g_strfreev(strings);
-
 	remmina_file_set_string(remminafile, "sound", "off");
 	remmina_file_set_string(remminafile, "server", server);
 	remmina_file_set_string(remminafile, "name", server);
 	remmina_file_set_string(remminafile, "protocol", qcp);
+	remmina_file_set_int(remminafile, "disablepasswordstoring", TRUE);
 	g_free(server);
-	g_free(server_trimmed);
 	g_free(qcp);
 
 	rcw_open_from_file(remminafile);
@@ -1734,7 +1777,7 @@ void remmina_main_on_action_search_toggle(GSimpleAction *action, GVariant *param
 	}
 }
 
-void remmina_main_on_accel_search_toggle(RemminaMain *remminamain)
+static void remmina_main_on_accel_search_toggle(RemminaMain *remminamain)
 {
 	TRACE_CALL(__func__);
 	gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(remminamain->search_toggle), TRUE);
@@ -1746,11 +1789,25 @@ void remmina_main_on_action_expand(GSimpleAction *action, GVariant *param, gpoin
 	gtk_tree_view_expand_all(remminamain->tree_files_list);
 }
 
-/* Handle double click on a row in the connections list */
 void remmina_main_file_list_on_row_activated(GtkTreeView *tree, GtkTreePath *path, GtkTreeViewColumn *column, gpointer user_data)
 {
 	TRACE_CALL(__func__);
-/* If a connection was selected then execute the default action */
+	GtkTreeModel *model;
+	GtkTreeIter iter;
+
+	if (tree && path) {
+		model = gtk_tree_view_get_model(tree);
+		if (model && gtk_tree_model_get_iter(model, &iter, path)) {
+			remmina_main_clear_selection_data();
+			gtk_tree_model_get(model, &iter,
+					   NAME_COLUMN, &remminamain->priv->selected_name,
+					   GROUP_COLUMN, &remminamain->priv->selected_group,
+					   FILENAME_COLUMN, &remminamain->priv->selected_filename,
+					   -1);
+		}
+	}
+
+	/* If a connection was selected then execute the default action */
 	if (remminamain->priv->selected_filename) {
 		switch (remmina_pref.default_action) {
 		case REMMINA_ACTION_EDIT:
@@ -1760,6 +1817,12 @@ void remmina_main_file_list_on_row_activated(GtkTreeView *tree, GtkTreePath *pat
 		default:
 			remmina_main_on_action_connection_connect(NULL, NULL, NULL);
 			break;
+		}
+	} else if (tree && path) {
+		if (gtk_tree_view_row_expanded(tree, path)) {
+			gtk_tree_view_collapse_row(tree, path);
+		} else {
+			gtk_tree_view_expand_row(tree, path, FALSE);
 		}
 	}
 }
@@ -1786,11 +1849,117 @@ void remmina_main_file_list_on_button_press(GtkGestureClick* self, gint n_press,
 	}
 }
 
-void remmina_main_quick_search_on_icon_press(GtkEntry *entry, GtkEntryIconPosition icon_pos, GdkEvent *event, gpointer user_data)
+void remmina_main_quick_search_on_icon_press(GtkEntry *entry, GtkEntryIconPosition icon_pos, gpointer user_data)
 {
 	TRACE_CALL(__func__);
 	if (icon_pos == GTK_ENTRY_ICON_SECONDARY)
 		gtk_editable_set_text(GTK_EDITABLE(entry), "");
+}
+
+static void remmina_entry_live_strip_on_primary_clipboard_read(GObject *source_object,
+                                                              GAsyncResult *res,
+                                                              gpointer user_data)
+{
+	TRACE_CALL(__func__);
+	GtkEntry *entry = GTK_ENTRY(user_data);
+	GdkClipboard *clipboard = GDK_CLIPBOARD(source_object);
+	GError *error = NULL;
+
+	gchar *cliptext = gdk_clipboard_read_text_finish(clipboard, res, &error);
+	if (error != NULL) {
+		REMMINA_DEBUG("Primary clipboard read error: %s", error->message);
+		g_error_free(error);
+		g_object_unref(entry);
+		return;
+	}
+
+	if (cliptext == NULL) {
+		g_object_unref(entry);
+		return;
+	}
+
+	if (!gtk_widget_in_destruction(GTK_WIDGET(entry))) {
+		const gchar *text = gtk_editable_get_text(GTK_EDITABLE(entry));
+		if (g_str_equal(text, cliptext)) {
+			gchar *stripped = g_strstrip(g_strdup(text));
+			if (!g_str_equal(text, stripped)) {
+				gtk_editable_set_text(GTK_EDITABLE(entry), stripped);
+			}
+			g_free(stripped);
+		}
+	}
+
+	g_free(cliptext);
+	g_object_unref(entry);
+}
+
+static void remmina_entry_live_strip_on_clipboard_read(GObject *source_object,
+                                                      GAsyncResult *res,
+                                                      gpointer user_data)
+{
+	TRACE_CALL(__func__);
+	GtkEntry *entry = GTK_ENTRY(user_data);
+	GdkClipboard *clipboard = GDK_CLIPBOARD(source_object);
+	GError *error = NULL;
+
+	gchar *cliptext = gdk_clipboard_read_text_finish(clipboard, res, &error);
+	if (error != NULL) {
+		REMMINA_DEBUG("Clipboard read error: %s", error->message);
+		g_error_free(error);
+		g_object_unref(entry);
+		return;
+	}
+
+	if (cliptext == NULL) {
+		g_object_unref(entry);
+		return;
+	}
+
+	const gchar *text = gtk_editable_get_text(GTK_EDITABLE(entry));
+	if (g_str_equal(text, cliptext)) {
+		gchar *stripped = g_strstrip(g_strdup(text));
+		if (!g_str_equal(text, stripped)) {
+			gtk_editable_set_text(GTK_EDITABLE(entry), stripped);
+		}
+		g_free(stripped);
+		g_free(cliptext);
+		g_object_unref(entry);
+		return;
+	}
+
+	g_free(cliptext);
+	g_object_unref(entry);
+}
+
+// If entry values equals clipboard contents, and has spaces, then strip them automatically
+void remmina_entry_live_strip_value_from_clipboard(GtkEntry *entry)
+{
+	TRACE_CALL(__func__);
+	if (entry == NULL || !GTK_IS_ENTRY(entry)) {
+		return;
+	}
+
+	const gchar *text = gtk_editable_get_text(GTK_EDITABLE(entry));
+	if (text == NULL || *text == '\0') {
+		return;
+	}
+
+	gsize len = strlen(text);
+	if (!g_ascii_isspace(text[0]) && !g_ascii_isspace(text[len - 1])) {
+		return;
+	}
+
+	GdkClipboard *clip = gtk_widget_get_clipboard(GTK_WIDGET(entry));
+	if (clip == NULL) {
+		clip = gdk_display_get_clipboard(gdk_display_get_default());
+	}
+	if (clip == NULL) {
+		return;
+	}
+
+	gdk_clipboard_read_text_async(clip, NULL,
+	                              remmina_entry_live_strip_on_clipboard_read,
+	                              g_object_ref(entry));
 }
 
 void remmina_main_quick_search_on_changed(GtkEditable *editable, gpointer user_data)
@@ -1798,6 +1967,7 @@ void remmina_main_quick_search_on_changed(GtkEditable *editable, gpointer user_d
 	TRACE_CALL(__func__);
 	/* If a search text was input then temporary set the file mode to list */
 	if (gtk_editable_get_text(GTK_EDITABLE(remminamain->entry_quick_connect_server))) {
+		remmina_entry_live_strip_value_from_clipboard(remminamain->entry_quick_connect_server);
 		if (GTK_IS_TREE_STORE(remminamain->priv->file_model)) {
 			/* File view mode changed, put it to override and reload list */
 			remminamain->priv->override_view_file_mode_to_list = TRUE;
@@ -1853,19 +2023,19 @@ static void remmina_main_init(void)
 	int i, qcp_idx, qcp_actidx;
 	char *name;
 	GtkStringList *list;
-	GtkSettings *settings;
 
 	REMMINA_DEBUG("Initializing the Remmina main window");
-	/* Switch to a dark theme if the user enabled it */
-	settings = gtk_settings_get_default();
-	g_object_set(settings, "gtk-application-prefer-dark-theme", remmina_pref.dark_theme, NULL);
+	/* Apply the dark/light theme: follow the system preference when enabled,
+	 * otherwise use the manually configured dark_theme setting. This also starts
+	 * monitoring the desktop so Remmina switches live when the OS toggles. */
+	remmina_theme_init();
 
 	REMMINA_DEBUG ("Initializing monitor");
 	remminamain->monitor = remmina_network_monitor_new();
 
 	remminamain->priv->expanded_group = remmina_string_array_new_from_string(remmina_pref.expanded_group);
 	if (!kioskmode && kioskmode == FALSE)
-		gtk_window_set_title(remminamain->window, _("Remmina Remote Desktop Client v1.5"));
+		gtk_window_set_title(remminamain->window, _("Remmina Remote Desktop Client"));
 	else
 		gtk_window_set_title(remminamain->window, _("Remmina Kiosk"));
 	if (!kioskmode && kioskmode == FALSE) {
@@ -1908,10 +2078,6 @@ static void remmina_main_init(void)
 		gtk_widget_grab_focus(GTK_WIDGET(remminamain->tree_files_list));
 	/* Load the files list */
 	remmina_main_load_files();
-
-	/* Drag-n-drop support */
-	GtkDragSource* drag_source = gtk_drag_source_new();
-	gtk_widget_add_controller(GTK_WIDGET(remminamain->window), GTK_EVENT_CONTROLLER(drag_source));
 
 	/* Finish initialization */
 	remminamain->priv->initialized = TRUE;
@@ -2022,12 +2188,13 @@ GtkWidget *remmina_main_new(void)
 	remminamain->column_files_list_notes = GTK_TREE_VIEW_COLUMN(RM_GET_OBJECT("column_files_list_notes"));
 	remminamain->statusbar_main = GTK_BOX(RM_GET_OBJECT("statusbar_main"));
 	remminamain->statusbar_label = GTK_LABEL(gtk_label_new(NULL));
+	gtk_widget_set_halign(GTK_WIDGET(remminamain->statusbar_label), GTK_ALIGN_START);
+	gtk_widget_set_hexpand(GTK_WIDGET(remminamain->statusbar_label), TRUE);
 	gtk_box_append(GTK_BOX(remminamain->statusbar_main), GTK_WIDGET(remminamain->statusbar_label));
 	/* signals */
 	GtkEventControllerKey* key_event_controller = (GtkEventControllerKey*)gtk_event_controller_key_new();
 	gtk_widget_add_controller(GTK_WIDGET(remminamain->entry_quick_connect_server), GTK_EVENT_CONTROLLER(key_event_controller));
 	g_signal_connect(key_event_controller, "key-released", G_CALLBACK(remmina_main_search_key_event), NULL);
-	g_signal_connect(remminamain->tree_files_list, "row-activated", G_CALLBACK(remmina_main_tree_row_activated), NULL);
 	/* Non widget objects */
 	actions = g_simple_action_group_new();
 	g_action_map_add_action_entries(G_ACTION_MAP(actions), app_actions, G_N_ELEMENTS(app_actions), remminamain->window);
@@ -2055,7 +2222,7 @@ GtkWidget *remmina_main_new(void)
 	return GTK_WIDGET(remminamain->window);
 }
 
-GtkWindow *remmina_main_get_window()
+GtkWindow *remmina_main_get_window(void)
 {
 	if (!remminamain)
 		return NULL;
@@ -2078,18 +2245,20 @@ void remmina_main_show_dialog(GtkMessageType msg, GtkButtonsType buttons, const 
 	GtkAlertDialog *dialog;
 
 	if (remminamain->window) {
-		dialog = gtk_alert_dialog_new( "%s", message);
+		dialog = gtk_alert_dialog_new("%s", message);
 		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
 		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), remminamain->window);
+		g_object_unref(dialog);
 	}
 }
 
 void remmina_main_show_warning_dialog(const gchar *message) {
-    GtkAlertDialog *dialog;
+	GtkAlertDialog *dialog;
 
-    if (remminamain->window) {
-        dialog = gtk_alert_dialog_new(message, g_get_application_name());
-        gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
+	if (remminamain->window) {
+		dialog = gtk_alert_dialog_new("%s", message);
+		gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(dialog), TRUE);
 		gtk_alert_dialog_show(GTK_ALERT_DIALOG(dialog), remminamain->window);
-    }
+		g_object_unref(dialog);
+	}
 }

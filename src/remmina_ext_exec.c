@@ -69,6 +69,7 @@ GtkDialog* remmina_ext_exec_new(RemminaFile* remminafile, const char *remmina_ex
 	GError *error = NULL;
 	char **argv;
 	gchar *cmd = NULL;
+	const gchar* ccmd;
 	gchar pre[11];
 	gchar post[12];
 	GPid child_pid;
@@ -77,14 +78,15 @@ GtkDialog* remmina_ext_exec_new(RemminaFile* remminafile, const char *remmina_ex
 	strcpy(post, "postcommand");
 
 	if (remmina_ext_exec_type != NULL && (
-				strcmp(remmina_ext_exec_type, pre) |
-				strcmp(remmina_ext_exec_type, post) )) {
-		cmd = g_strdup(remmina_file_get_string(remminafile, remmina_ext_exec_type));
-		g_debug("[%s] %s", remmina_ext_exec_type, cmd);
-	} else
-		return FALSE;
+				strcmp(remmina_ext_exec_type, pre) == 0 ||
+				strcmp(remmina_ext_exec_type, post) == 0)) {
+		ccmd = remmina_file_get_string(remminafile, remmina_ext_exec_type);
+		g_debug("[%s] %s", remmina_ext_exec_type, ccmd);
+	} else {
+		return NULL;
+	}
 
-	cmd = remmina_file_format_properties(remminafile, cmd);
+	cmd = remmina_file_format_properties(remminafile, ccmd);
 	if (cmd != NULL && *cmd != 0) {
 		cmd = remmina_utils_get_flatpak_command(cmd);
 	}

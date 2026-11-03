@@ -263,9 +263,12 @@ static gboolean remmina_plugin_exec_run(RemminaProtocolWidget *gp)
 		const char* buttons[] = {_("Cancel"), _("Proceed"), NULL};
 		gtk_alert_dialog_set_buttons(dialog, buttons);
 		gtk_alert_dialog_set_cancel_button (dialog, 0); 
-  		gtk_alert_dialog_set_default_button (dialog, 1); 
+		gtk_alert_dialog_set_default_button (dialog, 1); 
+		gtk_alert_dialog_set_modal(dialog, TRUE);
+		GtkRoot *toplevel = gtk_widget_get_root(GTK_WIDGET(gp));
+		GtkWindow *parent = GTK_IS_WINDOW(toplevel) ? GTK_WINDOW(toplevel) : NULL;
 		//Blocking dialogs are not longer supported in GTK4, so use a new main loop to handle blocking on warning
-		gtk_alert_dialog_choose(dialog, NULL, NULL, exec_dialog_cleanup, eri);
+		gtk_alert_dialog_choose(dialog, parent, NULL, exec_dialog_cleanup, eri);
 		g_object_unref(dialog);
 		eri->loop = g_main_loop_new(NULL, FALSE);
 		g_main_loop_run(eri->loop);
@@ -384,7 +387,9 @@ static RemminaProtocolPlugin remmina_plugin = {
 	NULL                                            // RCW unmap event
 };
 
-G_MODULE_EXPORT gboolean remmina_plugin_entry(RemminaPluginService *service)
+G_MODULE_EXPORT gboolean remmina_plugin_entry(RemminaPluginService *service);
+
+gboolean remmina_plugin_entry(RemminaPluginService *service)
 {
 	TRACE_CALL(__func__);
 	remmina_plugin_service = service;

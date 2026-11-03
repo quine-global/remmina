@@ -115,6 +115,12 @@ list(
   "remmina_external_tools.h"
   "remmina_sysinfo.h"
   "remmina_sysinfo.c"
+  "remmina_theme.h"
+  "remmina_theme.c"
+  "rcw_platform_kde.c"
+  "rcw_platform_kde.h"
+  "rcw_platform.c"
+  "rcw_platform.h"
   "rcw.c"
   "rcw.h"
   "remmina_mpchange.c"
@@ -128,6 +134,7 @@ list(
 set(RESOURCE_LIST
     ${CMAKE_CURRENT_SOURCE_DIR}/../data/ui/remmina_about.glade
     ${CMAKE_CURRENT_SOURCE_DIR}/../data/ui/remmina_bug_report.glade
+	${CMAKE_CURRENT_SOURCE_DIR}/../data/ui/remmina_file_editor.glade
     ${CMAKE_CURRENT_SOURCE_DIR}/../data/ui/remmina_key_chooser.glade
     ${CMAKE_CURRENT_SOURCE_DIR}/../data/ui/remmina_main.glade
     ${CMAKE_CURRENT_SOURCE_DIR}/../data/ui/remmina_mpc.glade
@@ -161,9 +168,13 @@ target_link_libraries(remmina ${GTK_LIBRARIES} -rdynamic)
 
 if(WITH_PYTHONLIBS)
   if(PythonLibs_FOUND)
-    include_directories(${PYTHON_INCLUDE_DIRS})
+    include_directories(SYSTEM ${PYTHON_INCLUDE_DIRS})
     target_link_libraries(remmina ${PYTHON_LIBRARIES})
   endif()
+endif()
+
+if(HAVE_KDE_OUTPUT_ORDER_V1)
+	target_sources(remmina PRIVATE ${KDE_OUTPKODE_GENERATED_C})
 endif()
 
 if(WITH_MANPAGES)
@@ -174,24 +185,24 @@ target_link_libraries(remmina ${CMAKE_THREAD_LIBS_INIT})
 
 if(Intl_FOUND)
   message(STATUS "${CMAKE_SYSTEM_NAME} detected, building with Intl")
-  include_directories(${Intl_INCLUDE_DIRS})
+  include_directories(SYSTEM ${Intl_INCLUDE_DIRS})
   target_link_libraries(remmina ${Intl_LIBRARIES})
 endif()
 
 find_suggested_package(LIBSSH)
 if(LIBSSH_FOUND)
   add_definitions(-DHAVE_LIBSSH)
-  include_directories(${LIBSSH_INCLUDE_DIRS})
+  include_directories(SYSTEM ${LIBSSH_INCLUDE_DIRS})
   target_link_libraries(remmina ${LIBSSH_LIBRARIES})
 endif()
 
 if(GCRYPT_FOUND)
-  include_directories(${GCRYPT_INCLUDE_DIRS})
+  include_directories(SYSTEM ${GCRYPT_INCLUDE_DIRS})
   target_link_libraries(remmina ${GCRYPT_LIBRARIES})
 endif()
 
 if(AVAHI_FOUND)
-  include_directories(${AVAHI_INCLUDE_DIRS})
+  include_directories(SYSTEM ${AVAHI_INCLUDE_DIRS})
   target_link_libraries(remmina ${AVAHI_LIBRARIES})
 endif()
 
@@ -215,16 +226,15 @@ if(HAVE_LIBAPPINDICATOR)
 endif()
 
 if(OPENSSL_FOUND)
-  include_directories(${OPENSSL_INCLUDE_DIR})
+  include_directories(SYSTEM ${OPENSSL_INCLUDE_DIR})
   target_link_libraries(remmina ${OPENSSL_LIBRARIES})
 endif()
 
 option(WITH_VTE "Build with support for VTE" ON)
 if(GTK4_FOUND AND WITH_VTE)
-  set(_VTE_VERSION_NUMS 2.91 2.90)
+  set(_VTE_VERSION_NUMS 2.91)
   foreach(__VTE_VERSION ${_VTE_VERSION_NUMS})
     set(_VTE_VERSION_NUM ${__VTE_VERSION})
-    message("here")
     find_suggested_package(VTE)
     if(VTE_FOUND)
       break()
@@ -238,24 +248,21 @@ endif()
 
 if(VTE_FOUND)
   add_definitions(-DHAVE_LIBVTE)
-  include_directories(${VTE_INCLUDE_DIRS})
+  include_directories(SYSTEM ${VTE_INCLUDE_DIRS})
   target_link_libraries(remmina ${VTE_LIBRARIES})
-  message("main cmake")
-  message(${VTE_INCLUDE_DIRS})
-  message( ${VTE_LIBRARIES})
 endif()
 
 if(sodium_FOUND)
   message(STATUS "Sodium found")
   message(STATUS "Sodium include dirs ${sodium_INCLUDE_DIR}")
-  include_directories(${sodium_INCLUDE_DIR})
+  include_directories(SYSTEM ${sodium_INCLUDE_DIR})
   target_link_libraries(remmina sodium)
 endif()
 
 if(GTK4_FOUND)
   find_required_package(JSONGLIB)
   if(JSONGLIB_FOUND)
-    include_directories(${JSONGLIB_INCLUDE_DIRS})
+    include_directories(SYSTEM ${JSONGLIB_INCLUDE_DIRS})
     target_link_libraries(remmina ${JSONGLIB_LIBRARIES})
   else()
     message(FATAL_ERROR "json-glib library not found")
@@ -266,7 +273,7 @@ find_required_package(CURL)
 if(NOT CURL_FOUND)
   message(FATAL_ERROR "libcurl not found")
 else()
-  include_directories(${CURL_INCLUDE_DIRS})
+  include_directories(SYSTEM ${CURL_INCLUDE_DIRS})
   target_link_libraries(remmina ${CURL_LIBRARIES})
 endif()
 
@@ -274,7 +281,8 @@ find_required_package(PCRE2)
 if(NOT PCRE2_FOUND)
   message(FATAL_ERROR "libpcre2 library not found")
 endif()
-include_directories(${PCRE2_INCLUDE_DIRS})
+include_directories(SYSTEM ${PCRE2_INCLUDE_DIRS})
+target_link_libraries(remmina ${PCRE2_LIBRARIES})
 
 add_subdirectory(external_tools)
 

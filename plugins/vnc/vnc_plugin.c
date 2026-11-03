@@ -38,13 +38,15 @@
 #include <gmodule.h>
 #include "vnc_plugin.h"
 #include <rfb/rfbclient.h>
-
+#ifdef HAVE_MALLOC_TRIM
+#include <malloc.h>
+#endif
 #ifdef HAVE_NETINET_TCP_H
 #include <netinet/tcp.h>
 #endif
 
 #define REMMINA_PLUGIN_VNC_FEATURE_PREF_QUALITY            1
-#define REMMINA_PLUGIN_VNC_FEATURE_PREF_VIEWONLY           2
+#define REMMINA_PLUGIN_VNC_FEATURE_VIEWONLY                2
 #define REMMINA_PLUGIN_VNC_FEATURE_PREF_DISABLESERVERINPUT 3
 #define REMMINA_PLUGIN_VNC_FEATURE_TOOL_REFRESH            4
 #define REMMINA_PLUGIN_VNC_FEATURE_TOOL_CHAT               5
@@ -126,12 +128,26 @@ static void onMainThread_schedule_callback_and_wait(struct onMainThread_cb_data 
  * Function check_for_endianness() returns 1, if architecture
  * is little endian, 0 in case of big endian.
  */
-static gboolean check_for_endianness()
+static gboolean check_for_endianness(void)
 {
 	unsigned int x = 1;
 	char *c = (char *)&x;
 
 	return (int)*c;
+}
+
+static void remmina_plugin_vnc_event_free(RemminaPluginVncEvent *event)
+{
+	TRACE_CALL(__func__);
+	switch (event->event_type) {
+	case REMMINA_PLUGIN_VNC_EVENT_CUTTEXT:
+	case REMMINA_PLUGIN_VNC_EVENT_CHAT_SEND:
+		g_free(event->event_data.text.text);
+		break;
+	default:
+		break;
+	}
+	g_free(event);
 }
 
 static void remmina_plugin_vnc_event_push(RemminaProtocolWidget *gp, gint event_type, gpointer p1, gpointer p2, gpointer p3)
@@ -166,26 +182,26 @@ static void remmina_plugin_vnc_event_push(RemminaProtocolWidget *gp, gint event_
 	}
 
 	pthread_mutex_lock(&gpdata->vnc_event_queue_mutex);
+	if (event_type == REMMINA_PLUGIN_VNC_EVENT_UPDATE_FORMAT) {
+		GList *link = gpdata->vnc_event_queue->head;
+		while (link != NULL) {
+			GList *next = link->next;
+			RemminaPluginVncEvent *queued = (RemminaPluginVncEvent *)link->data;
+			if (queued->event_type == REMMINA_PLUGIN_VNC_EVENT_POINTER ||
+			    queued->event_type == REMMINA_PLUGIN_VNC_EVENT_SCROLL ||
+			    queued->event_type == REMMINA_PLUGIN_VNC_EVENT_UPDATE_FORMAT) {
+				remmina_plugin_vnc_event_free(queued);
+				g_queue_delete_link(gpdata->vnc_event_queue, link);
+			}
+			link = next;
+		}
+	}
 	g_queue_push_tail(gpdata->vnc_event_queue, event);
 	pthread_mutex_unlock(&gpdata->vnc_event_queue_mutex);
 
 	if (write(gpdata->vnc_event_pipe[1], "\0", 1)) {
 		/* Ignore */
 	}
-}
-
-static void remmina_plugin_vnc_event_free(RemminaPluginVncEvent *event)
-{
-	TRACE_CALL(__func__);
-	switch (event->event_type) {
-	case REMMINA_PLUGIN_VNC_EVENT_CUTTEXT:
-	case REMMINA_PLUGIN_VNC_EVENT_CHAT_SEND:
-		g_free(event->event_data.text.text);
-		break;
-	default:
-		break;
-	}
-	g_free(event);
 }
 
 static void remmina_plugin_vnc_event_free_all(RemminaProtocolWidget *gp)
@@ -264,13 +280,13 @@ static void remmina_plugin_vnc_update_scale(RemminaProtocolWidget *gp, gboolean 
 	remmina_plugin_service->protocol_plugin_update_align(gp);
 }
 
-gboolean remmina_plugin_vnc_setcursor(RemminaProtocolWidget *gp)
+static gboolean remmina_plugin_vnc_setcursor(RemminaProtocolWidget *gp)
 {
 	TRACE_CALL(__func__);
 	RemminaPluginVncData *gpdata = GET_PLUGIN_DATA(gp);
 	GdkCursor *cur = NULL;
 
-	LOCK_BUFFER(FALSE);
+	LOCK_BUFFER(FALSE)
 	gpdata->queuecursor_handler = 0;
 
 	if (gpdata->queuecursor_surface) {
@@ -280,9 +296,13 @@ gboolean remmina_plugin_vnc_setcursor(RemminaProtocolWidget *gp)
 		cairo_surface_destroy(gpdata->queuecursor_surface);
 		gpdata->queuecursor_surface = NULL;
 	} else {
+		cur = gdk_cursor_new_from_name("none", NULL);
 		gtk_widget_set_cursor(gpdata->drawing_area, cur);
+		if (cur) {
+			g_object_unref(cur);
+		}
 	}
-	UNLOCK_BUFFER(FALSE);
+	UNLOCK_BUFFER(FALSE)
 
 	return FALSE;
 }
@@ -315,16 +335,20 @@ static RemminaPluginVncEvent *remmina_plugin_vnc_event_queue_pop_head(RemminaPlu
 {
 	RemminaPluginVncEvent *event;
 
-	CANCEL_DEFER;
+	CANCEL_DEFER
 	pthread_mutex_lock(&gpdata->vnc_event_queue_mutex);
 
 	event = g_queue_pop_head(gpdata->vnc_event_queue);
 
 	pthread_mutex_unlock(&gpdata->vnc_event_queue_mutex);
-	CANCEL_ASYNC;
+	CANCEL_ASYNC
 
 	return event;
 }
+
+static void remmina_plugin_vnc_update_quality(rfbClient *cl, gint quality);
+static void remmina_plugin_vnc_update_colordepth(rfbClient *cl, gint colordepth);
+static rfbBool remmina_plugin_vnc_rfb_allocfb(rfbClient *cl);
 
 static void remmina_plugin_vnc_process_vnc_event(RemminaProtocolWidget *gp)
 {
@@ -364,6 +388,45 @@ static void remmina_plugin_vnc_process_vnc_event(RemminaProtocolWidget *gp)
 			case REMMINA_PLUGIN_VNC_EVENT_CHAT_CLOSE:
 				TextChatClose(cl);
 				TextChatFinish(cl);
+				break;
+			case REMMINA_PLUGIN_VNC_EVENT_UPDATE_FORMAT: {
+				RemminaFile *remminafile = remmina_plugin_service->protocol_plugin_get_file(gp);
+				gint quality = remmina_plugin_service->file_get_int(remminafile, "quality", 9);
+				gint colordepth = remmina_plugin_service->file_get_int(remminafile, "colordepth", 32);
+				uint8_t previous_bpp = cl->format.bitsPerPixel;
+				gint drain_count = 0;
+
+				// Drain any in-flight server messages encoded under the previous pixel format
+				while ((cl->buffered || WaitForMessage(cl, 50000) > 0) && drain_count < 5) {
+					drain_count++;
+					if (!HandleRFBServerMessage(cl)) {
+						break;
+					}
+				}
+
+				remmina_plugin_vnc_update_colordepth(cl, colordepth);
+				remmina_plugin_vnc_update_quality(cl, quality);
+				SetFormatAndEncodings(cl);
+
+				if (cl->format.bitsPerPixel != previous_bpp) {
+					remmina_plugin_vnc_rfb_allocfb(cl);
+					SendFramebufferUpdateRequest(cl, 0, 0,
+								     remmina_plugin_service->protocol_plugin_get_width(gp),
+								     remmina_plugin_service->protocol_plugin_get_height(gp),
+								     FALSE);
+				}
+				break;
+			}
+			case REMMINA_PLUGIN_VNC_EVENT_DISABLESERVERINPUT: {
+				RemminaFile *remminafile = remmina_plugin_service->protocol_plugin_get_file(gp);
+				PermitServerInput(cl, remmina_plugin_service->file_get_int(remminafile, "disableserverinput", FALSE) ? 1 : 0);
+				break;
+			}
+			case REMMINA_PLUGIN_VNC_EVENT_REFRESH:
+				SendFramebufferUpdateRequest(cl, 0, 0,
+							     remmina_plugin_service->protocol_plugin_get_width(gp),
+							     remmina_plugin_service->protocol_plugin_get_height(gp),
+							     FALSE);
 				break;
 			default:
 				rfbClientLog("Ignoring VNC event: 0x%x\n", event->event_type);
@@ -405,34 +468,51 @@ static void remmina_plugin_vnc_update_quality(rfbClient *cl, gint quality)
 		break;
 	case 2:
 		cl->appData.useBGR233 = 0;
-		cl->appData.encodingsString = "tight zrle ultra copyrect hextile zlib corre rre raw";
+		// bpp8 and tight encoding is not supported in libvnc
+		if (cl->format.depth == 8) {
+			cl->appData.encodingsString = "zrle ultra copyrect hextile zlib corre rre raw";
+		} else {
+			cl->appData.encodingsString = "tight zrle ultra copyrect hextile zlib corre rre raw";
+		}
 		cl->appData.compressLevel = 2;
 		cl->appData.qualityLevel = 7;
 		break;
 	case 1:
 		cl->appData.useBGR233 = 0;
-		cl->appData.encodingsString = "tight zrle ultra copyrect hextile zlib corre rre raw";
+		// bpp8 and tight encoding is not supported in libvnc
+		if (cl->format.depth == 8) {
+			cl->appData.encodingsString = "zrle ultra copyrect hextile zlib corre rre raw";
+		} else {
+			cl->appData.encodingsString = "tight zrle ultra copyrect hextile zlib corre rre raw";
+		}
 		cl->appData.compressLevel = 3;
 		cl->appData.qualityLevel = 5;
 		break;
 	case 0:
 	default:
 		// bpp8 and tight encoding is not supported in libvnc
-		cl->appData.useBGR233 = 1;
-		cl->appData.encodingsString = "copyrect zrle ultra zlib hextile corre rre raw";
+		cl->appData.useBGR233 = 0;
+		if (cl->format.depth == 8) {
+			cl->appData.encodingsString = "zrle ultra copyrect hextile zlib corre rre raw";
+		} else {
+			cl->appData.encodingsString = "copyrect zrle ultra zlib hextile corre rre raw";
+		}
+		cl->appData.compressLevel = 9;
 		cl->appData.qualityLevel = 1;
 		break;
 	}
 	remminafile = remmina_plugin_service->protocol_plugin_get_file(gp);
 	enc = g_strdup(remmina_plugin_service->file_get_string(remminafile, "encodings"));
-	if (enc) {
+	if (enc && enc[0] != '\0') {
 		cl->appData.encodingsString = g_strdup(enc);
-		g_free (enc), enc = NULL;
 	}
-	gboolean tight = remmina_plugin_service->file_get_int (remminafile, "tightencoding", FALSE);
-	if (tight) {
-		if (!g_strrstr ( g_strdup(cl->appData.encodingsString), "tight\0")) {
-			cl->appData.encodingsString = g_strdup_printf("%s %s", "tight", g_strdup(cl->appData.encodingsString));
+	g_free(enc);
+	enc = NULL;
+
+	gboolean tight = remmina_plugin_service->file_get_int(remminafile, "tightencoding", FALSE);
+	if (tight && cl->format.depth != 8) {
+		if (!g_strrstr(cl->appData.encodingsString, "tight")) {
+			cl->appData.encodingsString = g_strdup_printf("%s %s", "tight", cl->appData.encodingsString);
 		}
 	}
 
@@ -446,6 +526,7 @@ static void remmina_plugin_vnc_update_colordepth(rfbClient *cl, gint colordepth)
 
 	cl->format.depth = colordepth;
 	cl->appData.requestedDepth = colordepth;
+	cl->appData.useBGR233 = 0;
 
 	cl->format.trueColour = 1;
 	cl->format.bigEndian = check_for_endianness()?FALSE:TRUE;
@@ -509,14 +590,14 @@ static rfbBool remmina_plugin_vnc_rfb_allocfb(rfbClient *cl)
 	width = cl->width;
 	height = cl->height;
 	depth = cl->format.bitsPerPixel;
-	size = width * height * (depth / 8);
+	size = width * height * MAX(depth / 8, 4);
 
 	new_surface = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, width, height);
 	if (cairo_surface_status(new_surface) != CAIRO_STATUS_SUCCESS)
 		return FALSE;
 	old_surface = gpdata->rgb_buffer;
 
-	LOCK_BUFFER(TRUE);
+	LOCK_BUFFER(TRUE)
 
 	remmina_plugin_service->protocol_plugin_set_width(gp, width);
 	remmina_plugin_service->protocol_plugin_set_height(gp, height);
@@ -525,10 +606,10 @@ static rfbBool remmina_plugin_vnc_rfb_allocfb(rfbClient *cl)
 
 	if (gpdata->vnc_buffer)
 		g_free(gpdata->vnc_buffer);
-	gpdata->vnc_buffer = (guchar *)g_malloc(size);
+	gpdata->vnc_buffer = (guchar *)g_malloc0(size);
 	cl->frameBuffer = gpdata->vnc_buffer;
 
-	UNLOCK_BUFFER(TRUE);
+	UNLOCK_BUFFER(TRUE)
 
 	if (old_surface)
 		cairo_surface_destroy(old_surface);
@@ -564,10 +645,10 @@ static gboolean remmina_plugin_vnc_queue_draw_area_real(RemminaProtocolWidget *g
 	RemminaPluginVncData *gpdata = GET_PLUGIN_DATA(gp);
 
 	if (GTK_IS_WIDGET(gp) && gpdata->connected) {
-		LOCK_BUFFER(FALSE);
+		LOCK_BUFFER(FALSE)
 
 		gpdata->queuedraw_handler = 0;
-		UNLOCK_BUFFER(FALSE);
+		UNLOCK_BUFFER(FALSE)
 
 		gtk_widget_queue_draw(GTK_WIDGET(gpdata->drawing_area));
 	}
@@ -580,7 +661,7 @@ static void remmina_plugin_vnc_queue_draw_area(RemminaProtocolWidget *gp, gint x
 	RemminaPluginVncData *gpdata = GET_PLUGIN_DATA(gp);
 	gint nx2, ny2, ox2, oy2;
 
-	LOCK_BUFFER(TRUE);
+	LOCK_BUFFER(TRUE)
 	if (gpdata->queuedraw_handler) {
 		nx2 = x + w;
 		ny2 = y + h;
@@ -597,7 +678,7 @@ static void remmina_plugin_vnc_queue_draw_area(RemminaProtocolWidget *gp, gint x
 		gpdata->queuedraw_h = h;
 		gpdata->queuedraw_handler = IDLE_ADD((GSourceFunc)remmina_plugin_vnc_queue_draw_area_real, gp);
 	}
-	UNLOCK_BUFFER(TRUE);
+	UNLOCK_BUFFER(TRUE)
 }
 
 static void remmina_plugin_vnc_rfb_fill_buffer(rfbClient *cl, guchar *dest, gint dest_rowstride, guchar *src,
@@ -696,7 +777,7 @@ static void remmina_plugin_vnc_rfb_updatefb(rfbClient *cl, int x, int y, int w, 
 	gint rowstride;
 	gint width;
 
-	LOCK_BUFFER(TRUE);
+	LOCK_BUFFER(TRUE)
 
 	if (w >= 1 || h >= 1) {
 		width = remmina_plugin_service->protocol_plugin_get_width(gp);
@@ -712,7 +793,7 @@ static void remmina_plugin_vnc_rfb_updatefb(rfbClient *cl, int x, int y, int w, 
 	if ((remmina_plugin_service->remmina_protocol_widget_get_current_scale_mode(gp) != REMMINA_PROTOCOL_WIDGET_SCALE_MODE_NONE))
 		remmina_plugin_vnc_scale_area(gp, &x, &y, &w, &h);
 
-	UNLOCK_BUFFER(TRUE);
+	UNLOCK_BUFFER(TRUE)
 
 	remmina_plugin_vnc_queue_draw_area(gp, x, y, w, h);
 }
@@ -931,9 +1012,9 @@ static void remmina_plugin_vnc_rfb_cursor_shape(rfbClient *cl, int xhot, int yho
 			return;
 		}
 
-		LOCK_BUFFER(TRUE);
+		LOCK_BUFFER(TRUE)
 		remmina_plugin_vnc_queuecursor(gp, surface, xhot, yhot);
-		UNLOCK_BUFFER(TRUE);
+		UNLOCK_BUFFER(TRUE)
 	}
 }
 
@@ -1113,6 +1194,8 @@ static gboolean remmina_plugin_vnc_incoming_connection(RemminaProtocolWidget *gp
 }
 
 
+static gboolean remmina_plugin_vnc_close_connection_timeout(RemminaProtocolWidget *gp);
+
 static gboolean remmina_plugin_vnc_main_loop(RemminaProtocolWidget *gp)
 {
 	TRACE_CALL(__func__);
@@ -1151,19 +1234,22 @@ static gboolean remmina_plugin_vnc_main_loop(RemminaProtocolWidget *gp)
 	if (ret <= 0)
 		return TRUE;
 
-	if (FD_ISSET(gpdata->vnc_event_pipe[0], &fds))
+	if (FD_ISSET(gpdata->vnc_event_pipe[0], &fds)) {
 		remmina_plugin_vnc_process_vnc_event(gp);
+	}
 	if (FD_ISSET(cl->sock, &fds)) {
 		i = WaitForMessage(cl, 500);
-		if (i < 0)
+		if (i <= 0) {
 			return TRUE;
+		}
 handle_buffered:
 		if (!HandleRFBServerMessage(cl)) {
 			gpdata->running = FALSE;
 			// TCP_USER_TIMEOUT should handle connection timeout
 			remmina_plugin_service->protocol_plugin_set_error(gp, "VNC connection timed out");
 			if (gpdata->connected && !remmina_plugin_service->protocol_plugin_is_closed(gp)) {
-				remmina_plugin_service->protocol_plugin_signal_connection_closed(gp);
+				gpdata->connected = FALSE;
+				IDLE_ADD((GSourceFunc)remmina_plugin_vnc_close_connection_timeout, gp);
 			}
 			return FALSE;
 		}
@@ -1296,22 +1382,15 @@ static gboolean remmina_plugin_vnc_main(RemminaProtocolWidget *gp)
 		int showcursor = remmina_plugin_service->file_get_int(remminafile, "showcursor", FALSE);
 
 		cl->appData.useRemoteCursor = (showcursor ? FALSE : TRUE);
-		if (showcursor){
-			GdkCursor* Cursor = gdk_cursor_new_from_name("none", NULL);
-			gtk_widget_set_cursor(gpdata->drawing_area, Cursor);
+		if (showcursor) {
+			LOCK_BUFFER(TRUE)
+			remmina_plugin_vnc_queuecursor(gp, NULL, 0, 0);
+			UNLOCK_BUFFER(TRUE)
 		}
 
 
-		remmina_plugin_vnc_update_quality(cl, quality);
 		remmina_plugin_vnc_update_colordepth(cl, colordepth);
-		if ((cl->format.depth == 8) && (quality == 9))
-			cl->appData.encodingsString = "copyrect zlib hextile raw";
-		else if ((cl->format.depth == 8) && (quality == 2))
-			cl->appData.encodingsString = "zrle ultra copyrect hextile zlib corre rre raw";
-		else if ((cl->format.depth == 8) && (quality == 1))
-			cl->appData.encodingsString = "zrle ultra copyrect hextile zlib corre rre raw";
-		else if ((cl->format.depth == 8) && (quality == 0))
-			cl->appData.encodingsString = "zrle ultra copyrect hextile zlib corre rre raw";
+		remmina_plugin_vnc_update_quality(cl, quality);
 		SetFormatAndEncodings(cl);
 
 		if (remmina_plugin_service->file_get_int(remminafile, "disableencryption", FALSE)) {
@@ -1401,7 +1480,9 @@ static gboolean remmina_plugin_vnc_main(RemminaProtocolWidget *gp)
 			
 		gpdata->running = FALSE;
 
-		remmina_plugin_service->protocol_plugin_signal_connection_closed(gp);
+		if (!remmina_plugin_service->protocol_plugin_is_closed(gp)) {
+			IDLE_ADD((GSourceFunc)remmina_plugin_vnc_close_connection_timeout, gp);
+		}
 
 		return FALSE;
 	}
@@ -1669,14 +1750,32 @@ static gboolean remmina_plugin_vnc_on_key_press(GtkWidget *widget, guint keyval,
 	keyval = remmina_plugin_service->pref_keymap_get_keyval(remmina_plugin_service->file_get_string(remminafile, "keymap"),
 								event_keyval);
 
-	remmina_plugin_vnc_event_push(gp, REMMINA_PLUGIN_VNC_EVENT_KEY, GUINT_TO_POINTER(keyval), GUINT_TO_POINTER(TRUE), NULL);
+	RemminaKeyVal *existing = NULL;
+	if (keycode != (guint)-1) {
+		for (guint i = 0; i < gpdata->pressed_keys->len; i++) {
+			k = g_ptr_array_index(gpdata->pressed_keys, i);
+			if (k->keycode == (guint16)keycode) {
+				existing = k;
+				break;
+			}
+		}
+	}
 
-	/* Register the pressed key */
-	
-	k = g_new(RemminaKeyVal, 1);
-	k->keyval = keyval;
-	k->keycode = keycode;
-	g_ptr_array_add(gpdata->pressed_keys, k);
+	if (existing != NULL) {
+		// Key is being held down (auto-repeat): send a release event before the press event
+		// so the remote VNC server registers each repeated key press.
+		remmina_plugin_vnc_event_push(gp, REMMINA_PLUGIN_VNC_EVENT_KEY, GUINT_TO_POINTER(existing->keyval), GINT_TO_POINTER(FALSE), NULL);
+		remmina_plugin_vnc_event_push(gp, REMMINA_PLUGIN_VNC_EVENT_KEY, GUINT_TO_POINTER(keyval), GINT_TO_POINTER(TRUE), NULL);
+		existing->keyval = keyval;
+	} else {
+		remmina_plugin_vnc_event_push(gp, REMMINA_PLUGIN_VNC_EVENT_KEY, GUINT_TO_POINTER(keyval), GINT_TO_POINTER(TRUE), NULL);
+
+		// Register the pressed key
+		k = g_new(RemminaKeyVal, 1);
+		k->keyval = keyval;
+		k->keycode = keycode;
+		g_ptr_array_add(gpdata->pressed_keys, k);
+	}
 
 	return TRUE;
 }
@@ -1698,21 +1797,26 @@ static gboolean remmina_plugin_vnc_on_key_release(GtkWidget *widget, guint keyva
 	gpdata->scroll_x_accumulator = 0;
 	gpdata->scroll_y_accumulator = 0;
 
-	for (int i = 0; i < gpdata->pressed_keys->len; i++) {
-		k = g_ptr_array_index(gpdata->pressed_keys, i);
-		if (k->keycode == keycode) {
-			event_keyval = k->keyval;
-			break;
+	gboolean found_key = FALSE;
+	if (keycode != (guint)-1) {
+		for (guint i = 0; i < gpdata->pressed_keys->len; i++) {
+			k = g_ptr_array_index(gpdata->pressed_keys, i);
+			if (k->keycode == (guint16)keycode) {
+				keyval = k->keyval;
+				found_key = TRUE;
+				break;
+			}
 		}
 	}
 
-	keyval = remmina_plugin_service->pref_keymap_get_keyval(remmina_plugin_service->file_get_string(remminafile, "keymap"),
-								event_keyval);
+	if (!found_key) {
+		keyval = remmina_plugin_service->pref_keymap_get_keyval(remmina_plugin_service->file_get_string(remminafile, "keymap"),
+									event_keyval);
+	}
 
-	remmina_plugin_vnc_event_push(gp, REMMINA_PLUGIN_VNC_EVENT_KEY, GUINT_TO_POINTER(keyval), FALSE, NULL);
+	remmina_plugin_vnc_event_push(gp, REMMINA_PLUGIN_VNC_EVENT_KEY, GUINT_TO_POINTER(keyval), GINT_TO_POINTER(FALSE), NULL);
 
 	/* unregister the released key */
-	
 	remmina_plugin_vnc_release_key(gp, keycode);
 
 	return TRUE;
@@ -1741,12 +1845,18 @@ static void remmina_plugin_vnc_on_cuttext_request(GdkClipboard *clipboard, GAsyn
 	const char *cur_charset;
 	char* text = gdk_clipboard_read_text_finish(clipboard, res, NULL);
 	if (text) {
+		if (!gpdata || !gpdata->connected || !gpdata->client || !gpdata->clipboard_timer) {
+			g_free(text);
+			g_object_unref(gp);
+			return;
+		}
 		/* A timer (1 second) to avoid clipboard "loopback": text cut out from VNC won’t paste back into VNC */
 		t = g_date_time_new_now_utc();
 		diff = g_date_time_difference(t, gpdata->clipboard_timer) / 100000; // tenth of second
 		if (diff < 10) {
 			g_date_time_unref(t);
 			g_free(text);
+			g_object_unref(gp);
 			return;
 		}
 		g_date_time_unref(gpdata->clipboard_timer);
@@ -1759,21 +1869,27 @@ static void remmina_plugin_vnc_on_cuttext_request(GdkClipboard *clipboard, GAsyn
 		g_free(latin1_text);
 		g_free(text);
 	}
+	g_object_unref(gp);
 }
 
 static void remmina_plugin_vnc_on_cuttext(GdkClipboard *clipboard, RemminaProtocolWidget *gp)
 {
 	TRACE_CALL(__func__);
+	if (!gp || !G_IS_OBJECT(gp)) {
+		return;
+	}
 	RemminaPluginVncData *gpdata = GET_PLUGIN_DATA(gp);
 	RemminaFile *remminafile;
 
-	if (!gpdata->connected || !gpdata->client)
+	if (!gpdata || !gpdata->connected || !gpdata->client) {
 		return;
+	}
 	remminafile = remmina_plugin_service->protocol_plugin_get_file(gp);
-	if (remmina_plugin_service->file_get_int(remminafile, "viewonly", FALSE))
+	if (remmina_plugin_service->file_get_int(remminafile, "viewonly", FALSE)) {
 		return;
+	}
 
-	gdk_clipboard_read_text_async(clipboard, NULL, (GAsyncReadyCallback)remmina_plugin_vnc_on_cuttext_request, gp); 
+	gdk_clipboard_read_text_async(clipboard, NULL, (GAsyncReadyCallback)remmina_plugin_vnc_on_cuttext_request, g_object_ref(gp));
 }
 
 static void remmina_plugin_vnc_on_realize(RemminaProtocolWidget *gp, gpointer data)
@@ -1837,7 +1953,7 @@ static gboolean remmina_plugin_vnc_open_connection(RemminaProtocolWidget *gp)
 
 	GdkDisplay* display = gdk_display_get_default();
 	GdkClipboard* clipboard = gdk_display_get_clipboard(display);
-	gpdata->clipboard_handler = g_signal_connect(clipboard, "changed", G_CALLBACK(remmina_plugin_vnc_on_cuttext), gp);
+	gpdata->clipboard_handler = g_signal_connect_object(clipboard, "changed", G_CALLBACK(remmina_plugin_vnc_on_cuttext), gp, 0);
 
 	if (pthread_create(&gpdata->thread, NULL, remmina_plugin_vnc_main_thread, gp)) {
 		/* I don’t think this will ever happen… */
@@ -1868,7 +1984,27 @@ static gboolean remmina_plugin_vnc_open_connection(RemminaProtocolWidget *gp)
 static gboolean remmina_plugin_vnc_close_connection_timeout(RemminaProtocolWidget *gp)
 {
 	TRACE_CALL(__func__);
+	if (!gp || !G_IS_OBJECT(gp)) {
+		return FALSE;
+	}
 	RemminaPluginVncData *gpdata = GET_PLUGIN_DATA(gp);
+	if (!gpdata) {
+		return FALSE;
+	}
+
+	/* wait until the running attribute is set to false by the VNC thread */
+	if (gpdata->running) {
+		return TRUE;
+	}
+
+	if (!gpdata->vnc_event_queue) {
+		return FALSE;
+	}
+
+	if (gpdata->thread) {
+		pthread_join(gpdata->thread, NULL);
+		gpdata->thread = 0;
+	}
 
 	gchar *server;
 	gint port;
@@ -1881,10 +2017,6 @@ static gboolean remmina_plugin_vnc_close_connection_timeout(RemminaProtocolWidge
 
 	REMMINA_PLUGIN_AUDIT(_("Disconnected from %s:%d via VNC"), server, port);
 	g_free(server), server = NULL;
-
-	/* wait until the running attribute is set to false by the VNC thread */
-	if (gpdata->running)
-		return TRUE;
 
 	/* unregister the clipboard monitor */
 	if (gpdata->clipboard_handler) {
@@ -1907,8 +2039,10 @@ static gboolean remmina_plugin_vnc_close_connection_timeout(RemminaProtocolWidge
 		g_source_remove(gpdata->queuedraw_handler);
 		gpdata->queuedraw_handler = 0;
 	}
-	if (gpdata->listen_sock >= 0)
+	if (gpdata->listen_sock >= 0) {
 		close(gpdata->listen_sock);
+		gpdata->listen_sock = -1;
+	}
 	if (gpdata->client) {
 		rfbClientCleanup((rfbClient *)gpdata->client);
 		gpdata->client = NULL;
@@ -1921,17 +2055,31 @@ static gboolean remmina_plugin_vnc_close_connection_timeout(RemminaProtocolWidge
 		g_free(gpdata->vnc_buffer);
 		gpdata->vnc_buffer = NULL;
 	}
-	g_ptr_array_free(gpdata->pressed_keys, TRUE);
-	g_date_time_unref(gpdata->clipboard_timer);
+	if (gpdata->pressed_keys) {
+		g_ptr_array_free(gpdata->pressed_keys, TRUE);
+		gpdata->pressed_keys = NULL;
+	}
+	if (gpdata->clipboard_timer) {
+		g_date_time_unref(gpdata->clipboard_timer);
+		gpdata->clipboard_timer = NULL;
+	}
 	remmina_plugin_vnc_event_free_all(gp);
 	g_queue_free(gpdata->vnc_event_queue);
+	gpdata->vnc_event_queue = NULL;
 	pthread_mutex_destroy(&gpdata->vnc_event_queue_mutex);
 	close(gpdata->vnc_event_pipe[0]);
 	close(gpdata->vnc_event_pipe[1]);
 
 
 	pthread_mutex_destroy(&gpdata->buffer_mutex);
+	while (g_idle_remove_by_data(gp)) {
+	}
 	remmina_plugin_service->protocol_plugin_signal_connection_closed(gp);
+
+	/* there is a large amount in glibc arenas; won't be freed for OS otherwise */
+#ifdef HAVE_MALLOC_TRIM
+	malloc_trim(0);
+#endif
 
 	return FALSE;
 }
@@ -1945,7 +2093,10 @@ static gboolean remmina_plugin_vnc_close_connection(RemminaProtocolWidget *gp)
 
 	if (gpdata->thread) {
 		pthread_cancel(gpdata->thread);
-		if (gpdata->thread) pthread_join(gpdata->thread, NULL);
+		if (gpdata->thread) {
+			pthread_join(gpdata->thread, NULL);
+			gpdata->thread = 0;
+		}
 		gpdata->running = FALSE;
 		remmina_plugin_vnc_close_connection_timeout(gp);
 	} else {
@@ -1972,38 +2123,17 @@ static gboolean remmina_plugin_vnc_query_feature(RemminaProtocolWidget *gp, cons
 static void remmina_plugin_vnc_call_feature(RemminaProtocolWidget *gp, const RemminaProtocolFeature *feature)
 {
 	TRACE_CALL(__func__);
-	RemminaPluginVncData *gpdata = GET_PLUGIN_DATA(gp);
 	RemminaFile *remminafile;
-	rfbClient*  client;
-	uint8_t previous_bpp;
 	remminafile = remmina_plugin_service->protocol_plugin_get_file(gp);
 	switch (feature->id) {
 	case REMMINA_PLUGIN_VNC_FEATURE_PREF_QUALITY:
-		remmina_plugin_vnc_update_quality((rfbClient *)(gpdata->client),
-						  remmina_plugin_service->file_get_int(remminafile, "quality", 9));
-		remmina_plugin_vnc_update_colordepth((rfbClient *)(gpdata->client),
-						     remmina_plugin_service->file_get_int(remminafile, "colordepth", 32));
-		SetFormatAndEncodings((rfbClient *)(gpdata->client));
-		break;
 	case REMMINA_PLUGIN_VNC_FEATURE_PREF_COLOR:
-		client = (rfbClient *)(gpdata->client);
-		previous_bpp = client->format.bitsPerPixel;
-		remmina_plugin_vnc_update_colordepth(client,
-						     remmina_plugin_service->file_get_int(remminafile, "colordepth", 32));
-		SetFormatAndEncodings(client);
-		//Need to clear away old and reallocate if we're increasing bpp 
-		if (client->format.bitsPerPixel > previous_bpp){
-			remmina_plugin_vnc_rfb_allocfb((rfbClient *)(gpdata->client));
-			SendFramebufferUpdateRequest((rfbClient *)(gpdata->client), 0, 0,
-					     remmina_plugin_service->protocol_plugin_get_width(gp),
-					     remmina_plugin_service->protocol_plugin_get_height(gp), FALSE);
-		}
+		remmina_plugin_vnc_event_push(gp, REMMINA_PLUGIN_VNC_EVENT_UPDATE_FORMAT, NULL, NULL, NULL);
 		break;
-	case REMMINA_PLUGIN_VNC_FEATURE_PREF_VIEWONLY:
+	case REMMINA_PLUGIN_VNC_FEATURE_VIEWONLY:
 		break;
 	case REMMINA_PLUGIN_VNC_FEATURE_PREF_DISABLESERVERINPUT:
-		PermitServerInput((rfbClient *)(gpdata->client),
-				  remmina_plugin_service->file_get_int(remminafile, "disableserverinput", FALSE) ? 1 : 0);
+		remmina_plugin_vnc_event_push(gp, REMMINA_PLUGIN_VNC_EVENT_DISABLESERVERINPUT, NULL, NULL, NULL);
 		break;
 	case REMMINA_PLUGIN_VNC_FEATURE_UNFOCUS:
 		remmina_plugin_vnc_release_key(gp, 0);
@@ -2012,9 +2142,7 @@ static void remmina_plugin_vnc_call_feature(RemminaProtocolWidget *gp, const Rem
 		remmina_plugin_vnc_update_scale(gp, remmina_plugin_service->file_get_int(remminafile, "scale", FALSE));
 		break;
 	case REMMINA_PLUGIN_VNC_FEATURE_TOOL_REFRESH:
-		SendFramebufferUpdateRequest((rfbClient *)(gpdata->client), 0, 0,
-					     remmina_plugin_service->protocol_plugin_get_width(gp),
-					     remmina_plugin_service->protocol_plugin_get_height(gp), FALSE);
+		remmina_plugin_vnc_event_push(gp, REMMINA_PLUGIN_VNC_EVENT_REFRESH, NULL, NULL, NULL);
 		break;
 	case REMMINA_PLUGIN_VNC_FEATURE_TOOL_CHAT:
 		remmina_plugin_vnc_open_chat(gp);
@@ -2063,11 +2191,11 @@ static void remmina_plugin_vnc_on_draw(GtkDrawingArea *widget, cairo_t *context,
 	RemminaPluginVncData *gpdata = GET_PLUGIN_DATA((RemminaProtocolWidget*)gp);
 	cairo_surface_t *surface;
 
-	LOCK_BUFFER(FALSE);
+	LOCK_BUFFER(FALSE)
 
 	surface = gpdata->rgb_buffer;
 	if (!surface) {
-		UNLOCK_BUFFER(FALSE);
+		UNLOCK_BUFFER(FALSE)
 		return;
 	}
 
@@ -2086,7 +2214,7 @@ static void remmina_plugin_vnc_on_draw(GtkDrawingArea *widget, cairo_t *context,
 	cairo_set_source_surface(context, surface, 0, 0);
 	cairo_fill(context);
 
-	UNLOCK_BUFFER(FALSE);
+	UNLOCK_BUFFER(FALSE)
 	return;
 }
 
@@ -2120,7 +2248,7 @@ static void remmina_plugin_vnc_init(RemminaProtocolWidget *gp)
 		gtk_widget_set_hexpand(gpdata->drawing_area, TRUE);
 		gtk_widget_set_vexpand(gpdata->drawing_area, TRUE);
 		gtk_box_append(GTK_BOX(gp), gpdata->drawing_area);
-		g_object_set_data_full(G_OBJECT(gp), "child_plugin", gpdata->drawing_area, g_free);
+		g_object_set_data(G_OBJECT(gp), "child_plugin", gpdata->drawing_area);
 	}
 	
 
@@ -2242,26 +2370,26 @@ static gchar vnc_timeout_tooltip[] =
  */
 static const RemminaProtocolSetting remmina_plugin_vnc_basic_settings[] =
 {
-	{ REMMINA_PROTOCOL_SETTING_TYPE_SERVER,	  "server",	NULL,		     FALSE, "_rfb._tcp",     NULL,	       NULL, NULL },
-	{ REMMINA_PROTOCOL_SETTING_TYPE_TEXT,	  "proxy",	N_("Repeater"),	     FALSE, NULL,	     repeater_tooltip, NULL, NULL },
-	{ REMMINA_PROTOCOL_SETTING_TYPE_TEXT,	  "username",	N_("Username"),	     FALSE, NULL,	     NULL,	       NULL, NULL },
-	{ REMMINA_PROTOCOL_SETTING_TYPE_PASSWORD, "password",	N_("User password"), FALSE, NULL,	     NULL,	       NULL, NULL },
-	{ REMMINA_PROTOCOL_SETTING_TYPE_SELECT,	  "colordepth", N_("Colour depth"),  FALSE, colordepth_list, NULL,	       NULL, NULL },
-	{ REMMINA_PROTOCOL_SETTING_TYPE_SELECT,	  "quality",	N_("Quality"),	     FALSE, quality_list,    NULL,	       NULL, NULL },
-	{ REMMINA_PROTOCOL_SETTING_TYPE_KEYMAP,	  "keymap",	NULL,		     FALSE, NULL,	     NULL,	       NULL, NULL },
-	{ REMMINA_PROTOCOL_SETTING_TYPE_END,	  NULL,		NULL,		     FALSE, NULL,	     NULL,	       NULL, NULL }
+	{ REMMINA_PROTOCOL_SETTING_TYPE_SERVER,	  "server",	    NULL,		         FALSE, "_rfb._tcp",     NULL,	           NULL, NULL },
+	{ REMMINA_PROTOCOL_SETTING_TYPE_TEXT,	  "proxy",	    N_("Repeater"),	     FALSE, NULL,	         repeater_tooltip, NULL, NULL },
+	{ REMMINA_PROTOCOL_SETTING_TYPE_TEXT,	  "username",	N_("Username"),	     FALSE, NULL,	         NULL,	           NULL, NULL },
+	{ REMMINA_PROTOCOL_SETTING_TYPE_PASSWORD, "password",	N_("User password"), FALSE, NULL,	         NULL,	           NULL, NULL },
+	{ REMMINA_PROTOCOL_SETTING_TYPE_SELECT,	  "colordepth", N_("Colour depth"),  FALSE, colordepth_list, NULL,	           NULL, NULL },
+	{ REMMINA_PROTOCOL_SETTING_TYPE_SELECT,	  "quality",	N_("Quality"),	     FALSE, quality_list,    NULL,	           NULL, NULL },
+	{ REMMINA_PROTOCOL_SETTING_TYPE_KEYMAP,	  "keymap",	    NULL,		         FALSE, NULL,	         NULL,	           NULL, NULL },
+	{ REMMINA_PROTOCOL_SETTING_TYPE_END,      NULL,         NULL,                FALSE, NULL,            NULL,	           NULL, NULL }
 };
 
 // Same as above.
 static const RemminaProtocolSetting remmina_plugin_vnci_basic_settings[] =
 {
-	{ REMMINA_PROTOCOL_SETTING_TYPE_TEXT,	  "listenport", N_("Listen on port"), FALSE, NULL,	      vnciport_tooltip, NULL, NULL},
-	{ REMMINA_PROTOCOL_SETTING_TYPE_TEXT,	  "username",	N_("Username"),	      FALSE, NULL,	      NULL,		NULL, NULL},
-	{ REMMINA_PROTOCOL_SETTING_TYPE_PASSWORD, "password",	N_("User password"),  FALSE, NULL,	      NULL,		NULL, NULL},
-	{ REMMINA_PROTOCOL_SETTING_TYPE_SELECT,	  "colordepth", N_("Colour depth"),   FALSE, colordepth_list, NULL,		NULL, NULL},
-	{ REMMINA_PROTOCOL_SETTING_TYPE_SELECT,	  "quality",	N_("Quality"),	      FALSE, quality_list,    NULL,		NULL, NULL},
-	{ REMMINA_PROTOCOL_SETTING_TYPE_KEYMAP,	  "keymap",	NULL,		      FALSE, NULL,	      NULL,		NULL, NULL},
-	{ REMMINA_PROTOCOL_SETTING_TYPE_END,	  NULL,		NULL,		      FALSE, NULL,	      NULL,		NULL, NULL}
+	{ REMMINA_PROTOCOL_SETTING_TYPE_TEXT,	  "listenport", N_("Listen on port"), FALSE, NULL,	          vnciport_tooltip, NULL, NULL},
+	{ REMMINA_PROTOCOL_SETTING_TYPE_TEXT,	  "username",	N_("Username"),	      FALSE, NULL,	          NULL,		        NULL, NULL},
+	{ REMMINA_PROTOCOL_SETTING_TYPE_PASSWORD, "password",	N_("User password"),  FALSE, NULL,	          NULL,		        NULL, NULL},
+	{ REMMINA_PROTOCOL_SETTING_TYPE_SELECT,	  "colordepth", N_("Colour depth"),   FALSE, colordepth_list, NULL,		        NULL, NULL},
+	{ REMMINA_PROTOCOL_SETTING_TYPE_SELECT,	  "quality",	N_("Quality"),	      FALSE, quality_list,    NULL,		        NULL, NULL},
+	{ REMMINA_PROTOCOL_SETTING_TYPE_KEYMAP,	  "keymap",	    NULL,		          FALSE, NULL,	          NULL,		        NULL, NULL},
+	{ REMMINA_PROTOCOL_SETTING_TYPE_END,	  NULL,		    NULL,		          FALSE, NULL,	          NULL,		        NULL, NULL}
 };
 
 /* Array of RemminaProtocolSetting for advanced settings.
@@ -2275,10 +2403,10 @@ static const RemminaProtocolSetting remmina_plugin_vnci_basic_settings[] =
  */
 static const RemminaProtocolSetting remmina_plugin_vnc_advanced_settings[] =
 {
-	{ REMMINA_PROTOCOL_SETTING_TYPE_TEXT,  "encodings",		 N_("Override pre-set VNC encodings"),	        FALSE, NULL, vncencodings_tooltip },
-	{ REMMINA_PROTOCOL_SETTING_TYPE_TEXT,  "aspect_ratio",		 N_("Dynamic resolution enforced aspect ratio"),	        FALSE, NULL, aspect_ratio_tooltip },
+	{ REMMINA_PROTOCOL_SETTING_TYPE_TEXT,  "encodings",	   N_("Override pre-set VNC encodings"),	       FALSE, NULL, vncencodings_tooltip },
+	{ REMMINA_PROTOCOL_SETTING_TYPE_TEXT,  "aspect_ratio", N_("Dynamic resolution enforced aspect ratio"), FALSE, NULL, aspect_ratio_tooltip },
 #ifdef TCP_USER_TIMEOUT
-	{ REMMINA_PROTOCOL_SETTING_TYPE_INT,  "vnc_timeout",    N_("TCP_USER_TIMEOUT length (seconds)"),   FALSE, NULL, vnc_timeout_tooltip },
+	{ REMMINA_PROTOCOL_SETTING_TYPE_INT,  "vnc_timeout", N_("TCP_USER_TIMEOUT length (seconds)"), FALSE, NULL, vnc_timeout_tooltip },
 #endif // TCP_USER_TIMEOUT
 	{ REMMINA_PROTOCOL_SETTING_TYPE_FILE,  "cacert", N_("CA certificate file"), FALSE, NULL, N_("CA certificate file for X509 authorization") },
 	{ REMMINA_PROTOCOL_SETTING_TYPE_FILE,  "cacrl", N_("CA certificate revocation list file"), FALSE, NULL, N_("CA certificate revocation list file for X509 authorization") },
@@ -2289,34 +2417,31 @@ static const RemminaProtocolSetting remmina_plugin_vnc_advanced_settings[] =
 	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK, "disablepasswordstoring", N_("Forget passwords after use"),		TRUE,  NULL, NULL },
 	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK, "disableserverbell",	 N_("Ignore remote bell messages"),		FALSE, NULL, NULL },
 	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK, "disableserverinput",	 N_("Prevent local interaction on the server"), TRUE,  NULL, NULL },
-	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK, "showcursor",		 N_("Show remote cursor"),			FALSE,  NULL, NULL },
-	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK, "disableclipboard",	 N_("Turn off clipboard sync"),			TRUE,  NULL, NULL },
-	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK, "disableencryption",	 N_("Turn off encryption"),			FALSE, NULL, NULL },
-	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK, "viewonly",		 N_("View only"),				TRUE, NULL, NULL },
-	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK, "closeonfailure",		 N_("Close on connection failure"),				TRUE, NULL, NULL },
-	{ REMMINA_PROTOCOL_SETTING_TYPE_END,   NULL,			 NULL,						FALSE, NULL, NULL }
+	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK, "showcursor",		     N_("Show remote cursor"),			            FALSE, NULL, NULL },
+	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK, "disableclipboard",	     N_("Turn off clipboard sync"),			        TRUE,  NULL, NULL },
+	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK, "disableencryption",	     N_("Turn off encryption"),			            FALSE, NULL, NULL },
+	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK, "viewonly",		         N_("View only"),				                TRUE,  NULL, NULL },
+	{ REMMINA_PROTOCOL_SETTING_TYPE_CHECK, "closeonfailure",		 N_("Close on connection failure"),				TRUE,  NULL, NULL },
+	{ REMMINA_PROTOCOL_SETTING_TYPE_END,   NULL,                     NULL,                                          FALSE, NULL, NULL }
 };
 
 /* Array for available features.
  * The last element of the array must be REMMINA_PROTOCOL_FEATURE_TYPE_END. */
 static const RemminaProtocolFeature remmina_plugin_vnc_features[] =
 {
-	{ REMMINA_PROTOCOL_FEATURE_TYPE_PREF,	 REMMINA_PLUGIN_VNC_FEATURE_PREF_QUALITY,	     GINT_TO_POINTER(REMMINA_PROTOCOL_FEATURE_PREF_RADIO), "quality",
-	  quality_list },
-	{ REMMINA_PROTOCOL_FEATURE_TYPE_PREF,	 REMMINA_PLUGIN_VNC_FEATURE_PREF_COLOR,	     GINT_TO_POINTER(REMMINA_PROTOCOL_FEATURE_PREF_RADIO), "colordepth",
-	  colordepth_list },
-	{ REMMINA_PROTOCOL_FEATURE_TYPE_PREF,	 REMMINA_PLUGIN_VNC_FEATURE_PREF_VIEWONLY,	     GINT_TO_POINTER(REMMINA_PROTOCOL_FEATURE_PREF_CHECK), "viewonly",
-	  N_("View only") },
-	{ REMMINA_PROTOCOL_FEATURE_TYPE_PREF,	 REMMINA_PLUGIN_VNC_FEATURE_PREF_DISABLESERVERINPUT, GINT_TO_POINTER(REMMINA_PROTOCOL_FEATURE_PREF_CHECK), "disableserverinput",N_("Prevent local interaction on the server")  },
-	{ REMMINA_PROTOCOL_FEATURE_TYPE_TOOL,	 REMMINA_PLUGIN_VNC_FEATURE_TOOL_REFRESH,	     N_("Refresh"),					   NULL,		NULL					       },
-	{ REMMINA_PROTOCOL_FEATURE_TYPE_TOOL,	 REMMINA_PLUGIN_VNC_FEATURE_TOOL_CHAT,		     N_("Open Chat…"),					   "face-smile",	NULL					       },
-	{ REMMINA_PROTOCOL_FEATURE_TYPE_TOOL,	 REMMINA_PLUGIN_VNC_FEATURE_TOOL_SENDCTRLALTDEL,     N_("Send Ctrl+Alt+Delete"),			   NULL,		NULL					       },
-	{ REMMINA_PROTOCOL_FEATURE_TYPE_SCALE,	 REMMINA_PLUGIN_VNC_FEATURE_SCALE,		     NULL,						   NULL,		NULL					       },
-	{ REMMINA_PROTOCOL_FEATURE_TYPE_UNFOCUS, REMMINA_PLUGIN_VNC_FEATURE_UNFOCUS,		     NULL,						   NULL,		NULL					       },
+	{ REMMINA_PROTOCOL_FEATURE_TYPE_PREF,	  REMMINA_PLUGIN_VNC_FEATURE_PREF_QUALITY,	          GINT_TO_POINTER(REMMINA_PROTOCOL_FEATURE_PREF_RADIO), "quality",            quality_list },
+	{ REMMINA_PROTOCOL_FEATURE_TYPE_PREF,	  REMMINA_PLUGIN_VNC_FEATURE_PREF_COLOR,	          GINT_TO_POINTER(REMMINA_PROTOCOL_FEATURE_PREF_RADIO), "colordepth",         colordepth_list },
+	{ REMMINA_PROTOCOL_FEATURE_TYPE_PREF,	  REMMINA_PLUGIN_VNC_FEATURE_PREF_DISABLESERVERINPUT, GINT_TO_POINTER(REMMINA_PROTOCOL_FEATURE_PREF_CHECK), "disableserverinput", N_("Prevent local interaction on the server") },
+	{ REMMINA_PROTOCOL_FEATURE_TYPE_TOOL,	  REMMINA_PLUGIN_VNC_FEATURE_TOOL_REFRESH,	          N_("Refresh"),					                    NULL,		          NULL },
+	{ REMMINA_PROTOCOL_FEATURE_TYPE_TOOL,	  REMMINA_PLUGIN_VNC_FEATURE_TOOL_CHAT,		          N_("Open Chat…"),					                    "face-smile",	      NULL },
+	{ REMMINA_PROTOCOL_FEATURE_TYPE_TOOL,	  REMMINA_PLUGIN_VNC_FEATURE_TOOL_SENDCTRLALTDEL,     N_("Send Ctrl+Alt+Delete"),			                NULL,		          NULL },
+	{ REMMINA_PROTOCOL_FEATURE_TYPE_SCALE,	  REMMINA_PLUGIN_VNC_FEATURE_SCALE,		              NULL,						                            NULL,		          NULL },
+	{ REMMINA_PROTOCOL_FEATURE_TYPE_UNFOCUS,  REMMINA_PLUGIN_VNC_FEATURE_UNFOCUS,		          NULL,						                            NULL,		          NULL },
+	{ REMMINA_PROTOCOL_FEATURE_TYPE_VIEWONLY, REMMINA_PLUGIN_VNC_FEATURE_VIEWONLY,                GINT_TO_POINTER(REMMINA_PROTOCOL_FEATURE_PREF_CHECK), "viewonly",           N_("View only") },
 #if LIBVNCSERVER_CHECK_VERSION_VERSION(0, 9, 14)
-	{ REMMINA_PROTOCOL_FEATURE_TYPE_DYNRESUPDATE, REMMINA_PLUGIN_VNC_FEATURE_DYNRESUPDATE,	       NULL,			   NULL, NULL },
+	{ REMMINA_PROTOCOL_FEATURE_TYPE_DYNRESUPDATE, REMMINA_PLUGIN_VNC_FEATURE_DYNRESUPDATE,	      NULL,			                                        NULL,                 NULL },
 #endif	
-	{ REMMINA_PROTOCOL_FEATURE_TYPE_END,	 0,						     NULL,						   NULL,		NULL					       }
+	{ REMMINA_PROTOCOL_FEATURE_TYPE_END,          0,	                                          NULL,                                                 NULL,	              NULL }
 };
 
 /* Protocol plugin definition and features */
@@ -2366,8 +2491,9 @@ static RemminaProtocolPlugin remmina_plugin_vnci =
 	NULL                                            // RCW unmap event
 };
 
-G_MODULE_EXPORT gboolean
-remmina_plugin_entry(RemminaPluginService *service)
+G_MODULE_EXPORT gboolean remmina_plugin_entry(RemminaPluginService *service);
+
+gboolean remmina_plugin_entry(RemminaPluginService *service)
 {
 	TRACE_CALL(__func__);
 	remmina_plugin_service = service;

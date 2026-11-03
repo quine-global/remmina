@@ -51,10 +51,12 @@ int rp_kwallet_init(void)
 
 	if (!wallet->createFolder(folderName)) {
 		delete wallet;
+		wallet = NULL;
 		return 0;
 	}
 	if (!wallet->setFolder(folderName)) {
 		delete wallet;
+		wallet = NULL;
 		return 0;
 	}
 

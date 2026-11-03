@@ -99,11 +99,12 @@ typedef struct _RemminaPrefDialog {
 	GtkEntry *		entry_grab_color;
 	GtkButton *		button_options_recent_items_clear;
 	GtkButton *		button_options_resolutions;
-	GtkCheckButton *	checkbutton_dark_theme;
 
 	GtkCheckButton *	checkbutton_applet_new_connection_on_top;
 	GtkCheckButton *	checkbutton_applet_hide_totals;
 	GtkCheckButton *	checkbutton_applet_disable_tray;
+	GtkCheckButton *	checkbutton_dark_theme;
+	GtkCheckButton *	checkbutton_theme_auto;
 	GtkCheckButton *	checkbutton_applet_start_in_tray;
 
 	GtkButton *		button_keyboard_host_key;
@@ -115,6 +116,7 @@ typedef struct _RemminaPrefDialog {
 	GtkButton *		button_keyboard_clipboard;
 	GtkButton *		button_keyboard_multimon;
 	GtkButton *		button_keyboard_grab_keyboard;
+	GtkButton *		button_keyboard_invert_scroll;
 	GtkButton *		button_keyboard_screenshot;
 	GtkButton *		button_keyboard_viewonly;
 	GtkButton *		button_keyboard_minimize;
@@ -180,5 +182,16 @@ GtkWidget *remmina_pref_dialog_new(gint default_tab, GtkWindow *parent);
 GtkWidget *remmina_pref_dialog_get_dialog(void);
 void remmina_prefdiag_unlock_repwd_on_changed(GtkEditable *editable, RemminaPrefDialog *dialog);
 void remmina_pref_dialog_on_action_close(GSimpleAction *action, GVariant *param, gpointer data);
+void remmina_pref_dialog_on_close_clicked(GtkWidget *widget, RemminaPrefDialog *dialog);
+void remmina_pref_dialog_on_key_chooser(GtkWidget *widget, gpointer user_data);
+void remmina_pref_dialog_vte_font_on_toggled(GtkSwitch *widget, RemminaPrefDialog *dialog);
+void remmina_pref_dialog_clear_recent(GtkWidget *widget, gpointer user_data);
+void remmina_pref_dialog_disable_tray_icon_on_toggled(GtkWidget *widget, RemminaPrefDialog *dialog);
+void remmina_pref_dialog_theme_auto_on_toggled(GtkWidget *widget, RemminaPrefDialog *dialog);
+void remmina_pref_on_dialog_destroy(GtkWidget *widget, gpointer user_data);
+void remmina_pref_on_color_scheme_selected(GtkWidget *widget, gpointer user_data);
+void remmina_pref_on_color_scheme_removed(GtkWidget *widget, gpointer user_data);
+void remmina_pref_on_button_resolutions_clicked(GtkWidget *widget, gpointer user_data);
+void remmina_pref_on_button_keystrokes_clicked(GtkWidget *widget, gpointer user_data);
 
 G_END_DECLS

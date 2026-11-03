@@ -27,7 +27,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <property name="default-height">600</property>
     <property name="icon-name">org.remmina.Remmina</property>
     <property name="gravity">center</property>
-    <child>
+    <child internal-child="content_area">
       <object class="GtkBox" id="bug_report_box">
         <property name="can-focus">True</property>
         <property name="orientation">vertical</property>

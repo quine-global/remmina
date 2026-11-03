@@ -36,8 +36,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <property name="default-height">600</property>
     <property name="icon-name">org.remmina.Remmina</property>
     <!-- <property name="gravity">center</property> -->
-    <signal name="destroy" handler="remmina_pref_on_dialog_destroy" swapped="no"/>
-    <signal name="close-request" handler="remmina_pref_on_dialog_destroy" swapped="no"/>
     <child>
       <object class="GtkNotebook" id="notebook_preferences">
         <property name="tab-pos">left</property>
@@ -49,7 +47,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
               <object class="GtkViewport">
                 <property name="focusable">True</property>
                 <child>
-                  <!-- n-columns=3 n-rows=17 -->
+                  
                   <object class="GtkGrid" id="grid_options">
                     <property name="focusable">True</property>
                     <property name="row-spacing">5</property>
@@ -487,7 +485,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                           <property name="column">0</property>
                           <property name="row">15</property>
                         </layout>
-                      </object>ing>
+                      </object>
                     </child>
                     <child>
                       <object class="GtkSwitch" id="switch_disable_tip">
@@ -536,9 +534,9 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
             <!-- <property name="shadow-type">in</property> -->
             <child>
               <object class="GtkViewport">
-                <property name="focusable">True</property>ty>
+                <property name="focusable">True</property>
                 <child>
-                  <!-- n-columns=3 n-rows=10 -->
+                  
                   <object class="GtkGrid" id="grid_appearance">
                     <property name="focusable">True</property>
                     <property name="row-spacing">5</property>
@@ -732,6 +730,23 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                       </object>
                     </child>
                     <child>
+                      <object class="GtkCheckButton" id="checkbutton_theme_auto">
+                        <property name="label" translatable="yes">Follow system light/dark theme</property>
+                        <property name="visible">True</property>
+                        <property name="can-focus">True</property>
+                        <property name="receives-default">False</property>
+                        <property name="tooltip-text" translatable="yes">Automatically switch between the light and dark theme to match the desktop setting, and keep in sync when it changes.</property>
+                        <property name="halign">start</property>
+                        <property name="margin-start">18</property>
+                        <property name="margin-end">18</property>
+                        <layout>
+                          <property name="column">0</property>
+                          <property name="row">9</property>
+                        </layout>
+                        <signal name="toggled" handler="remmina_pref_dialog_theme_auto_on_toggled" swapped="no"/>
+                      </object>
+                    </child>
+                    <child>
                       <object class="GtkCheckButton" id="checkbutton_dark_theme">
                         <property name="label" translatable="yes">Prefer dark theme</property>
                         <property name="receives-default">False</property>
@@ -754,7 +769,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
                         <property name="margin-end">18</property>
-                        <property name="margin-bottom">18</property>
+                        <property name="margin-bottom">36</property>
                         <!-- <property name="draw-indicator">True</property> -->
                         <layout>
                           <property name="column">0</property>
@@ -762,6 +777,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                         </layout>
                         <!-- <property name="draw-indicator">True</property> -->
                       </object>
+                      
                     </child>
                     <child>
                       <object class="GtkCheckButton" id="checkbutton_appearance_mp_left">
@@ -777,6 +793,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                           <property name="row">10</property>
                         </layout>
                       </object>
+
                     </child>
                     <child>
                       <object class="GtkCheckButton" id="checkbutton_appearance_start_fullscreen">
@@ -799,7 +816,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
                         <property name="margin-end">18</property>
-                        <property name="margin-bottom">18</property>
                         <property name="active">True</property>
                         <layout>
                           <property name="column">0</property>
@@ -982,7 +998,7 @@ It changes the background colour of connection names in the Remmina connection t
               <object class="GtkViewport">
                 <property name="focusable">True</property>
                 <child>
-                  <!-- n-columns=3 n-rows=12 -->
+                  
                   <object class="GtkGrid" id="grid_keyboard">
                     <property name="focusable">True</property>
                     <property name="row-spacing">5</property>
@@ -1348,6 +1364,37 @@ It changes the background colour of connection names in the Remmina connection t
                         </layout>
                       </object>
                     </child>
+                  <child>
+                    <object class="GtkLabel" id="label_keyboard_invert_scroll">
+                      <property name="visible">True</property>
+                      <property name="can-focus">False</property>
+                      <property name="halign">start</property>
+                      <property name="margin-start">18</property>
+                      <property name="margin-end">6</property>
+                      <property name="label" translatable="yes">Invert scroll direction</property>
+                      <layout>
+                          <property name="column">0</property>
+                          <property name="row">13</property>
+                        </layout>
+                    </object>
+                  </child>
+                  <child>
+                    <object class="GtkButton" id="button_keyboard_invert_scroll">
+                      <property name="label">Invert scroll</property>
+                      <property name="width-request">100</property>
+                      <property name="visible">True</property>
+                      <property name="can-focus">True</property>
+                      <property name="receives-default">True</property>
+                      <property name="margin-start">6</property>
+                      <property name="margin-end">18</property>
+                      <signal name="clicked" handler="remmina_pref_dialog_on_key_chooser" swapped="no"/>
+                      <layout>
+                          <property name="column">0</property>
+                          <property name="row">14</property>
+                    </layout>
+                    </object>
+
+                  </child>
                   </object>
                 </child>
               </object>
@@ -1368,7 +1415,7 @@ It changes the background colour of connection names in the Remmina connection t
               <object class="GtkViewport">
                 <property name="focusable">True</property>
                 <child>
-                  <!-- n-columns=3 n-rows=7 -->
+                  
                   <object class="GtkGrid" id="grid_ssh">
                     <property name="focusable">True</property>
                     <property name="row-spacing">5</property>
@@ -1580,7 +1627,7 @@ It changes the background colour of connection names in the Remmina connection t
                 <property name="focusable">True</property>
                 <property name="tooltip-text" translatable="yes">Time in seconds before Remmina will lock the session and asks for a password again. Default: 300 Seconds.</property>
                 <child>
-                  <!-- n-columns=2 n-rows=8 -->
+                  
                   <object class="GtkGrid">
                     <property name="focusable">True</property>
                     <property name="halign">start</property>
@@ -1833,7 +1880,7 @@ Except the "Weak" method, all the others are recommended, "Keystore" is the defa
               <object class="GtkViewport">
                 <property name="focusable">True</property>
                 <child>
-                  <!-- n-columns=9 n-rows=18 -->
+                  
                   <object class="GtkGrid" id="grid_terminal">
                     <property name="focusable">True</property>
                     <property name="row-spacing">5</property>

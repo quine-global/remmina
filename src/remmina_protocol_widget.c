@@ -40,7 +40,6 @@
 //#include <gtk/gtkx.h>
 #include <glib/gi18n.h>
 #include <gmodule.h>
-#include <stdlib.h>
 
 #include "remmina_chat_window.h"
 #include "remmina_masterthread_exec.h"
@@ -54,7 +53,7 @@
 #include "remmina/remmina_trace_calls.h"
 
 #ifdef GDK_WINDOWING_WAYLAND
-//#include <gdk/gdkwayland.h>
+#include <gdk/wayland/gdkwayland.h>
 #endif
 
 struct _RemminaProtocolWidgetPriv {
@@ -203,18 +202,20 @@ static void remmina_protocol_widget_destroy(RemminaProtocolWidget *gp, gpointer 
 	g_free(gp->priv->error_message);
 	gp->priv->error_message = NULL;
 
-	g_free(gp->priv->remmina_file);
-	gp->priv->remmina_file = NULL;
-
-	g_free(gp->priv);
-	gp->priv = NULL;
+	if (gp->priv->remmina_file) {
+		remmina_file_free(gp->priv->remmina_file);
+		gp->priv->remmina_file = NULL;
+	}
 
 	remmina_protocol_widget_close_all_tunnels(gp);
 
-	if (gp->priv && gp->priv->ssh_tunnels) {
+	if (gp->priv->ssh_tunnels) {
 		g_ptr_array_free(gp->priv->ssh_tunnels, TRUE);
 		gp->priv->ssh_tunnels = NULL;
 	}
+
+	g_free(gp->priv);
+	gp->priv = NULL;
 }
 
 void remmina_protocol_widget_grab_focus(RemminaProtocolWidget *gp)
@@ -244,7 +245,7 @@ static void remmina_protocol_widget_init(RemminaProtocolWidget *gp)
 	g_signal_connect(G_OBJECT(gp), "destroy", G_CALLBACK(remmina_protocol_widget_destroy), NULL);
 }
 
-void remmina_protocol_widget_open_connection_real(gpointer data)
+static void remmina_protocol_widget_open_connection_real(gpointer data)
 {
 	TRACE_CALL(__func__);
 	RemminaProtocolWidget *gp = REMMINA_PROTOCOL_WIDGET(data);
@@ -329,7 +330,10 @@ void remmina_protocol_widget_open_connection(RemminaProtocolWidget *gp)
 	remmina_message_panel_setup_progress(mp, _("Executing external commands…"), NULL, NULL);
 	rco_show_message_panel(gp->cnnobj, mp);
 
-	remmina_ext_exec_new(gp->priv->remmina_file, "precommand");
+	GtkDialog* dialog = remmina_ext_exec_new(gp->priv->remmina_file, "precommand");
+	if (dialog)
+		g_object_unref(dialog);
+
 	rco_destroy_message_panel(gp->cnnobj, mp);
 
 	name = remmina_file_get_string(gp->priv->remmina_file, "name");
@@ -355,7 +359,9 @@ static gboolean conn_closed_real(gpointer data, int button){
 	remmina_protocol_widget_close_all_tunnels(gp);
 #endif
 	/* Exec postcommand */
-	remmina_ext_exec_new(gp->priv->remmina_file, "postcommand");
+	GtkDialog* dialog = remmina_ext_exec_new(gp->priv->remmina_file, "postcommand");
+	if (dialog)
+		g_object_unref(dialog);
 	/* Notify listeners (usually rcw) that the connection is closed */
 	g_signal_emit_by_name(G_OBJECT(gp), "disconnect");
 	return G_SOURCE_REMOVE;
@@ -542,10 +548,9 @@ gboolean remmina_protocol_widget_plugin_receives_keystrokes(RemminaProtocolWidge
 void remmina_protocol_widget_send_keystrokes(RemminaProtocolWidget *gp, gchar* widget)
 {
 	TRACE_CALL(__func__);
-	gchar *keystrokes = widget;
-	guint *keyvals;
+	gchar *keystrokes = NULL;
+	guint keyvals[3];
 	gint i;
-	// GdkDevice* keymap = gdk_seat_get_keyboard (gdk_display_get_default_seat(gdk_display_get_default()));//gdk_keymap_get_for_display(gdk_display_get_default());
 	gunichar character;
 	guint keyval;
 	GdkKeymapKey *keys = NULL;
@@ -568,23 +573,30 @@ void remmina_protocol_widget_send_keystrokes(RemminaProtocolWidget *gp, gchar* w
 		{ NULL,	  NULL, 0		  }
 	};
 
+	if (!widget) {
+		return;
+	}
+
 	/* Keystrokes can only be sent to plugins that accepts them */
 	if (remmina_protocol_widget_plugin_receives_keystrokes(gp)) {
+		keystrokes = g_strdup(widget);
 		/* Replace special characters */
 		for (i = 0; keystrokes_replaces[i].replace; i++) {
 			REMMINA_DEBUG("Keystrokes before replacement is \'%s\'", keystrokes);
-			keystrokes = g_strdup(remmina_public_str_replace_in_place(keystrokes,
-										  keystrokes_replaces[i].search,
-										  keystrokes_replaces[i].replace));
+			gchar *replaced = remmina_public_str_replace_in_place(keystrokes,
+									      keystrokes_replaces[i].search,
+									      keystrokes_replaces[i].replace);
+			g_free(keystrokes);
+			keystrokes = replaced;
 			REMMINA_DEBUG("Keystrokes after replacement is \'%s\'", keystrokes);
 		}
 		gchar *iter = keystrokes;
-		keyvals = (guint *)g_malloc(strlen(keystrokes));
 		while (TRUE) {
 			/* Process each character in the keystrokes */
 			character = g_utf8_get_char_validated(iter, -1);
-			if (character == 0)
+			if (character == 0 || character == (gunichar)-1 || character == (gunichar)-2) {
 				break;
+			}
 			keyval = gdk_unicode_to_keyval(character);
 			/* Replace all the special character with its keyval */
 			for (i = 0; keystrokes_replaces[i].replace; i++) {
@@ -607,20 +619,22 @@ void remmina_protocol_widget_send_keystrokes(RemminaProtocolWidget *gp, gchar* w
 			}
 			/* Add modifier keys */
 			n_keys = 0;
-			if (keys->level & 1)
+			if (keys->level & 1) {
 				keyvals[n_keys++] = GDK_KEY_Shift_L;
-			if (keys->level & 2)
+			}
+			if (keys->level & 2) {
 				keyvals[n_keys++] = GDK_KEY_Alt_R;
+			}
 			keyvals[n_keys++] = keyval;
 			/* Send keystroke to the plugin */
 			gp->priv->plugin->send_keystrokes(gp, keyvals, n_keys);
 			g_free(keys);
+			keys = NULL;
 			/* Process next character in the keystrokes */
 			iter = g_utf8_find_next_char(iter, NULL);
 		}
-		g_free(keyvals);
+		g_free(keystrokes);
 	}
-	g_free(keystrokes);
 	return;
 }
 
@@ -630,7 +644,7 @@ void remmina_protocol_widget_send_keystrokes(RemminaProtocolWidget *gp, gchar* w
  * get from remmina_protocol_widget_send_clipboard
  * Probably we don't need the replacement table.
  */
-void remmina_protocol_widget_send_clip_strokes(GdkClipboard *clipboard, const gchar *clip_text, gpointer data)
+static void remmina_protocol_widget_send_clip_strokes(GdkClipboard *clipboard, const gchar *clip_text, gpointer data)
 {
 	TRACE_CALL(__func__);
 	RemminaProtocolWidget *gp = REMMINA_PROTOCOL_WIDGET(data);
@@ -638,9 +652,8 @@ void remmina_protocol_widget_send_clip_strokes(GdkClipboard *clipboard, const gc
 		return;
 	}
 	gchar *text = g_utf8_normalize(clip_text, -1, G_NORMALIZE_DEFAULT_COMPOSE);
-	guint *keyvals;
+	guint keyvals[3];
 	gint i;
-	// GdkDevice* keymap = gdk_seat_get_keyboard (gdk_display_get_default_seat (gdk_display_get_default())); // gdk_keymap_get_for_display(gdk_display_get_default());
 	gunichar character;
 	guint keyval;
 	GdkKeymapKey *keys = NULL;
@@ -668,20 +681,22 @@ void remmina_protocol_widget_send_clip_strokes(GdkClipboard *clipboard, const gc
 			/* Replace special characters */
 			for (i = 0; text_replaces[i].replace; i++) {
 				REMMINA_DEBUG("Text clipboard before replacement is \'%s\'", text);
-				text = g_strdup(remmina_public_str_replace_in_place(text,
-										    text_replaces[i].search,
-										    text_replaces[i].replace));
+				gchar *replaced = remmina_public_str_replace_in_place(text,
+										      text_replaces[i].search,
+										      text_replaces[i].replace);
+				g_free(text);
+				text = replaced;
 				REMMINA_DEBUG("Text clipboard after replacement is \'%s\'", text);
 			}
 			gchar *iter = text;
-			REMMINA_DEBUG("Iter: %s", iter),
-			keyvals = (guint *)g_malloc(strlen(text));
+			REMMINA_DEBUG("Iter: %s", iter);
 			while (TRUE) {
 				/* Process each character in the keystrokes */
 				character = g_utf8_get_char_validated(iter, -1);
 				REMMINA_DEBUG("Char: U+%04" G_GINT32_FORMAT"X", character);
-				if (character == 0)
+				if (character == 0 || character == (gunichar)-1 || character == (gunichar)-2) {
 					break;
+				}
 				keyval = gdk_unicode_to_keyval(character);
 				REMMINA_DEBUG("Keyval: %u", keyval);
 				/* Replace all the special character with its keyval */
@@ -705,16 +720,13 @@ void remmina_protocol_widget_send_clip_strokes(GdkClipboard *clipboard, const gc
 				 * where keys was set in the loop above. */
 				n_keys = 0;
 				if (keys != NULL) {
-					if (keys->level & 1)
+					if (keys->level & 1) {
 						keyvals[n_keys++] = GDK_KEY_Shift_L;
-					if (keys->level & 2)
+					}
+					if (keys->level & 2) {
 						keyvals[n_keys++] = GDK_KEY_Alt_R;
+					}
 				}
-				/*
-				 * @fixme heap buffer overflow
-				 * In some cases, for example sending \t as the only sequence
-				 * may lead to a buffer overflow
-				 */
 				keyvals[n_keys++] = keyval;
 				/* Send keystroke to the plugin */
 				gp->priv->plugin->send_keystrokes(gp, keyvals, n_keys);
@@ -723,10 +735,9 @@ void remmina_protocol_widget_send_clip_strokes(GdkClipboard *clipboard, const gc
 				/* Process next character in the keystrokes */
 				iter = g_utf8_find_next_char(iter, NULL);
 			}
-			g_free(keyvals);
 		}
-		g_free(text);
 	}
+	g_free(text);
 	return;
 }
 
@@ -799,7 +810,6 @@ void remmina_protocol_widget_emit_signal(RemminaProtocolWidget *gp, const gchar 
 	TRACE_CALL(__func__);
 
 	REMMINA_DEBUG("Emitting signals should be used from the object itself, not from another object");
-	raise(SIGINT);
 
 	if (!remmina_masterthread_exec_is_main_thread()) {
 		/* Allow the execution of this function from a non main thread */
@@ -999,7 +1009,7 @@ static RemminaSSHTunnel *remmina_protocol_widget_init_tunnel(RemminaProtocolWidg
 		if (!partial) {
 			if (!remmina_ssh_init_session(REMMINA_SSH(tunnel))) {
 				REMMINA_DEBUG("SSH Tunnel init session error: %s", REMMINA_SSH(tunnel)->error);
-				remmina_protocol_widget_set_error(gp, REMMINA_SSH(tunnel)->error);
+				remmina_protocol_widget_set_error(gp, "%s", REMMINA_SSH(tunnel)->error);
 				// exit the loop here: OK
 				break;
 			}
@@ -1035,7 +1045,7 @@ static RemminaSSHTunnel *remmina_protocol_widget_init_tunnel(RemminaProtocolWidg
 			break;
 		default:
 			REMMINA_DEBUG("Error during the authentication: %s", REMMINA_SSH(tunnel)->error);
-			remmina_protocol_widget_set_error(gp, REMMINA_SSH(tunnel)->error);
+			remmina_protocol_widget_set_error(gp, "%s", REMMINA_SSH(tunnel)->error);
 			// exit the loop here: OK
 			goto BREAK;
 		}
@@ -1045,25 +1055,6 @@ static RemminaSSHTunnel *remmina_protocol_widget_init_tunnel(RemminaProtocolWidg
 		break;
 	}
 
-#if 0
-
-	if (!remmina_ssh_init_session(REMMINA_SSH(tunnel))) {
-		REMMINA_DEBUG("Cannot init SSH session with tunnel struct");
-		remmina_protocol_widget_set_error(gp, REMMINA_SSH(tunnel)->error);
-		remmina_ssh_tunnel_free(tunnel);
-		return NULL;
-	}
-
-	ret = remmina_ssh_auth_gui(REMMINA_SSH(tunnel), gp, gp->priv->remmina_file);
-	REMMINA_DEBUG("Tunnel auth returned %d", ret);
-	if (ret != REMMINA_SSH_AUTH_SUCCESS) {
-		if (ret != REMMINA_SSH_AUTH_USERCANCEL)
-			remmina_protocol_widget_set_error(gp, REMMINA_SSH(tunnel)->error);
-		remmina_ssh_tunnel_free(tunnel);
-		return NULL;
-	}
-
-#endif
 
 BREAK:
 	if (!cont) {
@@ -1187,7 +1178,7 @@ gchar *remmina_protocol_widget_start_direct_tunnel(RemminaProtocolWidget *gp, gi
 	if (!remmina_ssh_tunnel_open(tunnel, srv_host, srv_port, remmina_pref.sshtunnel_port)) {
 		g_free(srv_host);
 		g_free(ssh_tunnel_host);
-		remmina_protocol_widget_set_error(gp, REMMINA_SSH(tunnel)->error);
+		remmina_protocol_widget_set_error(gp, "%s", REMMINA_SSH(tunnel)->error);
 		remmina_ssh_tunnel_free(tunnel);
 		return NULL;
 	}
@@ -1279,8 +1270,9 @@ gboolean remmina_protocol_widget_start_reverse_tunnel(RemminaProtocolWidget *gp,
 	g_free(msg);
 
 	if (!remmina_ssh_tunnel_reverse(tunnel, remmina_file_get_int(gp->priv->remmina_file, "listenport", 0), local_port)) {
+		remmina_protocol_widget_mpdestroy(gp->cnnobj, mp);
+		remmina_protocol_widget_set_error(gp, "%s", REMMINA_SSH(tunnel)->error);
 		remmina_ssh_tunnel_free(tunnel);
-		remmina_protocol_widget_set_error(gp, REMMINA_SSH(tunnel)->error);
 		return FALSE;
 	}
 	remmina_protocol_widget_mpdestroy(gp->cnnobj, mp);
@@ -1568,12 +1560,18 @@ void remmina_protocol_widget_set_error(RemminaProtocolWidget *gp, const gchar *f
 gboolean remmina_protocol_widget_is_closed(RemminaProtocolWidget *gp)
 {
 	TRACE_CALL(__func__);
+	if (!gp || !gp->priv) {
+		return TRUE;
+	}
 	return gp->priv->closed;
 }
 
 RemminaFile *remmina_protocol_widget_get_file(RemminaProtocolWidget *gp)
 {
 	TRACE_CALL(__func__);
+	if (!gp || !gp->priv) {
+		return NULL;
+	}
 	return gp->priv->remmina_file;
 }
 
@@ -1591,9 +1589,24 @@ struct remmina_protocol_widget_dialog_mt_data_t {
 	/* Running status */
 	pthread_mutex_t			pt_mutex;
 	pthread_cond_t			pt_cond;
+	gboolean			done;
+	gulong				destroy_handler;
 	/* Output/retval */
 	int				rcbutton;
 };
+
+static void authpanel_mt_destroy_cb(GtkWidget *widget, gpointer user_data)
+{
+	struct remmina_protocol_widget_dialog_mt_data_t *d = (struct remmina_protocol_widget_dialog_mt_data_t *)user_data;
+
+	pthread_mutex_lock(&d->pt_mutex);
+	if (!d->done) {
+		d->rcbutton = GTK_RESPONSE_CANCEL;
+		d->done = TRUE;
+		pthread_cond_signal(&d->pt_cond);
+	}
+	pthread_mutex_unlock(&d->pt_mutex);
+}
 
 static void authpanel_mt_cb(void *user_data, int button)
 {
@@ -1617,11 +1630,16 @@ static void authpanel_mt_cb(void *user_data, int button)
 	}
 
 	if (d->called_from_subthread) {
+		if (d->destroy_handler != 0 && d->gp->priv->auth_message_panel != NULL) {
+			g_signal_handler_disconnect(d->gp->priv->auth_message_panel, d->destroy_handler);
+			d->destroy_handler = 0;
+		}
 		/* Hide and destroy message panel, we can do it now because we are on the main thread */
 		rco_destroy_message_panel(d->gp->cnnobj, d->gp->priv->auth_message_panel);
 
 		/* Awake the locked subthread, when called from subthread */
 		pthread_mutex_lock(&d->pt_mutex);
+		d->done = TRUE;
 		pthread_cond_signal(&d->pt_cond);
 		pthread_mutex_unlock(&d->pt_mutex);
 	} else {
@@ -1638,8 +1656,16 @@ static gboolean remmina_protocol_widget_dialog_mt_setup(gpointer user_data)
 	RemminaMessagePanel *mp;
 	const gchar *s;
 
-	if (d->gp->cnnobj == NULL)
+	if (d->gp->cnnobj == NULL) {
+		if (d->called_from_subthread) {
+			pthread_mutex_lock(&d->pt_mutex);
+			d->rcbutton = GTK_RESPONSE_CANCEL;
+			d->done = TRUE;
+			pthread_cond_signal(&d->pt_cond);
+			pthread_mutex_unlock(&d->pt_mutex);
+		}
 		return FALSE;
+	}
 
 	mp = remmina_message_panel_new();
 
@@ -1672,6 +1698,9 @@ static gboolean remmina_protocol_widget_dialog_mt_setup(gpointer user_data)
 			remmina_message_panel_field_set_filename(mp, REMMINA_MESSAGE_PANEL_CLIENTKEYFILE, s);
 	}
 
+	if (d->called_from_subthread) {
+		d->destroy_handler = g_signal_connect(mp, "destroy", G_CALLBACK(authpanel_mt_destroy_cb), d);
+	}
 	d->gp->priv->auth_message_panel = mp;
 	rco_show_message_panel(d->gp->cnnobj, mp);
 
@@ -1734,6 +1763,9 @@ static int remmina_protocol_widget_dialog(enum panel_type dtype, RemminaProtocol
 	d->default_password = g_strdup(default_password);
 	d->default_domain = g_strdup(default_domain);
 	d->called_from_subthread = FALSE;
+	d->done = FALSE;
+	d->destroy_handler = 0;
+	d->rcbutton = GTK_RESPONSE_CANCEL;
 
 	if (remmina_masterthread_exec_is_main_thread()) {
 		/* Run the MessagePanel in main thread, in a very similar way of gtk_dialog_run() */
@@ -1746,36 +1778,42 @@ static int remmina_protocol_widget_dialog(enum panel_type dtype, RemminaProtocol
 		remmina_protocol_widget_dialog_mt_setup(d);
 
 		mpri.mp = d->gp->priv->auth_message_panel;
+		if (mpri.mp == NULL) {
+			rcbutton = GTK_RESPONSE_CANCEL;
+		} else {
+			if (!gtk_widget_get_visible(GTK_WIDGET(mpri.mp)))
+				gtk_widget_set_visible(GTK_WIDGET(mpri.mp), TRUE);
+			response_handler = g_signal_connect(mpri.mp, "response", G_CALLBACK(run_response_handler), &mpri);
+			unmap_handler = g_signal_connect(mpri.mp, "unmap", G_CALLBACK(run_unmap_handler), &mpri);
+			destroy_handler = g_signal_connect(mpri.mp, "destroy", G_CALLBACK(run_destroy_handler), &mpri);
 
-		if (!gtk_widget_get_visible(GTK_WIDGET(mpri.mp)))
-			gtk_widget_set_visible(GTK_WIDGET(mpri.mp), TRUE);
-		response_handler = g_signal_connect(mpri.mp, "response", G_CALLBACK(run_response_handler), &mpri);
-		unmap_handler = g_signal_connect(mpri.mp, "unmap", G_CALLBACK(run_unmap_handler), &mpri);
-		destroy_handler = g_signal_connect(mpri.mp, "destroy", G_CALLBACK(run_destroy_handler), &mpri);
+			g_object_ref(mpri.mp);
 
-		g_object_ref(mpri.mp);
+			mpri.loop = g_main_loop_new(NULL, FALSE);
+			g_main_loop_run(mpri.loop);
+			g_main_loop_unref(mpri.loop);
 
-		mpri.loop = g_main_loop_new(NULL, FALSE);
-		g_main_loop_run(mpri.loop);
-		g_main_loop_unref(mpri.loop);
+			if (!mpri.destroyed) {
+				g_signal_handler_disconnect(mpri.mp, response_handler);
+				g_signal_handler_disconnect(mpri.mp, destroy_handler);
+				g_signal_handler_disconnect(mpri.mp, unmap_handler);
+			}
+			g_object_unref(mpri.mp);
 
-		if (!mpri.destroyed) {
-			g_signal_handler_disconnect(mpri.mp, response_handler);
-			g_signal_handler_disconnect(mpri.mp, destroy_handler);
-			g_signal_handler_disconnect(mpri.mp, unmap_handler);
+			rco_destroy_message_panel(d->gp->cnnobj, d->gp->priv->auth_message_panel);
+
+			rcbutton = mpri.response;
 		}
-		g_object_unref(mpri.mp);
-
-		rco_destroy_message_panel(d->gp->cnnobj, d->gp->priv->auth_message_panel);
-
-		rcbutton = mpri.response;
 	} else {
 		d->called_from_subthread = TRUE;
 		pthread_cond_init(&d->pt_cond, NULL);
 		pthread_mutex_init(&d->pt_mutex, NULL);
 		g_idle_add(remmina_protocol_widget_dialog_mt_setup, d);
 		pthread_mutex_lock(&d->pt_mutex);
-		pthread_cond_wait(&d->pt_cond, &d->pt_mutex);
+		while (!d->done) {
+			pthread_cond_wait(&d->pt_cond, &d->pt_mutex);
+		}
+		pthread_mutex_unlock(&d->pt_mutex);
 		pthread_mutex_destroy(&d->pt_mutex);
 		pthread_cond_destroy(&d->pt_cond);
 

@@ -42,6 +42,7 @@
 
 #include <glib.h>
 #include <gio/gio.h>
+#include <gdk/gdk.h>
 #include <openssl/rsa.h>
 #include <openssl/evp.h>
 
@@ -67,24 +68,26 @@ gint remmina_utils_string_replace(GString *str, gint pos, gint len, const gchar 
 guint remmina_utils_string_replace_all(GString *haystack, const gchar *needle, const gchar *replace);
 gchar *remmina_utils_string_strip(const gchar *s);
 
-gchar *remmina_utils_get_lang();
-gchar *remmina_utils_get_kernel_name();
-gchar *remmina_utils_get_kernel_release();
-gchar *remmina_utils_get_kernel_arch();
+gchar *remmina_utils_get_lang(void);
+gchar *remmina_utils_get_kernel_name(void);
+gchar *remmina_utils_get_kernel_release(void);
+gchar *remmina_utils_get_kernel_arch(void);
 gchar *remmina_utils_run_command(gchar* command);
-GHashTable *remmina_utils_get_etc_release();
-gchar *remmina_utils_get_dev();
-gchar *remmina_utils_get_logical();
-gchar *remmina_utils_get_link();
-gchar *remmina_utils_get_python();
-gchar *remmina_utils_get_mage();
+GHashTable *remmina_utils_get_etc_release(void);
+gchar *remmina_utils_get_dev(void);
+gchar *remmina_utils_get_logical(void);
+gchar *remmina_utils_get_link(void);
+gchar *remmina_utils_get_python(void);
+gchar *remmina_utils_get_mage(void);
 gchar *remmina_sha256_buffer(const guchar *buffer, gssize length);
 gchar *remmina_sha1_file(const gchar *filename);
-gchar *remmina_gen_random_uuid();
+gchar *remmina_gen_random_uuid(void);
 EVP_PKEY *remmina_get_pubkey(const char *keytype, const char *public_key_selection);
 gchar *remmina_rsa_encrypt_string(EVP_PKEY *pubkey, const char *instr);
 int remmina_decompress_from_memory_to_file(guchar *source, int len, GFile* plugin_file);
 int remmina_compress_from_file_to_file(GFile *source, GFile *dest);
 gboolean remmina_verify_plugin_signature(const guchar *signature, GFile* plugin_file, size_t message_length, size_t signature_length);
 gboolean remmina_execute_plugin_signature_verification(GFile* plugin_file, size_t msg_len, const guchar *sig, size_t sig_len, EVP_PKEY* public_key);
+gint remmina_get_monitor_num(GdkDisplay* d, GdkMonitor* m);
+gint remmina_get_primary_monitor_num();
 G_END_DECLS

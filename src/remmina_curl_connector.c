@@ -61,10 +61,47 @@ struct curl_msg {
 
 enum ShowValue {ShowNews, ShowTip, ShowNone};
 
+struct curl_label_update_data {
+	GtkWidget *label;
+	gchar *markup;
+};
+
+static gboolean remmina_curl_plugin_list_error_idle(gpointer user_data)
+{
+	remmina_plugin_manager_plugin_list_error();
+	return G_SOURCE_REMOVE;
+}
+
+static gboolean remmina_curl_stats_collector_idle(gpointer user_data)
+{
+	remmina_info_stats_collector();
+	return G_SOURCE_REMOVE;
+}
+
+static gboolean remmina_curl_update_label_idle(gpointer user_data)
+{
+	struct curl_label_update_data *d = (struct curl_label_update_data *)user_data;
+
+	if (GTK_IS_LABEL(d->label) && gtk_widget_get_root(d->label) != NULL) {
+		gtk_label_set_markup(GTK_LABEL(d->label), d->markup);
+	}
+	if (d->label != NULL) {
+		g_object_unref(d->label);
+	}
+	g_free(d->markup);
+	g_free(d);
+	return G_SOURCE_REMOVE;
+}
+
+void handle_error(struct curl_msg * message){
+	if (strcmp(message->url, LIST_URL)==0) {
+		g_idle_add(remmina_curl_plugin_list_error_idle, NULL);
+	}
+}
 
 // If we receive a response from the server parse out the message
 // and call the appropiate functions to handle the message.
-void handle_resp(struct curl_msg * message){
+static void handle_resp(struct curl_msg * message){
 	gchar *news_checksum = NULL;
 	JsonParser *parser = NULL;
 	enum ShowValue to_show = ShowNone;
@@ -146,6 +183,7 @@ void handle_resp(struct curl_msg * message){
 			}
 			else if ((remmina_pref.periodic_news_last_checksum == NULL) || strcmp(news_checksum, remmina_pref.periodic_news_last_checksum) != 0) {
 				REMMINA_DEBUG("Latest news checksum: %s", news_checksum);
+				g_free(remmina_pref.periodic_news_last_checksum);
 				remmina_pref.periodic_news_last_checksum = g_strdup(news_checksum);
 				remmina_pref_save();
 				if (info_disable_news == 0) {
@@ -162,6 +200,7 @@ void handle_resp(struct curl_msg * message){
 		if (to_show == ShowTip) {
 			RemminaInfoMessage *message = malloc(sizeof(RemminaInfoMessage));
 			if (message == NULL) {
+				g_object_unref(parser);
 				return;
 			}
 			message->info_string= g_strdup(json_tip_string);
@@ -171,6 +210,7 @@ void handle_resp(struct curl_msg * message){
 		else if (to_show == ShowNews) {
 			RemminaInfoMessage *message = malloc(sizeof(RemminaInfoMessage));
 			if (message == NULL) {
+				g_object_unref(parser);
 				return;
 			}
 			message->info_string= g_strdup(json_news_string);
@@ -179,7 +219,7 @@ void handle_resp(struct curl_msg * message){
 		}
 
 		if (json_stats_int){
-			remmina_info_stats_collector();
+			g_idle_add(remmina_curl_stats_collector_idle, NULL);
 		}
 
 		g_object_unref(parser);
@@ -189,7 +229,7 @@ void handle_resp(struct curl_msg * message){
 
 
 // Allocate memory to hold response from the server in msg->response
-size_t remmina_curl_process_response(void *buffer, size_t size, size_t nmemb, void *userp){
+static size_t remmina_curl_process_response(void *buffer, size_t size, size_t nmemb, void *userp){
 	size_t realsize = size * nmemb;
 	struct curl_msg *msg = (struct curl_msg *)userp;
  
@@ -207,10 +247,10 @@ size_t remmina_curl_process_response(void *buffer, size_t size, size_t nmemb, vo
 }
 
 
-void remmina_curl_send_message(gpointer data)
+static void remmina_curl_send_message(gpointer data)
 {
 	gchar *result_message = NULL;
-    gchar *marked_up_message = NULL;
+	gchar *marked_up_message = NULL;
 	struct curl_msg* message = (struct curl_msg*)data;
 	message->size = 0;
 	message->response = NULL;
@@ -224,9 +264,10 @@ void remmina_curl_send_message(gpointer data)
 		curl_easy_setopt(curl, CURLOPT_TIMEOUT, 60);
 		res = curl_easy_perform(curl);
 		if(res != CURLE_OK){
-            curl_easy_strerror(res);
+			curl_easy_strerror(res);
 			result_message = "Failure: Transport error occurred - see debug or logs for more information";
 			marked_up_message = RED_TEXT(result_message);
+			handle_error(message);
 		}
 		else{
 			handle_resp(message);
@@ -235,19 +276,24 @@ void remmina_curl_send_message(gpointer data)
 
 		}
 		if (message->user_data != NULL){
-			gtk_label_set_markup(GTK_LABEL(message->user_data), marked_up_message);
-			
+			struct curl_label_update_data *label_data = g_malloc0(sizeof(struct curl_label_update_data));
+			label_data->label = GTK_WIDGET(message->user_data);
+			label_data->markup = marked_up_message;
+			marked_up_message = NULL;
+			g_idle_add(remmina_curl_update_label_idle, label_data);
 		}
-		if (message->body){
-			g_free(message->body);
-		}
-		if (message->response){
-			g_free(message->response);
-		}
-		g_free(message);
 		g_free(marked_up_message);
 		curl_easy_cleanup(curl);
+	} else if (message->user_data != NULL) {
+		g_object_unref(message->user_data);
 	}
+	if (message->body){
+		g_free(message->body);
+	}
+	if (message->response){
+		g_free(message->response);
+	}
+	g_free(message);
 }
 
 
@@ -262,6 +308,9 @@ void remmina_curl_compose_message(gchar* body, char* type, char* url, gpointer d
 		}
 		message->body = body;
 		message->url = url;
+		if (data != NULL) {
+			g_object_ref(data);
+		}
 		message->user_data = data;
 		t = g_thread_new("send_curl_message", (GThreadFunc)remmina_curl_send_message, message);
 		g_thread_unref(t);

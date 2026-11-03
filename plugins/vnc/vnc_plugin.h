@@ -51,10 +51,10 @@
 #endif
 
 #define REMMINA_PLUGIN_INFO(fmt, ...) \
-		remmina_plugin_service->_remmina_info(__func__, fmt, ##__VA_ARGS__)
+		remmina_plugin_service->_remmina_info(fmt, ##__VA_ARGS__)
 
 #define REMMINA_PLUGIN_MESSAGE(fmt, ...) \
-		remmina_plugin_service->_remmina_message(__func, fmt, ##__VA_ARGS__)
+		remmina_plugin_service->_remmina_message(fmt, ##__VA_ARGS__)
 
 #define REMMINA_PLUGIN_DEBUG(fmt, ...) \
 		remmina_plugin_service->_remmina_debug(__func__, fmt, ##__VA_ARGS__)
@@ -127,7 +127,10 @@ enum {
 	REMMINA_PLUGIN_VNC_EVENT_CUTTEXT,
 	REMMINA_PLUGIN_VNC_EVENT_CHAT_OPEN,
 	REMMINA_PLUGIN_VNC_EVENT_CHAT_SEND,
-	REMMINA_PLUGIN_VNC_EVENT_CHAT_CLOSE
+	REMMINA_PLUGIN_VNC_EVENT_CHAT_CLOSE,
+	REMMINA_PLUGIN_VNC_EVENT_UPDATE_FORMAT,
+	REMMINA_PLUGIN_VNC_EVENT_DISABLESERVERINPUT,
+	REMMINA_PLUGIN_VNC_EVENT_REFRESH
 };
 
 typedef struct _RemminaPluginVncEvent {

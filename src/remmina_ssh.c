@@ -142,7 +142,7 @@ typedef struct item {
 node_t *node = NULL;
 
 // Mutex
-pthread_mutex_t mutex;
+pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
 
 // Linked nodes to manage channel/fd tuples
 static void remmina_ssh_insert_item(ssh_channel channel, gint fd_in, gint fd_out, gboolean protected, pthread_t thread);
@@ -155,7 +155,7 @@ static int remmina_ssh_x11_get_proto(const char *display, char **_proto, char **
 static void remmina_ssh_set_nodelay(int fd);
 static int remmina_ssh_connect_local_xsocket_path(const char *pathname);
 static int remmina_ssh_connect_local_xsocket(int display_number);
-static int remmina_ssh_x11_connect_display();
+static int remmina_ssh_x11_connect_display(void);
 
 // Send data to channel
 static int remmina_ssh_cp_to_ch_cb(int fd, int revents, void *userdata);
@@ -309,9 +309,8 @@ remmina_ssh_x11_get_proto(const char *display, char **_proto, char **_cookie)
 {
 	TRACE_CALL(__func__);
 
-	char line[512], xdisplay[512];
+	char xdisplay[512];
 	static char proto[512], cookie[512];
-	FILE *f;
 	int ret = 0, r;
 
 	*_proto = proto;
@@ -333,20 +332,20 @@ remmina_ssh_x11_get_proto(const char *display, char **_proto, char **_cookie)
 		return 1;
 	}
 
-	gchar *cmd_str = g_strdup_printf("\"%s\" list %s 2>/dev/null", xauth_path, display);
-	REMMINA_DEBUG("xauth cmd: %s", cmd_str);
+	gchar *argv[] = { xauth_path, "list", (gchar *)display, NULL };
+	gchar *std_out = NULL;
+	gint exit_status = 0;
 
-	f = popen(cmd_str, "r");
-
-	g_free(xauth_path);
-	g_free(cmd_str);
-	if (f && fgets(line, sizeof(line), f) && sscanf(line, "%*s %511s %511s", proto, cookie) == 2) {
+	if (g_spawn_sync(NULL, argv, NULL, G_SPAWN_STDERR_TO_DEV_NULL, NULL, NULL, &std_out, NULL, &exit_status, NULL) &&
+	    exit_status == 0 && std_out != NULL &&
+	    sscanf(std_out, "%*s %511s %511s", proto, cookie) == 2) {
 		ret = 0;
 	} else {
 		ret = 1;
 	}
 
-	if (f) pclose(f);
+	g_free(xauth_path);
+	g_free(std_out);
 
 	REMMINA_DEBUG("proto: %s - cookie: %s - ret: %d", proto, cookie, ret);
 
@@ -391,7 +390,7 @@ remmina_ssh_connect_local_xsocket(int display_number)
 }
 
 static int
-remmina_ssh_x11_connect_display()
+remmina_ssh_x11_connect_display(void)
 {
 	TRACE_CALL(__func__);
 
@@ -487,16 +486,14 @@ remmina_ssh_cp_to_ch_cb(int fd, int revents, void *userdata)
 {
 	TRACE_CALL(__func__);
 	ssh_channel channel = (ssh_channel)userdata;
-	gchar *buf = (gchar *) g_malloc ( sizeof(gchar) * 0x200000 );
-	if (buf ==NULL){
-		return -1;
-	}
-	gint sz = 0, ret = 0;
+	gchar buf[8192];
+	gssize sz = 0;
+	gint ret = 0;
 
 	node_t *temp_node = remmina_ssh_search_item(channel);
 
 	if (!channel) {
-		if (!temp_node->protected) {
+		if (temp_node && !temp_node->protected) {
 			shutdown(fd, SHUT_RDWR);
 			close(fd);
 			REMMINA_DEBUG("fd %d closed.", fd);
@@ -508,23 +505,23 @@ remmina_ssh_cp_to_ch_cb(int fd, int revents, void *userdata)
 	if ((revents & POLLIN) || (revents & POLLPRI)) {
 		sz = read(fd, buf, sizeof(buf));
 		if (sz > 0) {
-			ret = ssh_channel_write(channel, buf, sz);
-			if (ret != sz){
-				g_free(buf);
-				return -1;
+			gssize offset = 0;
+			while (offset < sz) {
+				ret = ssh_channel_write(channel, buf + offset, sz - offset);
+				if (ret <= 0) {
+					return -1;
+				}
+				offset += ret;
 			}
-				
 		} else if (sz < 0) {
-			g_free(buf);
 			return -1;
 		} else {
 			REMMINA_WARNING("Why the hell am I here?");
-			if (!temp_node->protected) {
+			if (temp_node && !temp_node->protected) {
 				shutdown(fd, SHUT_RDWR);
 				close(fd);
 				REMMINA_DEBUG("fd %d closed.", fd);
 			}
-			g_free(buf);
 			return -1;
 		}
 	}
@@ -534,7 +531,6 @@ remmina_ssh_cp_to_ch_cb(int fd, int revents, void *userdata)
 		ssh_channel_close(channel);
 		ret = -1;
 	}
-	g_free(buf);
 	return ret;
 }
 
@@ -1670,11 +1666,11 @@ remmina_ssh_auth_gui(RemminaSSH *ssh, RemminaProtocolWidget *gp, RemminaFile *re
 	return ret;
 }
 
-void
+static void
 remmina_ssh_log_callback(ssh_session session, int priority, const char *message, void *userdata)
 {
 	TRACE_CALL(__func__);
-	REMMINA_DEBUG(message);
+	REMMINA_DEBUG("%s", message);
 }
 
 gboolean
@@ -1710,12 +1706,12 @@ remmina_ssh_init_session(RemminaSSH *ssh)
 	/* Tunnel sanity checks */
 	if (ssh->is_tunnel && ssh->tunnel_entrance_host != NULL) {
 		ssh->error = g_strdup_printf("Internal error in %s: is_tunnel and tunnel_entrance != NULL", __func__);
-		REMMINA_DEBUG(ssh->error);
+		REMMINA_DEBUG("%s", ssh->error);
 		return FALSE;
 	}
 	if (!ssh->is_tunnel && ssh->tunnel_entrance_host == NULL) {
 		ssh->error = g_strdup_printf("Internal error in %s: is_tunnel == false and tunnel_entrance == NULL", __func__);
-		REMMINA_DEBUG(ssh->error);
+		REMMINA_DEBUG("%s", ssh->error);
 		return FALSE;
 	}
 
@@ -1895,6 +1891,7 @@ remmina_ssh_init_session(RemminaSSH *ssh)
 
 		// Run the DNS resolution 
 		// First retrieve host from the ssh->session structure
+		hostname = NULL;
 		ssh_options_get(ssh->session, SSH_OPTIONS_HOST, &hostname);
 		unsigned int set_port;
 		ssh_options_get_port(ssh->session, &set_port);
@@ -1904,7 +1901,7 @@ remmina_ssh_init_session(RemminaSSH *ssh)
 		hints.ai_socktype = SOCK_STREAM;
 		if ((getaddrinfo(hostname, NULL, &hints, &aitop)) != 0) {
 			ssh->error = g_strdup_printf("Could not resolve hostname %s to IPv6", hostname);
-			REMMINA_DEBUG(ssh->error);
+			REMMINA_DEBUG("%s", ssh->error);
 		}
 		else {
 			// We have one or more IPV6 addesses now, extract them
@@ -1935,7 +1932,8 @@ remmina_ssh_init_session(RemminaSSH *ssh)
 			hints.ai_socktype = SOCK_STREAM;
 			if ((getaddrinfo(hostname, NULL, &hints, &aitop)) != 0) {
 				ssh->error = g_strdup_printf("Could not resolve hostname %s to IPv4", hostname);
-				REMMINA_DEBUG(ssh->error);
+				REMMINA_DEBUG("%s", ssh->error);
+				ssh_string_free_char(hostname);
 				return FALSE;
 			}
 			else {
@@ -1961,6 +1959,7 @@ remmina_ssh_init_session(RemminaSSH *ssh)
 				freeaddrinfo(aitop);
 			}
 		}
+		ssh_string_free_char(hostname);
 		if (success == 0){
 			return FALSE;
 		}
@@ -2258,6 +2257,7 @@ remmina_ssh_tunnel_new_from_file(RemminaFile *remminafile)
 	tunnel->connect_func = NULL;
 	tunnel->disconnect_func = NULL;
 	tunnel->callback_data = NULL;
+	tunnel->destroy_idle_source_id = 0;
 
 	return tunnel;
 }
@@ -2527,14 +2527,21 @@ remmina_ssh_tunnel_main_thread_proc(gpointer data)
 			} else if (tunnel->tunnel_type != REMMINA_SSH_TUNNEL_REVERSE) {
 				/* Poll once per some period of time if no incoming connections.
 				 * Don’t try to poll continuously as it will significantly slow down the loop */
+				if (t1 != NULL) {
+					g_date_time_unref(t1);
+				}
 				t1 = g_date_time_new_now_local();
 				diff = g_date_time_difference(t1, t2) * 10000000
 				       + g_date_time_difference(t1, t2) / 100000;
 				if (diff > 1) {
 					REMMINA_DEBUG("Polling tunnel channels");
 						channel = ssh_channel_accept_forward(REMMINA_SSH(tunnel)->session, 0, &tunnel->port);
-					if (channel == NULL)
+					if (channel == NULL) {
+						if (t2 != NULL) {
+							g_date_time_unref(t2);
+						}
 						t2 = g_date_time_new_now_local();
+					}
 				}
 			}
 
@@ -2700,6 +2707,7 @@ static gboolean remmina_ssh_notify_tunnel_main_thread_end(gpointer data)
 	TRACE_CALL(__func__);
 	RemminaSSHTunnel *tunnel = (RemminaSSHTunnel *)data;
 
+	tunnel->destroy_idle_source_id = 0;
 	/* Ask tunnel owner to destroy tunnel object */
 	if (tunnel->destroy_func)
 		(*tunnel->destroy_func)(tunnel, tunnel->destroy_func_callback_data);
@@ -2712,6 +2720,7 @@ remmina_ssh_tunnel_main_thread(gpointer data)
 {
 	TRACE_CALL(__func__);
 	RemminaSSHTunnel *tunnel = (RemminaSSHTunnel *)data;
+	gint cancel_state;
 
 	pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL);
 
@@ -2719,10 +2728,13 @@ remmina_ssh_tunnel_main_thread(gpointer data)
 		remmina_ssh_tunnel_main_thread_proc(data);
 		if (tunnel->server_sock < 0 || tunnel->thread == 0 || !tunnel->running) break;
 	}
+	/* Do after tunnel thread cleanup. Cancellation must stay disabled until
+	 * the idle source is fully attached, otherwise g_source_attach() can be
+	 * cancelled while holding the main-context lock. */
+	pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &cancel_state);
+	tunnel->destroy_idle_source_id = IDLE_ADD((GSourceFunc)remmina_ssh_notify_tunnel_main_thread_end, (gpointer)tunnel);
 	tunnel->thread = 0;
-
-	/* Do after tunnel thread cleanup */
-	IDLE_ADD((GSourceFunc)remmina_ssh_notify_tunnel_main_thread_end, (gpointer)tunnel);
+	pthread_setcancelstate(cancel_state, NULL);
 
 	return NULL;
 }
@@ -2848,6 +2860,11 @@ remmina_ssh_tunnel_free(RemminaSSHTunnel *tunnel)
 		tunnel->thread = 0;
 	}
 
+	if (tunnel->destroy_idle_source_id > 0) {
+		g_source_remove(tunnel->destroy_idle_source_id);
+		tunnel->destroy_idle_source_id = 0;
+	}
+
 	if (tunnel->tunnel_type == REMMINA_SSH_TUNNEL_XPORT && tunnel->remotedisplay > 0) {
 #if LIBSSH_VERSION_INT >= SSH_VERSION_INT(0, 7, 0)
 		ssh_channel_cancel_forward(REMMINA_SSH(tunnel)->session, NULL, 6000 + tunnel->remotedisplay);
@@ -2879,7 +2896,7 @@ remmina_sftp_new_from_file(RemminaFile *remminafile)
 	TRACE_CALL(__func__);
 	RemminaSFTP *sftp;
 
-	sftp = g_new(RemminaSFTP, 1);
+	sftp = g_new0(RemminaSFTP, 1);
 
 	remmina_ssh_init_from_file(REMMINA_SSH(sftp), remminafile, FALSE);
 
@@ -2894,7 +2911,7 @@ remmina_sftp_new_from_ssh(RemminaSSH *ssh)
 	TRACE_CALL(__func__);
 	RemminaSFTP *sftp;
 
-	sftp = g_new(RemminaSFTP, 1);
+	sftp = g_new0(RemminaSFTP, 1);
 
 	remmina_ssh_init_from_ssh(REMMINA_SSH(sftp), ssh);
 
@@ -2975,12 +2992,10 @@ remmina_ssh_call_exit_callback_on_main_thread(gpointer data)
 	TRACE_CALL(__func__);
 
 	RemminaSSHShell *shell = (RemminaSSHShell *)data;
+	shell->exit_idle_source_id = 0;
 	if (shell->exit_callback)
 		shell->exit_callback(shell->user_data);
-	if (shell) {
-		remmina_ssh_shell_free(shell);
-		shell = NULL;
-	}
+	remmina_ssh_shell_free(shell);
 	return FALSE;
 }
 
@@ -2994,6 +3009,7 @@ remmina_ssh_shell_thread(gpointer data)
 	remminafile = remmina_protocol_widget_get_file(gp);
 	ssh_channel channel = NULL;
 	gint ret;
+	gint cancel_state;
 	gchar *filename;
 	const gchar *dir;
 	const gchar *sshlogname;
@@ -3102,6 +3118,7 @@ remmina_ssh_shell_thread(gpointer data)
 	shell->event = ssh_event_new();
 	if (shell->event == NULL) {
 		REMMINA_WARNING("Internal error in %s: Couldn't get a event.", __func__);
+		UNLOCK_SSH(shell)
 		return NULL;
 	}
 
@@ -3110,22 +3127,30 @@ remmina_ssh_shell_thread(gpointer data)
 	// Add the fd to the event and assign it the callback.
 	if (ssh_event_add_fd(shell->event, shell->slave, events, remmina_ssh_cp_to_ch_cb, channel) != SSH_OK) {
 		REMMINA_WARNING("Internal error in %s: Couldn't add an fd to the event.", __func__);
+		ssh_event_free(shell->event);
+		shell->event = NULL;
+		UNLOCK_SSH(shell)
 		return NULL;
 	}
 
 	// Remove the poll handle from session and assign them to the event.
 	if (ssh_event_add_session(shell->event, REMMINA_SSH(shell)->session) != SSH_OK) {
 		REMMINA_WARNING("Internal error in %s: Couldn't add the session to the event.", __func__);
+		ssh_event_remove_fd(shell->event, shell->slave);
+		ssh_event_free(shell->event);
+		shell->event = NULL;
+		UNLOCK_SSH(shell)
 		return NULL;
 	}
 
 	remmina_ssh_insert_item(shell->channel, shell->slave, shell->slave, TRUE, shell->thread);
 
 	// Initializes the ssh_callbacks_struct.
-	channel_cb.userdata = &shell;
-	ssh_callbacks_init(&channel_cb);
+	struct ssh_channel_callbacks_struct local_channel_cb = channel_cb;
+	local_channel_cb.userdata = shell;
+	ssh_callbacks_init(&local_channel_cb);
 	// Set the channel callback functions.
-	ssh_set_channel_callbacks(shell->channel, &channel_cb);
+	ssh_set_channel_callbacks(shell->channel, &local_channel_cb);
 	UNLOCK_SSH(shell)
 
 	do {
@@ -3163,10 +3188,11 @@ remmina_ssh_shell_thread(gpointer data)
 	ssh_channel_free(channel);
 	UNLOCK_SSH(shell)
 
-	shell->thread = 0;
-
+	pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &cancel_state);
 	if (shell->exit_callback)
-	 	IDLE_ADD((GSourceFunc)remmina_ssh_call_exit_callback_on_main_thread, (gpointer)shell);
+		shell->exit_idle_source_id = IDLE_ADD((GSourceFunc)remmina_ssh_call_exit_callback_on_main_thread, (gpointer)shell);
+	shell->thread = 0;
+	pthread_setcancelstate(cancel_state, NULL);
 	return NULL;
 }
 
@@ -3230,6 +3256,10 @@ remmina_ssh_shell_free(RemminaSSHShell *shell)
 		pthread_cancel(shell->thread);
 		if (shell->thread) pthread_join(shell->thread, NULL);
 	}
+	if (shell->exit_idle_source_id > 0) {
+		g_source_remove(shell->exit_idle_source_id);
+		shell->exit_idle_source_id = 0;
+	}
 	close(shell->slave);
 	if (shell->exec) {
 		g_free(shell->exec);
@@ -3239,7 +3269,7 @@ remmina_ssh_shell_free(RemminaSSHShell *shell)
 		g_free(shell->run_line);
 		shell->run_line = NULL;
 	}
-	/* It’s not necessary to close shell->slave since the other end (vte) will close it */;
+	/* It’s not necessary to close shell->slave since the other end (vte) will close it */
 	remmina_ssh_free(REMMINA_SSH(shell));
 }
 

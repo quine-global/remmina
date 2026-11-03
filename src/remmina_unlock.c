@@ -54,7 +54,7 @@ static RemminaUnlockDialog *remmina_unlock_dialog;
 GTimer *timer;
 gboolean unlocked;
 
-static void remmina_unlock_timer_init()
+static void remmina_unlock_timer_init(void)
 {
 	TRACE_CALL(__func__);
 
@@ -70,7 +70,7 @@ static void remmina_unlock_timer_reset(gpointer user_data)
 	REMMINA_DEBUG("Validity timer for Remmina password reset");
 }
 
-void remmina_unlock_timer_destroy()
+static void remmina_unlock_timer_destroy(void)
 {
 	TRACE_CALL(__func__);
 
@@ -88,7 +88,11 @@ static void remmina_unlock_unlock_clicked(GtkButton *btn, gpointer user_data)
 
 	unlock_password = remmina_pref_get_value("unlock_password");
 	entry_passwd = gtk_editable_get_text(GTK_EDITABLE(remmina_unlock_dialog->entry_unlock));
-	rc = remmina_sodium_pwhash_str_verify(unlock_password, entry_passwd);
+	if (unlock_password && entry_passwd) {
+		rc = remmina_sodium_pwhash_str_verify(unlock_password, entry_passwd);
+	} else {
+		rc = -1;
+	}
 	g_free(unlock_password);
 	if (rc == 0) {
 		REMMINA_DEBUG("Password verified");
@@ -105,6 +109,13 @@ static void remmina_unlock_cancel_clicked(GtkButton *btn, gpointer user_data)
 {
 	TRACE_CALL(__func__);
 	gtk_dialog_response(remmina_unlock_dialog->dialog, GTK_RESPONSE_CANCEL);
+}
+
+static gboolean remmina_unlock_on_close_request(GtkWindow *window, gpointer user_data)
+{
+	TRACE_CALL(__func__);
+	gtk_dialog_response(remmina_unlock_dialog->dialog, GTK_RESPONSE_CANCEL);
+	return TRUE;
 }
 
 typedef struct {
@@ -179,8 +190,10 @@ gint remmina_unlock_new(GtkWindow *parent)
 
 		remmina_unlock_dialog->builder = remmina_public_gtk_builder_new_from_resource("/org/remmina/Remmina/src/../data/ui/remmina_unlock.glade");
 		remmina_unlock_dialog->dialog = GTK_DIALOG(gtk_builder_get_object(remmina_unlock_dialog->builder, "RemminaUnlockDialog"));
-		if (parent)
+		if (parent) {
 			gtk_window_set_transient_for(GTK_WINDOW(remmina_unlock_dialog->dialog), parent);
+		}
+		gtk_window_set_modal(GTK_WINDOW(remmina_unlock_dialog->dialog), TRUE);
 
 		remmina_unlock_dialog->entry_unlock = GTK_ENTRY(GET_OBJ("entry_unlock"));
 		gtk_entry_set_activates_default(GTK_ENTRY(remmina_unlock_dialog->entry_unlock), TRUE);
@@ -192,18 +205,24 @@ gint remmina_unlock_new(GtkWindow *parent)
 				 G_CALLBACK(remmina_unlock_unlock_clicked), (gpointer)remmina_unlock_dialog);
 		g_signal_connect(remmina_unlock_dialog->button_unlock_cancel, "clicked",
 				 G_CALLBACK(remmina_unlock_cancel_clicked), (gpointer)remmina_unlock_dialog);
-		g_signal_connect (remmina_unlock_dialog->dialog, "close",
-			  G_CALLBACK (remmina_unlock_cancel_clicked), (gpointer)remmina_unlock_dialog);
+		g_signal_connect(remmina_unlock_dialog->dialog, "close",
+				 G_CALLBACK(remmina_unlock_cancel_clicked), (gpointer)remmina_unlock_dialog);
+		g_signal_connect(remmina_unlock_dialog->dialog, "close-request",
+				 G_CALLBACK(remmina_unlock_on_close_request), (gpointer)remmina_unlock_dialog);
 
 		g_object_set_data_full (G_OBJECT(remmina_unlock_dialog->dialog), "builder", remmina_unlock_dialog->builder, g_object_unref);
 
-		gchar *unlock_password = NULL;
-		unlock_password = g_strdup(remmina_pref_get_value("unlock_password"));
+		gchar *unlock_password = remmina_pref_get_value("unlock_password");
 		if ((unlock_password == NULL) || (g_strcmp0(unlock_password, "") == 0)) {
-			remmina_passwd (GTK_WINDOW(remmina_unlock_dialog->dialog), &unlock_password);
-			remmina_pref_set_value("unlock_password", g_strdup(unlock_password));
-			remmina_pref.unlock_password = g_strdup(unlock_password);
-		} //TODO gtk4 test if merge broke
+			g_free(unlock_password);
+			unlock_password = NULL;
+			remmina_passwd(parent, &unlock_password);
+			if (unlock_password != NULL) {
+				remmina_pref_set_value("unlock_password", unlock_password);
+				g_free(remmina_pref.unlock_password);
+				remmina_pref.unlock_password = g_strdup(unlock_password);
+			}
+		}
 
 	
 		//Blocking dialogs are not longer supported in GTK4, so use a new main loop to handle blocking on user passwd.

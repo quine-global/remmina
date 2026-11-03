@@ -53,6 +53,7 @@
 #include "remmina_public.h"
 #include "remmina_string_array.h"
 #include "remmina_pref.h"
+#include "remmina_utils.h"
 #include "remmina_log.h"
 #include "remmina/remmina_trace_calls.h"
 
@@ -79,14 +80,13 @@ static void remmina_pref_gen_secret(void)
 {
 	TRACE_CALL(__func__);
 	guchar s[32];
-	gint i;
 	GKeyFile *gkeyfile;
 	g_autofree gchar *content = NULL;
 	gsize length;
 
-	for (i = 0; i < 32; i++)
-		s[i] = (guchar)(randombytes_uniform(257));
+	randombytes_buf(s, sizeof(s));
 	remmina_pref.secret = g_base64_encode(s, 32);
+	sodium_memzero(s, sizeof(s));
 
 	gkeyfile = g_key_file_new();
 	g_key_file_load_from_file(gkeyfile, remmina_pref_file, G_KEY_FILE_NONE, NULL);
@@ -280,7 +280,7 @@ void remmina_pref_init(void)
 			remmina_dir = NULL;
 		}
 	}
-	
+
 	/* The last case we use  the home ~/.config/remmina */
 	if (remmina_dir != NULL)
 		g_free(remmina_dir), remmina_dir = NULL;
@@ -530,9 +530,10 @@ void remmina_pref_init(void)
 	if (g_key_file_has_key(gkeyfile, "remmina_pref", "screenshot_path", NULL)) {
 		remmina_pref.screenshot_path = g_key_file_get_string(gkeyfile, "remmina_pref", "screenshot_path", NULL);
 	} else {
-		remmina_pref.screenshot_path = g_get_user_special_dir(G_USER_DIRECTORY_PICTURES);
-		if (remmina_pref.screenshot_path == NULL)
-			remmina_pref.screenshot_path = g_get_home_dir();
+		remmina_pref.screenshot_path = g_strdup(g_get_user_special_dir(G_USER_DIRECTORY_PICTURES));
+		if (remmina_pref.screenshot_path == NULL) {
+			remmina_pref.screenshot_path = g_strdup(g_get_home_dir());
+		}
 	}
 
 	if (g_key_file_has_key(gkeyfile, "remmina_pref", "screenshot_name", NULL))
@@ -598,6 +599,14 @@ void remmina_pref_init(void)
 		remmina_pref.dark_theme = g_key_file_get_boolean(gkeyfile, "remmina_pref", "dark_theme", NULL);
 	else
 		remmina_pref.dark_theme = FALSE;
+
+	if (g_key_file_has_key(gkeyfile, "remmina_pref", "dark_theme_auto", NULL))
+		remmina_pref.dark_theme_auto = g_key_file_get_boolean(gkeyfile, "remmina_pref", "dark_theme_auto", NULL);
+	else
+		/* On a fresh install (no manual dark_theme choice was ever saved) follow the
+		 * desktop light/dark preference by default. Existing users who already had an
+		 * explicit dark_theme setting keep their manual choice until they opt in. */
+		remmina_pref.dark_theme_auto = !g_key_file_has_key(gkeyfile, "remmina_pref", "dark_theme", NULL);
 
 	if (g_key_file_has_key(gkeyfile, "remmina_pref", "list_refresh_workaround", NULL))
 		remmina_pref.list_refresh_workaround = g_key_file_get_boolean(gkeyfile, "remmina_pref", "list_refresh_workaround", NULL);
@@ -703,6 +712,11 @@ void remmina_pref_init(void)
 		remmina_pref.shortcutkey_grab = g_key_file_get_integer(gkeyfile, "remmina_pref", "shortcutkey_grab", NULL);
 	else
 		remmina_pref.shortcutkey_grab = GDK_KEY_Control_R;
+
+	if (g_key_file_has_key(gkeyfile, "remmina_pref", "shortcutkey_invert_scroll", NULL))
+		remmina_pref.shortcutkey_invert_scroll = g_key_file_get_integer(gkeyfile, "remmina_pref", "shortcutkey_invert_scroll", NULL);
+	else
+		remmina_pref.shortcutkey_invert_scroll = 0;
 
 	if (g_key_file_has_key(gkeyfile, "remmina_pref", "shortcutkey_minimize", NULL))
 		remmina_pref.shortcutkey_minimize = g_key_file_get_integer(gkeyfile, "remmina_pref", "shortcutkey_minimize", NULL);
@@ -978,6 +992,7 @@ gboolean remmina_pref_save(void)
 	g_key_file_set_boolean(gkeyfile, "remmina_pref", "applet_enable_avahi", remmina_pref.applet_enable_avahi);
 	g_key_file_set_boolean(gkeyfile, "remmina_pref", "disable_tray_icon", remmina_pref.disable_tray_icon);
 	g_key_file_set_boolean(gkeyfile, "remmina_pref", "dark_theme", remmina_pref.dark_theme);
+	g_key_file_set_boolean(gkeyfile, "remmina_pref", "dark_theme_auto", remmina_pref.dark_theme_auto);
 	g_key_file_set_integer(gkeyfile, "remmina_pref", "recent_maximum", remmina_pref.recent_maximum);
 	g_key_file_set_integer(gkeyfile, "remmina_pref", "default_mode", remmina_pref.default_mode);
 	g_key_file_set_integer(gkeyfile, "remmina_pref", "tab_mode", remmina_pref.tab_mode);
@@ -992,6 +1007,7 @@ gboolean remmina_pref_save(void)
 	g_key_file_set_integer(gkeyfile, "remmina_pref", "shortcutkey_scale", remmina_pref.shortcutkey_scale);
 	g_key_file_set_integer(gkeyfile, "remmina_pref", "shortcutkey_clipboard", remmina_pref.shortcutkey_clipboard);
 	g_key_file_set_integer(gkeyfile, "remmina_pref", "shortcutkey_grab", remmina_pref.shortcutkey_grab);
+	g_key_file_set_integer(gkeyfile, "remmina_pref", "shortcutkey_invert_scroll", remmina_pref.shortcutkey_invert_scroll);
 	g_key_file_set_integer(gkeyfile, "remmina_pref", "shortcutkey_multimon", remmina_pref.shortcutkey_multimon);
 	g_key_file_set_integer(gkeyfile, "remmina_pref", "shortcutkey_viewonly", remmina_pref.shortcutkey_viewonly);
 	g_key_file_set_integer(gkeyfile, "remmina_pref", "shortcutkey_screenshot", remmina_pref.shortcutkey_screenshot);

@@ -75,7 +75,7 @@ static gboolean cb_closewidget(GtkWidget *widget, gpointer data)
 	return TRUE;
 }
 
-const gchar* remmina_exec_get_build_config(void)
+static const gchar* remmina_exec_get_build_config(void)
 {
 	static const gchar build_config[] =
 	    "Build configuration: " BUILD_CONFIG "\n"
@@ -86,7 +86,7 @@ const gchar* remmina_exec_get_build_config(void)
 	return build_config;
 }
 
-void remmina_exec_exitremmina()
+void remmina_exec_exitremmina(void)
 {
 	TRACE_CALL(__func__);
 
@@ -244,7 +244,7 @@ static void remmina_exec_connect(const gchar *data)
 
 	if (strstr(data, "\%") != NULL){
 		conn_name = g_strsplit(data, "\%", 2);
-		connection_name = conn_name[1];
+		connection_name = g_strdup(conn_name[1]);
 		data = conn_name[0];
 	}
 
@@ -262,20 +262,23 @@ static void remmina_exec_connect(const gchar *data)
 	else if (strncmp("http://", data, 7) == 0 || strncmp("HTTP://", data, 7) == 0)
 		protocol = "WWW";
 
-	if (strncmp("file://", data, 6) == 0) {
+	if (strncmp("file://", data, 7) == 0) {
 		gchar *filename = g_filename_from_uri (data, NULL, &error);
 		if (filename != NULL) {
 			rcw_open_from_filename(filename);
 			g_free(filename);
-		} else
+		} else if (error != NULL) {
 			REMMINA_DEBUG ("Opening URI %s failed with error %s", data, error->message);
-		g_error_free(error);
+			g_error_free(error);
+		}
+		g_free(connection_name);
 		g_strfreev(conn_name);
 		return;
 	}
 
 	if (protocol == NULL) {
 		rcw_open_from_filename(data);
+		g_free(connection_name);
 		g_strfreev(conn_name);
 		return;
 	}
@@ -297,6 +300,7 @@ static void remmina_exec_connect(const gchar *data)
 		server = temp;
 		rcw_open_from_filename(server);
 		g_free(server);
+		g_free(connection_name);
 		g_strfreev(conn_name);
 		return;
 	}
@@ -326,7 +330,7 @@ static void remmina_exec_connect(const gchar *data)
 		}
 
 		// Check for domain\user for RDP connections
-		if (strcmp(protocol, "RDP") == 0 && strstr(user, "\\") != NULL) {
+		if (strcmp(protocol, "RDP") == 0 && user != NULL && strstr(user, "\\") != NULL) {
 			domainuser = g_strsplit(user, "\\", 2);
 			remmina_file_set_string(remminafile, "domain", domainuser[0]);
 			g_free(user);
@@ -432,7 +436,7 @@ void remmina_exec_command(RemminaCommandType command, const gchar* data)
 			//gdk_toplevel_present(GTK_WINDOW(prefdialog));
 		}else  {
 			/* Create a new preference dialog */
-			widget = remmina_pref_dialog_new(atoi(data), NULL);
+			widget = remmina_pref_dialog_new(data ? atoi(data) : 0, NULL);
 			gtk_widget_set_visible(widget, TRUE);
 		}
 		break;
@@ -513,11 +517,11 @@ void remmina_exec_command(RemminaCommandType command, const gchar* data)
 		plugin = (RemminaEntryPlugin*)remmina_plugin_manager_get_plugin(REMMINA_PLUGIN_TYPE_ENTRY, data);
 		if (plugin) {
 			plugin->entry_func(plugin);
-		}else  {
-			widget = (GtkWidget*)gtk_alert_dialog_new(_("Plugin %s is not registered."), data);
-			gtk_alert_dialog_set_modal(GTK_ALERT_DIALOG(widget), TRUE);
-			gtk_alert_dialog_show(GTK_ALERT_DIALOG(widget), NULL);
-			g_object_unref(widget);
+		} else {
+			GtkAlertDialog *alert = gtk_alert_dialog_new(_("Plugin %s is not registered."), data);
+			gtk_alert_dialog_set_modal(alert, TRUE);
+			gtk_alert_dialog_show(alert, NULL);
+			g_object_unref(alert);
 		}
 		break;
 

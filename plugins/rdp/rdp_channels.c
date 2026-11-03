@@ -72,7 +72,9 @@ void remmina_rdp_OnChannelConnectedEventHandler(void *context, CONST_ARG Channel
 		// Notify rcw to unlock dynres capability
 		remmina_plugin_service->protocol_plugin_unlock_dynres(rfi->protocol_widget);
 		// Send monitor layout message here to ask for resize of remote desktop now
-		if (rfi->scale == REMMINA_PROTOCOL_WIDGET_SCALE_MODE_DYNRES) {
+		RemminaFile *remminafile = remmina_plugin_service->protocol_plugin_get_file(rfi->protocol_widget);
+		gboolean is_multimon = remmina_plugin_service->file_get_int(remminafile, "multimon", FALSE);
+		if (rfi->scale == REMMINA_PROTOCOL_WIDGET_SCALE_MODE_DYNRES || is_multimon) {
 			remmina_rdp_event_send_delayed_monitor_layout(rfi->protocol_widget);
 		}
 	}

@@ -47,7 +47,7 @@
     <property name="height_request">250</property>
     <property name="can_focus">True</property>
     <property name="modal">True</property>
-    <child>
+    <child internal-child="content_area">
       <object class="GtkBox" id="dialog-vbox1">
         <property name="can_focus">True</property>
         <property name="orientation">vertical</property>
@@ -138,7 +138,7 @@
             <child>
             
             </child>
-             <child type="action">
+            <child>
               <object class="GtkButton" id="button_close">
                 <property name="label" translatable="yes">Close</property>
                 <layout>

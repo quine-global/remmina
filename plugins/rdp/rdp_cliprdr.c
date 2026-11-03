@@ -818,6 +818,7 @@ void read_text_callback(GdkClipboard *clipboard, GAsyncResult *res, gpointer use
 			{
 				size = strlen((char *)inbuf);
 				outbuf = lf2crlf(inbuf, (int *) &size);
+				g_free(inbuf);
 				break;
 			}
 			case CF_UNICODETEXT:

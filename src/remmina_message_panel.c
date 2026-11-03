@@ -84,7 +84,7 @@ static void remmina_message_panel_class_init(RemminaMessagePanelClass *class)
 			G_TYPE_INT);
 }
 
-RemminaMessagePanel *remmina_message_panel_new()
+RemminaMessagePanel *remmina_message_panel_new(void)
 {
 	TRACE_CALL(__func__);
 	RemminaMessagePanelPrivate *priv;
@@ -140,7 +140,6 @@ void remmina_message_panel_setup_progress(RemminaMessagePanel *mp, const gchar *
 
 	if ( !remmina_masterthread_exec_is_main_thread() ) {
 		printf("WARNING: %s called in a subthread. This should not happen.\n", __func__);
-		raise(SIGINT);
 	}
 
 	hbox = (GtkCenterBox*)gtk_center_box_new();
@@ -224,8 +223,7 @@ void remmina_message_panel_setup_question(RemminaMessagePanel *mp, const gchar *
 	RemminaMessagePanelPrivate *priv = remmina_message_panel_get_instance_private(mp);
 
 	if ( !remmina_masterthread_exec_is_main_thread() ) {
-		printf("WARNING: %s called in a subthread. This should not happen. Raising SIGINT for debugging.\n", __func__);
-		raise(SIGINT);
+		printf("WARNING: %s called in a subthread. This should not happen.\n", __func__);
 	}
 
 	/* Create grid */
@@ -301,21 +299,19 @@ void remmina_message_panel_setup_prompt(RemminaMessagePanel *mp, const gchar *me
 	RemminaMessagePanelPrivate *priv = remmina_message_panel_get_instance_private(mp);
 
 	if ( !remmina_masterthread_exec_is_main_thread() ) {
-		printf("WARNING: %s called in a subthread. This should not happen. Raising SIGINT for debugging.\n", __func__);
-		raise(SIGINT);
+		printf("WARNING: %s called in a subthread. This should not happen.\n", __func__);
 	}
 
 	/* Create grid */
 	grid = gtk_grid_new();
 	gtk_widget_set_halign(GTK_WIDGET(grid), GTK_ALIGN_CENTER);
 	gtk_widget_set_valign(GTK_WIDGET(grid), GTK_ALIGN_CENTER);
-	gtk_widget_show(grid);
+	gtk_widget_set_visible(grid, TRUE);
 	gtk_grid_set_row_spacing(GTK_GRID(grid), 6);
-	gtk_grid_set_column_spacing(GTK_GRID(grid), 6);
+	gtk_grid_set_column_spacing(GTK_GRID(grid), 60);
 
 	/* A message, */
 	w = gtk_label_new(message);
-
 
 	gtk_widget_set_halign(GTK_WIDGET(w), GTK_ALIGN_START);
 	gtk_widget_set_valign(GTK_WIDGET(w), GTK_ALIGN_FILL);
@@ -323,8 +319,8 @@ void remmina_message_panel_setup_prompt(RemminaMessagePanel *mp, const gchar *me
 	gtk_widget_set_margin_bottom (GTK_WIDGET(w), 9);
 	gtk_widget_set_margin_start (GTK_WIDGET(w), 18);
 	gtk_widget_set_margin_end (GTK_WIDGET(w), 18);
-	gtk_widget_show(w);
-	gtk_grid_attach(GTK_GRID(grid), w, 0, 0, 2, 1);
+	gtk_widget_set_visible(w, TRUE);
+	gtk_grid_attach(GTK_GRID(grid), w, 0, 0, 1, 1);
 
 	// Entry field
 	GtkWidget* password_entry = gtk_entry_new();
@@ -335,7 +331,7 @@ void remmina_message_panel_setup_prompt(RemminaMessagePanel *mp, const gchar *me
 	gtk_widget_set_margin_start (GTK_WIDGET(password_entry), 6);
 	gtk_widget_set_margin_end (GTK_WIDGET(password_entry), 18);
 	gtk_entry_set_activates_default (GTK_ENTRY(password_entry), TRUE);
-	gtk_grid_attach(GTK_GRID(grid), password_entry, 1, 1, 2, 1);
+	gtk_grid_attach(GTK_GRID(grid), password_entry, 1, 0, 2, 1);
 	gtk_entry_set_max_length(GTK_ENTRY(password_entry), 0);
 	gtk_entry_set_visibility(GTK_ENTRY(password_entry), FALSE);
 	gtk_entry_set_icon_from_icon_name(GTK_ENTRY(password_entry), GTK_ENTRY_ICON_SECONDARY, "org.remmina.Remmina-password-reveal-symbolic");
@@ -344,6 +340,7 @@ void remmina_message_panel_setup_prompt(RemminaMessagePanel *mp, const gchar *me
 	
 	/* Buttons, ok and cancel */
 	bbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+	gtk_widget_set_halign(GTK_WIDGET(bbox), GTK_ALIGN_END);
 	// gtk_button_box_set_layout (GTK_BUTTON_BOX (bbox), GTK_BUTTONBOX_EDGE);
 	gtk_box_set_spacing (GTK_BOX (bbox), 40);
 	gtk_widget_set_margin_top (GTK_WIDGET(bbox), 9);
@@ -358,21 +355,21 @@ void remmina_message_panel_setup_prompt(RemminaMessagePanel *mp, const gchar *me
 	gtk_button_set_use_underline(GTK_BUTTON(button_cancel), TRUE);
 	gtk_box_append(GTK_BOX (bbox), button_cancel);
 	gtk_grid_attach(GTK_GRID(grid), bbox, 0, 2, 3, 1);
-	/* Pack it into the panel */
-	gtk_box_append(GTK_BOX(mp), grid);
 
 	priv->response_callback = response_callback;
 	priv->response_callback_data = response_callback_data;
 	priv->w[REMMINA_MESSAGE_PANEL_PASSWORD] = password_entry;
 
+	g_signal_connect_swapped (password_entry, "activate", (GCallback)gtk_widget_grab_focus, button_ok);
 	g_object_set_data(G_OBJECT(button_cancel), btn_response_key, (void *)GTK_RESPONSE_CANCEL);
 	g_signal_connect(G_OBJECT(button_cancel), "clicked", G_CALLBACK(remmina_message_panel_button_clicked_callback), mp);
 	g_object_set_data(G_OBJECT(button_ok), btn_response_key, (void *)GTK_RESPONSE_OK);
 	g_signal_connect(G_OBJECT(button_ok), "clicked", G_CALLBACK(remmina_message_panel_button_clicked_callback), mp);
 
+	/* Pack it into the panel */
 	gtk_box_append(GTK_BOX(mp), GTK_WIDGET(grid));
 
-	gtk_widget_show(GTK_WIDGET(mp));
+	gtk_widget_set_visible(GTK_WIDGET(mp), TRUE);
 
 }
 
@@ -394,8 +391,7 @@ void remmina_message_panel_setup_auth(RemminaMessagePanel *mp, RemminaMessagePan
 	RemminaMessagePanelPrivate *priv = remmina_message_panel_get_instance_private(mp);
 
 	if ( !remmina_masterthread_exec_is_main_thread() ) {
-		printf("WARNING: %s called in a subthread. This should not happen. Raising SIGINT to debug.\n", __func__);
-		raise(SIGINT);
+		printf("WARNING: %s called in a subthread. This should not happen.\n", __func__);
 	}
 
 	/* Create grid */
@@ -496,7 +492,7 @@ void remmina_message_panel_setup_auth(RemminaMessagePanel *mp, RemminaMessagePan
 		gtk_widget_set_margin_bottom (GTK_WIDGET(domain_entry), 3);
 		gtk_widget_set_margin_start (GTK_WIDGET(domain_entry), 6);
 		gtk_widget_set_margin_end (GTK_WIDGET(domain_entry), 18);
-                gtk_entry_set_activates_default (GTK_ENTRY(domain_entry), TRUE);
+		gtk_entry_set_activates_default (GTK_ENTRY(domain_entry), TRUE);
 		gtk_grid_attach(GTK_GRID(grid), domain_entry, 1, grid_row, 2, 1);
 		gtk_entry_set_max_length(GTK_ENTRY(domain_entry), 100);
 		/* if (default_domain && default_domain[0] != '\0') {
@@ -569,7 +565,8 @@ void remmina_message_panel_setup_auth(RemminaMessagePanel *mp, RemminaMessagePan
 
 void remmina_message_panel_setup_auth_x509_open_file_dialog(GtkWidget *button, gpointer user_data)
 {
-	GtkWindow *parent_window = GTK_WINDOW(user_data);
+	GtkRoot *root = gtk_widget_get_root(GTK_WIDGET(button));
+	GtkWindow *parent_window = GTK_IS_WINDOW(root) ? GTK_WINDOW(root) : NULL;
 	GtkFileDialog *dialog = gtk_file_dialog_new();
 
 	gtk_file_dialog_set_title(dialog, "Select a file");
@@ -612,8 +609,7 @@ void remmina_message_panel_setup_auth_x509(RemminaMessagePanel *mp, RemminaMessa
 	RemminaMessagePanelPrivate *priv = remmina_message_panel_get_instance_private(mp);
 
 	if ( !remmina_masterthread_exec_is_main_thread() ) {
-		printf("WARNING: %s called in a subthread. This should not happen. Raising SIGINT to debug.\n", __func__);
-		raise(SIGINT);
+		printf("WARNING: %s called in a subthread. This should not happen.\n", __func__);
 	}
 
 	/* Create grid */
@@ -825,7 +821,7 @@ void remmina_message_panel_field_set_switch(RemminaMessagePanel *mp, int entryid
 	if (!G_TYPE_CHECK_INSTANCE_TYPE(priv->w[entryid], gtk_switch_get_type()))
 		return;
 
-	gtk_switch_set_state(GTK_SWITCH(priv->w[entryid]), state);
+	gtk_switch_set_active(GTK_SWITCH(priv->w[entryid]), state);
 }
 
 gboolean remmina_message_panel_field_get_switch_state(RemminaMessagePanel *mp, int entryid)
@@ -843,7 +839,7 @@ gboolean remmina_message_panel_field_get_switch_state(RemminaMessagePanel *mp, i
 	if (!G_TYPE_CHECK_INSTANCE_TYPE(priv->w[entryid], gtk_switch_get_type()))
 		return FALSE;
 
-	return gtk_switch_get_state(GTK_SWITCH(priv->w[entryid]));
+	return gtk_switch_get_active(GTK_SWITCH(priv->w[entryid]));
 }
 
 

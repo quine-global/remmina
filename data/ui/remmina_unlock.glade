@@ -29,7 +29,8 @@ Author: Antenore Gatta
   <object class="GtkDialog" id="RemminaUnlockDialog">
     <property name="title" translatable="yes">Unlock Remmina</property>
     <property name="can-focus">True</property>
-    <child>
+    <property name="modal">True</property>
+    <child internal-child="content_area">
       <object class="GtkBox">
         <property name="can-focus">True</property>
         <property name="orientation">vertical</property>
@@ -67,7 +68,6 @@ Author: Antenore Gatta
                     <property name="margin-bottom">18</property>
                     <property name="hexpand">True</property>
                     <property name="visibility">False</property>
-                    <property name="invisible-char">•</property>
                     <property name="width-chars">28</property>
                     <property name="input-purpose">password</property>
                   </object>

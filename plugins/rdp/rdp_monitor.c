@@ -53,182 +53,72 @@ gint remmina_rdp_utils_strpos(const gchar *haystack, const gchar *needle)
 
 /* https://github.com/adlocode/xfwm4/blob/1d21be9ffc0fa1cea91905a07d1446c5227745f4/common/xfwm-common.c */
 
-
 /**
- * Set the MonitorIDs, the maxwidth and maxheight
- *
- * - number of monitors
- * - Geometry of each
- * - Choosen by the user
- * - Primary monitor
- *   - Otherwise use current monitor as the origin
- *
- *   The origin must be 0,0
+* Setup monitor info into rdp settings, and returns maxwidth/maxheight
  */
-void remmina_rdp_monitor_get (rfContext *rfi, gchar **monitorids, guint32 *maxwidth, guint32 *maxheight)
+void remmina_rdp_monitor_define (rfContext *rfi, guint32 *maxwidth, guint32 *maxheight)
 {
 	TRACE_CALL(__func__);
-
-	GdkDisplay *display;
-	GdkMonitor *monitor;
-	GListModel *monitors;
-	gboolean has_custom_monitors = FALSE;
-
-	gboolean primary_found = FALSE;
-
-	gint n_monitors;
-	gint scale;
-	gint index = 0;
-	gint count = 0;
-
-	static gchar buffer[256];
-	gint buffer_offset = 0;
-
-	GdkRectangle geometry = { 0, 0, 0, 0 };
-	GdkRectangle tempgeom = { 0, 0, 0, 0 };
-	GdkRectangle destgeom = { 0, 0, 0, 0 };
 	rdpSettings* settings;
-	if (!rfi || !rfi->clientContext.context.settings)
+
+	if (!rfi || !rfi->clientContext.context.settings) {
 		return;
-
+	}
 	settings = rfi->clientContext.context.settings;
-
 	*maxwidth = freerdp_settings_get_uint32(settings, FreeRDP_DesktopWidth);
 	*maxheight = freerdp_settings_get_uint32(settings, FreeRDP_DesktopHeight);
 
-	display = gdk_display_get_default ();
-	monitors = gdk_display_get_monitors(display);
-	n_monitors = g_list_model_get_n_items(monitors);
-
+	gint n_monitors = remmina_plugin_service->plugin_multimon_monitor_count(rfi->protocol_widget);
 	rdpMonitor* rdp_monitors = calloc(n_monitors + 1, sizeof(rdpMonitor));
 
-	/* we got monitorids as options */
-	if (*monitorids)
-		has_custom_monitors = TRUE;
+	GdkRectangle destgeom = { 0, 0, 0, 0 };
 
-	rdpMonitor* base = (rdpMonitor *)freerdp_settings_get_pointer(settings, FreeRDP_MonitorDefArray);
 	for (gint i = 0; i < n_monitors; ++i) {
-		rdpMonitor* current;
-		if (has_custom_monitors) {
-			REMMINA_PLUGIN_DEBUG("We have custom monitors");
-			gchar itoc[11];
-			snprintf(itoc, sizeof(itoc), "%d", i);
-			if (remmina_rdp_utils_strpos(*monitorids, itoc) < 0 ) {
-				REMMINA_PLUGIN_DEBUG("Monitor n %d it's out of the provided list", i);
-				index += 1;
-				continue;
-			}
-		}
-
-		monitor = g_list_model_get_item(monitors, i);
-		if (monitor == NULL) {
-			REMMINA_PLUGIN_DEBUG("Monitor n %d does not exist or is not active", i);
-			index +=1;
-			continue;
-		}
-
-		monitor = g_list_model_get_item(monitors, index);
-		current = &rdp_monitors[index];
-		REMMINA_PLUGIN_DEBUG("Monitor n %d", index);
-		/* If the desktop env in use doesn't have the working area concept
-		 * gdk_monitor_get_workarea will return the monitor geometry*/
-		gdk_monitor_get_geometry (monitor, &geometry);
-		current->x = geometry.x;
-		REMMINA_PLUGIN_DEBUG("Monitor n %d x: %d", index, geometry.x);
-		current->y = geometry.y;
-		REMMINA_PLUGIN_DEBUG("Monitor n %d y: %d", index, geometry.y);
-		/* geometry contain the application geometry, to obtain the real one
-		 * we must multiply by the scale factor */
-		scale = gdk_monitor_get_scale_factor (monitor);
-		REMMINA_PLUGIN_DEBUG("Monitor n %d scale: %d", index, scale);
-		// geometry.x *= scale;
-		// geometry.y *= scale;
-		// geometry.width *= scale;
-		// geometry.height *= scale;
-		REMMINA_PLUGIN_DEBUG("Monitor n %d width: %d", index, geometry.width);
-		REMMINA_PLUGIN_DEBUG("Monitor n %d height: %d", index, geometry.height);
-		current->width = geometry.width;
-		current->height = geometry.height;
-		current->attributes.physicalHeight = gdk_monitor_get_height_mm (monitor);
-		REMMINA_PLUGIN_DEBUG("Monitor n %d physical  height: %d", i, current->attributes.physicalHeight);
-		current->attributes.physicalWidth = gdk_monitor_get_width_mm (monitor);
-		REMMINA_PLUGIN_DEBUG("Monitor n %d physical  width: %d", i, current->attributes.physicalWidth);
-		current->orig_screen = index;
-		if (!primary_found) {
-			freerdp_settings_set_int32(settings, FreeRDP_MonitorLocalShiftX, current->x);
-			freerdp_settings_set_int32(settings, FreeRDP_MonitorLocalShiftY, current->y);
-		}
-		if (!primary_found && current->x == 0 &&
-				current->y == 0)
-		{
-			REMMINA_PLUGIN_DEBUG ("Monitor %d has 0,0 coordinates", index);
-			current->is_primary = TRUE;
-			freerdp_settings_set_int32(settings, FreeRDP_MonitorLocalShiftX, current->x);
-			freerdp_settings_set_int32(settings, FreeRDP_MonitorLocalShiftY, current->y);
-			primary_found = TRUE;
-			if (current->x != 0 || current->y != 0)
-			{
-				REMMINA_PLUGIN_DEBUG ("Primary monitor not at 0,0 coordinates: %d", index);
-				freerdp_settings_set_int32(settings, FreeRDP_MonitorLocalShiftX, current->x);
-				freerdp_settings_set_int32(settings, FreeRDP_MonitorLocalShiftY, current->y);
-			}
-		} else {
-			if (!primary_found && current->x == 0 &&
-					current->y == 0)
-			{
-				REMMINA_PLUGIN_DEBUG ("Monitor %d has 0,0 coordinates", index);
-				current->is_primary = TRUE;
-				freerdp_settings_set_int32(settings, FreeRDP_MonitorLocalShiftX, current->x);
-				freerdp_settings_set_int32(settings, FreeRDP_MonitorLocalShiftY, current->y);
-				primary_found = TRUE;
-				REMMINA_PLUGIN_DEBUG ("Primary monitor set to id: %d", index);
-			}
-		}
-		REMMINA_PLUGIN_DEBUG ("Local X Shift: %d", freerdp_settings_get_uint32(settings, FreeRDP_MonitorLocalShiftX));
-		REMMINA_PLUGIN_DEBUG ("Local Y Shift: %d", freerdp_settings_get_uint32(settings, FreeRDP_MonitorLocalShiftY));
-		current->x =
-			current->x - freerdp_settings_get_uint32(settings, FreeRDP_MonitorLocalShiftX);
-		REMMINA_PLUGIN_DEBUG("Monitor n %d calculated x: %d", index, current->x);
-		current->y =
-			current->y - freerdp_settings_get_uint32(settings, FreeRDP_MonitorLocalShiftY);
-		REMMINA_PLUGIN_DEBUG("Monitor n %d calculated y: %d", index, current->y);
-
-		if (buffer_offset == 0)
-			buffer_offset = g_sprintf(buffer + buffer_offset, "%d", i);
-		else
-			buffer_offset = g_sprintf(buffer + buffer_offset, ",%d", i);
-		REMMINA_PLUGIN_DEBUG("Monitor IDs buffer: %s", buffer);
-		gdk_rectangle_union(&tempgeom, &geometry, &destgeom);
-		memcpy(&tempgeom, &destgeom, sizeof tempgeom);
-		count++;
-		index++;
-
-	}
-#if FREERDP_CHECK_VERSION(3, 11, 0)
-	freerdp_settings_set_monitor_def_array_sorted(settings, rdp_monitors, index);
-#endif
-	freerdp_settings_set_uint32(settings, FreeRDP_MonitorCount, index);
-	/* Subtract monitor shift from monitor variables for server-side use.
-	 * We maintain monitor shift value as Window requires the primary monitor to have a
-	 * coordinate of 0,0 In some X configurations, no monitor may have a coordinate of 0,0. This
-	 * can also be happen if the user requests specific monitors from the command-line as well.
-	 * So, we make sure to translate our primary monitor's upper-left corner to 0,0 on the
-	 * server.
-	 */
-	for (gint i = 0; i < freerdp_settings_get_uint32(settings, FreeRDP_MonitorCount); i++)
-	{
 		rdpMonitor* current = &rdp_monitors[i];
-		current->x =
-			current->x - freerdp_settings_get_uint32(settings, FreeRDP_MonitorLocalShiftX);
-		REMMINA_PLUGIN_DEBUG("Monitor n %d calculated x: %d", i, current->x);
-		current->y =
-			current->y - freerdp_settings_get_uint32(settings, FreeRDP_MonitorLocalShiftY);
-		REMMINA_PLUGIN_DEBUG("Monitor n %d calculated y: %d", i, current->y);
+		gboolean is_primary;
+		gint x, y, width, height, width_mm, height_mm;
+		current->orig_screen = i;
+		remmina_plugin_service->plugin_multimon_monitor_info(rfi->protocol_widget, i,
+			&is_primary, &x, &y, &width, &height, &width_mm, &height_mm);
+		current->x = x;
+		current->y = y;
+		current->is_primary = is_primary;
+		current->width = width;
+		current->height = height;
+		current->attributes.physicalWidth = width_mm;
+		current->attributes.physicalHeight = height_mm;
+		destgeom.x = MIN(current->x, destgeom.x);
+		destgeom.y = MIN(current->y, destgeom.y);
+		destgeom.width = MAX(current->x+current->width, destgeom.width);
+		destgeom.height = MAX(current->y+current->height, destgeom.height);
 	}
 
-	REMMINA_PLUGIN_DEBUG("%d monitors on %d have been configured", freerdp_settings_get_uint32(settings, FreeRDP_MonitorCount), count);
-	*maxwidth = destgeom.width;
-	*maxheight = destgeom.height;
+	gboolean has_primary = FALSE;
+	for (gint i = 0; i < n_monitors; ++i) {
+		if (rdp_monitors[i].is_primary) {
+			has_primary = TRUE;
+			break;
+		}
+	}
+	if (!has_primary && n_monitors > 0) {
+		rdp_monitors[0].is_primary = TRUE;
+	}
+
+#if FREERDP_CHECK_VERSION(3, 11, 0)
+	if (!freerdp_settings_set_monitor_def_array_sorted(settings, rdp_monitors, n_monitors)) {
+		REMMINA_PLUGIN_DEBUG("freerdp_settings_set_monitor_def_array_sorted failed!");
+	}
+	freerdp_settings_set_uint32(settings, FreeRDP_MonitorCount, n_monitors);
+#else
+	freerdp_settings_set_uint32(settings, FreeRDP_MonitorCount, n_monitors);
+#endif
+	free(rdp_monitors);
+
+	REMMINA_PLUGIN_DEBUG("%d monitors have been configured", freerdp_settings_get_uint32(settings, FreeRDP_MonitorCount));
+	*maxwidth = destgeom.x < 0 ? destgeom.width-destgeom.x: destgeom.width;
+	*maxheight = destgeom.y < 0 ? destgeom.height-destgeom.y: destgeom.height;
+	rfi->orig_shift_x = destgeom.x;
+	rfi->orig_shift_y = destgeom.y;
+
 	REMMINA_PLUGIN_DEBUG("maxw and maxh: %ux%u", *maxwidth, *maxheight);
-	*monitorids = g_strdup(buffer);
 }
