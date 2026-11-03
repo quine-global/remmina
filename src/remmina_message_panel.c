@@ -320,7 +320,7 @@ void remmina_message_panel_setup_prompt(RemminaMessagePanel *mp, const gchar *me
 	gtk_widget_set_margin_start (GTK_WIDGET(w), 18);
 	gtk_widget_set_margin_end (GTK_WIDGET(w), 18);
 	gtk_widget_set_visible(w, TRUE);
-	gtk_grid_attach(GTK_GRID(grid), w, 0, 0, 1, 1);
+	gtk_grid_attach(GTK_GRID(grid), w, 0, 0, 2, 1);
 
 	// Entry field
 	GtkWidget* password_entry = gtk_entry_new();
