@@ -1480,6 +1480,17 @@ static void rcw_switch_viewmode(RemminaConnectionWindow *cnnwin, int newmode)
 		}
 		newwin = rcw_create_fullscreen(GTK_WINDOW(cnnwin), cnnwin->priv->fss_view_mode);
 		rcw_migrate(cnnwin, newwin);
+		/* rcw_migrate() has replaced the connection window, so the
+		 * MultimonWindow set built for the old one is gone. Rebuild it here,
+		 * otherwise re-entering fullscreen covers only the main monitor.
+		 * The initial connection path does this in rcw_open_from_file_full(),
+		 * but every later fullscreen toggle arrives through this function. */
+		{
+			RemminaConnectionObject *mmcnnobj = rcw_get_visible_cnnobj(newwin);
+
+			if (mmcnnobj != NULL && remmina_file_get_int(mmcnnobj->remmina_file, "multimon", 0))
+				rcw_create_widget_areas(mmcnnobj);
+		}
 		if (old_mode == SCROLLED_WINDOW_MODE) {
 			newwin->priv->ss_maximized = (s & GDK_WINDOW_STATE_MAXIMIZED) ? TRUE : FALSE;
 			newwin->priv->ss_width = old_width;
