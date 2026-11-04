@@ -1527,9 +1527,13 @@ static void rcw_toolbar_fullscreen(GtkToolItem *toggle, RemminaConnectionWindow 
 			}
 			rcw_switch_viewmode(cnnwin, cnnwin->priv->fss_view_mode);
 		} else {
+			/* Leaving fullscreen must not persist multimon=0 into the profile.
+			 * The multi monitor preference is owned by the multi monitor
+			 * toolbar button (rcw_toolbar_multi_monitor_mode()); writing it
+			 * here silently disabled spanning for this connection and every
+			 * later one, since remmina_protocol_widget_get_multimon() reads
+			 * the value straight back out of the file. */
 			rcw_switch_viewmode(cnnwin, SCROLLED_WINDOW_MODE);
-			remmina_file_set_int(cnnobj->remmina_file, "multimon", 0);
-			remmina_file_save(cnnobj->remmina_file);
 		}
 	} else if (gtk_toggle_tool_button_get_active(GTK_TOGGLE_TOOL_BUTTON(cnnwin->priv->toolitem_multimon))) {
 		rcw_switch_viewmode(cnnwin, cnnwin->priv->fss_view_mode);
