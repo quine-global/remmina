@@ -205,15 +205,15 @@ static void remmina_protocol_widget_destroy(RemminaProtocolWidget *gp, gpointer 
 	g_free(gp->priv->remmina_file);
 	gp->priv->remmina_file = NULL;
 
-	g_free(gp->priv);
-	gp->priv = NULL;
-
 	remmina_protocol_widget_close_all_tunnels(gp);
 
 	if (gp->priv && gp->priv->ssh_tunnels) {
 		g_ptr_array_free(gp->priv->ssh_tunnels, TRUE);
 		gp->priv->ssh_tunnels = NULL;
 	}
+
+	g_free(gp->priv);
+	gp->priv = NULL;
 }
 
 void remmina_protocol_widget_grab_focus(RemminaProtocolWidget *gp)
