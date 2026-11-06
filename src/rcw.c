@@ -1522,6 +1522,10 @@ static void rcw_toolbar_fullscreen(GtkToolItem *toggle, RemminaConnectionWindow 
 
 	if (!(cnnobj = rcw_get_visible_cnnobj(cnnwin))) return;
 
+	if (toggle) {
+		g_object_ref(toggle);
+	}
+
 	RemminaProtocolWidget *gp = REMMINA_PROTOCOL_WIDGET(cnnobj->proto);
 
 	if (remmina_protocol_widget_get_multimon(gp) >= 1) {
@@ -1550,6 +1554,10 @@ static void rcw_toolbar_fullscreen(GtkToolItem *toggle, RemminaConnectionWindow 
 		rcw_switch_viewmode(cnnwin, cnnwin->priv->fss_view_mode);
 	} else {
 		rcw_switch_viewmode(cnnwin, SCROLLED_WINDOW_MODE);
+	}
+
+	if (toggle) {
+		g_object_unref(toggle);
 	}
 }
 
@@ -1949,18 +1957,24 @@ static void rcw_toolbar_multi_monitor_mode(GtkToolItem *toggle, RemminaConnectio
 
 	if (!(cnnobj = rcw_get_visible_cnnobj(cnnwin))) return;
 
+	if (toggle) {
+		g_object_ref(toggle);
+	}
+
 	if (gtk_toggle_tool_button_get_active(GTK_TOGGLE_TOOL_BUTTON(toggle))) {
 		REMMINA_DEBUG("Saving multimon as 1");
 		remmina_file_set_int(cnnobj->remmina_file, "multimon", 1);
 		remmina_file_save(cnnobj->remmina_file);
 		cnnwin->priv->multi_mon = TRUE;
 		if (cnnwin->priv->view_mode == VIEWPORT_FULLSCREEN_MODE || cnnwin->priv->view_mode == SCROLLED_FULLSCREEN_MODE) {
-			RemminaConnectionWindow* newwin = rcw_create_fullscreen(NULL, cnnwin->priv->view_mode);
+			RemminaConnectionWindow *newwin = rcw_create_fullscreen(NULL, cnnwin->priv->view_mode);
 			rcw_migrate(cnnwin, newwin);
 			cnnwin = newwin;
+		} else {
+			rcw_switch_viewmode(cnnwin, cnnwin->priv->fss_view_mode);
+			cnnwin = cnnobj->cnnwin;
 		}
- 		gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(cnnwin->priv->toolitem_fullscreen), TRUE);
-		
+
 		remmina_protocol_widget_call_feature_by_type(REMMINA_PROTOCOL_WIDGET(cnnobj->proto),
 				REMMINA_PROTOCOL_FEATURE_TYPE_MULTIMON, 0);
 		rcw_create_widget_areas(cnnobj);
@@ -1971,6 +1985,10 @@ static void rcw_toolbar_multi_monitor_mode(GtkToolItem *toggle, RemminaConnectio
 		remmina_protocol_widget_call_feature_by_type(REMMINA_PROTOCOL_WIDGET(cnnobj->proto),
 				REMMINA_PROTOCOL_FEATURE_TYPE_MULTIMON, 0);
 		rcw_toolbar_fullscreen(NULL, cnnwin);
+	}
+
+	if (toggle) {
+		g_object_unref(toggle);
 	}
 }
 
@@ -4005,6 +4023,10 @@ static void rco_closewin(RemminaProtocolWidget *gp)
 	}
 
 	if (cnnobj && cnnobj->cnnwin) {
+		if (cnnobj->cnnwin->priv && cnnobj->cnnwin->priv->grab_realize_source_id) {
+			g_source_remove(cnnobj->cnnwin->priv->grab_realize_source_id);
+			cnnobj->cnnwin->priv->grab_realize_source_id = 0;
+		}
 		page_to_remove = nb_find_page_by_cnnobj(cnnobj->cnnwin->priv->notebook, cnnobj);
 		if (page_to_remove) {
 			GtkWidget *parent = cnnobj->scrolled_container ? gtk_widget_get_parent(cnnobj->scrolled_container) : NULL;
@@ -4067,10 +4089,6 @@ static void rco_closewin(RemminaProtocolWidget *gp)
 		}
 	}
 	if (cnnobj) {
-		if (cnnobj->cnnwin && cnnobj->cnnwin->priv && cnnobj->cnnwin->priv->grab_realize_source_id) {
-			g_source_remove(cnnobj->cnnwin->priv->grab_realize_source_id);
-			cnnobj->cnnwin->priv->grab_realize_source_id = 0;
-		}
 		cnnobj->remmina_file = NULL;
 		g_free(cnnobj);
 		gp->cnnobj = NULL;

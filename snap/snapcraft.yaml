@@ -6,7 +6,7 @@ platforms:
   arm64:
   armhf:
 
-base: core24
+base: core26
 grade: stable
 confinement: strict
 
@@ -79,14 +79,12 @@ plugs:
     interface: content
     target: $SNAP/share/icons
     default-provider: gtk-common-themes
-  gpu-2404:
-    interface: content
-    target: $SNAP/gpu-2404
-    default-provider: mesa-2404
+
 
 parts:
 
   tools:
+    after: [cleanup]
     plugin: nil
     stage-packages:
       - openssh-client
@@ -133,11 +131,12 @@ parts:
       - libffi8
       - libusb-1.0-0
       - libzvbi0t64
-      - libfuse3-3
+      - libfuse3-4
       - libkrb5-3
       - libpkcs11-helper1t64
-      - libswscale7
+      - libswscale9
       - x11-utils
+      - liburiparser1
     cmake-parameters:
       # Workaround for ubuntu 18.04 armhf: build fails with "unable to find a register to spill"
       # remember to remove when snapcraft will be built in ubuntu >= 20.04
@@ -282,19 +281,22 @@ parts:
       - libavahi-ui-gtk3-0
       - libxkbfile1
       - libvncclient1
-      - libavcodec60
+      - libavcodec62
       - libavcodec-extra
       - libspice-client-glib-2.0-8
       - libspice-client-gtk-3.0-5
-      - libavutil58
-      - libswresample4
+      - libavutil60
+      - libswresample6
       - libcacard0
+      - libcodec2-1.2
+      - libdav1d7
+      - libgomp1
       - libzvbi0t64
       - libxvidcore4
       - libusbredirhost1t64
-      - libx265-199
+      - libx265-215
       - libusbredirparser1t64
-      - libx264-164
+      - libx264-165
       - libphodav-3.0-0
       - libsnappy1v5
       - libshine3
@@ -305,6 +307,14 @@ parts:
       - libsodium23
       - libpulse0
       - libusb-1.0-0
+    override-prime: |
+      set -eu
+      craftctl default
+      # Workaround for snapcraft gnome/cleanup deleting libraries present in gnome-core26-sdk
+      # that are missing from the runtime gnome-core26 content snap.
+      for lib in libcodec2.so* libdav1d.so* libgsm.so* libshine.so* libsnappy.so* libsoxr.so* libxvidcore.so*; do
+        cp -a $CRAFT_STAGE/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/$lib $CRAFT_PRIME/usr/lib/
+      done
     prime:
       - -usr/share/doc
       - -usr/share/doc-base
@@ -314,11 +324,11 @@ parts:
   cleanup:
     after: [freerdp, remmina, app]
     plugin: nil
-    build-snaps: [core24, gnome-46-2404, gtk-common-themes]  # List all content-snaps you're using here
+    build-snaps: [core26, gnome-core26, gtk-common-themes]
     override-prime: |
       set -eux
-      for snap in "core24" "gnome-46-2404" "gtk-common-themes"; do  # List all content-snaps you're using here
-        cd "/snap/$snap/current" && find . -type f,l -exec rm -f "$CRAFT_PRIME/{}" \; -exec echo removed "$CRAFT_PRIME/{}" \; -exec rm -f "$CRAFT_PRIME/usr/{}" \; -exec echo removed "$CRAFT_PRIME/usr/{}" \;
+      for snap in "core26" "gnome-core26" "gtk-common-themes"; do
+        cd "/snap/$snap/current" && find . -type f,l ! -xtype d -printf "$CRAFT_PRIME/%P\0$CRAFT_PRIME/usr/%P\0" | xargs -0 -r rm -vf
       done
       # other non desired shared files
       for CRUFT in bug lintian man; do
