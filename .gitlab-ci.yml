@@ -73,7 +73,7 @@ flatpak:test:
     refs:
       - schedules
 snap:build:
-  image: registry.gitlab.com/remmina/remmina/snap:24.04
+  image: registry.gitlab.com/remmina/remmina/snap:26.04
   stage: build
   before_script:
   - apt-get update -qq
