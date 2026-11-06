@@ -23,13 +23,14 @@
 # cosas <f0rhum@free.fr>, 2023, 2024, 2025, 2026.
 # ButterflyOfFire <boffire@users.noreply.hosted.weblate.org>, 2024.
 # CalmarBen <devpt@calmarsoft.com>, 2025.
+# cosas <cosas@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: remmina\n"
 "Report-Msgid-Bugs-To: l10n@lists.remmina.org\n"
 "POT-Creation-Date: 2025-12-10 23:08+0900\n"
-"PO-Revision-Date: 2026-09-04 10:51+0000\n"
-"Last-Translator: cosas <f0rhum@free.fr>\n"
+"PO-Revision-Date: 2026-11-06 15:51+0000\n"
+"Last-Translator: cosas <cosas@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/remmina/remmina/"
 "fr/>\n"
 "Language: fr\n"
@@ -37,7 +38,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.9\n"
+"X-Generator: Weblate 2026.11.2.dev0\n"
 
 #: src/remmina_icon.c:143
 msgid "Enable Service Discovery"
@@ -4752,7 +4753,8 @@ msgstr "Lancer par défaut en mode résolution dynamique, si possible"
 
 #: data/ui/remmina_preferences.glade:917
 msgid "Multimonitor: performs adjustments on the toolbar position"
-msgstr "Multi-écran : ajustements à la position de la barre d'outils"
+msgstr ""
+"Multi-écran : effectue les ajustements à la position de la barre d'outils"
 
 #: data/ui/remmina_preferences.glade:941
 msgid "“Grab all keyboard events” status colour"
@@ -5088,7 +5090,7 @@ msgstr "Enlever le thème de couleurs"
 
 #: data/ui/remmina_preferences.glade:2396
 msgid "Remove"
-msgstr "Retirer"
+msgstr "Enlever"
 
 #: data/ui/remmina_preferences.glade:2411
 msgid "Bright colours"
