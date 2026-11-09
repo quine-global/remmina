@@ -2057,6 +2057,12 @@ static void remmina_file_editor_protocol_combo_on_changed(GtkComboBox *combo, Re
 	priv->resolution_custom_combo = NULL;
 	priv->keymap_combo = NULL;
 
+	priv->assistance_toggle = NULL;
+	priv->assistance_file = NULL;
+	priv->assistance_password = NULL;
+	priv->assistance_file_label = NULL;
+	priv->assistance_password_label = NULL;
+
 	priv->ssh_tunnel_enabled_check = NULL;
 	priv->ssh_tunnel_loopback_check = NULL;
 	priv->ssh_tunnel_server_default_radio = NULL;
