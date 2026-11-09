@@ -45,5 +45,6 @@ void remmina_icon_set_autostart(gboolean autostart);
 void remmina_icon_populate_menu(void);
 void remmina_icon_destroy(void);
 gboolean remmina_icon_is_available(void);
+gboolean remmina_icon_should_keep_running(void);
 
 G_END_DECLS
