@@ -563,7 +563,7 @@ void remmina_message_panel_setup_auth(RemminaMessagePanel *mp, RemminaMessagePan
 
 	priv->w[REMMINA_MESSAGE_PANEL_USERNAME] = username_entry;
 	priv->w[REMMINA_MESSAGE_PANEL_PASSWORD] = password_entry;
-	priv->w[REMMINA_MESSAGE_PANEL_FLAG_SAVEPASSWORD] = save_password_switch;
+	priv->w[REMMINA_MESSAGE_PANEL_SAVEPASSWORD] = save_password_switch;
 	priv->w[REMMINA_MESSAGE_PANEL_DOMAIN] = domain_entry;
 	priv->w[REMMINA_MESSAGE_PANEL_BUTTONTOFOCUS] = button_ok;
 

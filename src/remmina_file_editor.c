@@ -1153,7 +1153,7 @@ static void remmina_file_editor_run_import_export_dialog(gpointer user_data, gin
 		GTK_RESPONSE_CANCEL, _("Save"), GTK_RESPONSE_ACCEPT, NULL);
 	}
 	else{
-		dialog = gtk_file_chooser_dialog_new(_("Open ssh tunnel config"), NULL, GTK_FILE_CHOOSER_ACTION_SAVE, _("_Cancel"),
+		dialog = gtk_file_chooser_dialog_new(_("Open ssh tunnel config"), NULL, GTK_FILE_CHOOSER_ACTION_OPEN, _("_Cancel"),
 		GTK_RESPONSE_CANCEL, _("Import"), GTK_RESPONSE_ACCEPT, NULL);
 	}
 	
@@ -2104,7 +2104,7 @@ static gboolean remmina_file_editor_validate_settings(RemminaFileEditor *	gfe,
 						      GError **			err)
 {
 	if (!setting_name_to_validate || !value || !gfe) {
-		if (!setting_name_to_validate) {
+		if (setting_name_to_validate) {
 			g_critical(_("(%s: %i): Can't validate setting '%s' since 'value' or 'gfe' "
 				     "are NULL!"),
 				   __func__, __LINE__, setting_name_to_validate);

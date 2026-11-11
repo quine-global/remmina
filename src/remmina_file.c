@@ -976,7 +976,7 @@ remmina_file_get_state(RemminaFile *remminafile, const gchar *setting)
 				 setting, remminafile->statefile, error->message);
 		return NULL;
 	}
-	return val && val[0] ? val : NULL;
+	return val && val[0] ? g_steal_pointer(&val) : NULL;
 }
 
 void remmina_file_state_last_success(RemminaFile *remminafile)

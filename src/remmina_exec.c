@@ -277,13 +277,14 @@ static void remmina_exec_connect(const gchar *data)
 	else if (strncmp("http://", data, 7) == 0 || strncmp("HTTP://", data, 7) == 0)
 		protocol = "WWW";
 
-	if (strncmp("file://", data, 6) == 0) {
+	if (strncmp("file://", data, 7) == 0) {
 		gchar *filename = g_filename_from_uri (data, NULL, &error);
 		if (filename != NULL) {
 			rcw_open_from_filename(filename);
-		} else
+		} else {
 			REMMINA_DEBUG ("Opening URI %s failed with error %s", data, error->message);
-		g_error_free(error);
+			g_error_free(error);
+		}
 		return;
 	}
 

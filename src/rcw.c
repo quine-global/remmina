@@ -2550,8 +2550,10 @@ static void rcw_toolbar_screenshot(GtkToolItem *toggle, RemminaConnectionWindow 
 		height = gdk_window_get_height(active_window);
 
 		screenshot = gdk_pixbuf_get_from_window(active_window, 0, 0, width, height);
-		if (screenshot == NULL)
+		if (screenshot == NULL){
 			g_print("gdk_pixbuf_get_from_window failed\n");
+			return;
+		}
 
 		// Transfer the PixBuf in the main clipboard selection
 		if (denyclip && (g_strcmp0(denyclip, "true")))
@@ -3166,6 +3168,14 @@ static void rco_update_toolbar(RemminaConnectionObject *cnnobj)
 	gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(toolitem),
 					  remmina_file_get_int(cnnobj->remmina_file, "keyboard_grab", FALSE));
 
+
+	const gchar *protocol = remmina_file_get_string(cnnobj->remmina_file, "protocol");
+	if (g_strcmp0(protocol, "SFTP") == 0 || g_strcmp0(protocol, "SSH") == 0) {
+		gtk_widget_set_sensitive(GTK_WIDGET(priv->toolitem_grab), FALSE);
+		gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(priv->toolitem_grab), FALSE);
+		remmina_file_set_int(cnnobj->remmina_file, "keyboard_grab", FALSE);
+	}
+
 	toolitem = priv->toolitem_invert_scroll;
 	if (toolitem) {
 		gint hasinvertscroll = remmina_protocol_widget_query_feature_by_type(REMMINA_PROTOCOL_WIDGET(cnnobj->proto),
@@ -3173,12 +3183,6 @@ static void rco_update_toolbar(RemminaConnectionObject *cnnobj)
 		gtk_widget_set_sensitive(GTK_WIDGET(toolitem), hasinvertscroll && cnnobj->connected);
 		gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(toolitem),
 						  remmina_file_get_int(cnnobj->remmina_file, "invert_scroll", FALSE));
-	}
-	const gchar *protocol = remmina_file_get_string(cnnobj->remmina_file, "protocol");
-	if (g_strcmp0(protocol, "SFTP") == 0 || g_strcmp0(protocol, "SSH") == 0) {
-		gtk_widget_set_sensitive(GTK_WIDGET(toolitem), FALSE);
-		gtk_toggle_tool_button_set_active(GTK_TOGGLE_TOOL_BUTTON(toolitem), FALSE);
-		remmina_file_set_int(cnnobj->remmina_file, "keyboard_grab", FALSE);
 	}
 
 	toolitem = priv->toolitem_preferences;
@@ -4851,7 +4855,7 @@ static gboolean rcw_hostkey_func(RemminaProtocolWidget *gp, guint keyval, gboole
 				return FALSE;
 
 			gsvwin = gtk_widget_get_window(GTK_WIDGET(gsv));
-			if (!gsv)
+			if (!gsvwin)
 				return FALSE;
 
 			if (keyval == GDK_KEY_Up || keyval == GDK_KEY_Down) {
@@ -4999,8 +5003,9 @@ static gboolean rcw_delayed_window_present(gpointer user_data)
 	if (cnnwin) {
 		gtk_window_present_with_time(GTK_WINDOW(cnnwin), (guint32)(g_get_monotonic_time() / 1000));
 		rcw_grab_focus(cnnwin);
+		cnnwin->priv->dwp_eventsourceid = 0;
 	}
-	cnnwin->priv->dwp_eventsourceid = 0;
+	
 	return G_SOURCE_REMOVE;
 }
 

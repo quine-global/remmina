@@ -1114,24 +1114,33 @@ void remmina_info_schedule(void)
 			INFO_PERIODIC_CHECK_INTERVAL_MS);
 }
 
+static void remmina_info_dialog_cleanup(void)
+{
+	if (remmina_info_dialog == NULL) {
+		return;
+	}
+	if (remmina_info_dialog->dialog != NULL) {
+		gtk_widget_destroy(GTK_WIDGET(remmina_info_dialog->dialog));
+		remmina_info_dialog->dialog = NULL;
+	}
+	if (remmina_info_dialog->builder != NULL) {
+		g_object_unref(remmina_info_dialog->builder);
+		remmina_info_dialog->builder = NULL;
+	}
+	g_free(remmina_info_dialog);
+	remmina_info_dialog = NULL;
+}
+
 static void remmina_info_close_clicked(GtkButton *btn, gpointer user_data)
 {
 	TRACE_CALL(__func__);
-	if (remmina_info_dialog->dialog) {
-		gtk_widget_destroy(GTK_WIDGET(remmina_info_dialog->dialog));
-	}
-	remmina_info_dialog->dialog = NULL;
-	g_free(remmina_info_dialog);
-	remmina_info_dialog = NULL;
+	remmina_info_dialog_cleanup();
 }
 
 static gboolean remmina_info_dialog_deleted(GtkButton *btn, gpointer user_data)
 {
 	TRACE_CALL(__func__);
-	gtk_widget_destroy(GTK_WIDGET(remmina_info_dialog->dialog));
-	remmina_info_dialog->dialog = NULL;
-	g_free(remmina_info_dialog);
-	remmina_info_dialog = NULL;
+	remmina_info_dialog_cleanup();
 
 	return FALSE;
 }
@@ -1141,11 +1150,25 @@ static gboolean remmina_info_dialog_deleted(GtkButton *btn, gpointer user_data)
 gboolean remmina_info_show_response(gpointer user_data)
 {
 	TRACE_CALL(__func__);
+	RemminaInfoMessage *message = (RemminaInfoMessage*)user_data;
+	if (message == NULL) {
+		return FALSE;
+	}
+
+	// If a tip/news dialog is already open, update its content in place instead of spawning another window
+	if (remmina_info_dialog != NULL && remmina_info_dialog->dialog != NULL) {
+		gtk_label_set_markup(remmina_info_dialog->remmina_info_label, message->info_string);
+		gtk_window_set_title(GTK_WINDOW(remmina_info_dialog->dialog), message->title_string);
+		gtk_window_present(GTK_WINDOW(remmina_info_dialog->dialog));
+		g_free(message->info_string);
+		g_free(message->title_string);
+		g_free(message);
+		return FALSE;
+	}
+
 	GtkWindow * parent = remmina_main_get_window();
 	remmina_info_dialog = g_new0(RemminaInfoDialog, 1);
 	remmina_info_dialog->retval = 1;
-
-	RemminaInfoMessage *message = (RemminaInfoMessage*)user_data;
 
 	remmina_info_dialog->builder = remmina_public_gtk_builder_new_from_resource("/org/remmina/Remmina/src/../data/ui/remmina_info.glade");
 	remmina_info_dialog->dialog = GTK_DIALOG(gtk_builder_get_object(remmina_info_dialog->builder, "RemminaInfoDialog"));
@@ -1177,6 +1200,8 @@ gboolean remmina_info_show_response(gpointer user_data)
 	}
 	gtk_window_set_modal(GTK_WINDOW(remmina_info_dialog->dialog), TRUE);
 	gtk_window_set_title(GTK_WINDOW(remmina_info_dialog->dialog), message->title_string);
+	g_free(message->info_string);
+	g_free(message->title_string);
 	g_free(message);
 	return FALSE;
 }
@@ -1245,11 +1270,11 @@ static gboolean remmina_info_stats_collector_done(gpointer data)
 	json_builder_set_member_name(b, "UID");
 	json_builder_add_string_value(b, uid);
 	json_builder_set_member_name(b, "news_enabled");
-	json_builder_add_int_value(b, TRUE ? 0 : 1);
+	json_builder_add_int_value(b, info_disable_news ? 0 : 1);
 	json_builder_set_member_name(b, "stats_enabled");
-	json_builder_add_int_value(b, TRUE ? 0 : 1);
+	json_builder_add_int_value(b, info_disable_stats ? 0 : 1);
 	json_builder_set_member_name(b, "tip_enabled");
-	json_builder_add_int_value(b, TRUE ? 0 : 1);
+	json_builder_add_int_value(b, info_disable_tip ? 0 : 1);
 
 
 	json_builder_end_object(b);
@@ -1299,9 +1324,17 @@ static void remmina_info_request(gpointer data)
 	gchar *enc_s;
 	JsonBuilder *b;
 	const gchar *uid = "000000";
+	gboolean send_stats = FALSE;
+	gboolean get_tip = FALSE;
+	gboolean get_news = FALSE;
 
-	if (info_disable_stats)
-		return;
+	if (!info_disable_stats)
+		send_stats = TRUE;
+	if (!info_disable_news)
+		get_news = TRUE;
+	if (!info_disable_tip)
+		get_tip = TRUE;
+
 
 	n = remmina_info_stats_get_uid();
 	if (n != NULL){
@@ -1319,11 +1352,11 @@ static void remmina_info_request(gpointer data)
 	json_builder_set_member_name(b, "UID");
 	json_builder_add_string_value(b, uid);
 	json_builder_set_member_name(b, "news_enabled");
-	json_builder_add_int_value(b, info_disable_news ? 0 : 1);
+	json_builder_add_int_value(b, get_news);
 	json_builder_set_member_name(b, "stats_enabled");
-	json_builder_add_int_value(b, info_disable_stats ? 0 : 1);
+	json_builder_add_int_value(b, send_stats);
 	json_builder_set_member_name(b, "tip_enabled");
-	json_builder_add_int_value(b, info_disable_tip ? 0 : 1);
+	json_builder_add_int_value(b, get_tip);
 
 
 	json_builder_end_object(b);

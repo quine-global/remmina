@@ -233,7 +233,6 @@ static void remmina_curl_send_message(gpointer data)
 		curl_easy_setopt(curl, CURLOPT_POSTFIELDS, message->body);
 		curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, remmina_curl_process_response);
 		curl_easy_setopt(curl, CURLOPT_WRITEDATA, message);
-		curl_easy_setopt(curl, CURLOPT_TIMEOUT, 60);
 		res = curl_easy_perform(curl);
 		if(res != CURLE_OK){
 			curl_easy_strerror(res);

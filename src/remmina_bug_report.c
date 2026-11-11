@@ -273,9 +273,9 @@ JsonNode *remmina_bug_report_get_all(void)
 
 		if (include_debug_data){
 			gboolean log_file_result;
-			gchar *log_text;
-			gsize log_length;
-			GError *log_read_error;
+			gchar *log_text = NULL;
+			gsize log_length = 0;
+			GError *log_read_error = NULL;
 			gchar *log_filename = g_build_filename(g_get_tmp_dir(), LOG_FILE_NAME, NULL);
 			log_file_result = g_file_get_contents(log_filename, &log_text, &log_length, &log_read_error);
 			g_free(log_filename);

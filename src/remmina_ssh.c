@@ -2442,7 +2442,7 @@ remmina_ssh_tunnel_main_thread_proc(gpointer data)
 		}
 
 		channel = remmina_ssh_tunnel_create_forward_channel(tunnel);
-		if (!tunnel) {
+		if (!channel) {
 			close(sock);
 			tunnel->thread = 0;
 			return NULL;
@@ -3075,6 +3075,7 @@ remmina_ssh_shell_thread(gpointer data)
 		ret = ssh_channel_request_x11(channel, 0, proto, cookie, 0);
 		if (ret != SSH_OK) {
 			REMMINA_WARNING("ssh_channel_request_x11 failed.");
+			UNLOCK_SSH(shell)
 			return NULL;
 		}
 	}
@@ -3139,6 +3140,7 @@ remmina_ssh_shell_thread(gpointer data)
 	shell->event = ssh_event_new();
 	if (shell->event == NULL) {
 		REMMINA_WARNING("Internal error in %s: Couldn't get a event.", __func__);
+		UNLOCK_SSH(shell)
 		return NULL;
 	}
 
@@ -3147,12 +3149,14 @@ remmina_ssh_shell_thread(gpointer data)
 	// Add the fd to the event and assign it the callback.
 	if (ssh_event_add_fd(shell->event, shell->slave, events, remmina_ssh_cp_to_ch_cb, shell) != SSH_OK) {
 		REMMINA_WARNING("Internal error in %s: Couldn't add an fd to the event.", __func__);
+		UNLOCK_SSH(shell)
 		return NULL;
 	}
 
 	// Remove the poll handle from session and assign them to the event.
 	if (ssh_event_add_session(shell->event, REMMINA_SSH(shell)->session) != SSH_OK) {
 		REMMINA_WARNING("Internal error in %s: Couldn't add the session to the event.", __func__);
+		UNLOCK_SSH(shell)
 		return NULL;
 	}
 
