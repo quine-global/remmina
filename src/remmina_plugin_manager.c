@@ -1001,7 +1001,7 @@ gboolean remmina_attempt_to_write_plugin_data_to_disk(RemminaServerPluginRespons
 
 	/* Create path to store plugin */
 	GFile* plugin_file_final = remmina_create_plugin_file(plugin->file_name, NULL);
-	if (plugin_file == NULL) {
+	if (plugin_file_final == NULL) {
 		g_free(decoded);
 		g_free(decoded_signature);
 		g_file_delete(plugin_file, NULL, NULL);

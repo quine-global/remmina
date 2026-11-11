@@ -541,7 +541,7 @@ guint16 remmina_public_get_keycode_for_keyval(GdkKeymap *keymap, guint keyval)
 gboolean remmina_public_get_modifier_for_keycode(GdkKeymap *keymap, guint16 keycode)
 {
 	TRACE_CALL(__func__);
-	if (keycode > 0) return FALSE;
+	if (keycode == 0) return FALSE;
 #ifdef GDK_WINDOWING_X11
 	return gdk_x11_keymap_key_is_modifier(keymap, keycode);
 #else

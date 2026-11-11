@@ -582,7 +582,7 @@ void remmina_protocol_widget_send_keystrokes(RemminaProtocolWidget *gp, GtkMenuI
 			REMMINA_DEBUG("Keystrokes after replacement is \'%s\'", keystrokes);
 		}
 		gchar *iter = keystrokes;
-		keyvals = (guint *)g_malloc(strlen(keystrokes));
+		keyvals = (guint *)g_malloc(3);
 		while (TRUE) {
 			/* Process each character in the keystrokes */
 			character = g_utf8_get_char_validated(iter, -1);
@@ -678,7 +678,7 @@ static void remmina_protocol_widget_send_clip_strokes(GtkClipboard *clipboard, c
 			}
 			gchar *iter = text;
 			REMMINA_DEBUG("Iter: %s", iter),
-			keyvals = (guint *)g_malloc(strlen(text));
+			keyvals = (guint *)g_malloc(3);
 			while (TRUE) {
 				/* Process each character in the keystrokes */
 				character = g_utf8_get_char_validated(iter, -1);
@@ -1591,7 +1591,7 @@ static void authpanel_mt_cb(void *user_data, int button)
 			d->gp->priv->password = remmina_message_panel_field_get_string(d->gp->priv->auth_message_panel, REMMINA_MESSAGE_PANEL_PASSWORD);
 			d->gp->priv->username = remmina_message_panel_field_get_string(d->gp->priv->auth_message_panel, REMMINA_MESSAGE_PANEL_USERNAME);
 			d->gp->priv->domain = remmina_message_panel_field_get_string(d->gp->priv->auth_message_panel, REMMINA_MESSAGE_PANEL_DOMAIN);
-			d->gp->priv->save_password = remmina_message_panel_field_get_switch_state(d->gp->priv->auth_message_panel, REMMINA_MESSAGE_PANEL_FLAG_SAVEPASSWORD);
+			d->gp->priv->save_password = remmina_message_panel_field_get_switch_state(d->gp->priv->auth_message_panel, REMMINA_MESSAGE_PANEL_SAVEPASSWORD);
 		} else if (d->dtype == RPWDT_AUTHX509) {
 			d->gp->priv->cacert = remmina_message_panel_field_get_filename(d->gp->priv->auth_message_panel, REMMINA_MESSAGE_PANEL_CACERTFILE);
 			d->gp->priv->cacrl = remmina_message_panel_field_get_filename(d->gp->priv->auth_message_panel, REMMINA_MESSAGE_PANEL_CACRLFILE);
@@ -1639,7 +1639,7 @@ static gboolean remmina_protocol_widget_dialog_mt_setup(gpointer user_data)
 			remmina_message_panel_field_set_string(mp, REMMINA_MESSAGE_PANEL_DOMAIN, d->default_domain);
 		remmina_message_panel_field_set_string(mp, REMMINA_MESSAGE_PANEL_PASSWORD, d->default_password);
 		if (d->pflags & REMMINA_MESSAGE_PANEL_FLAG_SAVEPASSWORD)
-			remmina_message_panel_field_set_switch(mp, REMMINA_MESSAGE_PANEL_FLAG_SAVEPASSWORD, (d->default_password == NULL || d->default_password[0] == 0) ? FALSE: TRUE);
+			remmina_message_panel_field_set_switch(mp, REMMINA_MESSAGE_PANEL_SAVEPASSWORD, (d->default_password == NULL || d->default_password[0] == 0) ? FALSE: TRUE);
 	} else if (d->dtype == RPWDT_QUESTIONYESNO) {
 		remmina_message_panel_setup_question(mp, d->title, authpanel_mt_cb, d, FALSE);
 	} else if (d->dtype == RPWDT_PROMPT) {

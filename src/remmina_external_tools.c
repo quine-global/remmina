@@ -120,7 +120,8 @@ static gboolean remmina_external_tools_launcher(const gchar* filename, const gch
 		envstrlen = strlen(key) + strlen(value) + strlen(env_format) + 1;
 		env = (char*)malloc(envstrlen);
 		if (env == NULL) {
-			return -1;
+			remmina_file_free(remminafile);
+			return FALSE;
 		}
 
 		int retval = snprintf(env, envstrlen, env_format, key, value);

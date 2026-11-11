@@ -653,7 +653,7 @@ remmina_search_widget_update_regex(RemminaPluginSshData *gpdata)
 	else
 		pattern = g_regex_escape_string(search_text, -1);
 
-	if (gtk_toggle_button_get_active(search_widget->regex_checkbutton)) {
+	if (gtk_toggle_button_get_active(search_widget->entire_word_checkbutton)) {
 		char *tmp = g_strdup_printf("\\b%s\\b", pattern);
 		g_free(pattern);
 		pattern = tmp;
@@ -1210,9 +1210,9 @@ remmina_plugin_ssh_terminal_init(RemminaProtocolWidget *gp, gboolean is_terminal
 			gdk_rgba_parse(&foreground_color, "#ffffff");
 			gdk_rgba_parse(&background_color, "#000000");
 			gdk_rgba_parse(&cursor_color, "#ffffff");
-			gdk_rgba_parse(&cursor_foreground, "#00000");
+			gdk_rgba_parse(&cursor_foreground, "#000000");
 			gdk_rgba_parse(&highlight, "#ffffff");
-			gdk_rgba_parse(&highlight_foreground, "#00000");
+			gdk_rgba_parse(&highlight_foreground, "#000000");
 			gdk_rgba_parse(&colorBD, "#ffffff");
 			for (i = 0; i < PALETTE_SIZE; i++)
 				palette[i] = linux_palette[i];
@@ -1223,7 +1223,7 @@ remmina_plugin_ssh_terminal_init(RemminaProtocolWidget *gp, gboolean is_terminal
 			gdk_rgba_parse(&cursor_color, "#000000");
 			gdk_rgba_parse(&cursor_foreground, "#ffffff");
 			gdk_rgba_parse(&highlight, "#ffffff");
-			gdk_rgba_parse(&highlight_foreground, "#00000");
+			gdk_rgba_parse(&highlight_foreground, "#000000");
 			gdk_rgba_parse(&colorBD, "#000000");
 			for (i = 0; i < PALETTE_SIZE; i++)
 				palette[i] = tango_palette[i];

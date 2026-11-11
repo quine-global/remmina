@@ -705,7 +705,7 @@ static void remmina_pref_dialog_init(gboolean load_plugins)
 	if (remmina_pref.grab_color != NULL)
 		gtk_entry_set_text(remmina_pref_dialog->entry_grab_color, remmina_pref.grab_color);
 	else
-		gtk_entry_set_text(remmina_pref_dialog->entry_options_file_name, "#00FF00");
+		gtk_entry_set_text(remmina_pref_dialog->entry_grab_color, "#00FF00");
 
 	gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(remmina_pref_dialog->checkbutton_options_ssh_parseconfig), remmina_pref.ssh_parseconfig);
 

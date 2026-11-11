@@ -302,6 +302,7 @@ remmina_plugin_sftp_call_feature(RemminaProtocolWidget *gp, const RemminaProtoco
 		remmina_ftp_client_set_overwrite_status(REMMINA_FTP_CLIENT(gpdata->client),
 							remmina_plugin_service->file_get_int(remminafile,
 											     REMMINA_PLUGIN_SFTP_FEATURE_PREF_OVERWRITE_ALL_KEY, FALSE));
+		return;
 	case REMMINA_PLUGIN_SFTP_FEATURE_PREF_RESUME_ALL:
 		remmina_ftp_client_set_resume_status(REMMINA_FTP_CLIENT(gpdata->client),
 						     remmina_plugin_service->file_get_int(remminafile,

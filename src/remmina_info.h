@@ -63,8 +63,8 @@ typedef struct _RemminaInfoDialog
 
 typedef struct _RemminaInfoMessage
 {
-    const gchar *info_string;
-    const gchar *title_string;
+    gchar *info_string;
+    gchar *title_string;
 
 } RemminaInfoMessage;
 
