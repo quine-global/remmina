@@ -5,7 +5,9 @@
     "sdk": "org.gnome.Sdk",
     "command": "remmina",
     "build-options" : {
-        "cflags": "-std=gnu17"    },
+        "cflags": "-std=gnu17",
+        "libdir": "/app/lib"
+    },
     "cleanup": [
         "*.a",
         "*.la",
