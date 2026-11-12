@@ -1517,8 +1517,8 @@ msgid ""
 "(%s: %i): Can't validate user input since 'setting_name_to_validate', "
 "'value' or 'gfe' are NULL!"
 msgstr ""
-"(%s: %i): Uporabniškega vnosa ni mogoče preveriti, ker so »"
-"setting_name_to_validate«, »value« ali »gfe« NULL!"
+"(%s: %i): Uporabniškega vnosa ni mogoče preveriti, ker so "
+"»setting_name_to_validate«, »value« ali »gfe« NULL!"
 
 #. TRANSLATORS: Meta-error. Shouldn't be visible.
 #: src/remmina_file_editor.c:1791 plugins/x2go/x2go_plugin.c:2501
@@ -2442,8 +2442,8 @@ msgid ""
 "Exactly one session should be selectable but '%i' rows (sessions) are "
 "selected."
 msgstr ""
-"Izbrana bi morala biti natanko ena seja, vendar je izbranih »%i« vrstic (sej)"
-"."
+"Izbrana bi morala biti natanko ena seja, vendar je izbranih »%i« vrstic "
+"(sej)."
 
 #: plugins/x2go/x2go_plugin.c:835
 msgid "Failed to fill 'GtkTreeIter'."
@@ -3520,8 +3520,8 @@ msgid ""
 "\"Samsung_CLX-3300_Series\":\"Samsung CLX-3300 Series PS\";\"Canon MF410\":"
 "\"Canon MF410 Series UFR II\""
 msgstr ""
-"\"Samsung_CLX-3300_Series\":\"Samsung CLX-3300 Series PS\";\"Canon "
-"MF410\":\"Canon MF410 Series UFR II\""
+"\"Samsung_CLX-3300_Series\":\"Samsung CLX-3300 Series PS\";\"Canon MF410\":"
+"\"Canon MF410 Series UFR II\""
 
 #: plugins/rdp/rdp_plugin.c:3291
 msgid "Local serial name"

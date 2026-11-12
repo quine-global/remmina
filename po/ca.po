@@ -1839,9 +1839,9 @@ msgstr ""
 "Per a actualitzar el nom d'usuari i la contrasenya i establir un mode de "
 "resolució diferent d'un perfil de connexió del Remmina, utilitzeu:\n"
 "\n"
-"\techo \"username\\n"
-"apassword\" | remmina --update-profile /PATH/TO/FOO.remmina --set-option "
-"username --set-option resolution_mode=2 --set-option password\n"
+"\techo \"username\\napassword\" | remmina --update-profile /PATH/TO/"
+"FOO.remmina --set-option username --set-option resolution_mode=2 --set-"
+"option password\n"
 
 #. TRANSLATORS: The placeholder %s is a directory path
 #: src/remmina_sftp_client.c:176

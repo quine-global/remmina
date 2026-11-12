@@ -1798,9 +1798,9 @@ msgstr ""
 "Por ĝisdatigi salutnomon kaj pasvorton kaj agordi malsaman ekrandistingivan "
 "reĝimon de konektoprofilo de Remmina, uzu la jenon:\n"
 "\n"
-"\techo \"salutnomo\\n"
-"pasvorto\" | remmina --update-profile /DOSIER/INDIKO/UMO.remmina --set-"
-"option username --set-option resolution_mode=2 --set-option password\n"
+"\techo \"salutnomo\\npasvorto\" | remmina --update-profile /DOSIER/INDIKO/"
+"UMO.remmina --set-option username --set-option resolution_mode=2 --set-"
+"option password\n"
 
 #. TRANSLATORS: The placeholder %s is a directory path
 #: src/remmina_sftp_client.c:176
@@ -2395,7 +2395,8 @@ msgstr "Nekonata atributo «%i»"
 
 #: plugins/x2go/x2go_plugin.c:711 plugins/x2go/x2go_plugin.c:758
 msgid "Could not find child GtkTreeView of session chooser dialog."
-msgstr "Ne eblis trovi idan objekton «GtkTreeView» de la seanco-elekta dialogo."
+msgstr ""
+"Ne eblis trovi idan objekton «GtkTreeView» de la seanco-elekta dialogo."
 
 #: plugins/x2go/x2go_plugin.c:723
 msgid ""
@@ -2556,8 +2557,8 @@ msgid ""
 "Could not save new credentials: 's_password' or 's_username' strings were "
 "not set."
 msgstr ""
-"Malsukcesis konservi novajn akreditilojn: la signoĉeno «s_password» aŭ «"
-"s_username» ne estis valorizita."
+"Malsukcesis konservi novajn akreditilojn: la signoĉeno «s_password» aŭ "
+"«s_username» ne estis valorizita."
 
 #: plugins/x2go/x2go_plugin.c:1699
 msgid "Enter password to unlock the SSH key:"
