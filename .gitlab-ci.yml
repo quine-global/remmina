@@ -91,7 +91,7 @@ snap:build:
   - echo -en $LAUNCHPAD_CREDENTIALS_ACCESS_SECRET >> ~/.local/share/snapcraft/launchpad-credentials
   - echo -en "\n" >> ~/.local/share/snapcraft/launchpad-credentials
 
-  - snapcraft remote-build --launchpad-accept-public-upload
+  - snapcraft remote-build --launchpad-accept-public-upload --verbosity=debug
 
   - |
     if ls remmina_*_amd64.snap 1> /dev/null 2>&1; then
