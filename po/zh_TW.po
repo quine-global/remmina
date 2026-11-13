@@ -10,13 +10,14 @@
 # neko0xff <neko_0xff@protonmail.com>, 2025.
 # Hiroyuki Tanaka <myheroyuki@outlook.com>, 2026.
 # Pavel Borecki <pavel.borecki@gmail.com>, 2026.
+# neko0xff <neko0xff@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: remmina\n"
 "Report-Msgid-Bugs-To: l10n@lists.remmina.org\n"
 "POT-Creation-Date: 2025-12-10 23:08+0900\n"
-"PO-Revision-Date: 2026-02-16 14:10+0000\n"
-"Last-Translator: Pavel Borecki <pavel.borecki@gmail.com>\n"
+"PO-Revision-Date: 2026-11-13 06:51+0000\n"
+"Last-Translator: neko0xff <neko0xff@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Traditional Han script) <https://hosted.weblate.org/"
 "projects/remmina/remmina/zh_Hant/>\n"
 "Language: zh_TW\n"
@@ -24,7 +25,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 5.16\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 "X-Launchpad-Export-Date: 2014-09-20 14:25+0000\n"
 
 #: src/remmina_icon.c:143
@@ -217,7 +218,7 @@ msgstr "關閉"
 
 #: src/remmina_message_panel.c:255
 msgid "Do you accept?"
-msgstr ""
+msgstr "您接受嗎？"
 
 #: src/remmina_message_panel.c:261 src/remmina_message_panel.c:270
 msgid "Yes"
@@ -368,10 +369,8 @@ msgid "Kerberos (GSSAPI)"
 msgstr "Kerberos (GSSAPI)"
 
 #: src/remmina_ssh_plugin.c:1501
-#, fuzzy
-#| msgid "Keyboard type (auto)"
 msgid "Keyboard Interactive"
-msgstr "鍵盤類型（自動）"
+msgstr "鍵盤互動"
 
 #: src/remmina_ssh_plugin.c:1576 data/ui/remmina_main.glade:178
 msgid "Copy"
@@ -540,21 +539,19 @@ msgstr "嚴格的主機金鑰檢查"
 
 #: src/remmina_ssh_plugin.c:1657
 msgid "Copy text on selection"
-msgstr ""
+msgstr "複製選取範圍內的文字"
 
 #: src/remmina_ssh_plugin.c:1658
 msgid "Allow keys using ssh-rsa (insecure)"
-msgstr ""
+msgstr "允許使用 ssh-rsa 的金鑰（不安全）"
 
 #: src/remmina_ssh_plugin.c:1678
 msgid "SSH - Secure Shell"
 msgstr "SSH - 安全殼層"
 
 #: src/remmina_ssh_plugin.c:1708
-#, fuzzy
-#| msgid "Terminal"
 msgid "Local Terminal"
-msgstr "終端機"
+msgstr "本地終端機"
 
 #. TRANSLATORS: This is a message that pops up when an external Remmina plugin tries to set the window resolution using a legacy parameter.
 #. TRANSLATORS: This is a message that pop-up when an external Remmina plugin tries to set the windows resolution using a legacy parameter.
@@ -1184,10 +1181,8 @@ msgid "Are you sure you want to delete “%s”?"
 msgstr "您確定要刪除「%s」嗎？"
 
 #: src/remmina_main.c:1088
-#, fuzzy
-#| msgid "Failed to delete files!"
 msgid "Failed to load files!"
-msgstr "刪除檔案失敗！"
+msgstr "無法載入檔案！"
 
 #: src/remmina_main.c:1159
 msgid "Are you sure you want to delete the selected files?"
@@ -1212,7 +1207,7 @@ msgstr "RDP 檔案"
 
 #: src/remmina_main.c:1390
 msgid "Virt-Viewer Files"
-msgstr ""
+msgstr "Virt-Viewer 檔案"
 
 #: src/remmina_main.c:1395
 msgid "All Files"
@@ -1345,27 +1340,23 @@ msgstr "協助模式"
 
 #: src/remmina_file_editor.c:957
 msgid "Save to..."
-msgstr ""
+msgstr "儲存至..."
 
 #: src/remmina_file_editor.c:958
-#, fuzzy
-#| msgid "_Save"
 msgid "Save"
-msgstr "儲存(_S)"
+msgstr "儲存"
 
 #: src/remmina_file_editor.c:961
 msgid "Open ssh tunnel config"
-msgstr ""
+msgstr "開啟 SSH 隧道設定"
 
 #: src/remmina_file_editor.c:970
-#, fuzzy
-#| msgid "Remmina Kiosk"
 msgid "Remmina Files"
-msgstr "Remmina 資訊站 (Kiosk)"
+msgstr "Remmina 檔案"
 
 #: src/remmina_file_editor.c:973
 msgid "ssh_export.remssh"
-msgstr ""
+msgstr "ssh_export.remssh"
 
 #: src/remmina_file_editor.c:1288
 msgid "Keyboard mapping"
@@ -1438,7 +1429,7 @@ msgstr "相同伺服器的 %i 連接埠"
 
 #: src/remmina_file_editor.c:1527
 msgid "Command arguments"
-msgstr ""
+msgstr "命令列參數"
 
 #: src/remmina_file_editor.c:1528
 msgid ""
@@ -1448,6 +1439,11 @@ msgid ""
 "Example: <-l username -p port>\n"
 "<-l user localhost> would not set localhost as there is no flag"
 msgstr ""
+"覆寫所有其他選項\n"
+"可能不支援所有選項\n"
+"僅接受標誌-參數對\n"
+"範例：<-l 使用者名稱 -p 埠號>\n"
+"<-l user localhost> 不會將 localhost 設為使用者名稱，因為該處沒有標誌"
 
 #: src/remmina_file_editor.c:1559 plugins/rdp/rdp_plugin.c:3286
 msgid "Start-up path"
@@ -1462,24 +1458,20 @@ msgid "SSH private key file"
 msgstr "SSH 私鑰檔案"
 
 #: src/remmina_file_editor.c:1640
-#, fuzzy
-#| msgid "SSH Proxy Command"
 msgid "SSH Command"
-msgstr "SSH Proxy 指令"
+msgstr "SSH 指令"
 
 #: src/remmina_file_editor.c:1644
-#, fuzzy
-#| msgid "Startup program"
 msgid "Startup command"
-msgstr "啟動程式"
+msgstr "啟動指令"
 
 #: src/remmina_file_editor.c:1651
 msgid "Export ssh tunnel settings"
-msgstr ""
+msgstr "匯出 SSH 隧道設定"
 
 #: src/remmina_file_editor.c:1657
 msgid "Import ssh tunnel settings"
-msgstr ""
+msgstr "匯入 SSH 隧道設定"
 
 #: src/remmina_file_editor.c:1692
 msgid "Basic"
@@ -1573,17 +1565,13 @@ msgstr "顯示「關於」"
 
 #. TRANSLATORS: Shown in terminal. Do not use characters that may be not supported on a terminal
 #: src/remmina.c:104
-#, fuzzy
-#| msgid ""
-#| "Connect either to a desktop described in a file (.remmina or a filetype "
-#| "supported by a plugin) or a supported URI (RDP, VNC, SSH or SPICE)"
 msgid ""
 "Connect either to a desktop described in a file (.remmina or a filetype "
 "supported by a plugin) or a supported URI (RDP, VNC, SSH, HTTP, HTTPS or "
 "SPICE)"
 msgstr ""
-"連線至檔案（.remmina 或外掛支援的檔案類型）中描述的桌面，或支援的 URI（RDP、"
-"VNC、SSH 或 SPICE）"
+"可連線至檔案中所述的桌面（.remmina 檔案或外掛程式所支援的檔案類型），或連線至"
+"受支援的 URI（RDP、VNC、SSH、HTTP、HTTPS 或 SPICE）"
 
 #: src/remmina.c:104 src/remmina.c:106 src/remmina.c:108
 msgid "FILE"
@@ -2010,8 +1998,6 @@ msgid "Toggle scaled mode"
 msgstr "切換縮放模式"
 
 #: src/rcw.c:2586
-#, fuzzy
-#| msgid "View-only mode"
 msgid "View only mode"
 msgstr "唯讀模式"
 
@@ -2045,10 +2031,8 @@ msgid "Minimize window"
 msgstr "最小化視窗"
 
 #: src/rcw.c:2701
-#, fuzzy
-#| msgid "Connect"
 msgid "Reconnect"
-msgstr "連線"
+msgstr "重新連線"
 
 #: src/rcw.c:2709 data/ui/remmina_preferences.glade:1410
 msgid "Disconnect"
@@ -2231,10 +2215,8 @@ msgid "Share folder"
 msgstr "共用資料夾"
 
 #: plugins/spice/spice_plugin.c:727
-#, fuzzy
-#| msgid "Proxy URL"
 msgid "Proxy"
-msgstr "Proxy 網址"
+msgstr "Proxy"
 
 #: plugins/spice/spice_plugin.c:728 plugins/rdp/rdp_plugin.c:3290
 msgid "USB device redirection"
@@ -2289,13 +2271,11 @@ msgstr "SPICE - 獨立運算環境的簡單協定"
 
 #: plugins/spice/spice_plugin.c:803
 msgid "SPICE vv file"
-msgstr ""
+msgstr "SPICE vv 檔案"
 
 #: plugins/spice/spice_plugin.c:895
-#, fuzzy
-#| msgid "Export connection in Windows .rdp file format"
 msgid "Export connection in virt-viewer .vv file format"
-msgstr "以 Windows .rdp 檔案格式匯出連線"
+msgstr "以 virt-viewer .vv 檔案格式匯出連線"
 
 #: plugins/x2go/x2go_plugin.c:71
 #, c-format
@@ -2478,22 +2458,17 @@ msgstr ""
 "%s"
 
 #: plugins/x2go/x2go_plugin.c:948
-#, fuzzy, c-format
-#| msgid ""
-#| "An unknown error occured while trying to start PyHoca-CLI. Exit code: %i"
+#, c-format
 msgid ""
 "An unknown error occurred while trying to start PyHoca-CLI. Exit code: %i"
-msgstr "嘗試啟動 PyHoca-CLI 時發生未知錯誤。結束代碼：%i"
+msgstr "嘗試啟動 PyHoca-CLI 時發生了未知錯誤。結束代碼：%i"
 
 #: plugins/x2go/x2go_plugin.c:955
-#, fuzzy, c-format
-#| msgid ""
-#| "An unknown error occured while trying to start PyHoca-CLI. Exit code: %i. "
-#| "Error: '%s'"
+#, c-format
 msgid ""
 "An unknown error occurred while trying to start PyHoca-CLI. Exit code: %i. "
 "Error: '%s'"
-msgstr "嘗試啟動 PyHoca-CLI 時發生未知錯誤。結束代碼：%i。錯誤：'%s'"
+msgstr "嘗試啟動 PyHoca-CLI 時發生了未知錯誤。結束代碼：%i。錯誤：'%s'"
 
 #: plugins/x2go/x2go_plugin.c:999
 msgid "Neither the 'path' nor 'dialog' parameters are initialized."
@@ -2522,10 +2497,8 @@ msgstr ""
 "%s"
 
 #: plugins/x2go/x2go_plugin.c:1235
-#, fuzzy
-#| msgid "An error occured."
 msgid "An error occurred."
-msgstr "發生錯誤。"
+msgstr "發生了錯誤。"
 
 #: plugins/x2go/x2go_plugin.c:1330 plugins/x2go/x2go_plugin.c:1345
 msgid "Could not get session ID from session chooser dialog."
@@ -2929,10 +2902,8 @@ msgid "Disconnected from %s via RDP"
 msgstr "已從 RDP 連線 %s 中斷"
 
 #: plugins/rdp/rdp_plugin.c:2556
-#, fuzzy
-#| msgid "Could not authenticate using SSH certificate. %s"
 msgid "Could not authenticate using smartcard."
-msgstr "無法使用 SSH 憑證進行驗證。%s"
+msgstr "無法使用智慧卡進行驗證。"
 
 #: plugins/rdp/rdp_plugin.c:2566
 #, c-format
@@ -2998,8 +2969,7 @@ msgstr ""
 "連線前請變更使用者密碼。"
 
 #: plugins/rdp/rdp_plugin.c:2614
-#, fuzzy, c-format
-#| msgid "Cannot connect to the RDP server “%s”."
+#, c-format
 msgid "Failed to connect to the RDP server “%s”."
 msgstr "無法連線至 RDP 伺服器「%s」。"
 
@@ -3193,18 +3163,16 @@ msgid "Every 10 min"
 msgstr "每 10 分鐘"
 
 #: plugins/rdp/rdp_plugin.c:3114
-#, fuzzy
-#| msgid "Every 3 min"
 msgid "Every 30 sec"
-msgstr "每 3 分鐘"
+msgstr "每 30 秒"
 
 #: plugins/rdp/rdp_plugin.c:3124
 msgid "ALT_L + Tab"
-msgstr ""
+msgstr "ALT_L + Tab"
 
 #: plugins/rdp/rdp_plugin.c:3125
 msgid "Win + Tab"
-msgstr ""
+msgstr "Win + Tab"
 
 #: plugins/rdp/rdp_plugin.c:3140
 msgid "0 — Windows 7 compatible"
@@ -3377,16 +3345,12 @@ msgid "Restricted admin mode password hash"
 msgstr "受限管理員模式的密碼雜湊"
 
 #: plugins/rdp/rdp_plugin.c:3243
-#, fuzzy
-#| msgid "Share a smart card"
 msgid "Use a smartcard for logon"
-msgstr "共用智慧卡"
+msgstr "使用智慧卡登入"
 
 #: plugins/rdp/rdp_plugin.c:3244
-#, fuzzy
-#| msgid "Enter RDP SmartCard PIN"
 msgid "Smartcard PIN"
-msgstr "輸入 RDP 智慧卡 PIN 碼"
+msgstr "智慧卡 PIN 碼"
 
 #: plugins/rdp/rdp_plugin.c:3245
 msgid "Left-handed mouse support"
@@ -3407,7 +3371,7 @@ msgstr "啟用多螢幕"
 
 #: plugins/rdp/rdp_plugin.c:3248
 msgid "Force multi monitor when toggled"
-msgstr ""
+msgstr "切換時強制啟用多螢幕模式"
 
 #: plugins/rdp/rdp_plugin.c:3249
 msgid "Span screen over multiple monitors"
@@ -3419,7 +3383,6 @@ msgstr "列出螢幕 ID"
 
 #: plugins/rdp/rdp_plugin.c:3252 plugins/gvnc/gvnc_plugin.c:826
 #: plugins/vnc/vnc_plugin.c:2152 plugins/vnc/vnc_plugin.c:2164
-#, fuzzy
 msgid "Colour depth"
 msgstr "色彩深度"
 
@@ -3587,16 +3550,12 @@ msgid "Move mouse when connection is idle"
 msgstr "連線閒置時移動滑鼠"
 
 #: plugins/rdp/rdp_plugin.c:3302
-#, fuzzy
-#| msgid "Move mouse when connection is idle"
 msgid "Press keys when connection is idle"
-msgstr "連線閒置時移動滑鼠"
+msgstr "當連線處於閒置狀態時按下按鍵"
 
 #: plugins/rdp/rdp_plugin.c:3303
-#, fuzzy
-#| msgid "Desktop orientation"
 msgid "Keys combination"
-msgstr "桌面方向"
+msgstr "鍵盤快捷鍵組合"
 
 #: plugins/rdp/rdp_plugin.c:3305
 msgid "Attempt to connect in assistance mode"
@@ -3607,10 +3566,8 @@ msgid "Prefer IPv6 AAAA record over IPv4 A record"
 msgstr "優先使用 IPv6 AAAA 記錄而非 IPv4 A 記錄"
 
 #: plugins/rdp/rdp_plugin.c:3308
-#, fuzzy
-#| msgid "Prefer IPv6 AAAA record over IPv4 A record"
 msgid "Force preferred IPv4 A record or IPv6 AAAA record"
-msgstr "優先使用 IPv6 AAAA 記錄而非 IPv4 A 記錄"
+msgstr "強制使用首選的 IPv4 A 記錄或 IPv6 AAAA 記錄"
 
 #: plugins/rdp/rdp_plugin.c:3310
 msgid "Share printers"
@@ -3698,7 +3655,7 @@ msgstr "即使不可見也更新畫面緩衝區"
 
 #: plugins/rdp/rdp_plugin.c:3334
 msgid "Allow sending empty password"
-msgstr ""
+msgstr "允許提交空白密碼"
 
 #: plugins/rdp/rdp_plugin.c:3360
 msgid "RDP - Remote Desktop Protocol"
