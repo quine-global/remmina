@@ -199,6 +199,8 @@ void remmina_pref_on_dialog_destroy(GtkWidget *widget, gpointer user_data)
 	remmina_pref.deny_screenshot_clipboard = gtk_switch_get_active(GTK_SWITCH(remmina_pref_dialog->switch_options_deny_screenshot_clipboard));
 	remmina_pref.save_view_mode = gtk_switch_get_active(GTK_SWITCH(remmina_pref_dialog->switch_options_remember_last_view_mode));
 	remmina_pref.confirm_close = gtk_switch_get_active(GTK_SWITCH(remmina_pref_dialog->switch_options_confirm_close));
+	remmina_pref.auto_close_disconnected_tab = gtk_switch_get_active(GTK_SWITCH(remmina_pref_dialog->switch_options_auto_close_disconnected_tab));
+	remmina_pref.auto_close_disconnected_tab_timeout = gtk_spin_button_get_value_as_int(remmina_pref_dialog->spinbutton_options_auto_close_disconnected_tab_timeout);
 	remmina_pref.use_primary_password = gtk_switch_get_active(GTK_SWITCH(remmina_pref_dialog->switch_security_use_primary_password));
 	remmina_pref.lock_connect = gtk_switch_get_active(GTK_SWITCH(remmina_pref_dialog->switch_security_lock_connect));
 	remmina_pref.lock_edit = gtk_switch_get_active(GTK_SWITCH(remmina_pref_dialog->switch_security_lock_edit));
@@ -435,6 +437,12 @@ static void remmina_pref_dialog_set_button_label(GtkButton *button, guint keyval
 	g_free(val);
 }
 
+static void remmina_pref_dialog_auto_close_toggled(GObject *object, GParamSpec *pspec, gpointer user_data)
+{
+	gboolean active = gtk_switch_get_active(GTK_SWITCH(remmina_pref_dialog->switch_options_auto_close_disconnected_tab));
+	gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->spinbutton_options_auto_close_disconnected_tab_timeout), active);
+}
+
 /* Remmina preferences initialization */
 static void remmina_pref_dialog_init(gboolean load_plugins)
 {
@@ -458,6 +466,9 @@ static void remmina_pref_dialog_init(gboolean load_plugins)
 
 	gtk_switch_set_active(GTK_SWITCH(remmina_pref_dialog->switch_options_remember_last_view_mode), remmina_pref.save_view_mode);
 	gtk_switch_set_active(GTK_SWITCH(remmina_pref_dialog->switch_options_confirm_close), remmina_pref.confirm_close);
+	gtk_switch_set_active(GTK_SWITCH(remmina_pref_dialog->switch_options_auto_close_disconnected_tab), remmina_pref.auto_close_disconnected_tab);
+	gtk_spin_button_set_value(remmina_pref_dialog->spinbutton_options_auto_close_disconnected_tab_timeout, remmina_pref.auto_close_disconnected_tab_timeout);
+	gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->spinbutton_options_auto_close_disconnected_tab_timeout), remmina_pref.auto_close_disconnected_tab);
 #if SODIUM_VERSION_INT >= 90200
 	gtk_switch_set_active(GTK_SWITCH(remmina_pref_dialog->switch_security_use_primary_password), remmina_pref.use_primary_password);
 	gtk_widget_set_sensitive(GTK_WIDGET(remmina_pref_dialog->switch_security_use_primary_password), TRUE);
@@ -815,6 +826,12 @@ GtkWidget *remmina_pref_dialog_new(gint default_tab, GtkWindow *parent)
 	remmina_pref_dialog->switch_options_deny_screenshot_clipboard = GTK_SWITCH(GET_OBJECT("switch_options_deny_screenshot_clipboard"));
 	remmina_pref_dialog->switch_options_remember_last_view_mode = GTK_SWITCH(GET_OBJECT("switch_options_remember_last_view_mode"));
 	remmina_pref_dialog->switch_options_confirm_close = GTK_SWITCH(GET_OBJECT("switch_options_confirm_close"));
+	remmina_pref_dialog->switch_options_auto_close_disconnected_tab = GTK_SWITCH(GET_OBJECT("switch_options_auto_close_disconnected_tab"));
+	remmina_pref_dialog->spinbutton_options_auto_close_disconnected_tab_timeout = GTK_SPIN_BUTTON(GET_OBJECT("spinbutton_options_auto_close_disconnected_tab_timeout"));
+	gtk_spin_button_set_range(remmina_pref_dialog->spinbutton_options_auto_close_disconnected_tab_timeout, 0, 86400);
+	gtk_spin_button_set_increments(remmina_pref_dialog->spinbutton_options_auto_close_disconnected_tab_timeout, 1, 10);
+	g_signal_connect(G_OBJECT(remmina_pref_dialog->switch_options_auto_close_disconnected_tab), "notify::active",
+			 G_CALLBACK(remmina_pref_dialog_auto_close_toggled), NULL);
 	remmina_pref_dialog->switch_security_use_primary_password = GTK_SWITCH(GET_OBJECT("switch_security_use_primary_password"));
 	remmina_pref_dialog->unlock_timeout = GTK_ENTRY(GET_OBJECT("unlock_timeout"));
 	remmina_pref_dialog->switch_security_lock_connect = GTK_SWITCH(GET_OBJECT("switch_security_lock_connect"));

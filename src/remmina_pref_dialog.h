@@ -59,6 +59,8 @@ typedef struct _RemminaPrefDialog {
 	GtkSwitch *		switch_options_deny_screenshot_clipboard;
 	GtkSwitch *		switch_options_remember_last_view_mode;
 	GtkSwitch *		switch_options_confirm_close;
+	GtkSwitch *		switch_options_auto_close_disconnected_tab;
+	GtkSpinButton *		spinbutton_options_auto_close_disconnected_tab_timeout;
 	GtkSwitch *		switch_security_use_primary_password;
 	GtkEntry *		unlock_timeout;
 	GtkSwitch *		switch_security_lock_connect;

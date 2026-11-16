@@ -150,6 +150,8 @@ typedef struct _RemminaPref {
 	gchar *			resolutions;
 	gchar *			keystrokes;
 	gboolean		confirm_close;
+	gboolean		auto_close_disconnected_tab;
+	gint			auto_close_disconnected_tab_timeout;
 	/* In RemminaPrefDialog appearance tab */
 	gboolean		dark_theme;
 	gboolean		dark_theme_auto;

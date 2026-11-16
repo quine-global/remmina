@@ -461,7 +461,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                         <property name="halign">start</property>
                         <property name="margin-start">18</property>
                         <property name="margin-end">6</property>
-                        <property name="margin-bottom">18</property>
                         <property name="label" translatable="yes">Confirm before closing multiple tabs</property>
                         <property name="justify">right</property>
                       </object>
@@ -477,11 +476,73 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                         <property name="halign">start</property>
                         <property name="valign">center</property>
                         <property name="margin-end">18</property>
-                        <property name="margin-bottom">18</property>
                       </object>
                       <packing>
                         <property name="left-attach">1</property>
                         <property name="top-attach">15</property>
+                        <property name="width">2</property>
+                      </packing>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="label_options_auto_close_disconnected_tab">
+                        <property name="visible">True</property>
+                        <property name="can-focus">False</property>
+                        <property name="halign">start</property>
+                        <property name="margin-start">18</property>
+                        <property name="margin-end">6</property>
+                        <property name="label" translatable="yes">Automatically close disconnected tabs</property>
+                        <property name="justify">right</property>
+                      </object>
+                      <packing>
+                        <property name="left-attach">0</property>
+                        <property name="top-attach">16</property>
+                      </packing>
+                    </child>
+                    <child>
+                      <object class="GtkSwitch" id="switch_options_auto_close_disconnected_tab">
+                        <property name="visible">True</property>
+                        <property name="can-focus">True</property>
+                        <property name="halign">start</property>
+                        <property name="valign">center</property>
+                        <property name="margin-end">18</property>
+                        <property name="tooltip-text" translatable="yes">Automatically close tabs that disconnect with an error instead of waiting for confirmation</property>
+                      </object>
+                      <packing>
+                        <property name="left-attach">1</property>
+                        <property name="top-attach">16</property>
+                        <property name="width">2</property>
+                      </packing>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="label_options_auto_close_disconnected_tab_timeout">
+                        <property name="visible">True</property>
+                        <property name="can-focus">False</property>
+                        <property name="halign">start</property>
+                        <property name="margin-start">18</property>
+                        <property name="margin-end">6</property>
+                        <property name="margin-bottom">18</property>
+                        <property name="label" translatable="yes">Auto-close timeout in seconds (0 = immediate)</property>
+                        <property name="justify">right</property>
+                      </object>
+                      <packing>
+                        <property name="left-attach">0</property>
+                        <property name="top-attach">17</property>
+                      </packing>
+                    </child>
+                    <child>
+                      <object class="GtkSpinButton" id="spinbutton_options_auto_close_disconnected_tab_timeout">
+                        <property name="visible">True</property>
+                        <property name="can-focus">True</property>
+                        <property name="halign">start</property>
+                        <property name="valign">center</property>
+                        <property name="margin-end">18</property>
+                        <property name="margin-bottom">18</property>
+                        <property name="numeric">True</property>
+                        <property name="tooltip-text" translatable="yes">Seconds to wait before closing a disconnected tab (0 closes immediately)</property>
+                      </object>
+                      <packing>
+                        <property name="left-attach">1</property>
+                        <property name="top-attach">17</property>
                         <property name="width">2</property>
                       </packing>
                     </child>
