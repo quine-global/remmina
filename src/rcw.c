@@ -193,6 +193,7 @@ typedef struct _RemminaConnectionObject {
 	gboolean			dynres_unlocked;
 
 	gulong				deferred_open_size_allocate_handler;
+	guint				auto_close_timeout_id;
 } RemminaConnectionObject;
 
 G_DEFINE_TYPE(MultimonWindow, multimon_window, GTK_TYPE_WINDOW)
@@ -4021,6 +4022,11 @@ static void rco_closewin(RemminaProtocolWidget *gp)
 	    return;
 	}
 
+	if (cnnobj->auto_close_timeout_id != 0) {
+		g_source_remove(cnnobj->auto_close_timeout_id);
+		cnnobj->auto_close_timeout_id = 0;
+	}
+
 	if (cnnobj && cnnobj->scrolled_container && REMMINA_IS_SCROLLED_VIEWPORT(cnnobj->scrolled_container)) {
 		REMMINA_DEBUG("deleting motion");
 		remmina_scrolled_viewport_remove_motion(REMMINA_SCROLLED_VIEWPORT(cnnobj->scrolled_container));
@@ -5055,6 +5061,18 @@ static void cb_lasterror_confirmed(void *cbdata, int btn)
 	rco_closewin((RemminaProtocolWidget *)cbdata);
 }
 
+static gboolean rco_auto_close_timeout_cb(gpointer user_data)
+{
+	TRACE_CALL(__func__);
+	RemminaProtocolWidget *gp = REMMINA_PROTOCOL_WIDGET(user_data);
+
+	if (gp && gp->cnnobj) {
+		gp->cnnobj->auto_close_timeout_id = 0;
+		rco_closewin(gp);
+	}
+	return G_SOURCE_REMOVE;
+}
+
 static void rco_on_disconnect(RemminaProtocolWidget *gp, gpointer data)
 {
 	TRACE_CALL(__func__);
@@ -5098,19 +5116,35 @@ static void rco_on_disconnect(RemminaProtocolWidget *gp, gpointer data)
 	}
 
 	if (remmina_protocol_widget_has_error(gp)) {
-		/* We cannot close window immediately, but we must show a message panel */
-		RemminaMessagePanel *mp;
-		/* Destroy scrolled_container (and viewport) and all its children the plugin created
-		 * on it, so they will not receive GUI signals */
-		if (cnnobj->scrolled_container) {
-			gtk_widget_destroy(cnnobj->scrolled_container);
-			cnnobj->scrolled_container = NULL;
+		if (remmina_pref.auto_close_disconnected_tab && remmina_pref.auto_close_disconnected_tab_timeout <= 0) {
+			// Auto-close immediately without waiting for user confirmation.
+			REMMINA_DEBUG("Auto-closing disconnected tab immediately (error: %s)",
+				      remmina_protocol_widget_get_error_message(gp));
+			rco_closewin(gp);
+		} else {
+			/* We cannot close window immediately, but we must show a message panel */
+			RemminaMessagePanel *mp;
+			/* Destroy scrolled_container (and viewport) and all its children the plugin created
+			 * on it, so they will not receive GUI signals */
+			if (cnnobj->scrolled_container) {
+				gtk_widget_destroy(cnnobj->scrolled_container);
+				cnnobj->scrolled_container = NULL;
+			}
+			cnnobj->viewport = NULL;
+			mp = remmina_message_panel_new();
+			remmina_message_panel_setup_message(mp, remmina_protocol_widget_get_error_message(gp), cb_lasterror_confirmed, gp);
+			rco_show_message_panel(gp->cnnobj, mp);
+			if (remmina_pref.auto_close_disconnected_tab && remmina_pref.auto_close_disconnected_tab_timeout > 0) {
+				if (cnnobj->auto_close_timeout_id != 0) {
+					g_source_remove(cnnobj->auto_close_timeout_id);
+				}
+				cnnobj->auto_close_timeout_id = g_timeout_add_seconds(
+					(guint)remmina_pref.auto_close_disconnected_tab_timeout,
+					rco_auto_close_timeout_cb,
+					gp);
+			}
+			REMMINA_DEBUG("Could not disconnect");
 		}
-		cnnobj->viewport = NULL;
-		mp = remmina_message_panel_new();
-		remmina_message_panel_setup_message(mp, remmina_protocol_widget_get_error_message(gp), cb_lasterror_confirmed, gp);
-		rco_show_message_panel(gp->cnnobj, mp);
-		REMMINA_DEBUG("Could not disconnect");
 	} else {
 		rco_closewin(gp);
 		REMMINA_DEBUG("Disconnected");

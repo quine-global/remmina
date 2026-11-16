@@ -313,6 +313,21 @@ void remmina_pref_init(void)
 	if (extrahardening)
 		remmina_pref.confirm_close = FALSE;
 
+	if (g_key_file_has_key(gkeyfile, "remmina_pref", "auto_close_disconnected_tab", NULL)) {
+		remmina_pref.auto_close_disconnected_tab = g_key_file_get_boolean(gkeyfile, "remmina_pref", "auto_close_disconnected_tab", NULL);
+	} else {
+		remmina_pref.auto_close_disconnected_tab = FALSE;
+	}
+
+	if (g_key_file_has_key(gkeyfile, "remmina_pref", "auto_close_disconnected_tab_timeout", NULL)) {
+		remmina_pref.auto_close_disconnected_tab_timeout = g_key_file_get_integer(gkeyfile, "remmina_pref", "auto_close_disconnected_tab_timeout", NULL);
+		if (remmina_pref.auto_close_disconnected_tab_timeout < 0) {
+			remmina_pref.auto_close_disconnected_tab_timeout = 0;
+		}
+	} else {
+		remmina_pref.auto_close_disconnected_tab_timeout = 0;
+	}
+
 	if (g_key_file_has_key(gkeyfile, "remmina_pref", "use_master_password", NULL)) {
 		remmina_pref.use_primary_password = g_key_file_get_boolean(gkeyfile, "remmina_pref", "use_master_password", NULL);
 	} else if (g_key_file_has_key(gkeyfile, "remmina_pref", "use_primary_password", NULL))
@@ -936,6 +951,8 @@ gboolean remmina_pref_save(void)
 	g_key_file_set_boolean(gkeyfile, "remmina_pref", "deny_screenshot_clipboard", remmina_pref.deny_screenshot_clipboard);
 	g_key_file_set_boolean(gkeyfile, "remmina_pref", "save_view_mode", remmina_pref.save_view_mode);
 	g_key_file_set_boolean(gkeyfile, "remmina_pref", "confirm_close", remmina_pref.confirm_close);
+	g_key_file_set_boolean(gkeyfile, "remmina_pref", "auto_close_disconnected_tab", remmina_pref.auto_close_disconnected_tab);
+	g_key_file_set_integer(gkeyfile, "remmina_pref", "auto_close_disconnected_tab_timeout", remmina_pref.auto_close_disconnected_tab_timeout);
 	if (g_key_file_remove_key(gkeyfile, "remmina_pref", "use_master_password", NULL))
 		REMMINA_DEBUG("use_master_password removed…");
 	else
