@@ -301,9 +301,20 @@ static void remmina_icon_create_autostart_file(void)
 	gchar *autostart_dir;
 	autostart_dir = g_strdup_printf("%s/.config/autostart", g_get_home_dir());
 
-	// If autostart file already exists, return
+	// If autostart file already exists, ensure TryExec is present for non-Flatpak installs and return
 	// If not, check if the autostart directory exists
 	if (g_file_test(remmina_icon.autostart_file, G_FILE_TEST_EXISTS)) {
+		if (!getenv("FLATPAK_ID")) {
+			GKeyFile *gkeyfile = g_key_file_new();
+			if (g_key_file_load_from_file(gkeyfile, remmina_icon.autostart_file, G_KEY_FILE_NONE, NULL)) {
+				g_autofree gchar *try_exec = g_key_file_get_string(gkeyfile, "Desktop Entry", "TryExec", NULL);
+				if (try_exec == NULL || try_exec[0] == '\0') {
+					g_key_file_set_string(gkeyfile, "Desktop Entry", "TryExec", "remmina");
+					remmina_icon_save_autostart_file(gkeyfile);
+				}
+			}
+			g_key_file_free(gkeyfile);
+		}
 		g_free(autostart_dir);
 		return;
 	}
@@ -328,7 +339,8 @@ static void remmina_icon_create_autostart_file(void)
 	if (getenv("FLATPAK_ID")){
 		g_key_file_set_string(gkeyfile, "Desktop Entry", "Exec", "flatpak run org.remmina.Remmina -i");
 	}
-	else{
+	else {
+		g_key_file_set_string(gkeyfile, "Desktop Entry", "TryExec", "remmina");
 		g_key_file_set_string(gkeyfile, "Desktop Entry", "Exec", "remmina -i");
 	}
 	g_key_file_set_boolean(gkeyfile, "Desktop Entry", "Terminal", FALSE);
@@ -511,9 +523,12 @@ void remmina_icon_set_autostart(gboolean autostart)
 			g_key_file_set_string(gkeyfile, "Desktop Entry", "Name", _("Remmina Applet"));
 			// TRANSLATORS: Applet comment/description as per the Freedesktop Desktop entry specification https://specifications.freedesktop.org/desktop-entry-spec/latest/
 			g_key_file_set_string(gkeyfile, "Desktop Entry", "Comment", _("Connect to remote desktops through the applet menu"));
+			if (!getenv("FLATPAK_ID")) {
+				g_key_file_set_string(gkeyfile, "Desktop Entry", "TryExec", "remmina");
+			}
 			remmina_icon_save_autostart_file(gkeyfile);
-			g_key_file_free(gkeyfile);
 		}
+		g_key_file_free(gkeyfile);
 	}
 	else {
 		REMMINA_WARNING("Cannot load remmina icon autostart file. Uncheck Preferences -> Applet -> No Tray Icon to recreate it.");
