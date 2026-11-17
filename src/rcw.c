@@ -3024,6 +3024,8 @@ rcw_create_toolbar(RemminaConnectionWindow *cnnwin, gint mode, gboolean is_float
 	rcw_set_tooltip(GTK_WIDGET(toolitem), _("Edit Preferences"), remmina_pref.shortcutkey_screenshot, 0);
 	gtk_toolbar_insert(GTK_TOOLBAR(toolbar), toolitem, -1);
 	g_signal_connect(G_OBJECT(toolitem), "clicked", G_CALLBACK(rcw_toolbar_edit_pref), cnnwin);
+	if (kioskmode)
+		gtk_widget_set_no_show_all(GTK_WIDGET(toolitem), TRUE);
 	priv->toolitem_edit_pref = toolitem;
 
 	/* Separator */
@@ -3199,7 +3201,7 @@ static void rco_update_toolbar(RemminaConnectionObject *cnnobj)
 
 	gtk_widget_set_sensitive(GTK_WIDGET(priv->toolitem_screenshot), cnnobj->connected);
 
-	if (cnnobj->remmina_file != NULL && cnnobj->remmina_file->filename != NULL) {
+	if (!kioskmode && cnnobj->remmina_file != NULL && cnnobj->remmina_file->filename != NULL) {
 		gtk_widget_show(GTK_WIDGET(cnnobj->cnnwin->priv->toolitem_edit_pref));
 	}
 
