@@ -16,7 +16,7 @@ msgstr ""
 "Project-Id-Version: remmina\n"
 "Report-Msgid-Bugs-To: l10n@lists.remmina.org\n"
 "POT-Creation-Date: 2025-12-10 23:08+0900\n"
-"PO-Revision-Date: 2026-11-13 06:51+0000\n"
+"PO-Revision-Date: 2026-11-17 05:51+0000\n"
 "Last-Translator: neko0xff <neko0xff@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Traditional Han script) <https://hosted.weblate.org/"
 "projects/remmina/remmina/zh_Hant/>\n"
@@ -3784,11 +3784,11 @@ msgstr "編輯設定"
 
 #: plugins/rdp/rdp_settings.c:730
 msgid "FreeRDP auth-pkg-list"
-msgstr ""
+msgstr "FreeRDP 驗證套件清單"
 
 #: plugins/rdp/rdp_settings.c:743
 msgid "Authentication package filter(comma-separated list, use '!' to exclude)"
-msgstr ""
+msgstr "驗證套件篩選器（以逗號分隔的清單，使用「!」來排除）"
 
 #: plugins/tool_hello_world/plugin_config.h:40
 msgid "Hello, World!"
@@ -4160,6 +4160,8 @@ msgid ""
 "  • This timeout controls how long the client will try to contact the server "
 "before dropping the connection"
 msgstr ""
+"VNC 超時長度（以秒為單位）\n"
+"  • 此超時設定控制客戶端在斷開連線前，會嘗試連線至伺服器的時間長度"
 
 #: plugins/vnc/vnc_plugin.c:2149
 msgid "Repeater"
@@ -4181,7 +4183,7 @@ msgstr "動態解析度強制長寬比"
 
 #: plugins/vnc/vnc_plugin.c:2184
 msgid "TCP_USER_TIMEOUT length (seconds)"
-msgstr ""
+msgstr "TCP_USER_TIMEOUT 長度（秒）"
 
 #: plugins/vnc/vnc_plugin.c:2186
 msgid "Force tight encoding"
@@ -4537,7 +4539,7 @@ msgstr "隱藏"
 
 #: data/ui/remmina_preferences.glade:761
 msgid "Minimal"
-msgstr ""
+msgstr "極簡"
 
 #: data/ui/remmina_preferences.glade:777
 msgid "Fullscreen toolbar visibility"
@@ -4555,13 +4557,13 @@ msgstr "隱藏主視窗中顯示的搜尋列"
 
 #: data/ui/remmina_preferences.glade:832
 msgid "Follow system light/dark theme"
-msgstr ""
+msgstr "遵循系統的淺色／深色主題"
 
 #: data/ui/remmina_preferences.glade:836
 msgid ""
 "Automatically switch between the light and dark theme to match the desktop "
 "setting, and keep in sync when it changes."
-msgstr ""
+msgstr "會根據桌面設定自動在淺色與深色主題之間切換，並在設定變更時保持同步。"
 
 #: data/ui/remmina_preferences.glade:850
 msgid "Prefer dark theme"
@@ -4583,19 +4585,19 @@ msgstr "新增一個欄位來顯示與連線相關的任何備註。"
 
 #: data/ui/remmina_preferences.glade:866
 msgid "Display message prompts on the left side of the screen"
-msgstr ""
+msgstr "在螢幕左側顯示訊息提示"
 
 #: data/ui/remmina_preferences.glade:883
 msgid "If supported, launch in fullscreen by default"
-msgstr ""
+msgstr "若支援此功能，預設以全螢幕模式啟動"
 
 #: data/ui/remmina_preferences.glade:900
 msgid "If supported, launch with dynamic resolution by default"
-msgstr ""
+msgstr "若支援此功能，預設將以動態解析度啟動"
 
 #: data/ui/remmina_preferences.glade:917
 msgid "Multimonitor: performs adjustments on the toolbar position"
-msgstr ""
+msgstr "多螢幕模式：調整工具列的位置"
 
 #: data/ui/remmina_preferences.glade:941
 msgid "“Grab all keyboard events” status colour"
