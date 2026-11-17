@@ -3798,11 +3798,10 @@ static gboolean rcw_state_event(GtkWidget *widget, GdkEventWindowState *event, g
 	} else if (event->changed_mask & GDK_WINDOW_STATE_FOCUSED &&
 		       event->new_window_state & GDK_WINDOW_STATE_FULLSCREEN &&
 			   event->new_window_state & GDK_WINDOW_STATE_FOCUSED) {
- 		// This is an ugly trick to keep the main window above even after lose focus every time (otherwise this works only one)
-		gtk_window_set_keep_above(GTK_WINDOW(cnnwin), FALSE);
-	    gtk_window_set_keep_above(GTK_WINDOW(cnnwin), TRUE);
 		// restore other multimonitor windows if any
-		rcw_restore_widget_areas(cnnwin);
+		if (cnnwin->priv->multimon_areas != NULL) {
+			rcw_restore_widget_areas(cnnwin);
+		}
 	}
 	if (event->changed_mask & GDK_WINDOW_STATE_FOCUSED) {
 		if (event->new_window_state & GDK_WINDOW_STATE_FOCUSED)
@@ -5755,7 +5754,7 @@ static gboolean rcw_map_event_fullscreen_monitor(GtkWidget *widget, GdkEvent *ev
 	gdk_window_set_fullscreen_mode(me,
 									GDK_FULLSCREEN_ON_CURRENT_MONITOR);
 	gdk_window_fullscreen_on_monitor(me, w->priv->monitor);
-	gdk_window_set_keep_above(me, TRUE);
+	gdk_window_raise(me);
 	gdk_window_set_accept_focus(me, TRUE);
 
 	return TRUE;
@@ -6084,10 +6083,12 @@ static gboolean rcw_active_connection_changed(GtkWidget *widget, gpointer data)
 				for (guint i = 0; i < priv->multimon_areas->len; i++) {
 					MultimonWindow *fswin = g_ptr_array_index(priv->multimon_areas, i);
 					if (fswin != NULL && G_IS_OBJECT(fswin) && fswin->priv != NULL && fswin->priv->monitor != priv->multimon_main_monitor) {
-						gtk_window_set_keep_above(GTK_WINDOW(fswin), FALSE);
+						GdkWindow *win = gtk_widget_get_window(GTK_WIDGET(fswin));
+						if (win != NULL) {
+							gdk_window_lower(win);
+						}
 					}
 				}
-				gtk_window_set_keep_above(GTK_WINDOW(receiver), FALSE);
 			}
 		}
 		return TRUE;
@@ -6154,9 +6155,13 @@ static void rcw_restore_widget_areas(RemminaConnectionWindow*cnnwin) {
 					gtk_widget_show(GTK_WIDGET(fswin));
 				}
 			}
-			// needed to raise again in case other connection is using fullscreen on same monitor(s)
-			gtk_window_set_keep_above(GTK_WINDOW(fswin), FALSE);
-			gtk_window_set_keep_above(GTK_WINDOW(fswin), TRUE);
+			// Raise again in case another connection is using fullscreen on the same monitor(s)
+			if (!IS_WAYLAND(fswin)) {
+				GdkWindow *win = gtk_widget_get_window(GTK_WIDGET(fswin));
+				if (win != NULL) {
+					gdk_window_raise(win);
+				}
+			}
 		}
 	}	
 	if (IS_WAYLAND(cnnwin)) {
