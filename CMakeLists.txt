@@ -379,6 +379,9 @@ if(SNAP_BUILD)
   if(NOT DEFINED REMMINA_SNAP_APP_ID)
 	set(REMMINA_SNAP_APP_ID "remmina_remmina")
   endif()
+  set(REMMINA_CLASS_ID "${REMMINA_SNAP_APP_ID}")
+else()
+  set(REMMINA_CLASS_ID "${REMMINA_APP_ID}")
 endif()
 
 # Uninstall support
