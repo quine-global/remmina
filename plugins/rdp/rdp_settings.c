@@ -51,7 +51,8 @@ static void remmina_rdp_settings_kbd_init(void)
 #if defined(GDK_WINDOWING_WAYLAND)
 	GdkDisplay* disp = gdk_display_get_default();
 	if (GDK_IS_WAYLAND_DISPLAY(disp)) {
-		keyboard_layout = 0;
+		/* No X11 keyboard detection on Wayland: use the layout chosen in preferences (0 = server default) */
+		keyboard_layout = rdp_keyboard_layout;
 		return;
 	}
 #endif
