@@ -3050,7 +3050,17 @@ remmina_ssh_shell_thread(gpointer data)
 		return NULL;
 	}
 
-	ssh_channel_request_pty(channel);
+#if LIBSSH_VERSION_INT >= SSH_VERSION_INT(0, 11, 0)
+	// Avoid inheriting terminal modes from Remmina's stdin. Send only TTY_OP_END
+	// (0x00) so the remote server keeps its default PTY modes.
+	const unsigned char tty_modes[] = { 0 };
+	ret = ssh_channel_request_pty_size_modes(channel, "xterm", 80, 24, tty_modes, sizeof(tty_modes));
+#else
+	ret = ssh_channel_request_pty(channel);
+#endif
+	if (ret != SSH_OK) {
+		REMMINA_WARNING("Could not request PTY: %s", ssh_get_error(REMMINA_SSH(shell)->session));
+	}
 
 	// SSH Callbacks
 	struct ssh_callbacks_struct cb =
