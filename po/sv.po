@@ -19,7 +19,7 @@ msgstr ""
 "Project-Id-Version: remmina\n"
 "Report-Msgid-Bugs-To: l10n@lists.remmina.org\n"
 "POT-Creation-Date: 2025-12-10 23:08+0900\n"
-"PO-Revision-Date: 2026-11-24 13:03+0000\n"
+"PO-Revision-Date: 2026-11-27 08:51+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/remmina/remmina/"
@@ -1178,8 +1178,8 @@ msgstr "Det senaste lyckade anslutningsförsöket eller ett förberäknat datum"
 #, c-format
 msgid "Total %i item."
 msgid_plural "Total %i items."
-msgstr[0] "Totalt %i artikel."
-msgstr[1] "Totalt %i artiklar."
+msgstr[0] "Totalt %i objekt."
+msgstr[1] "Totalt %i objekt."
 
 #: src/remmina_main.c:778
 msgid "Network status: fully online"
@@ -4402,7 +4402,7 @@ msgstr "Stegstorlek för automatisk rullning"
 
 #: data/ui/remmina_preferences.glade:160
 msgid "Maximal amount of recent items"
-msgstr "Maximalt antal senaste artiklar"
+msgstr "Maximalt antal senaste objekt"
 
 #: data/ui/remmina_preferences.glade:175
 msgid "Screen resolutions"
