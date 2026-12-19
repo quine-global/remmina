@@ -42,7 +42,7 @@ func readN(c net.Conn, n int) []byte {
 
 var names = map[int32]string{
 	0: "Raw", 1: "CopyRect", 2: "RRE", 5: "Hextile", 6: "Zlib", 7: "Tight",
-	16: "ZRLE", 50: "Open H.264", 0x48323634: "H264 (libvnc)",
+	16: "ZRLE", 50: "Open H.264", 0x48323634: "H264 (libvnc)", 1101: "Apple screen info",
 	-223: "DesktopSize", -239: "Cursor", -224: "LastRect", -308: "ExtendedDesktopSize",
 }
 
@@ -184,6 +184,18 @@ func main() {
 				readN(c, int(rw)*int(rh)*int(bpp)/8)
 			case 1:
 				readN(c, 4)
+			case 16:
+				readN(c, int(binary.BigEndian.Uint32(readN(c, 4))))
+			case 1101:
+				// Screen size (4), display count (4), 14 bytes a display,
+				// then a standard 16-byte pixel format (README.md). Only
+				// seen with one display, so the per-display size is a guess.
+				hd := readN(c, 8)
+				nd := binary.BigEndian.Uint32(hd[4:8])
+				rest := readN(c, int(nd)*14+16)
+				fmt.Printf("  1101: screen %dx%d, %d display(s) % x, pixel format % x\n",
+					binary.BigEndian.Uint16(hd[0:2]), binary.BigEndian.Uint16(hd[2:4]), nd,
+					rest[:len(rest)-16], rest[len(rest)-16:])
 			case -223, -308, -224:
 				if e == -308 {
 					ns := readN(c, 4)[0]

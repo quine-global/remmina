@@ -47,9 +47,16 @@ ignored by git. Never commit them.
   Confirmed by rendering `1001` and `1002`; `1000` by its size (one bit a
   pixel). These are Apple Remote Desktop's lower quality settings, not its
   fast path: they look worse than ZRLE's 32-bit colour.
-- **`1101`: a full-screen picture encoding** (a 3840×2160 rectangle when
-  offered first): the candidate for Standard mode's fast path. Being
-  analysed.
+- **`1101` is not a picture encoding** (corrected 2026-12-18): a 38-byte
+  pseudo-rectangle covering the whole screen. Screen size (2+2), display
+  count (4, `1`), one 14-byte display entry
+  (`00 01 00 00 00 08 0f 00 08 70 00 00 00 00`, not decoded), then a
+  standard RFB pixel format (32 bpp, depth 32, true colour, RGB shifts
+  16/8/0). Everything after it is ordinary FramebufferUpdates in ZRLE: a
+  4-second capture (1.39 MB, three updates) parses to the byte as ZRLE.
+  The first reading took the 3840×2160 header for a picture because the
+  probe stopped at the first encoding it couldn't parse; it parses 1101 and
+  ZRLE now.
 - **`1102`:** a 32×32 rectangle, probably the cursor.
 - **`1105`:** answered with a DesktopSize rectangle.
 - **`1010`, `1011`, `1107`, `1109`, `1110`:** pseudo-encodings (0×0
@@ -58,6 +65,11 @@ ignored by git. Never commit them.
   32-bit pixels.
 - `1003`–`1009`, `1012`–`1099`: ignored. The rest of `1100`–`1200`: being
   scanned one at a time.
+
+**So for a non-Apple client, Standard mode is ZRLE**, which libvncclient
+already decodes. Of the encodings scanned (all but some of 1100–1200), none
+is a faster picture format to add to it. Stock
+libvncclient 0.9.15 logs in (type 30) and shows the screen correctly.
 
 macOS's "High Performance" Screen Sharing (HEVC, Apple silicon at both ends)
 is a different, private transport, not these RFB encodings.
