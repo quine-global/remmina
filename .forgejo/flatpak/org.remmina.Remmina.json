@@ -478,14 +478,10 @@
             ],
             "sources": [
                 {
-                    "type": "archive",
-                    "url": "https://github.com/LibVNC/libvncserver/archive/LibVNCServer-0.9.15.tar.gz",
-                    "sha256": "62352c7795e231dfce044beb96156065a05a05c974e5de9e023d688d8ff675d7",
-                    "x-checker-data": {
-                        "type": "anitya",
-                        "project-id": 1756,
-                        "url-template": "https://github.com/LibVNC/libvncserver/archive/LibVNCServer-$version.tar.gz"
-                    }
+                    "type": "git",
+                    "url": "https://forge.in.quineglobal.com/quine-global/libvncserver.git",
+                    "branch": "quine-v0.9.15",
+                    "commit": "c598981c737c524541aab57883d30512fad86248"
                 }
             ]
         },
